@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import TodayPromos from './TodayPromos.astro';
 import houseAds from '../data/house-ads.json';
 import { t, localePrefix } from '../i18n/zh';
+import { localizedHref } from '../lib/i18n-urls';
 
 /**
  * Site navigation "island": a pill pinned top-centre on desktop (bottom on
@@ -123,7 +124,7 @@ const latestNews = newsPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pu
 const linkAttrs = (item: NavItem) => ({
     // Only the directory root has a zh mirror today; everything else keeps
     // its English href until phase 2 pages land.
-    href: !item.external && lang === 'zh' && item.key === 'directory' ? '/zh/' : item.href,
+    href: !item.external && lang === 'zh' && item.key === 'directory' ? localizedHref(lang, '/') : item.href,
     ...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
     'aria-current': item.key === active?.key ? ('page' as const) : undefined,
 });

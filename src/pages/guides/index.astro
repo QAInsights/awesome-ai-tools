@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import WorkflowGuideCta from '../../components/WorkflowGuideCta.astro';
 import { getResolvedWorkflowGuides } from '../../lib/workflow-guides';
+import { buildBreadcrumbList } from '../../lib/seo-jsonld';
 
 const guides = getResolvedWorkflowGuides();
 const title = 'AI workflow guides for developers';
@@ -10,19 +11,27 @@ const description = 'Choose AI tools for real developer workflows: triage CI fai
 const pageUrl = new URL('/guides', Astro.site).href;
 const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    url: pageUrl,
-    name: title,
-    description,
-    mainEntity: {
-        '@type': 'ItemList',
-        itemListElement: guides.map((guide, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            name: guide.title,
-            url: `${pageUrl}/${guide.slug}`,
-        })),
-    },
+    '@graph': [
+        {
+            '@type': 'CollectionPage',
+            url: pageUrl,
+            name: title,
+            description,
+            mainEntity: {
+                '@type': 'ItemList',
+                itemListElement: guides.map((guide, i) => ({
+                    '@type': 'ListItem',
+                    position: i + 1,
+                    name: guide.title,
+                    url: `${pageUrl}/${guide.slug}`,
+                })),
+            },
+        },
+        buildBreadcrumbList([
+            { name: 'Home', item: new URL('/', Astro.site).href },
+            { name: 'Workflow guides', item: pageUrl },
+        ]),
+    ],
 });
 ---
 
