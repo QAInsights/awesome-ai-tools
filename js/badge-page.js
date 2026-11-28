@@ -26,6 +26,18 @@ export function filterToolOptions(options, query) {
     return options.filter(opt => !opt.value || opt.label.toLowerCase().includes(needle) || opt.value.toLowerCase().includes(needle));
 }
 
+export function resolveNextSelectedSlug(currentValue, filtered) {
+    if (currentValue && filtered.some(opt => opt.value === currentValue)) {
+        return currentValue;
+    }
+    const tools = filtered.filter(opt => opt.value);
+    return tools.length === 1 ? tools[0].value : '';
+}
+
+export function shouldCompleteBadgeStep(targetId) {
+    return targetId === 'badgeMd' || targetId === 'badgeHtml';
+}
+
 function initializeBadgePage() {
     const toolSelect = document.getElementById('badgeTool');
     const toolSearch = document.getElementById('badgeToolSearch');
@@ -64,12 +76,7 @@ function initializeBadgePage() {
         }
         const matchCount = filtered.filter(opt => opt.value).length;
         if (toolCount) toolCount.textContent = `${matchCount} tool${matchCount === 1 ? '' : 's'}`;
-        if (filtered.some(opt => opt.value === currentValue)) {
-            toolSelect.value = currentValue;
-        } else if (matchCount === 1) {
-            const onlyTool = filtered.find(opt => opt.value);
-            if (onlyTool) toolSelect.value = onlyTool.value;
-        }
+        toolSelect.value = resolveNextSelectedSlug(currentValue, filtered);
         updateSnippets();
     });
 
@@ -79,12 +86,15 @@ function initializeBadgePage() {
     document.querySelectorAll('[data-copy-target]').forEach(button => {
         const originalLabel = button.textContent ?? 'Copy';
         button.addEventListener('click', async () => {
-            const target = document.getElementById(button.dataset.copyTarget);
+            const targetId = button.dataset.copyTarget;
+            const target = document.getElementById(targetId);
             if (!target) return;
             await navigator.clipboard.writeText(target.textContent ?? '');
-            // Copying a snippet is the "get your badge" onboarding step's
+            // Copying a badge snippet is the "get your badge" onboarding step's
             // completion signal; a no-op for signed-out visitors (401).
-            void completeBadgeStep();
+            if (shouldCompleteBadgeStep(targetId)) {
+                void completeBadgeStep();
+            }
             button.textContent = 'Copied';
             setTimeout(() => {
                 button.textContent = originalLabel;

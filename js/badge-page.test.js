@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { buildBadgeShareUrl, buildSnippets, filterToolOptions, resolvePreselectedSlug } from './badge-page.js';
+import {
+    buildBadgeShareUrl,
+    buildSnippets,
+    filterToolOptions,
+    resolveNextSelectedSlug,
+    resolvePreselectedSlug,
+    shouldCompleteBadgeStep,
+} from './badge-page.js';
 
 describe('buildSnippets', () => {
     test('builds directory snippets', () => {
@@ -50,5 +57,37 @@ describe('filterToolOptions', () => {
         expect(filterToolOptions(options, '')).toHaveLength(3);
         expect(filterToolOptions(options, 'anthropic').map(o => o.value)).toEqual(['', 'claude-code']);
         expect(filterToolOptions(options, 'cursor').map(o => o.value)).toEqual(['', 'cursor']);
+    });
+});
+
+describe('resolveNextSelectedSlug', () => {
+    const singleMatch = [
+        { value: '', label: 'Directory home (ai.dosa.dev)' },
+        { value: 'cursor', label: 'Cursor (Anysphere)' },
+    ];
+    const multiMatch = [
+        { value: '', label: 'Directory home (ai.dosa.dev)' },
+        { value: 'cursor', label: 'Cursor (Anysphere)' },
+        { value: 'claude-code', label: 'Claude Code (Anthropic)' },
+    ];
+
+    test('auto-selects a single tool match even when starting from the default directory option', () => {
+        expect(resolveNextSelectedSlug('', singleMatch)).toBe('cursor');
+    });
+
+    test('keeps an explicit tool selection when still present in filtered results', () => {
+        expect(resolveNextSelectedSlug('claude-code', multiMatch)).toBe('claude-code');
+    });
+
+    test('falls back to directory default when multiple matches exist and previous selection is filtered out', () => {
+        expect(resolveNextSelectedSlug('devin', multiMatch)).toBe('');
+    });
+});
+
+describe('shouldCompleteBadgeStep', () => {
+    test('completes onboarding only for Markdown and HTML badge snippets, not the direct page link', () => {
+        expect(shouldCompleteBadgeStep('badgeMd')).toBe(true);
+        expect(shouldCompleteBadgeStep('badgeHtml')).toBe(true);
+        expect(shouldCompleteBadgeStep('badgeDirectLink')).toBe(false);
     });
 });

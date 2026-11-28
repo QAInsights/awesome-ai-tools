@@ -29,10 +29,10 @@
     .fo-price small, .fo-k { display: block; font-size: 13px; color: var(--mute); margin-bottom: 10px; letter-spacing: 0; }
     .fo-price b { display: block; font-size: 52px; font-weight: 500; letter-spacing: -.045em; line-height: 1; }
     .fo-price span { display: block; font-size: 14px; color: var(--mute); margin-top: 10px; }
-    .fo-cta { grid-column: 10 / span 3; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+    .fo-cta { grid-column: 10 / span 3; position: relative; z-index: 10; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
     .fo-save { display: flex; gap: 8px; }
     .tool-detail-intro { row-gap: 32px; }
-    .tool-detail-intro .fo-cta { grid-column: 1 / -1; position: relative; z-index: 10; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .tool-detail-intro .fo-cta { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
     .tool-detail-intro .fo-save { max-width: 100%; flex-wrap: wrap; }
     .fo-follow-note { flex: 0 0 100%; margin: 0; font-size: 13px; line-height: 1.5; color: var(--mute); text-align: right; text-wrap: balance; }
     .fo-cta:has(.follow-btn.followed) .fo-follow-note { display: none; }
