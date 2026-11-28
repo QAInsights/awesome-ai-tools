@@ -88,7 +88,7 @@ function slugify(str: string): string {
         .replace(/^-|-$/g, '');
 }
 
-function getShortCategory(category: string): string {
+export function getShortCategory(category: string): string {
     const clean = stripEmoji(category);
     for (const [key, val] of Object.entries(CATEGORY_MAPPING)) {
         if (clean.includes(key)) return val;
