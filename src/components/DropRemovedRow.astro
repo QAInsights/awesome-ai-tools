@@ -1,0 +1,32 @@
+---
+/**
+ * DropRemovedRow - compact row for a tool that was added on a drop day and later removed.
+ */
+import type { SlugEntry } from '../lib/drops';
+
+interface Props {
+    tool: SlugEntry;
+    filterable?: boolean;
+}
+
+const { tool, filterable = false } = Astro.props;
+---
+
+<div
+    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-panel/60 px-4 py-3"
+    {...(filterable
+        ? {
+            'data-drop-tool': '',
+            'data-category': '',
+            'data-search': `${tool.name} ${tool.company}`.toLowerCase(),
+        }
+        : {})}
+>
+    <div class="flex flex-wrap items-baseline gap-x-2.5">
+        <span class="text-[14px] font-medium text-ink-disabled line-through">{tool.name}</span>
+        {tool.company && <span class="font-mono text-[12px] text-ink-muted">&middot; {tool.company}</span>}
+    </div>
+    <span class="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+        Removed
+    </span>
+</div>

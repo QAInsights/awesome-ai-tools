@@ -83,3 +83,166 @@ export function formatDropDateShort(date: string): string {
     if (Number.isNaN(parsed.getTime())) return date;
     return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
+
+export interface DropVelocity {
+    latestCount: number;
+    weekCount: number;
+    monthCount: number;
+    totalTools: number;
+    totalDays: number;
+}
+
+/** Days elapsed between two YYYY-MM-DD UTC dates (a - b). */
+export function daysBetweenDropDates(laterDate: string, earlierDate: string): number {
+    const a = Date.parse(`${laterDate}T00:00:00Z`);
+    const b = Date.parse(`${earlierDate}T00:00:00Z`);
+    if (Number.isNaN(a) || Number.isNaN(b)) return Number.POSITIVE_INFINITY;
+    return Math.round((a - b) / 86_400_000);
+}
+
+/** Total entries (live + removed) in a single drop day. */
+export function getDropDayCount(day: DropDay): number {
+    return day.tools.length + day.removed.length;
+}
+
+export interface DropShareLinks {
+    pageUrl: string;
+    xUrl: string;
+    linkedInUrl: string;
+}
+
+/** Build canonical, X, and LinkedIn share URLs for a drop day (fits X's 280-char limit). */
+export function buildDropShareLinks(day: DropDay): DropShareLinks {
+    const pageUrl = `https://ai.dosa.dev/new/${day.date}`;
+    const allNames = [...day.tools.map(t => t.name), ...day.removed.map(t => t.name)];
+    const count = allNames.length;
+
+    const SHARE_NAMES_MAX = 160;
+    let shareNames = '';
+    let shareShown = 0;
+    for (const name of allNames) {
+        const next = shareNames ? `${shareNames}, ${name}` : name;
+        if (next.length > SHARE_NAMES_MAX) break;
+        shareNames = next;
+        shareShown++;
+    }
+    if (shareShown < count) shareNames += ` +${count - shareShown} more`;
+
+    const shareText = count === 1
+        ? `New on ai.dosa.dev: ${shareNames}`
+        : `${count} new AI coding tools on ai.dosa.dev: ${shareNames}`;
+
+    return {
+        pageUrl,
+        xUrl: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`,
+        linkedInUrl: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`,
+    };
+}
+
+/** Summarize catalog drop velocity anchored on the latest drop day. */
+export function getDropVelocity(days: DropDay[]): DropVelocity {
+    const latest = days[0];
+    if (!latest) {
+        return { latestCount: 0, weekCount: 0, monthCount: 0, totalTools: 0, totalDays: 0 };
+    }
+    let weekCount = 0;
+    let monthCount = 0;
+    let totalTools = 0;
+    for (const day of days) {
+        const count = getDropDayCount(day);
+        totalTools += count;
+        const delta = daysBetweenDropDates(latest.date, day.date);
+        if (delta >= 0 && delta < 7) weekCount += count;
+        if (delta >= 0 && delta < 30) monthCount += count;
+    }
+    return {
+        latestCount: getDropDayCount(latest),
+        weekCount,
+        monthCount,
+        totalTools,
+        totalDays: days.length,
+    };
+}
+
+export interface CalendarCell {
+    date: string;
+    dayNumber: number;
+    inMonth: boolean;
+    dropCount: number;
+    isLatest: boolean;
+}
+
+export interface DropCalendarMonth {
+    /** "2026-11" */
+    key: string;
+    label: string;
+    cells: CalendarCell[];
+}
+
+/** Build a Monday-first calendar grid for the month of `anchorDate` (YYYY-MM-DD). */
+export function buildDropCalendarMonth(
+    anchorDate: string,
+    days: DropDay[],
+    latestDate = anchorDate,
+    countByDate?: Map<string, number>,
+): DropCalendarMonth {
+    const parsed = new Date(`${anchorDate}T00:00:00Z`);
+    const year = parsed.getUTCFullYear();
+    const month = parsed.getUTCMonth();
+    const firstOfMonth = new Date(Date.UTC(year, month, 1));
+    const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const leadingBlanks = (firstOfMonth.getUTCDay() + 6) % 7; // Monday = 0
+
+    const counts = countByDate ?? new Map(days.map(d => [d.date, getDropDayCount(d)]));
+
+    const totalCells = Math.ceil((leadingBlanks + daysInMonth) / 7) * 7;
+    const cells: CalendarCell[] = [];
+    for (let i = 0; i < totalCells; i++) {
+        const cellDate = new Date(Date.UTC(year, month, 1 - leadingBlanks + i));
+        const iso = cellDate.toISOString().slice(0, 10);
+        const inMonth = cellDate.getUTCMonth() === month;
+        cells.push({
+            date: iso,
+            dayNumber: cellDate.getUTCDate(),
+            inMonth,
+            dropCount: counts.get(iso) ?? 0,
+            isLatest: iso === latestDate,
+        });
+    }
+
+    const key = `${year}-${String(month + 1).padStart(2, '0')}`;
+    const label = firstOfMonth.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    return { key, label, cells };
+}
+
+/**
+ * Build contiguous calendar months from the latest drop month back to the earliest,
+ * newest first (no future months).
+ */
+export function buildDropCalendarMonths(days: DropDay[]): DropCalendarMonth[] {
+    const latest = days[0];
+    const earliest = days[days.length - 1];
+    if (!latest || !earliest) return [];
+
+    const start = new Date(`${latest.date}T00:00:00Z`);
+    const end = new Date(`${earliest.date}T00:00:00Z`);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return [];
+
+    const countByDate = new Map(days.map(d => [d.date, getDropDayCount(d)]));
+    let year = start.getUTCFullYear();
+    let month = start.getUTCMonth();
+    const endYear = end.getUTCFullYear();
+    const endMonth = end.getUTCMonth();
+
+    const months: DropCalendarMonth[] = [];
+    while (year > endYear || (year === endYear && month >= endMonth)) {
+        const anchor = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+        months.push(buildDropCalendarMonth(anchor, days, latest.date, countByDate));
+        month -= 1;
+        if (month < 0) {
+            month = 11;
+            year -= 1;
+        }
+    }
+    return months;
+}

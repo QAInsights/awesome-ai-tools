@@ -1,0 +1,199 @@
+---
+/**
+ * DropsSidebarRail - Desktop sticky right rail for /new.
+ * Displays a navigable monthly drop activity calendar (current + past months),
+ * quick archive list, and submit CTA.
+ */
+import {
+    buildDropCalendarMonths,
+    formatDropDate,
+    formatDropDateShort,
+    getDropDayCount,
+    type DropDay,
+} from '../lib/drops';
+
+interface Props {
+    days: DropDay[];
+    timelineDates: Set<string>;
+}
+
+const { days, timelineDates } = Astro.props;
+const calendarMonths = buildDropCalendarMonths(days);
+const recentArchive = days.slice(0, 8);
+const hrefForDate = (date: string) => (timelineDates.has(date) ? `#day-${date}` : `/new/${date}`);
+---
+
+<aside class="hidden lg:flex lg:col-span-4 flex-col gap-5 lg:sticky lg:top-20">
+    {calendarMonths.length > 0 && (
+        <section
+            id="dropCalendarCard"
+            aria-labelledby="drop-calendar-heading"
+            class="rounded-xl border border-border bg-panel p-5 space-y-4"
+        >
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="drop-calendar-heading" class="m-0 font-mono text-[11px] uppercase tracking-widest text-ink font-semibold flex items-center gap-2">
+                    <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+                    <span>Drop activity</span>
+                </h2>
+                <div class="flex items-center gap-1">
+                    <button
+                        id="calPrevBtn"
+                        type="button"
+                        aria-label="Previous month"
+                        disabled={calendarMonths.length <= 1}
+                        class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border text-ink-secondary hover:border-border-strong hover:text-ink disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+                    >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <span id="calMonthLabel" aria-live="polite" class="min-w-[68px] text-center font-mono text-[11px] text-ink-secondary">
+                        {calendarMonths[0]?.label}
+                    </span>
+                    <button
+                        id="calNextBtn"
+                        type="button"
+                        aria-label="Next month"
+                        disabled
+                        class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border text-ink-secondary hover:border-border-strong hover:text-ink disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors"
+                    >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="grid grid-cols-7 text-center font-mono text-[10px] uppercase text-ink-disabled">
+                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                </div>
+
+                {calendarMonths.map((month, idx) => (
+                    <div
+                        data-cal-month-idx={String(idx)}
+                        data-cal-month-label={month.label}
+                        hidden={idx !== 0}
+                        class="grid grid-cols-7 gap-1 text-center font-mono text-[11px]"
+                    >
+                        {month.cells.map(cell => {
+                            if (!cell.inMonth) {
+                                return <span class="py-1.5 text-ink-disabled/30 select-none">{cell.dayNumber}</span>;
+                            }
+                            if (cell.dropCount > 0) {
+                                return (
+                                    <a
+                                        href={hrefForDate(cell.date)}
+                                        title={`${formatDropDate(cell.date)}: ${cell.dropCount} ${cell.dropCount === 1 ? 'tool' : 'tools'}`}
+                                        class:list={[
+                                            'relative py-1.5 rounded-full no-underline transition-colors',
+                                            cell.isLatest
+                                                ? 'bg-gold text-page font-semibold shadow-[0_0_12px_rgba(242,192,64,0.35)]'
+                                                : 'text-ink hover:bg-white/10',
+                                        ]}
+                                    >
+                                        {cell.dayNumber}
+                                        {!cell.isLatest && (
+                                            <span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-gold"></span>
+                                        )}
+                                    </a>
+                                );
+                            }
+                            return <span class="py-1.5 text-ink-muted/60 select-none">{cell.dayNumber}</span>;
+                        })}
+                    </div>
+                ))}
+            </div>
+
+            <div class="pt-3 border-t border-border flex items-center justify-between font-mono text-[10px] text-ink-muted">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+                    Drop recorded
+                </span>
+                <span>Click date to jump</span>
+            </div>
+        </section>
+    )}
+
+    {recentArchive.length > 0 && (
+        <section aria-labelledby="rail-archive-heading" class="rounded-xl border border-border bg-panel p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="rail-archive-heading" class="m-0 font-mono text-[11px] uppercase tracking-widest text-ink font-semibold">
+                    Recent archive
+                </h2>
+                <a href="#archive-heading" class="font-mono text-[11px] text-ink-muted hover:text-ink transition-colors no-underline">
+                    All {days.length} days &rarr;
+                </a>
+            </div>
+            <ul class="m-0 p-0 list-none flex flex-col gap-1">
+                {recentArchive.map((day, idx) => {
+                    const count = getDropDayCount(day);
+                    return (
+                        <li>
+                            <a
+                                href={hrefForDate(day.date)}
+                                class:list={[
+                                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] transition-colors no-underline',
+                                    idx === 0
+                                        ? 'bg-white/[0.06] text-ink font-medium'
+                                        : 'text-ink-secondary hover:bg-white/[0.04] hover:text-ink',
+                                ]}
+                            >
+                                <span class="flex items-center gap-2 min-w-0 truncate">
+                                    {idx === 0 && <span class="h-1.5 w-1.5 rounded-full bg-gold shrink-0"></span>}
+                                    <span>{formatDropDateShort(day.date)}</span>
+                                    {idx === 0 && <span class="font-mono text-[10px] text-gold uppercase">Latest</span>}
+                                </span>
+                                <span class="font-mono text-[11px] text-ink-muted shrink-0">
+                                    {count} {count === 1 ? 'tool' : 'tools'}
+                                </span>
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    )}
+
+    <section class="rounded-xl border border-border bg-white/[0.02] p-5 space-y-3">
+        <p class="m-0 font-mono text-[10px] uppercase tracking-widest text-gold">Submit a tool</p>
+        <h2 class="m-0 text-[16px] font-semibold text-ink tracking-tight">Built an AI coding tool?</h2>
+        <p class="m-0 text-[13px] text-ink-secondary leading-relaxed">
+            Submit your project to be reviewed and featured in the next Fresh Drops release.
+        </p>
+        <a
+            href="https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-9 items-center gap-2 rounded-full bg-gold px-4 font-mono text-[12px] font-semibold text-page hover:opacity-90 transition-all active:scale-[0.98] no-underline"
+        >
+            <span>+ Submit tool free</span>
+            <span aria-hidden="true">&rarr;</span>
+        </a>
+    </section>
+</aside>
+
+<script is:inline>
+    (() => {
+        const grids = [...document.querySelectorAll('[data-cal-month-idx]')];
+        const prevBtn = document.getElementById('calPrevBtn');
+        const nextBtn = document.getElementById('calNextBtn');
+        const label = document.getElementById('calMonthLabel');
+        if (!grids.length || !prevBtn || !nextBtn || !label) return;
+
+        let idx = 0; // 0 = current/latest month, larger = older months
+        const render = () => {
+            grids.forEach((el, i) => { el.hidden = i !== idx; });
+            label.textContent = grids[idx]?.dataset.calMonthLabel || '';
+            nextBtn.disabled = idx === 0;
+            prevBtn.disabled = idx >= grids.length - 1;
+        };
+
+        prevBtn.addEventListener('click', () => {
+            if (idx < grids.length - 1) { idx += 1; render(); }
+        });
+        nextBtn.addEventListener('click', () => {
+            if (idx > 0) { idx -= 1; render(); }
+        });
+    })();
+</script>
