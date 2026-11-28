@@ -4,6 +4,7 @@ import SignInModal from '../components/SignInModal.astro';
 import EthicalAd from '../components/EthicalAd.astro';
 import { pageAdTopics } from '../lib/ethical-ads';
 import { escapeHtml } from '../lib/html-escape';
+import { buildI18nAlternates } from '../lib/i18n-urls';
 
 // Base layout used by all pages
 // Props: title, description, keywords, canonical, ogImage, ogType
@@ -104,15 +105,9 @@ if (markdownUrl) extraLinks.push({ rel: 'alternate', type: 'text/markdown', titl
 if (prevUrl) extraLinks.push({ rel: 'prev', href: prevUrl });
 if (nextUrl) extraLinks.push({ rel: 'next', href: nextUrl });
 
-// hreflang alternates for localized pages (en + zh-Hans + x-default → en)
+// hreflang alternates for localized pages (en + zh-Hans + x-default -> en)
 if (i18nPath) {
-    const enUrl = `https://ai.dosa.dev${i18nPath === '/' ? '/' : i18nPath}`;
-    const zhUrl = `https://ai.dosa.dev/zh${i18nPath === '/' ? '/' : i18nPath}`;
-    extraLinks.push(
-        { rel: 'alternate', hreflang: 'en', href: enUrl },
-        { rel: 'alternate', hreflang: 'zh-Hans', href: zhUrl },
-        { rel: 'alternate', hreflang: 'x-default', href: enUrl },
-    );
+    extraLinks.push(...buildI18nAlternates(i18nPath));
 }
 const htmlLang = lang === 'zh' ? 'zh-Hans' : 'en';
 const ogLocale = lang === 'zh' ? 'zh_CN' : 'en_US';

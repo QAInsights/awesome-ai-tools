@@ -1,6 +1,7 @@
 ---
 import DashboardLayout from '../layouts/DashboardLayout.astro';
 import { getAllTools } from '../lib/tools';
+import { buildBreadcrumbList } from '../lib/seo-jsonld';
 
 const tools = getAllTools()
     .map(tool => ({
@@ -13,12 +14,30 @@ const tools = getAllTools()
 const defaultLink = 'https://ai.dosa.dev/?ref=badge';
 const defaultMarkdown = `[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](${defaultLink})`;
 const defaultHtml = `<a href="${defaultLink}" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>`;
+const defaultDirectLink = 'https://ai.dosa.dev/badge';
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebPage',
+            url: defaultDirectLink,
+            name: 'Featured on ai.dosa.dev Badge',
+            description: 'Add the Featured on ai.dosa.dev badge to your README or site.',
+            isPartOf: { '@id': 'https://ai.dosa.dev/#website' },
+        },
+        buildBreadcrumbList([
+            { name: 'Home', item: 'https://ai.dosa.dev/' },
+            { name: 'Featured Badge', item: defaultDirectLink },
+        ]),
+    ],
+});
 ---
 
 <DashboardLayout
     title="Featured badge · ai.dosa.dev"
     description="Add the Featured on ai.dosa.dev badge to your README or site."
     canonical="https://ai.dosa.dev/badge"
+    jsonLd={jsonLd}
     activeNav="badge"
 >
     <div class="max-w-[1100px] mx-auto w-full flex flex-col grow shrink-0 p-6 md:p-8">
@@ -43,13 +62,27 @@ const defaultHtml = `<a href="${defaultLink}" target="_blank" rel="noopener"><im
         </section>
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
-            <label for="badgeTool" class="block font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-3">Link target</label>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <label for="badgeTool" class="block font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Link target</label>
+                <span id="badgeToolCount" class="font-mono text-[11px] text-ink-muted">{tools.length} tools</span>
+            </div>
+            <input
+                id="badgeToolSearch"
+                type="search"
+                placeholder="Filter tools by name or company..."
+                aria-label="Filter tools by name or company"
+                class="w-full bg-black border border-border rounded-2xl px-4 py-2 text-[14px] text-white placeholder:text-ink-muted outline-none focus:border-[#444] mb-3"
+            />
             <select id="badgeTool" class="w-full bg-black border border-border rounded-2xl px-4 py-2.5 text-[14px] text-white outline-none focus:border-[#444]">
                 <option value="">Directory home (ai.dosa.dev)</option>
                 {tools.map(tool => (
                     <option value={tool.slug}>{tool.name} ({tool.company})</option>
                 ))}
             </select>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-muted">
+                <span>Shareable badge link: <code id="badgeDirectLink" class="font-mono text-ink-secondary">{defaultDirectLink}</code></span>
+                <button type="button" data-copy-target="badgeDirectLink" class="rounded-full border border-border px-3 py-1 text-[11px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors">Copy link</button>
+            </div>
         </section>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-7">

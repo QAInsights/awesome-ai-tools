@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSnippets, resolvePreselectedSlug } from './badge-page.js';
+import { buildBadgeShareUrl, buildSnippets, filterToolOptions, resolvePreselectedSlug } from './badge-page.js';
 
 describe('buildSnippets', () => {
     test('builds directory snippets', () => {
@@ -29,5 +29,26 @@ describe('resolvePreselectedSlug', () => {
         expect(resolvePreselectedSlug('', available)).toBe('');
         expect(resolvePreselectedSlug('?tool=', available)).toBe('');
         expect(resolvePreselectedSlug('?tool=unknown-tool', available)).toBe('');
+    });
+});
+
+describe('buildBadgeShareUrl', () => {
+    test('builds root or tool-specific badge URL', () => {
+        expect(buildBadgeShareUrl('')).toBe('https://ai.dosa.dev/badge');
+        expect(buildBadgeShareUrl('cursor')).toBe('https://ai.dosa.dev/badge?tool=cursor');
+    });
+});
+
+describe('filterToolOptions', () => {
+    const options = [
+        { value: '', label: 'Directory home (ai.dosa.dev)' },
+        { value: 'cursor', label: 'Cursor (Anysphere)' },
+        { value: 'claude-code', label: 'Claude Code (Anthropic)' },
+    ];
+
+    test('matches by tool name, company, or slug while preserving the default option', () => {
+        expect(filterToolOptions(options, '')).toHaveLength(3);
+        expect(filterToolOptions(options, 'anthropic').map(o => o.value)).toEqual(['', 'claude-code']);
+        expect(filterToolOptions(options, 'cursor').map(o => o.value)).toEqual(['', 'cursor']);
     });
 });

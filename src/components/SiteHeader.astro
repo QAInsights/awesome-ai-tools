@@ -1,6 +1,7 @@
 ---
 import NavIsland from './NavIsland.astro';
-import { t, localePrefix } from '../i18n/zh';
+import { t } from '../i18n/zh';
+import { localizedHref } from '../lib/i18n-urls';
 
 interface Props {
     variant: 'index' | 'page';
@@ -12,14 +13,10 @@ interface Props {
 
 const { variant, title = 'ai.dosa.dev', activeNav, lang = 'en', i18nPath } = Astro.props;
 const isIndex = variant === 'index';
-const p = localePrefix(lang);
+const homeHref = localizedHref(lang, '/');
 // en/zh deep-link for pages that exist in both locales: i18nPath is the
 // unprefixed en path, so the zh mirror is always one prefix away.
-const altHref = i18nPath
-    ? lang === 'zh'
-        ? i18nPath
-        : i18nPath === '/' ? '/zh/' : `/zh${i18nPath}`
-    : undefined;
+const altHref = i18nPath ? localizedHref(lang === 'zh' ? 'en' : 'zh', i18nPath) : undefined;
 ---
 
 <NavIsland activeNav={activeNav} search={isIndex ? 'live' : 'link'} lang={lang}>
@@ -29,7 +26,7 @@ const altHref = i18nPath
 
 <div class="border-b border-border bg-black/80 backdrop-blur-xl sticky top-0 z-20">
     <div class="flex items-center gap-3 h-14 md:h-16 px-4 md:px-8">
-        <a href={`${p}/`} data-brand class="group flex items-center gap-2.5 md:gap-3 no-underline min-w-0">
+        <a href={homeHref} data-brand class="group flex items-center gap-2.5 md:gap-3 no-underline min-w-0">
             <img src="/images/icons/favicon-96x96.png" alt="dosa.dev logo" width="28" height="28" fetchpriority="high" decoding="async" class="shrink-0 w-6 h-6 md:w-7 md:h-7 transition-transform duration-300 group-hover:scale-105" />
             {isIndex
                 ? <h1 class="text-[17px] md:text-[18px] font-semibold tracking-wide text-white m-0 leading-none">ai.dosa.dev <span class="sr-only">- Awesome AI Coding Tools Directory</span></h1>
