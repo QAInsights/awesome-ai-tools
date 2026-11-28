@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       pushed: ${{ steps.commit.outputs.pushed }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -66,8 +67,11 @@ jobs:
           git commit -m "chore(trending): weekly snapshot"
           git push origin HEAD:main
           echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   notify-indexnow:
     needs: snapshot
     if: needs.snapshot.outputs.pushed == 'true'
     uses: ./.github/workflows/indexnow.yml
+    with:
+      ref: ${{ needs.snapshot.outputs.commit_sha }}

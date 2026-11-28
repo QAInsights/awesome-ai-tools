@@ -3,6 +3,7 @@
  * DropRemovedRow - compact row for a tool that was added on a drop day and later removed.
  */
 import type { SlugEntry } from '../lib/drops';
+import { getShortCategory } from '../lib/tools';
 
 interface Props {
     tool: SlugEntry;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { tool, filterable = false } = Astro.props;
+const shortCategory = tool.category ? getShortCategory(tool.category) : '';
 ---
 
 <div
@@ -17,7 +19,7 @@ const { tool, filterable = false } = Astro.props;
     {...(filterable
         ? {
             'data-drop-tool': '',
-            'data-category': '',
+            'data-category': shortCategory,
             'data-search': `${tool.name} ${tool.company}`.toLowerCase(),
         }
         : {})}

@@ -19,6 +19,11 @@ on:
         type: boolean
         default: false
   workflow_call:
+    inputs:
+      ref:
+        description: 'Exact commit SHA to inspect and notify (defaults to triggering SHA)'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -32,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 2
       - name: Submit changed URLs to IndexNow
         env:
@@ -41,6 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           urls=()
+          probe_url=""
           add_url() {
             case " ${urls[*]} " in
               *" $1 "*) ;;
@@ -48,21 +54,42 @@ jobs:
             esac
           }
 
+          # Emit keys whose JSON records were added or modified between HEAD^ and HEAD
+          # (excluding keys deleted in HEAD so 404s are never submitted).
+          diff_json_keys() {
+            local file="$1"
+            local key_expr="$2"
+            local prev_file curr_file curr_keys
+            prev_file="$(mktemp)"
+            curr_file="$(mktemp)"
+            curr_keys="$(mktemp)"
+            if git cat-file -e "HEAD^:$file" 2>/dev/null; then
+              git show "HEAD^:$file" | jq -S -r ".[] | [$key_expr, tojson] | @tsv" | sort > "$prev_file"
+            fi
+            git show "HEAD:$file" | jq -S -r ".[] | [$key_expr, tojson] | @tsv" | sort > "$curr_file"
+            cut -f1 "$curr_file" | sort -u > "$curr_keys"
+            comm -13 "$prev_file" "$curr_file" | cut -f1 | sort -u | comm -12 - "$curr_keys"
+            rm -f "$prev_file" "$curr_file" "$curr_keys"
+          }
+
           if [[ "$SUBMIT_ALL_SITEMAP" == "true" ]]; then
             for sm in https://ai.dosa.dev/sitemap-0.xml https://ai.dosa.dev/sitemap-stacks.xml; do
+              xml="$(curl -fsSL "$sm")"
               while IFS= read -r loc; do
                 [[ -n "$loc" ]] && add_url "$loc"
-              done < <(curl -fsSL "$sm" | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g')
+              done < <(printf '%s\n' "$xml" | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g')
             done
           else
             changed="$(git diff --name-only HEAD^ HEAD)"
             while IFS= read -r file; do
               [[ -z "$file" ]] && continue
-              if [[ "$file" == src/content/blog/*.mdx ]]; then
-                add_url "https://ai.dosa.dev/blog/$(basename "$file" .mdx)"
+              if [[ "$file" == src/content/blog/*.mdx && -f "$file" ]]; then
+                post_url="https://ai.dosa.dev/blog/$(basename "$file" .mdx)"
+                add_url "$post_url"
                 add_url "https://ai.dosa.dev/blog"
                 add_url "https://ai.dosa.dev/news"
                 add_url "https://ai.dosa.dev/rss.xml"
+                [[ -z "$probe_url" ]] && probe_url="$post_url"
               fi
               if [[ "$file" == README.md || "$file" == public/data/enriched-tools.json || "$file" == data/slugs.json ]]; then
                 add_url "https://ai.dosa.dev/"
@@ -78,52 +105,36 @@ jobs:
                     add_url "https://ai.dosa.dev/tools/$slug"
                     add_url "https://ai.dosa.dev/tools/$slug/alternatives"
                     add_url "https://ai.dosa.dev/zh/tools/$slug"
+                    [[ -z "$probe_url" ]] && probe_url="https://ai.dosa.dev/tools/$slug"
                   fi
-                done < <(
-                  diff <(git show HEAD^:public/data/enriched-tools.json | jq -r '.[] | [.slug, (.lastUpdated // "")] | @tsv' | sort) \
-                       <(git show HEAD:public/data/enriched-tools.json | jq -r '.[] | [.slug, (.lastUpdated // "")] | @tsv' | sort) \
-                    | awk '/^[<>]/{print $2}' | cut -f1 | sort -u
-                )
+                done < <(diff_json_keys "public/data/enriched-tools.json" ".slug")
               fi
               if [[ "$file" == data/comparisons.json ]]; then
                 add_url "https://ai.dosa.dev/compare"
                 while IFS= read -r slug; do
                   [[ -n "$slug" ]] && add_url "https://ai.dosa.dev/compare/$slug"
-                done < <(
-                  diff <(git show HEAD^:data/comparisons.json | jq -r '.[].slug' | sort) \
-                       <(git show HEAD:data/comparisons.json | jq -r '.[].slug' | sort) \
-                    | awk '/^>/{print $2}' | sort -u
-                )
+                done < <(diff_json_keys "data/comparisons.json" ".slug")
               fi
               if [[ "$file" == data/switch-guides.json ]]; then
                 add_url "https://ai.dosa.dev/switch"
                 while IFS= read -r slug; do
                   [[ -n "$slug" ]] && add_url "https://ai.dosa.dev/switch/$slug"
-                done < <(
-                  diff <(git show HEAD^:data/switch-guides.json | jq -r '.[].slug' | sort) \
-                       <(git show HEAD:data/switch-guides.json | jq -r '.[].slug' | sort) \
-                    | awk '/^>/{print $2}' | sort -u
-                )
+                done < <(diff_json_keys "data/switch-guides.json" ".slug")
               fi
               if [[ "$file" == data/best-facets.json ]]; then
                 add_url "https://ai.dosa.dev/best"
                 while IFS= read -r slug; do
                   [[ -n "$slug" ]] && add_url "https://ai.dosa.dev/best/$slug"
-                done < <(
-                  diff <(git show HEAD^:data/best-facets.json | jq -r '.[].slug' | sort) \
-                       <(git show HEAD:data/best-facets.json | jq -r '.[].slug' | sort) \
-                    | awk '/^>/{print $2}' | sort -u
-                )
+                done < <(diff_json_keys "data/best-facets.json" ".slug")
               fi
               if [[ "$file" == data/trending/snapshots.json ]]; then
                 add_url "https://ai.dosa.dev/trending"
                 while IFS= read -r week; do
-                  [[ -n "$week" ]] && add_url "https://ai.dosa.dev/trending/$week"
-                done < <(
-                  diff <(git show HEAD^:data/trending/snapshots.json | jq -r '.[].week' | sort) \
-                       <(git show HEAD:data/trending/snapshots.json | jq -r '.[].week' | sort) \
-                    | awk '/^>/{print $2}' | sort -u
-                )
+                  if [[ -n "$week" ]]; then
+                    add_url "https://ai.dosa.dev/trending/$week"
+                    [[ -z "$probe_url" ]] && probe_url="https://ai.dosa.dev/trending/$week"
+                  fi
+                done < <(diff_json_keys "data/trending/snapshots.json" ".week")
               fi
             done <<< "$changed"
           fi
@@ -133,10 +144,29 @@ jobs:
             echo "No URLs to notify"
             exit 0
           fi
-          echo "Submitting ${#urls[@]} URL(s) to IndexNow"
+          echo "Preparing to submit ${#urls[@]} URL(s) to IndexNow"
           if [[ "$SUBMIT_ALL_SITEMAP" != "true" ]]; then
-            echo "Waiting 300 seconds for the site deployment..."
-            sleep 300
+            if [[ -n "$probe_url" ]]; then
+              echo "Waiting for $probe_url to return HTTP 200 (up to 15 minutes)..."
+              ready=false
+              for attempt in $(seq 1 30); do
+                code="$(curl -s -o /dev/null -w '%{http_code}' "$probe_url" || true)"
+                if [[ "$code" == "200" ]]; then
+                  echo "$probe_url is live (HTTP 200)"
+                  ready=true
+                  break
+                fi
+                echo "Attempt $attempt/30: HTTP $code, waiting 30s..."
+                sleep 30
+              done
+              if [[ "$ready" != "true" ]]; then
+                echo "::warning::$probe_url did not return HTTP 200 within 15 minutes; skipping IndexNow submission to avoid notifying unpublished URLs."
+                exit 0
+              fi
+            else
+              echo "Waiting 300 seconds for the site deployment..."
+              sleep 300
+            fi
           fi
           payload="$(jq -n --arg host ai.dosa.dev --arg key "$INDEXNOW_KEY" \
             --arg keyLocation "https://ai.dosa.dev/$INDEXNOW_KEY.txt" \

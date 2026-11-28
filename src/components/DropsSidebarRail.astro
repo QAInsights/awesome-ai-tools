@@ -15,15 +15,16 @@ import {
 interface Props {
     days: DropDay[];
     timelineDates: Set<string>;
+    hasArchive?: boolean;
 }
 
-const { days, timelineDates } = Astro.props;
+const { days, timelineDates, hasArchive = days.length > timelineDates.size } = Astro.props;
 const calendarMonths = buildDropCalendarMonths(days);
 const recentArchive = days.slice(0, 8);
 const hrefForDate = (date: string) => (timelineDates.has(date) ? `#day-${date}` : `/new/${date}`);
 ---
 
-<aside class="hidden lg:flex lg:col-span-4 flex-col gap-5 lg:sticky lg:top-20">
+<aside class="hidden lg:flex lg:col-span-4 flex-col gap-5 lg:sticky lg:top-36">
     {calendarMonths.length > 0 && (
         <section
             id="dropCalendarCard"
@@ -121,9 +122,11 @@ const hrefForDate = (date: string) => (timelineDates.has(date) ? `#day-${date}` 
                 <h2 id="rail-archive-heading" class="m-0 font-mono text-[11px] uppercase tracking-widest text-ink font-semibold">
                     Recent archive
                 </h2>
-                <a href="#archive-heading" class="font-mono text-[11px] text-ink-muted hover:text-ink transition-colors no-underline">
-                    All {days.length} days &rarr;
-                </a>
+                {hasArchive && (
+                    <a href="#archive-heading" class="font-mono text-[11px] text-ink-muted hover:text-ink transition-colors no-underline">
+                        All {days.length} days &rarr;
+                    </a>
+                )}
             </div>
             <ul class="m-0 p-0 list-none flex flex-col gap-1">
                 {recentArchive.map((day, idx) => {

@@ -124,7 +124,7 @@ const sharePillClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-full bo
                         <span>latest</span>
                         <span aria-hidden="true" class="text-border-strong">&middot;</span>
                         <span class="text-ink font-semibold">{velocity.weekCount}</span>
-                        <span>this week</span>
+                        <span>in last 7d</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <a href={share.xUrl} target="_blank" rel="noopener noreferrer" class={sharePillClass}>Post on X</a>
@@ -166,12 +166,14 @@ const sharePillClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-full bo
                                 </a>
                             );
                         })}
-                        <a
-                            href="#archive-heading"
-                            class="shrink-0 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-panel px-3.5 font-mono text-[12px] text-ink-muted hover:text-ink no-underline"
-                        >
-                            Archive ({days.length})
-                        </a>
+                        {olderArchiveDays.length > 0 && (
+                            <a
+                                href="#archive-heading"
+                                class="shrink-0 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-panel px-3.5 font-mono text-[12px] text-ink-muted hover:text-ink no-underline"
+                            >
+                                Archive ({days.length})
+                            </a>
+                        )}
                     </nav>
 
                     <!-- Category Pills + Local Filter + Window Scope -->
@@ -316,7 +318,7 @@ const sharePillClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-full bo
                     </div>
 
                     <!-- Desktop Sticky Right Rail -->
-                    <DropsSidebarRail days={days} timelineDates={timelineDates} />
+                    <DropsSidebarRail days={days} timelineDates={timelineDates} hasArchive={olderArchiveDays.length > 0} />
                 </div>
             </>
         ) : (
@@ -407,14 +409,15 @@ const sharePillClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-full bo
 
             // If a user jumps to #day-YYYY-MM-DD from the calendar or mobile strip while
             // filters hide that day, clear filters so the target section is visible.
-            const revealHashTarget = () => {
-                if (!location.hash.startsWith('#day-')) return;
-                const target = document.getElementById(location.hash.slice(1));
+            const revealTargetById = (id) => {
+                if (!id.startsWith('day-')) return;
+                const target = document.getElementById(id);
                 if (target && target.hidden) {
                     resetFilters();
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             };
+            const revealHashTarget = () => revealTargetById(location.hash.slice(1));
 
             catBtns.forEach(btn => btn.addEventListener('click', () => setActiveCat(btn.dataset.dropCategory || 'all')));
             winBtns.forEach(btn => btn.addEventListener('click', () => setActiveWin(btn.dataset.dropWindow || 'all')));
@@ -423,6 +426,12 @@ const sharePillClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-full bo
                 applyFilters();
             });
             resetBtn?.addEventListener('click', resetFilters);
+            document.addEventListener('click', (e) => {
+                const link = e.target?.closest?.('a[href^="#day-"]');
+                if (!link) return;
+                const id = link.getAttribute('href')?.slice(1) || '';
+                revealTargetById(id);
+            });
             window.addEventListener('hashchange', revealHashTarget);
         })();
     </script>
