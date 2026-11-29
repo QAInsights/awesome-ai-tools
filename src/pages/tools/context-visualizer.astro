@@ -1,0 +1,272 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import { FALLBACK_MODEL_PRICING } from '../../lib/models-pricing';
+import { buildBreadcrumbList } from '../../lib/seo-jsonld';
+import { safeJsonForScript } from '../../lib/serialize';
+
+const pageUrl = 'https://ai.dosa.dev/tools/context-visualizer';
+const fallbackJson = safeJsonForScript(FALLBACK_MODEL_PRICING);
+const faqs = [
+    {
+        q: 'Why visualize context window usage by segment?',
+        a: 'Seeing how much of a model context window is consumed by your system prompt, attached code files, conversation history, and reserved output tokens helps prevent silent truncation and runaway API bills.',
+    },
+    {
+        q: 'How accurate are the token estimates?',
+        a: 'Prose is estimated at ~4 characters per token and source code at ~3.4 characters per token, closely matching BPE tokenizers while running instantaneously 100% client-side.',
+    },
+    {
+        q: 'What happens when a model shows Overflow?',
+        a: 'Overflow means your combined input segments plus reserved output tokens exceed that model’s maximum context window, so the request would fail or drop earlier context.',
+    },
+];
+
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebApplication',
+            '@id': `${pageUrl}#app`,
+            name: 'LLM Context Window Visualizer',
+            url: pageUrl,
+            description: 'Visualize how much of Claude, GPT, Gemini, and DeepSeek context windows your system prompt, code files, chat history, and reserved output occupy.',
+            applicationCategory: 'DeveloperApplication',
+            operatingSystem: 'Any',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            isPartOf: { '@type': 'WebSite', '@id': 'https://ai.dosa.dev/#website' },
+        },
+        {
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(f => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+        },
+        buildBreadcrumbList([
+            { name: 'Home', item: 'https://ai.dosa.dev/' },
+            { name: 'Context Window Visualizer', item: pageUrl },
+        ]),
+    ],
+});
+---
+
+<DashboardLayout
+    title="LLM Context Window Visualizer — Claude, GPT, Gemini Fill Calculator | ai.dosa.dev"
+    description="Free client-side context window visualizer. Paste your system prompt, code, and history to see fill bars, headroom, overflow warnings, and single-turn cost across major LLMs."
+    canonical={pageUrl}
+    jsonLd={jsonLd}
+    activeNav="context-visualizer"
+>
+    <div class="max-w-[1150px] mx-auto w-full flex flex-col grow shrink-0 p-4 md:p-8 gap-6">
+        <header class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0 max-w-2xl">
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">100% Client-Side · Segmented Fill Bars</p>
+                <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-white m-0">Context Window Visualizer</h1>
+                <p class="text-ink-secondary text-[14px] md:text-[15px] mt-2 mb-0">
+                    Measure how much of each LLM's context window your system prompt, code context, chat history, and reserved output consume.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="cvSampleBtn" type="button" class="rounded-full border border-border px-4 py-2 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-border-strong transition-colors cursor-pointer">
+                    Load sample
+                </button>
+                <button id="cvClearBtn" type="button" class="rounded-full border border-border px-4 py-2 font-mono text-[12px] text-ink-muted hover:text-white transition-colors cursor-pointer">
+                    Clear
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <section class="lg:col-span-5 flex flex-col gap-4">
+                <label class="block">
+                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-cyan-300 mb-1.5">
+                        <span>System prompt</span>
+                        <span id="cvSystemTok" class="text-ink-muted">0 tok</span>
+                    </span>
+                    <textarea id="cvSystem" rows="3" spellcheck="false" placeholder="Paste system instructions…" class="w-full rounded-xl border border-border bg-panel p-3 font-mono text-[12px] text-ink placeholder:text-ink-muted outline-none focus:border-cyan-400/60"></textarea>
+                </label>
+
+                <label class="block">
+                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-violet-300 mb-1.5">
+                        <span>Code / Attached files</span>
+                        <span id="cvCodeTok" class="text-ink-muted">0 tok</span>
+                    </span>
+                    <textarea id="cvCode" rows="6" spellcheck="false" placeholder="Paste source code, diffs, or docs…" class="w-full rounded-xl border border-border bg-panel p-3 font-mono text-[12px] text-ink placeholder:text-ink-muted outline-none focus:border-violet-400/60"></textarea>
+                </label>
+
+                <label class="block">
+                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">
+                        <span>Conversation history</span>
+                        <span id="cvHistoryTok" class="text-ink-muted">0 tok</span>
+                    </span>
+                    <textarea id="cvHistory" rows="3" spellcheck="false" placeholder="Paste prior turns…" class="w-full rounded-xl border border-border bg-panel p-3 font-mono text-[12px] text-ink placeholder:text-ink-muted outline-none focus:border-amber-400/60"></textarea>
+                </label>
+
+                <label class="block rounded-xl border border-border bg-white/[0.02] p-4">
+                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-emerald-300 mb-2">
+                        <span>Reserved output tokens</span>
+                        <span id="cvOutputVal" class="text-white">4,096 tok</span>
+                    </span>
+                    <input id="cvOutput" type="range" min="256" max="65536" step="256" value="4096" class="w-full accent-gold" />
+                </label>
+            </section>
+
+            <section class="lg:col-span-7 flex flex-col gap-4">
+                <div class="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">Total context budget</p>
+                        <p id="cvTotalLabel" class="text-2xl font-semibold font-mono text-white m-0 mt-1">4,096 tokens</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-secondary">
+                        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-cyan-400"></span>System</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-violet-400"></span>Code</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-amber-400"></span>History</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-emerald-400"></span>Output</span>
+                    </div>
+                </div>
+
+                <div id="cvBars" class="flex flex-col gap-3"></div>
+
+                <div class="rounded-xl border border-border bg-white/[0.02] p-4 text-[13px] text-ink-secondary flex flex-wrap items-center justify-between gap-3">
+                    <span>Check your prompt for leaked keys before sending:</span>
+                    <div class="flex items-center gap-4">
+                        <a href="/tools/pii-scanner" class="text-gold hover:underline">Prompt PII &amp; Secret Scanner →</a>
+                        <a href="/tools/model-comparator" class="text-ink-secondary hover:text-white">Model Comparator →</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="border-t border-border pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {faqs.map(f => (
+                <div class="rounded-xl border border-border bg-white/[0.02] p-4">
+                    <h2 class="text-[14px] font-semibold text-white m-0 mb-2">{f.q}</h2>
+                    <p class="text-[13px] text-ink-secondary m-0 leading-relaxed">{f.a}</p>
+                </div>
+            ))}
+        </section>
+    </div>
+
+    <script type="application/json" id="cv-fallback-models" is:inline set:html={fallbackJson} />
+    <script is:inline type="module">
+        import { analyzeContextUsage, estimateSegmentTokens, SAMPLE_CONTEXT_SEGMENTS } from '/dist/context-visualizer.js';
+        import { formatContextTokens, formatUsd } from '/dist/model-comparator.js';
+
+        const fallback = JSON.parse(document.getElementById('cv-fallback-models')?.textContent || '[]');
+        let models = fallback.slice(0, 8);
+
+        const sysInput = document.getElementById('cvSystem');
+        const codeInput = document.getElementById('cvCode');
+        const histInput = document.getElementById('cvHistory');
+        const outSlider = document.getElementById('cvOutput');
+        const sysTokEl = document.getElementById('cvSystemTok');
+        const codeTokEl = document.getElementById('cvCodeTok');
+        const histTokEl = document.getElementById('cvHistoryTok');
+        const outValEl = document.getElementById('cvOutputVal');
+        const totalEl = document.getElementById('cvTotalLabel');
+        const barsEl = document.getElementById('cvBars');
+        const sampleBtn = document.getElementById('cvSampleBtn');
+        const clearBtn = document.getElementById('cvClearBtn');
+
+        function render() {
+            const systemTokens = estimateSegmentTokens(sysInput?.value ?? '', false);
+            const codeTokens = estimateSegmentTokens(codeInput?.value ?? '', true);
+            const historyTokens = estimateSegmentTokens(histInput?.value ?? '', false);
+            const reservedOutputTokens = Number(outSlider?.value) || 0;
+
+            if (sysTokEl) sysTokEl.textContent = `${systemTokens.toLocaleString()} tok`;
+            if (codeTokEl) codeTokEl.textContent = `${codeTokens.toLocaleString()} tok`;
+            if (histTokEl) histTokEl.textContent = `${historyTokens.toLocaleString()} tok`;
+            if (outValEl) outValEl.textContent = `${reservedOutputTokens.toLocaleString()} tok`;
+
+            const analysis = analyzeContextUsage({ systemTokens, codeTokens, historyTokens, reservedOutputTokens }, models);
+            if (totalEl) totalEl.textContent = `${analysis.totals.totalUsed.toLocaleString()} tokens`;
+            if (!barsEl) return;
+
+            barsEl.innerHTML = '';
+            for (const row of analysis.results) {
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-border bg-white/[0.02] p-4';
+
+                const top = document.createElement('div');
+                top.className = 'flex flex-wrap items-center justify-between gap-2 mb-2';
+                const left = document.createElement('div');
+                const title = document.createElement('span');
+                title.className = 'font-semibold text-[14px] text-white';
+                title.textContent = row.model.name;
+                const prov = document.createElement('span');
+                prov.className = 'ml-2 font-mono text-[11px] text-ink-muted';
+                prov.textContent = `${row.model.provider} · ${formatContextTokens(row.limit)} ctx`;
+                left.append(title, prov);
+
+                const right = document.createElement('div');
+                right.className = 'font-mono text-[12px] flex items-center gap-3';
+                const pctSpan = document.createElement('span');
+                pctSpan.className = row.overflow
+                    ? 'text-rose-400 font-semibold'
+                    : row.status === 'high'
+                        ? 'text-amber-400 font-semibold'
+                        : 'text-emerald-400';
+                pctSpan.textContent = row.overflow ? `OVERFLOW (${row.pct.toFixed(1)}%)` : `${row.pct.toFixed(2)}% used`;
+                const costSpan = document.createElement('span');
+                costSpan.className = 'text-ink-muted';
+                costSpan.textContent = `${formatUsd(row.turnCost)} / turn`;
+                right.append(pctSpan, costSpan);
+                top.append(left, right);
+
+                const track = document.createElement('div');
+                track.className = 'h-2.5 w-full rounded-full bg-black border border-border overflow-hidden flex';
+                const segs = [
+                    { w: row.shares.system, cls: 'bg-cyan-400' },
+                    { w: row.shares.code, cls: 'bg-violet-400' },
+                    { w: row.shares.history, cls: 'bg-amber-400' },
+                    { w: row.shares.output, cls: 'bg-emerald-400' },
+                ];
+                for (const s of segs) {
+                    if (s.w <= 0) continue;
+                    const bar = document.createElement('div');
+                    bar.className = `h-full ${s.cls}`;
+                    bar.style.width = `${s.w}%`;
+                    track.appendChild(bar);
+                }
+
+                const foot = document.createElement('div');
+                foot.className = 'mt-1.5 font-mono text-[11px] text-ink-muted';
+                foot.textContent = row.overflow
+                    ? `Exceeds context by ${Math.abs(row.remaining).toLocaleString()} tokens`
+                    : `${row.remaining.toLocaleString()} tokens remaining`;
+
+                card.append(top, track, foot);
+                barsEl.appendChild(card);
+            }
+        }
+
+        [sysInput, codeInput, histInput, outSlider].forEach(el => el?.addEventListener('input', render));
+        sampleBtn?.addEventListener('click', () => {
+            if (sysInput) sysInput.value = SAMPLE_CONTEXT_SEGMENTS.system;
+            if (codeInput) codeInput.value = SAMPLE_CONTEXT_SEGMENTS.code;
+            if (histInput) histInput.value = SAMPLE_CONTEXT_SEGMENTS.history;
+            if (outSlider) outSlider.value = String(SAMPLE_CONTEXT_SEGMENTS.reservedOutputTokens);
+            render();
+        });
+        clearBtn?.addEventListener('click', () => {
+            if (sysInput) sysInput.value = '';
+            if (codeInput) codeInput.value = '';
+            if (histInput) histInput.value = '';
+            render();
+        });
+
+        render();
+
+        fetch('/api/v1/models.json')
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => {
+                if (data?.models?.length) {
+                    models = data.models.slice(0, 8);
+                    render();
+                }
+            })
+            .catch(() => {});
+    </script>
+</DashboardLayout>
