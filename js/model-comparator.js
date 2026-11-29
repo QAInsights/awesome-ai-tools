@@ -12,6 +12,21 @@ export const DEFAULT_WORKLOAD = Object.freeze({
 
 export const MAX_COMPARED_MODELS = 4;
 
+/** Resolve per-1M-token USD rates for a request size, applying long-context tiers when exceeded. */
+export function resolveTokenRates(cost, inputTokens = 0) {
+    let active = cost ?? {};
+    const tiers = Array.isArray(cost?.tiers) ? cost.tiers : [];
+    for (const tier of tiers) {
+        if (Number(tier.minInputTokens) > 0 && inputTokens > Number(tier.minInputTokens)) {
+            active = tier;
+        }
+    }
+    const input = Number(active.input) || 0;
+    const output = Number(active.output) || 0;
+    const cacheRead = active.cacheRead != null ? Number(active.cacheRead) : input;
+    return { input, output, cacheRead };
+}
+
 /** Compute monthly USD cost for a single model under a given workload. */
 export function estimateMonthlyModelCost(model, workload = DEFAULT_WORKLOAD) {
     const rpd = Math.max(0, Number(workload.requestsPerDay) || 0);
@@ -23,9 +38,7 @@ export function estimateMonthlyModelCost(model, workload = DEFAULT_WORKLOAD) {
     const totalInputM = (monthlyRequests * inTok) / 1_000_000;
     const totalOutputM = (monthlyRequests * outTok) / 1_000_000;
 
-    const inputRate = Number(model?.cost?.input) || 0;
-    const outputRate = Number(model?.cost?.output) || 0;
-    const cacheRate = model?.cost?.cacheRead != null ? Number(model.cost.cacheRead) : inputRate;
+    const { input: inputRate, output: outputRate, cacheRead: cacheRate } = resolveTokenRates(model?.cost, inTok);
 
     const uncachedInputCost = totalInputM * (1 - cachePct) * inputRate;
     const cachedInputCost = totalInputM * cachePct * cacheRate;
@@ -95,20 +108,20 @@ export function compareModels(selectedModels, workload = DEFAULT_WORKLOAD) {
     const outTok = Math.max(0, Number(workload.outputTokens) || 0);
 
     const rows = selectedModels.map(model => {
+        const exceedsInput = Number(model.inputLimit) > 0 && inTok > model.inputLimit;
         const exceedsOutput = Number(model.outputLimit) > 0 && outTok > model.outputLimit;
         const exceedsContext = Number(model.context) > 0 && (inTok + outTok) > model.context;
-        const compatible = !exceedsOutput && !exceedsContext;
-        const incompatibilityReason = exceedsContext && exceedsOutput
-            ? `Exceeds ${formatContextTokens(model.context)} ctx & ${formatContextTokens(model.outputLimit)} out`
-            : exceedsOutput
-                ? `Exceeds ${formatContextTokens(model.outputLimit)} max output`
-                : exceedsContext
-                    ? `Exceeds ${formatContextTokens(model.context)} context`
-                    : '';
+        const compatible = !exceedsInput && !exceedsOutput && !exceedsContext;
+        const reasons = [];
+        if (exceedsContext) reasons.push(`${formatContextTokens(model.context)} ctx`);
+        if (exceedsInput) reasons.push(`${formatContextTokens(model.inputLimit)} max input`);
+        if (exceedsOutput) reasons.push(`${formatContextTokens(model.outputLimit)} max output`);
+        const incompatibilityReason = reasons.length ? `Exceeds ${reasons.join(' & ')}` : '';
         return {
             model,
             estimate: estimateMonthlyModelCost(model, workload),
             compatible,
+            exceedsInput,
             exceedsOutput,
             exceedsContext,
             incompatibilityReason,

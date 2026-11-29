@@ -91,6 +91,38 @@ describe('model-comparator', () => {
         expect(rows[2].isCheapest).toBe(true);
     });
 
+    test('applies long-context pricing tiers above threshold and enforces separate inputLimit', () => {
+        const astra = {
+            id: 'gpt-6.2-astra',
+            name: 'GPT-6.2 Astra',
+            provider: 'OpenAI',
+            context: 1_050_000,
+            inputLimit: 922_000,
+            outputLimit: 128_000,
+            cost: {
+                input: 8, output: 40, cacheRead: 0.4,
+                tiers: [{ minInputTokens: 272_000, input: 16, output: 60, cacheRead: 0.8 }],
+            },
+        };
+        const atThreshold = estimateMonthlyModelCost(astra, { requestsPerDay: 100, inputTokens: 272_000, outputTokens: 1_000, cacheHitPercent: 0 });
+        expect(atThreshold.totalMonthly).toBeCloseTo(6_648, 2);
+
+        const aboveThreshold = estimateMonthlyModelCost(astra, { requestsPerDay: 100, inputTokens: 300_000, outputTokens: 1_000, cacheHitPercent: 0 });
+        expect(aboveThreshold.totalMonthly).toBeCloseTo(14_580, 2);
+
+        const aboveCached = estimateMonthlyModelCost(astra, { requestsPerDay: 100, inputTokens: 300_000, outputTokens: 1_000, cacheHitPercent: 50 });
+        // 3000 * 0.3M = 900M input (450M * $16 = $7200, 450M * $0.8 = $360) + 3M * $60 = $180 => $7740
+        expect(aboveCached.totalMonthly).toBeCloseTo(7_740, 2);
+
+        const gemini = { id: 'gemini-4-neon', name: 'Gemini 4 Neon', provider: 'Google', context: 1_048_576, outputLimit: 65_536, cost: { input: 3, output: 15, cacheRead: 0.15 } };
+        const rows = compareModels([astra, gemini], { requestsPerDay: 10, inputTokens: 950_000, outputTokens: 1_000, cacheHitPercent: 0 });
+        expect(rows[0].compatible).toBe(false);
+        expect(rows[0].exceedsInput).toBe(true);
+        expect(rows[0].exceedsContext).toBe(false);
+        expect(rows[0].incompatibilityReason).toContain('922K max input');
+        expect(rows[1].compatible).toBe(true);
+    });
+
     test('formats Markdown table and helper labels', () => {
         const md = buildComparisonMarkdown(compareModels(MODELS));
         expect(md).toContain('| Claude Sonnet 4.5 | Anthropic |');

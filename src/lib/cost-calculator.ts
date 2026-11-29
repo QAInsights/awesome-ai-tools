@@ -118,6 +118,7 @@ export interface StackCostLineItem {
   perDevMonthly: number;
   teamMonthly: number;
   teamAnnual: number;
+  unavailable?: boolean;
 }
 
 export interface SavingsAlternative {
@@ -145,6 +146,7 @@ export interface StackCostBreakdown {
   perDevMonthly: number;
   lineItems: StackCostLineItem[];
   alternatives: SavingsAlternative[];
+  unresolvedModelIds: string[];
 }
 
 export function planMonthlyAmount(plan: Pick<PricingPlan, 'price' | 'unit'>): number {
@@ -303,9 +305,21 @@ export function calculateStackCost(params: {
 
   let listApiMonthlyTotal = 0;
   let apiMonthlyTotal = 0;
-  const validModels = params.selectedModels
-    .map(s => ({ sel: s, model: modelById.get(s.id) }))
-    .filter((entry): entry is { sel: SelectedApiModel; model: NormalizedModelPricing } => Boolean(entry.model));
+  const unresolvedModelIds: string[] = [];
+  const validModels: { sel: SelectedApiModel; model: NormalizedModelPricing }[] = [];
+  for (const sel of params.selectedModels) {
+    const model = modelById.get(sel.id);
+    if (model) {
+      validModels.push({ sel, model });
+    } else {
+      unresolvedModelIds.push(sel.id);
+      lineItems.push({
+        kind: 'api', id: sel.id, name: sel.id, category: 'LLM API (BYOK)', unavailable: true,
+        subtitle: 'Unavailable in current model catalog — excluded from total',
+        perDevMonthly: 0, teamMonthly: 0, teamAnnual: 0,
+      });
+    }
+  }
 
   const totalShare = validModels.reduce((acc, m) => acc + (m.sel.share && m.sel.share > 0 ? m.sel.share : 1), 0);
 
@@ -362,6 +376,7 @@ export function calculateStackCost(params: {
     perDevMonthly,
     lineItems,
     alternatives,
+    unresolvedModelIds,
   };
 }
 

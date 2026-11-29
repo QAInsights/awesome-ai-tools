@@ -4,6 +4,8 @@
  * and computes fill percentages + overflow status across LLM context windows.
  */
 
+import { resolveTokenRates } from './model-comparator.js';
+
 /** Fast deterministic token estimator (~4 chars/token for English prose, ~3.4 for code). */
 export function estimateSegmentTokens(text, isCode = false) {
     const clean = String(text ?? '').trim();
@@ -23,24 +25,39 @@ export function analyzeContextUsage(segments, models) {
 
     const results = models.map(model => {
         const limit = Math.max(1, Number(model.context) || 1);
+        const inputLimit = Number(model.inputLimit) > 0 ? Number(model.inputLimit) : null;
         const outputLimit = Number(model.outputLimit) > 0 ? Number(model.outputLimit) : null;
         const pct = (totalUsed / limit) * 100;
         const remaining = limit - totalUsed;
         const overflow = remaining < 0;
+        const inputOverflow = inputLimit !== null && inputTotal > inputLimit;
         const outputOverflow = outputLimit !== null && reservedOutputTokens > outputLimit;
-        const status = overflow ? 'overflow' : outputOverflow ? 'output_overflow' : pct >= 80 ? 'high' : pct >= 50 ? 'moderate' : 'healthy';
+        const status = overflow
+            ? 'overflow'
+            : inputOverflow
+                ? 'input_overflow'
+                : outputOverflow
+                    ? 'output_overflow'
+                    : pct >= 80
+                        ? 'high'
+                        : pct >= 50
+                            ? 'moderate'
+                            : 'healthy';
 
-        const inputCost = (inputTotal / 1_000_000) * (Number(model?.cost?.input) || 0);
-        const outputCost = (reservedOutputTokens / 1_000_000) * (Number(model?.cost?.output) || 0);
+        const rates = resolveTokenRates(model?.cost, inputTotal);
+        const inputCost = (inputTotal / 1_000_000) * rates.input;
+        const outputCost = (reservedOutputTokens / 1_000_000) * rates.output;
 
         return {
             model,
             limit,
+            inputLimit,
             outputLimit,
             pct,
             clampedPct: Math.min(100, pct),
             remaining,
             overflow,
+            inputOverflow,
             outputOverflow,
             status,
             turnCost: inputCost + outputCost,

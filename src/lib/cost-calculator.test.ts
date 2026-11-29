@@ -184,5 +184,23 @@ describe('cost-calculator engine', () => {
     expect(discounted.seatMonthlyTotal).toBe(472); // $590 * 0.8
     expect(discounted.monthlyTotal).toBeCloseTo(breakdown.monthlyTotal * 0.8, 1);
     expect(discounted.discountMonthlySavings).toBeCloseTo(breakdown.monthlyTotal * 0.2, 1);
+    expect(discounted.unresolvedModelIds).toEqual([]);
+  });
+
+  test('reports unresolved model selections explicitly instead of silently dropping them', () => {
+    const catalog = buildCalculatorToolCatalog(SAMPLE_TOOLS);
+    const breakdown = calculateStackCost({
+      catalog,
+      models: FALLBACK_MODEL_PRICING,
+      selectedSeats: [],
+      selectedModels: [{ id: 'removed-legacy-model', share: 1 }],
+      teamSize: 5,
+      billingCycle: 'monthly',
+      usage: WORKLOAD_PRESETS.daily,
+    });
+    expect(breakdown.unresolvedModelIds).toEqual(['removed-legacy-model']);
+    expect(breakdown.lineItems).toHaveLength(1);
+    expect(breakdown.lineItems[0]?.unavailable).toBe(true);
+    expect(breakdown.lineItems[0]?.id).toBe('removed-legacy-model');
   });
 });

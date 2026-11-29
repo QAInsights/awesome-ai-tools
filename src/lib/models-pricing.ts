@@ -8,6 +8,15 @@
 export const MODELS_DEV_API_URL = 'https://models.dev/api.json';
 export const MODELS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
+export interface ContextPricingTier {
+    /** Prompt/input token threshold (> minInputTokens) where this tier applies. */
+    minInputTokens: number;
+    input: number;
+    output: number;
+    cacheRead: number | null;
+    cacheWrite: number | null;
+}
+
 export interface ModelTokenCost {
     /** USD per 1M uncached input tokens */
     input: number;
@@ -17,6 +26,8 @@ export interface ModelTokenCost {
     cacheRead: number | null;
     /** USD per 1M cache-write tokens (if supported by provider) */
     cacheWrite: number | null;
+    /** Optional higher-cost tiers for long-context requests, sorted ascending by minInputTokens. */
+    tiers?: readonly ContextPricingTier[];
 }
 
 export interface ModelPricing {
@@ -26,6 +37,7 @@ export interface ModelPricing {
     providerId: string;
     provider: string;
     context: number;
+    inputLimit?: number | null;
     outputLimit: number;
     reasoning: boolean;
     openWeights: boolean;
@@ -74,221 +86,48 @@ const EXCLUDE_MODEL_PATTERNS = [
     /preview-\d{2}-\d{2}$/i,
 ];
 
-export const FALLBACK_MODEL_PRICING: readonly ModelPricing[] = Object.freeze([
-    {
-        id: 'claude-fable-5-2',
-        canonicalId: 'anthropic/claude-fable-5-2',
-        name: 'Claude Fable 5.2',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 1_000_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-11-09',
-        lastUpdated: '2026-11-09',
-        cost: { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 },
-    },
-    {
-        id: 'claude-opus-5-5',
-        canonicalId: 'anthropic/claude-opus-5-5',
-        name: 'Claude Opus 5.5',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 1_000_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-09-22',
-        lastUpdated: '2026-09-22',
-        cost: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-    },
-    {
-        id: 'claude-sonnet-5-5',
-        canonicalId: 'anthropic/claude-sonnet-5-5',
-        name: 'Claude Sonnet 5.5',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 1_000_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-09-28',
-        lastUpdated: '2026-09-28',
-        cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-    },
-    {
-        id: 'claude-haiku-5-5',
-        canonicalId: 'anthropic/claude-haiku-5-5',
-        name: 'Claude Haiku 5.5',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 1_000_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-10-07',
-        lastUpdated: '2026-10-07',
-        cost: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
-    },
-    {
-        id: 'gpt-6.2-astra',
-        canonicalId: 'openai/gpt-6.2-astra',
-        name: 'GPT-6.2 Astra',
-        providerId: 'openai',
-        provider: 'OpenAI',
-        context: 1_050_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-11-17',
-        lastUpdated: '2026-11-17',
-        cost: { input: 8, output: 40, cacheRead: 0.4, cacheWrite: 10 },
-    },
-    {
-        id: 'gpt-6.2-sol',
-        canonicalId: 'openai/gpt-6.2-sol',
-        name: 'GPT-6.2 Sol',
-        providerId: 'openai',
-        provider: 'OpenAI',
-        context: 1_050_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-11-17',
-        lastUpdated: '2026-11-17',
-        cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-    },
-    {
-        id: 'gemini-4-neon',
-        canonicalId: 'google/gemini-4-neon',
-        name: 'Gemini 4 Neon',
-        providerId: 'google',
-        provider: 'Google',
-        context: 1_048_576,
-        outputLimit: 65_536,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-11-18',
-        lastUpdated: '2026-11-18',
-        cost: { input: 3, output: 15, cacheRead: 0.15, cacheWrite: null },
-    },
-    {
-        id: 'gemini-4-hydrogen',
-        canonicalId: 'google/gemini-4-hydrogen',
-        name: 'Gemini 4 Hydrogen',
-        providerId: 'google',
-        provider: 'Google',
-        context: 1_048_576,
-        outputLimit: 65_536,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-11-12',
-        lastUpdated: '2026-11-12',
-        cost: { input: 1.5, output: 7.5, cacheRead: 0.075, cacheWrite: null },
-    },
-    {
-        id: 'deepseek-v4-pro',
-        canonicalId: 'deepseek/deepseek-v4-pro',
-        name: 'DeepSeek V4 Pro',
-        providerId: 'deepseek',
-        provider: 'DeepSeek',
-        context: 1_048_576,
-        outputLimit: 393_216,
-        reasoning: true,
-        openWeights: true,
-        releaseDate: '2026-08-13',
-        lastUpdated: '2026-08-22',
-        cost: { input: 0.66, output: 1.98, cacheRead: 0.022, cacheWrite: null },
-    },
-    {
-        id: 'deepseek-v4-flash',
-        canonicalId: 'deepseek/deepseek-v4-flash',
-        name: 'DeepSeek V4 Flash',
-        providerId: 'deepseek',
-        provider: 'DeepSeek',
-        context: 1_048_576,
-        outputLimit: 393_216,
-        reasoning: true,
-        openWeights: true,
-        releaseDate: '2026-10-17',
-        lastUpdated: '2026-10-17',
-        cost: { input: 0.15, output: 0.6, cacheRead: 0.003, cacheWrite: null },
-    },
-    {
-        id: 'grok-4.7',
-        canonicalId: 'xai/grok-4.7',
-        name: 'Grok 4.7',
-        providerId: 'xai',
-        provider: 'xAI',
-        context: 500_000,
-        outputLimit: 500_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-09-21',
-        lastUpdated: '2026-09-21',
-        cost: { input: 2, output: 6, cacheRead: 0.5, cacheWrite: null },
-    },
-    {
-        id: 'mistral-large-4',
-        canonicalId: 'mistral/mistral-large-4',
-        name: 'Mistral Large 4',
-        providerId: 'mistral',
-        provider: 'Mistral',
-        context: 1_048_576,
-        outputLimit: 262_144,
-        reasoning: true,
-        openWeights: true,
-        releaseDate: '2026-10-05',
-        lastUpdated: '2026-10-05',
-        cost: { input: 0.7, output: 2.1, cacheRead: 0.07, cacheWrite: null },
-    },
-    {
-        id: 'qwen4-max',
-        canonicalId: 'alibaba/qwen4-max',
-        name: 'Qwen4 Max',
-        providerId: 'alibaba',
-        provider: 'Qwen (Alibaba)',
-        context: 1_000_000,
-        outputLimit: 262_144,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-11-16',
-        lastUpdated: '2026-11-16',
-        cost: { input: 1.5, output: 4.5, cacheRead: 0.075, cacheWrite: 1.875 },
-    },
-    {
-        id: 'muse-wonder-1.0',
-        canonicalId: 'meta/muse-wonder-1.0',
-        name: 'Muse Wonder',
-        providerId: 'meta',
-        provider: 'Meta',
-        context: 1_048_576,
-        outputLimit: 131_072,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2026-10-12',
-        lastUpdated: '2026-10-12',
-        cost: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: null },
-    },
-    {
-        id: 'command-a-reasoning-08-2025',
-        canonicalId: 'cohere/command-a-reasoning-08-2025',
-        name: 'Command A Reasoning',
-        providerId: 'cohere',
-        provider: 'Cohere',
-        context: 256_000,
-        outputLimit: 32_000,
-        reasoning: true,
-        openWeights: true,
-        releaseDate: '2025-08-21',
-        lastUpdated: '2025-08-21',
-        cost: { input: 2.5, output: 10, cacheRead: null, cacheWrite: null },
-    },
-]);
+import { FALLBACK_MODEL_PRICING } from './models-pricing-fallback';
+
+export { FALLBACK_MODEL_PRICING };
 
 function finiteNonNegative(value: unknown): number | null {
     return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function parseContextTiers(costObj: Record<string, unknown>): ContextPricingTier[] {
+    const out: ContextPricingTier[] = [];
+    if (Array.isArray(costObj.tiers)) {
+        for (const raw of costObj.tiers) {
+            if (!raw || typeof raw !== 'object') continue;
+            const entry = raw as Record<string, unknown>;
+            const tierMeta = (entry.tier ?? {}) as Record<string, unknown>;
+            const minInput = finiteNonNegative(tierMeta.size);
+            const input = finiteNonNegative(entry.input);
+            const output = finiteNonNegative(entry.output);
+            if (tierMeta.type !== 'context' || !minInput || input === null || output === null) continue;
+            out.push({
+                minInputTokens: minInput,
+                input,
+                output,
+                cacheRead: finiteNonNegative(entry.cache_read),
+                cacheWrite: finiteNonNegative(entry.cache_write),
+            });
+        }
+    } else if (costObj.context_over_200k && typeof costObj.context_over_200k === 'object') {
+        const over = costObj.context_over_200k as Record<string, unknown>;
+        const input = finiteNonNegative(over.input);
+        const output = finiteNonNegative(over.output);
+        if (input !== null && output !== null) {
+            out.push({
+                minInputTokens: 200_000,
+                input,
+                output,
+                cacheRead: finiteNonNegative(over.cache_read),
+                cacheWrite: finiteNonNegative(over.cache_write),
+            });
+        }
+    }
+    return out.sort((a, b) => a.minInputTokens - b.minInputTokens);
 }
 
 export function buildFallbackModelCatalog(fetchedAt = new Date().toISOString()): ModelCatalogResponse {
@@ -341,9 +180,10 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
                 continue;
             }
 
-            const limit = (model.limit ?? {}) as { context?: unknown; output?: unknown };
+            const limit = (model.limit ?? {}) as { context?: unknown; input?: unknown; output?: unknown };
             const context = finiteNonNegative(limit.context) ?? 0;
             if (context < 8_192) continue;
+            const inputLimit = finiteNonNegative(limit.input);
             const outputLimit = finiteNonNegative(limit.output) ?? 0;
 
             const costObj = (model.cost ?? {}) as Record<string, unknown>;
@@ -354,6 +194,7 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
 
             const cacheRead = finiteNonNegative(costObj.cache_read);
             const cacheWrite = finiteNonNegative(costObj.cache_write);
+            const tiers = parseContextTiers(costObj);
             const canonicalId =
                 typeof model.canonical_model_id === 'string' && model.canonical_model_id
                     ? model.canonical_model_id
@@ -366,6 +207,7 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
                 providerId,
                 provider: providerLabel,
                 context,
+                ...(inputLimit && inputLimit > 0 ? { inputLimit } : {}),
                 outputLimit,
                 reasoning: Boolean(model.reasoning),
                 openWeights: Boolean(model.open_weights),
@@ -376,6 +218,7 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
                     output: outputCost,
                     cacheRead,
                     cacheWrite,
+                    ...(tiers.length ? { tiers } : {}),
                 },
             });
         }
