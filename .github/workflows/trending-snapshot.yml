@@ -20,6 +20,9 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
+    outputs:
+      pushed: ${{ steps.commit.outputs.pushed }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -50,10 +53,12 @@ jobs:
           fi
 
       - name: Commit and push snapshot
+        id: commit
         run: |
           set -euo pipefail
           if git diff --quiet -- data/trending; then
             echo "No snapshot changes"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -61,3 +66,12 @@ jobs:
           git add data/trending
           git commit -m "chore(trending): weekly snapshot"
           git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  notify-indexnow:
+    needs: snapshot
+    if: needs.snapshot.outputs.pushed == 'true'
+    uses: ./.github/workflows/indexnow.yml
+    with:
+      ref: ${{ needs.snapshot.outputs.commit_sha }}

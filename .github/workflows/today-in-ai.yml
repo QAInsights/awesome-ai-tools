@@ -15,6 +15,9 @@ concurrency:
 jobs:
   generate-news:
     runs-on: ubuntu-latest
+    outputs:
+      file_created: ${{ steps.generate.outputs.file_created }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -45,3 +48,11 @@ jobs:
           git add "src/content/blog/$NEWS_FILENAME"
           git commit -m "feat(news): publish $NEWS_FILENAME"
           git push origin HEAD:main
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  notify-indexnow:
+    needs: generate-news
+    if: needs.generate-news.outputs.file_created == 'true'
+    uses: ./.github/workflows/indexnow.yml
+    with:
+      ref: ${{ needs.generate-news.outputs.commit_sha }}

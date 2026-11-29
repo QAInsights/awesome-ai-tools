@@ -1,21 +1,58 @@
 ---
 /**
- * /new - fresh drops: every tool added to the catalog, grouped by day.
- * The latest day is featured; past days link to permanent /new/<date> pages.
+ * /new - Fresh Drops: daily changelog of AI coding tools added to ai.dosa.dev.
+ * Featured latest day + interactive timeline + sticky calendar rail on desktop,
+ * thumb-friendly date/category strips and stacked cards on mobile.
  */
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
-import DropDay from '../../components/DropDay.astro';
-import { getDropDays, getLatestDropDay, formatDropDate } from '../../lib/drops';
+import DirectoryShare from '../../components/DirectoryShare.astro';
+import DropRemovedRow from '../../components/DropRemovedRow.astro';
+import DropToolCard from '../../components/DropToolCard.astro';
+import DropsArchive from '../../components/DropsArchive.astro';
+import DropsSidebarRail from '../../components/DropsSidebarRail.astro';
+import {
+    buildDropShareLinks,
+    daysBetweenDropDates,
+    formatDropDate,
+    formatDropDateShort,
+    getDropDayCount,
+    getDropDays,
+    getDropVelocity,
+    getLatestDropDay,
+} from '../../lib/drops';
 import { robotsFor } from '../../lib/indexing';
 
 const days = getDropDays();
 const latest = getLatestDropDay();
-const dayCount = (day: (typeof days)[number]) => day.tools.length + day.removed.length;
-const dayNames = (day: (typeof days)[number]) => [...day.tools.map(t => t.name), ...day.removed.map(t => t.name)];
+const velocity = getDropVelocity(days);
+
+// Render latest day featured + up to 13 recent days inline in the timeline;
+// older days stay in the compact Past Drops archive below.
+const TIMELINE_LIMIT = 14;
+const timelineDays = days.slice(0, TIMELINE_LIMIT);
+const recentTimelineDays = timelineDays.slice(1);
+const olderArchiveDays = days.slice(TIMELINE_LIMIT);
+const timelineDates = new Set(timelineDays.map(d => d.date));
+
+// Top categories across inline timeline days for quick filter chips.
+const categoryCounts = new Map<string, number>();
+for (const day of timelineDays) {
+    for (const tool of day.tools) {
+        categoryCounts.set(tool.categoryShort, (categoryCounts.get(tool.categoryShort) ?? 0) + 1);
+    }
+}
+const topCategories = [...categoryCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 7);
+const totalTimelineTools = timelineDays.reduce((acc, d) => acc + d.tools.length, 0);
+
 const pageUrl = 'https://ai.dosa.dev/new';
+const share = latest ? buildDropShareLinks(latest) : null;
+
 const description = latest
     ? `Fresh drops on ai.dosa.dev: the newest AI coding tools added to the directory, latest ${formatDropDate(latest.date)} with ${latest.tools.map(t => t.name).join(', ')}.`
     : 'Fresh drops on ai.dosa.dev: the newest AI coding tools added to the directory.';
+
 const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -43,6 +80,8 @@ const jsonLd = JSON.stringify({
         }] : []),
     ],
 });
+
+const sharePillClass = 'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-panel px-3.5 font-mono text-[12px] text-ink-secondary hover:border-border-strong hover:text-ink transition-colors no-underline shrink-0';
 ---
 
 <DashboardLayout
@@ -57,32 +96,343 @@ const jsonLd = JSON.stringify({
     jsonLd={jsonLd}
     activeNav="new"
 >
-    <div class="max-w-[1000px] mx-auto w-full flex flex-col gap-8 p-6 md:p-8">
+    <div class="w-full max-w-[1160px] mx-auto flex flex-col gap-6 p-4 sm:p-6 md:p-8">
+        <!-- Editorial Hero & Velocity Bar -->
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-5 border-b border-border">
+            <div class="flex flex-col gap-2.5 max-w-2xl">
+                <div class="inline-flex items-center gap-2 self-start rounded-full border border-border bg-panel px-3 py-1">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-gold"></span>
+                    </span>
+                    <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-gold">
+                        Fresh drops &middot; {latest ? formatDropDate(latest.date) : 'Daily changelog'}
+                    </span>
+                </div>
+                <h1 class="text-[28px] sm:text-[36px] font-semibold text-ink tracking-tight leading-tight m-0">
+                    Fresh Drops
+                </h1>
+                <p class="text-ink-secondary text-[14px] sm:text-[15px] leading-relaxed m-0 max-w-[60ch]">
+                    Every new AI coding tool added to ai.dosa.dev, verified and grouped by release day.
+                </p>
+            </div>
+
+            {latest && share && (
+                <div class="flex flex-col items-start md:items-end gap-2.5 shrink-0">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-border bg-panel px-3.5 py-1.5 font-mono text-[12px] text-ink-secondary">
+                        <span class="text-gold font-semibold">{velocity.latestCount}</span>
+                        <span>latest</span>
+                        <span aria-hidden="true" class="text-border-strong">&middot;</span>
+                        <span class="text-ink font-semibold">{velocity.weekCount}</span>
+                        <span>in last 7d</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href={share.xUrl} target="_blank" rel="noopener noreferrer" class={sharePillClass}>Post on X</a>
+                        <a href={share.linkedInUrl} target="_blank" rel="noopener noreferrer" class={sharePillClass}>LinkedIn</a>
+                        <DirectoryShare
+                            canonical={share.pageUrl}
+                            kind="drop"
+                            slug={latest.date}
+                            name={`the ${formatDropDate(latest.date)} drops`}
+                            align="end"
+                            label="Copy link"
+                            compact
+                        />
+                    </div>
+                </div>
+            )}
+        </header>
+
         {latest ? (
             <>
-                <DropDay day={latest} />
-                <a href={`/new/${latest.date}`} class="font-mono text-[12px] text-ink-muted hover:text-ink">Permanent link to {formatDropDate(latest.date)} &rarr;</a>
+                <!-- Sticky Filter, Mobile Date Jump & Search Bar -->
+                <div class="sticky top-14 md:top-16 z-10 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-3 bg-page/90 backdrop-blur-xl border-b border-border flex flex-col gap-2.5">
+                    <!-- Mobile/Tablet Horizontal Date Strip -->
+                    <nav aria-label="Jump to drop day" class="flex lg:hidden items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        {timelineDays.slice(0, 7).map((day, idx) => {
+                            const count = getDropDayCount(day);
+                            return (
+                                <a
+                                    href={`#day-${day.date}`}
+                                    class:list={[
+                                        'shrink-0 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 font-mono text-[12px] no-underline transition-colors',
+                                        idx === 0
+                                            ? 'border-gold/60 bg-gold/10 text-gold font-semibold'
+                                            : 'border-border bg-panel text-ink-secondary hover:border-border-strong hover:text-ink',
+                                    ]}
+                                >
+                                    {idx === 0 && <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>}
+                                    <span>{idx === 0 ? 'Latest' : formatDropDateShort(day.date)} &middot; {count}</span>
+                                </a>
+                            );
+                        })}
+                        {olderArchiveDays.length > 0 && (
+                            <a
+                                href="#archive-heading"
+                                class="shrink-0 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-panel px-3.5 font-mono text-[12px] text-ink-muted hover:text-ink no-underline"
+                            >
+                                Archive ({days.length})
+                            </a>
+                        )}
+                    </nav>
+
+                    <!-- Category Pills + Local Filter + Window Scope -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter drops by category">
+                            <button
+                                type="button"
+                                data-drop-category="all"
+                                aria-pressed="true"
+                                class="drop-cat-btn shrink-0 inline-flex min-h-8 items-center gap-1.5 rounded-full border border-gold/50 bg-white/10 px-3.5 font-mono text-[11px] text-ink font-medium cursor-pointer transition-colors"
+                            >
+                                <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+                                <span>All</span>
+                                <span class="text-gold">{totalTimelineTools}</span>
+                            </button>
+                            {topCategories.map(([cat, count]) => (
+                                <button
+                                    type="button"
+                                    data-drop-category={cat}
+                                    aria-pressed="false"
+                                    class="drop-cat-btn shrink-0 inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-panel px-3 font-mono text-[11px] text-ink-secondary hover:border-border-strong hover:text-ink cursor-pointer transition-colors"
+                                >
+                                    <span>{cat}</span>
+                                    <span class="text-ink-muted">{count}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <label class="relative flex-1 sm:w-52 lg:w-56">
+                                <span class="sr-only">Filter fresh drops</span>
+                                <svg class="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input
+                                    id="dropsFilterInput"
+                                    type="search"
+                                    placeholder="Filter drops..."
+                                    class="w-full min-h-9 rounded-full border border-border bg-panel pl-8 pr-3 text-[13px] text-ink placeholder:text-ink-disabled focus:outline-none focus:border-border-strong transition-colors"
+                                />
+                            </label>
+
+                            <div class="inline-flex items-center rounded-full border border-border bg-panel p-0.5 shrink-0" role="group" aria-label="Timeframe">
+                                <button type="button" data-drop-window="latest" aria-pressed="false" class="drop-win-btn rounded-full px-2.5 py-1 font-mono text-[11px] text-ink-muted hover:text-ink cursor-pointer transition-colors">Latest</button>
+                                <button type="button" data-drop-window="7" aria-pressed="false" class="drop-win-btn rounded-full px-2.5 py-1 font-mono text-[11px] text-ink-muted hover:text-ink cursor-pointer transition-colors">7d</button>
+                                <button type="button" data-drop-window="all" aria-pressed="true" class="drop-win-btn rounded-full bg-white/10 px-2.5 py-1 font-mono text-[11px] text-ink font-medium cursor-pointer transition-colors">Recent</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Asymmetric Content Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-1">
+                    <!-- Main Changelog Stream -->
+                    <div class="lg:col-span-8 flex flex-col gap-10 min-w-0">
+                        <!-- Featured Latest Drop Day -->
+                        <section
+                            id={`day-${latest.date}`}
+                            data-drop-day
+                            data-day-delta="0"
+                            data-is-latest="true"
+                            class="scroll-mt-36 flex flex-col gap-3.5"
+                        >
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="h-2 w-2 rounded-full bg-gold shadow-[0_0_8px_rgba(242,192,64,0.6)]"></span>
+                                    <h2 class="m-0 font-mono text-[12px] uppercase tracking-widest text-ink font-semibold">
+                                        {formatDropDate(latest.date)} &middot; {getDropDayCount(latest)} {getDropDayCount(latest) === 1 ? 'new tool' : 'new tools'}
+                                    </h2>
+                                    <span class="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-gold font-semibold">
+                                        Latest
+                                    </span>
+                                </div>
+                                <a href={`/new/${latest.date}`} class="font-mono text-[11px] text-ink-muted hover:text-gold transition-colors no-underline">
+                                    Permanent link &rarr;
+                                </a>
+                            </div>
+
+                            <div class="flex flex-col gap-3">
+                                {latest.tools.map(tool => (
+                                    <DropToolCard tool={tool} variant="featured" />
+                                ))}
+                                {latest.removed.map(tool => (
+                                    <DropRemovedRow tool={tool} filterable />
+                                ))}
+                            </div>
+                        </section>
+
+                        <!-- Connected Vertical Timeline of Recent Days -->
+                        {recentTimelineDays.length > 0 && (
+                            <div id="dropsTimeline" class="relative sm:pl-6 sm:border-l sm:border-border sm:ml-1.5 flex flex-col gap-8">
+                                {recentTimelineDays.map(day => {
+                                    const count = getDropDayCount(day);
+                                    const delta = daysBetweenDropDates(latest.date, day.date);
+                                    return (
+                                        <section
+                                            id={`day-${day.date}`}
+                                            data-drop-day
+                                            data-day-delta={String(delta)}
+                                            class="relative scroll-mt-36 flex flex-col gap-3"
+                                        >
+                                            <span aria-hidden="true" class="hidden sm:block absolute -left-[30px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-border-strong bg-page"></span>
+                                            <div class="flex items-center justify-between gap-2 pb-1">
+                                                <h2 class="m-0 font-mono text-[12px] uppercase tracking-widest text-ink-secondary font-medium">
+                                                    {formatDropDate(day.date)} &middot; {count} {count === 1 ? 'tool' : 'tools'}
+                                                </h2>
+                                                <a href={`/new/${day.date}`} class="font-mono text-[11px] text-ink-muted hover:text-ink transition-colors no-underline">
+                                                    View day &rarr;
+                                                </a>
+                                            </div>
+
+                                            <div class="flex flex-col gap-2.5">
+                                                {day.tools.map(tool => (
+                                                    <DropToolCard tool={tool} variant="compact" />
+                                                ))}
+                                                {day.removed.map(tool => (
+                                                    <DropRemovedRow tool={tool} filterable />
+                                                ))}
+                                            </div>
+                                        </section>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        <!-- Empty Filter State -->
+                        <div id="dropsEmptyState" role="status" aria-live="polite" hidden class="rounded-xl border border-border bg-panel p-8 text-center space-y-3">
+                            <p class="m-0 text-[15px] font-medium text-ink">No matching drops in this view</p>
+                            <p class="m-0 text-[13px] text-ink-secondary">Try clearing your search term or switching category and timeframe filters.</p>
+                            <button
+                                id="dropsResetBtn"
+                                type="button"
+                                class="inline-flex min-h-9 items-center rounded-full border border-border bg-white/[0.04] px-4 font-mono text-[12px] text-ink hover:border-border-strong cursor-pointer transition-colors"
+                            >
+                                Reset filters
+                            </button>
+                        </div>
+
+                        <!-- Older Past Drops Archive -->
+                        <DropsArchive days={olderArchiveDays} />
+                    </div>
+
+                    <!-- Desktop Sticky Right Rail -->
+                    <DropsSidebarRail days={days} timelineDates={timelineDates} hasArchive={olderArchiveDays.length > 0} />
+                </div>
             </>
         ) : (
-            <header class="flex flex-col gap-2">
-                <h1 class="text-3xl sm:text-4xl font-semibold text-ink tracking-tight m-0">Fresh drops</h1>
-                <p class="text-ink-secondary text-[15px] leading-relaxed m-0">New tools land here as they are added to the directory.</p>
-            </header>
-        )}
-        {days.length > 1 && (
-            <section aria-labelledby="archive-heading" class="flex flex-col gap-3">
-                <h2 id="archive-heading" class="text-[18px] font-semibold text-ink m-0">Past drops</h2>
-                <ul class="flex flex-col m-0 p-0 list-none border border-border rounded-xl">
-                    {days.slice(1).map(day => (
-                        <li class="border-b border-border last:border-0">
-                            <a href={`/new/${day.date}`} class="flex items-center justify-between gap-4 px-4 py-3 hover:bg-white/[0.02]">
-                                <span class="text-[14px] text-ink">{formatDropDate(day.date)}</span>
-                                <span class="font-mono text-[11px] text-ink-muted truncate">{dayCount(day)} {dayCount(day) === 1 ? 'tool' : 'tools'} · {dayNames(day).slice(0, 3).join(', ')}{dayCount(day) > 3 ? '…' : ''}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </section>
+            <div class="rounded-xl border border-border bg-panel p-8 text-center">
+                <p class="text-ink-secondary text-[15px] m-0">New tools land here as they are added to the directory.</p>
+            </div>
         )}
     </div>
+
+    <script is:inline>
+        (() => {
+            const catBtns = [...document.querySelectorAll('.drop-cat-btn')];
+            const winBtns = [...document.querySelectorAll('.drop-win-btn')];
+            const searchInput = document.getElementById('dropsFilterInput');
+            const daySections = [...document.querySelectorAll('[data-drop-day]')];
+            const timelineWrap = document.getElementById('dropsTimeline');
+            const emptyState = document.getElementById('dropsEmptyState');
+            const resetBtn = document.getElementById('dropsResetBtn');
+
+            let activeCategory = 'all';
+            let activeWindow = 'all';
+            let query = '';
+
+            const applyFilters = () => {
+                let visibleTools = 0;
+                let visibleTimelineDays = 0;
+
+                for (const section of daySections) {
+                    const delta = Number(section.dataset.dayDelta || '0');
+                    const isLatest = section.dataset.isLatest === 'true';
+                    const withinWindow =
+                        activeWindow === 'all' ||
+                        (activeWindow === 'latest' && isLatest) ||
+                        (activeWindow === '7' && delta < 7);
+
+                    let sectionMatches = 0;
+                    for (const card of section.querySelectorAll('[data-drop-tool]')) {
+                        const catOk = activeCategory === 'all' || card.dataset.category === activeCategory;
+                        const textOk = !query || (card.dataset.search || '').includes(query);
+                        const show = withinWindow && catOk && textOk;
+                        card.hidden = !show;
+                        if (show) sectionMatches++;
+                    }
+
+                    section.hidden = sectionMatches === 0;
+                    visibleTools += sectionMatches;
+                    if (!isLatest && sectionMatches > 0) visibleTimelineDays++;
+                }
+
+                if (timelineWrap) timelineWrap.hidden = visibleTimelineDays === 0;
+                if (emptyState) emptyState.hidden = visibleTools > 0;
+            };
+
+            const setActiveCat = (cat) => {
+                activeCategory = cat;
+                for (const btn of catBtns) {
+                    const active = btn.dataset.dropCategory === cat;
+                    btn.setAttribute('aria-pressed', String(active));
+                    btn.classList.toggle('border-gold/50', active);
+                    btn.classList.toggle('bg-white/10', active);
+                    btn.classList.toggle('text-ink', active);
+                    btn.classList.toggle('border-border', !active);
+                    btn.classList.toggle('bg-panel', !active);
+                    btn.classList.toggle('text-ink-secondary', !active);
+                }
+                applyFilters();
+            };
+
+            const setActiveWin = (win) => {
+                activeWindow = win;
+                for (const btn of winBtns) {
+                    const active = btn.dataset.dropWindow === win;
+                    btn.setAttribute('aria-pressed', String(active));
+                    btn.classList.toggle('bg-white/10', active);
+                    btn.classList.toggle('text-ink', active);
+                    btn.classList.toggle('font-medium', active);
+                    btn.classList.toggle('text-ink-muted', !active);
+                }
+                applyFilters();
+            };
+
+            const resetFilters = () => {
+                query = '';
+                if (searchInput) searchInput.value = '';
+                setActiveCat('all');
+                setActiveWin('all');
+            };
+
+            // If a user jumps to #day-YYYY-MM-DD from the calendar or mobile strip while
+            // filters hide that day, clear filters so the target section is visible.
+            const revealTargetById = (id) => {
+                if (!id.startsWith('day-')) return;
+                const target = document.getElementById(id);
+                if (target && target.hidden) {
+                    resetFilters();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+            const revealHashTarget = () => revealTargetById(location.hash.slice(1));
+
+            catBtns.forEach(btn => btn.addEventListener('click', () => setActiveCat(btn.dataset.dropCategory || 'all')));
+            winBtns.forEach(btn => btn.addEventListener('click', () => setActiveWin(btn.dataset.dropWindow || 'all')));
+            searchInput?.addEventListener('input', (e) => {
+                query = (e.target.value || '').trim().toLowerCase();
+                applyFilters();
+            });
+            resetBtn?.addEventListener('click', resetFilters);
+            document.addEventListener('click', (e) => {
+                const link = e.target?.closest?.('a[href^="#day-"]');
+                if (!link) return;
+                const id = link.getAttribute('href')?.slice(1) || '';
+                revealTargetById(id);
+            });
+            window.addEventListener('hashchange', revealHashTarget);
+        })();
+    </script>
 </DashboardLayout>

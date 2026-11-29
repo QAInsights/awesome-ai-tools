@@ -163,12 +163,18 @@ export default defineConfig({
         noindexSitemapGuard(),
         sitemap({
             customSitemaps: ['https://ai.dosa.dev/sitemap-stacks.xml'],
-            // User-only pages are noindexed — keep them out of the sitemap too
-            filter: (page) => !page.includes('/settings') && !page.includes('/favorites') && !page.includes('/zap') && !page.includes('/admin') && !page.includes('/stacks')
+            // User-only and SSR noindex pages — keep them out of the sitemap too
+            filter: (page) => !page.includes('/settings') && !page.includes('/favorites') && !page.includes('/zap') && !page.includes('/admin') && !page.includes('/stacks') && !page.includes('/unsubscribe')
                 && !noindexedPaths.has(normalizePath(new URL(page).pathname)),
             serialize(item) {
+                // Match Cloudflare's html_handling: "drop-trailing-slash" and canonical URLs
+                const parsed = new URL(item.url);
+                if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+                    parsed.pathname = parsed.pathname.replace(/\/+$/, '');
+                    item.url = parsed.href;
+                }
                 const url = item.url;
-                const path = new URL(url).pathname.replace(/\/$/, '');
+                const path = parsed.pathname;
                 const lastmod = lastmodMap.get(path);
                 if (lastmod) item.lastmod = new Date(lastmod).toISOString();
                 if (/\/compare\/[^/]+\/$/.test(url) || /\/compare\/[^/]+$/.test(url)) {
