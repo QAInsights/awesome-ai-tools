@@ -7,6 +7,8 @@ const staticRoutes = new Set([
 ]);
 
 export function normalizeRoute(pathname: string): string {
+    const normalized = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+    if (staticRoutes.has(normalized)) return normalized;
     if (/^\/tools\/[^/]+\/alternatives\/?$/.test(pathname)) return '/tools/:slug/alternatives';
     if (/^\/tools\/[^/]+\/?$/.test(pathname)) return '/tools/:slug';
     if (/^\/category\/[^/]+\/?$/.test(pathname)) return '/category/:slug';
@@ -15,8 +17,7 @@ export function normalizeRoute(pathname: string): string {
     if (/^\/news\/[^/]+\/?$/.test(pathname)) return '/news/:page';
     if (/^\/api\/favorites\/[^/]+\/?$/.test(pathname)) return '/api/favorites/:slug';
     if (/^\/api\/follows\/[^/]+\/?$/.test(pathname)) return '/api/follows/:slug';
-    const normalized = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
-    return staticRoutes.has(normalized) ? normalized : '/other';
+    return '/other';
 }
 
 function referrerHost(request: Request): string {

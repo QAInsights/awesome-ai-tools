@@ -151,10 +151,10 @@ const jsonLd = JSON.stringify({
     <script type="application/json" id="cv-fallback-models" is:inline set:html={fallbackJson} />
     <script is:inline type="module">
         import { analyzeContextUsage, estimateSegmentTokens, SAMPLE_CONTEXT_SEGMENTS } from '/dist/context-visualizer.js';
-        import { formatContextTokens, formatUsd } from '/dist/model-comparator.js';
+        import { formatContextTokens, formatUsd, pickDiverseModels } from '/dist/model-comparator.js';
 
         const fallback = JSON.parse(document.getElementById('cv-fallback-models')?.textContent || '[]');
-        let models = fallback.slice(0, 8);
+        let models = pickDiverseModels(fallback, 8);
 
         const sysInput = document.getElementById('cvSystem');
         const codeInput = document.getElementById('cvCode');
@@ -205,10 +205,14 @@ const jsonLd = JSON.stringify({
                 const pctSpan = document.createElement('span');
                 pctSpan.className = row.overflow
                     ? 'text-rose-400 font-semibold'
-                    : row.status === 'high'
+                    : row.outputOverflow || row.status === 'high'
                         ? 'text-amber-400 font-semibold'
                         : 'text-emerald-400';
-                pctSpan.textContent = row.overflow ? `OVERFLOW (${row.pct.toFixed(1)}%)` : `${row.pct.toFixed(2)}% used`;
+                pctSpan.textContent = row.overflow
+                    ? `OVERFLOW (${row.pct.toFixed(1)}%)`
+                    : row.outputOverflow
+                        ? `EXCEEDS MAX OUTPUT (${formatContextTokens(row.outputLimit)})`
+                        : `${row.pct.toFixed(2)}% used`;
                 const costSpan = document.createElement('span');
                 costSpan.className = 'text-ink-muted';
                 costSpan.textContent = `${formatUsd(row.turnCost)} / turn`;
@@ -235,7 +239,9 @@ const jsonLd = JSON.stringify({
                 foot.className = 'mt-1.5 font-mono text-[11px] text-ink-muted';
                 foot.textContent = row.overflow
                     ? `Exceeds context by ${Math.abs(row.remaining).toLocaleString()} tokens`
-                    : `${row.remaining.toLocaleString()} tokens remaining`;
+                    : row.outputOverflow
+                        ? `${row.remaining.toLocaleString()} context tokens remaining · reserved output exceeds ${row.outputLimit.toLocaleString()} output cap`
+                        : `${row.remaining.toLocaleString()} tokens remaining`;
 
                 card.append(top, track, foot);
                 barsEl.appendChild(card);
@@ -263,7 +269,7 @@ const jsonLd = JSON.stringify({
             .then(r => (r.ok ? r.json() : null))
             .then(data => {
                 if (data?.models?.length) {
-                    models = data.models.slice(0, 8);
+                    models = pickDiverseModels(data.models, 8);
                     render();
                 }
             })

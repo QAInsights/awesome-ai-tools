@@ -41,33 +41,79 @@ export function estimateMonthlyModelCost(model, workload = DEFAULT_WORKLOAD) {
     };
 }
 
-/** Pick up to 4 default flagship models from distinct providers when available. */
-export function pickDefaultModelIds(models, count = 4) {
-    const preferred = ['claude-sonnet-4-5', 'gpt-4.1', 'gemini-2.5-pro', 'deepseek-r1', 'gpt-4o', 'claude-opus-4-5'];
+const PREFERRED_MODEL_IDS = [
+    'claude-sonnet-4-5',
+    'gpt-4.1',
+    'gemini-2.5-pro',
+    'deepseek-r1',
+    'deepseek-chat',
+    'gpt-4o',
+    'grok-3',
+    'mistral-large-latest',
+    'claude-opus-4-5',
+];
+
+/** Select up to `count` diverse models prioritizing preferred IDs and distinct providers first. */
+export function pickDiverseModels(models, count = 4) {
     const byId = new Map(models.map(m => [m.id, m]));
     const picked = [];
-    for (const id of preferred) {
-        if (byId.has(id) && picked.length < count) picked.push(id);
-    }
-    for (const m of models) {
-        if (picked.length >= count) break;
-        if (!picked.includes(m.id)) picked.push(m.id);
-    }
+    const seenIds = new Set();
+    const seenProviders = new Set();
+
+    const tryAdd = (model, requireDistinctProvider) => {
+        if (!model || seenIds.has(model.id) || picked.length >= count) return;
+        const prov = (model.providerId || model.provider || '').toLowerCase();
+        if (requireDistinctProvider && prov && seenProviders.has(prov)) return;
+        picked.push(model);
+        seenIds.add(model.id);
+        if (prov) seenProviders.add(prov);
+    };
+
+    for (const id of PREFERRED_MODEL_IDS) tryAdd(byId.get(id), true);
+    for (const m of models) tryAdd(m, true);
+    for (const id of PREFERRED_MODEL_IDS) tryAdd(byId.get(id), false);
+    for (const m of models) tryAdd(m, false);
     return picked;
 }
 
-/** Compare selected models and tag the cheapest & largest-context winners. */
+/** Pick up to 4 default flagship model IDs from distinct providers when available. */
+export function pickDefaultModelIds(models, count = 4) {
+    return pickDiverseModels(models, count).map(m => m.id);
+}
+
+/** Compare selected models, flagging token-limit incompatibility and excluding incompatible models from lowest-cost winner. */
 export function compareModels(selectedModels, workload = DEFAULT_WORKLOAD) {
-    const rows = selectedModels.map(model => ({
-        model,
-        estimate: estimateMonthlyModelCost(model, workload),
-    }));
-    const cheapestMonthly = rows.length ? Math.min(...rows.map(r => r.estimate.totalMonthly)) : null;
+    const inTok = Math.max(0, Number(workload.inputTokens) || 0);
+    const outTok = Math.max(0, Number(workload.outputTokens) || 0);
+
+    const rows = selectedModels.map(model => {
+        const exceedsOutput = Number(model.outputLimit) > 0 && outTok > model.outputLimit;
+        const exceedsContext = Number(model.context) > 0 && (inTok + outTok) > model.context;
+        const compatible = !exceedsOutput && !exceedsContext;
+        const incompatibilityReason = exceedsContext && exceedsOutput
+            ? `Exceeds ${formatContextTokens(model.context)} ctx & ${formatContextTokens(model.outputLimit)} out`
+            : exceedsOutput
+                ? `Exceeds ${formatContextTokens(model.outputLimit)} max output`
+                : exceedsContext
+                    ? `Exceeds ${formatContextTokens(model.context)} context`
+                    : '';
+        return {
+            model,
+            estimate: estimateMonthlyModelCost(model, workload),
+            compatible,
+            exceedsOutput,
+            exceedsContext,
+            incompatibilityReason,
+        };
+    });
+
+    const compatibleRows = rows.filter(r => r.compatible);
+    const cheapestMonthly = compatibleRows.length ? Math.min(...compatibleRows.map(r => r.estimate.totalMonthly)) : null;
     const maxContext = rows.length ? Math.max(...rows.map(r => r.model.context || 0)) : null;
 
     return rows.map(row => ({
         ...row,
-        isCheapest: rows.length > 1 && cheapestMonthly !== null && Math.abs(row.estimate.totalMonthly - cheapestMonthly) < 1e-6,
+        isCheapest: compatibleRows.length > 1 && row.compatible && cheapestMonthly !== null && Math.abs(row.estimate.totalMonthly - cheapestMonthly) < 1e-6,
         isLargestContext: rows.length > 1 && maxContext !== null && row.model.context === maxContext,
     }));
 }

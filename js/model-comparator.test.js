@@ -6,6 +6,7 @@ import {
     formatContextTokens,
     formatUsd,
     pickDefaultModelIds,
+    pickDiverseModels,
 } from './model-comparator.js';
 
 const MODELS = [
@@ -51,8 +52,38 @@ describe('model-comparator', () => {
         expect(rows[1].isLargestContext).toBe(true);
     });
 
-    test('picks preferred default IDs and formats Markdown table', () => {
-        expect(pickDefaultModelIds(MODELS, 2)).toEqual(['claude-sonnet-4-5', 'gemini-2.5-pro']);
+    test('picks distinct providers before duplicating a provider', () => {
+        const multi = [
+            ...MODELS,
+            { id: 'claude-opus-4-5', name: 'Claude Opus 4.5', provider: 'Anthropic', context: 200_000, outputLimit: 64_000, cost: { input: 5, output: 25, cacheRead: 0.5 } },
+            { id: 'deepseek-r1', name: 'DeepSeek R1', provider: 'DeepSeek', context: 128_000, outputLimit: 32_000, cost: { input: 0.55, output: 2.19, cacheRead: 0.14 } },
+        ];
+        expect(pickDefaultModelIds(multi, 3)).toEqual(['claude-sonnet-4-5', 'gemini-2.5-pro', 'deepseek-r1']);
+        expect(pickDiverseModels(multi, 3).map(m => m.provider)).toEqual(['Anthropic', 'Google', 'DeepSeek']);
+    });
+
+    test('excludes models exceeding output or context limits from lowest-cost winner', () => {
+        const cheapCapped = {
+            id: 'gpt-4o',
+            name: 'GPT-4o',
+            provider: 'OpenAI',
+            context: 128_000,
+            outputLimit: 16_384,
+            cost: { input: 2.5, output: 10, cacheRead: 1.25 },
+        };
+        const rows = compareModels([cheapCapped, MODELS[0], MODELS[1]], {
+            requestsPerDay: 100,
+            inputTokens: 4_000,
+            outputTokens: 20_000,
+            cacheHitPercent: 30,
+        });
+        expect(rows[0].compatible).toBe(false);
+        expect(rows[0].exceedsOutput).toBe(true);
+        expect(rows[0].isCheapest).toBe(false);
+        expect(rows[2].isCheapest).toBe(true);
+    });
+
+    test('formats Markdown table and helper labels', () => {
         const md = buildComparisonMarkdown(compareModels(MODELS));
         expect(md).toContain('| Claude Sonnet 4.5 | Anthropic |');
         expect(md).toContain('1M');

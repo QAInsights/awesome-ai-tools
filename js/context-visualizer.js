@@ -23,10 +23,12 @@ export function analyzeContextUsage(segments, models) {
 
     const results = models.map(model => {
         const limit = Math.max(1, Number(model.context) || 1);
+        const outputLimit = Number(model.outputLimit) > 0 ? Number(model.outputLimit) : null;
         const pct = (totalUsed / limit) * 100;
         const remaining = limit - totalUsed;
         const overflow = remaining < 0;
-        const status = overflow ? 'overflow' : pct >= 80 ? 'high' : pct >= 50 ? 'moderate' : 'healthy';
+        const outputOverflow = outputLimit !== null && reservedOutputTokens > outputLimit;
+        const status = overflow ? 'overflow' : outputOverflow ? 'output_overflow' : pct >= 80 ? 'high' : pct >= 50 ? 'moderate' : 'healthy';
 
         const inputCost = (inputTotal / 1_000_000) * (Number(model?.cost?.input) || 0);
         const outputCost = (reservedOutputTokens / 1_000_000) * (Number(model?.cost?.output) || 0);
@@ -34,10 +36,12 @@ export function analyzeContextUsage(segments, models) {
         return {
             model,
             limit,
+            outputLimit,
             pct,
             clampedPct: Math.min(100, pct),
             remaining,
             overflow,
+            outputOverflow,
             status,
             turnCost: inputCost + outputCost,
             shares: {

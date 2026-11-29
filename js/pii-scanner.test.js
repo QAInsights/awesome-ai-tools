@@ -39,4 +39,23 @@ describe('pii-scanner', () => {
         const invalidDigits = scanPrompt('Build ID 1234567890123456');
         expect(invalidDigits.findings.some(f => f.ruleId === 'credit_card')).toBe(false);
     });
+
+    test('redacts AWS_SECRET_ACCESS_KEY alongside AWS_ACCESS_KEY_ID', () => {
+        const envSnippet = [
+            'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE',
+            'AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+        ].join('\n');
+        const redacted = redactPrompt(envSnippet);
+        expect(redacted).toContain('AWS_ACCESS_KEY_ID=[REDACTED_AWS_KEY]');
+        expect(redacted).toContain('AWS_SECRET_ACCESS_KEY=[REDACTED_AWS_SECRET]');
+        expect(redacted).not.toContain('wJalrXUtnFEMI');
+    });
+
+    test('redacts ENCRYPTED PRIVATE KEY and PGP PRIVATE KEY BLOCK delimiters while preserving surrounding text', () => {
+        const encrypted = 'before\n-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIFDjBABgkq\n-----END ENCRYPTED PRIVATE KEY-----\nafter';
+        expect(redactPrompt(encrypted)).toBe('before\n[REDACTED_PRIVATE_KEY]\nafter');
+
+        const pgp = 'top\n-----BEGIN PGP PRIVATE KEY BLOCK-----\nlQOYBF...\n-----END PGP PRIVATE KEY BLOCK-----\nbottom';
+        expect(redactPrompt(pgp)).toBe('top\n[REDACTED_PRIVATE_KEY]\nbottom');
+    });
 });

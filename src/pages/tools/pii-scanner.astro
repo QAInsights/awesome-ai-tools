@@ -94,7 +94,7 @@ const jsonLd = JSON.stringify({
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Redacted output preview</span>
                         <span id="piiCopyStatus" role="status" class="font-mono text-[11px] text-gold"></span>
                     </div>
-                    <pre class="m-0 max-h-56 overflow-auto"><code id="piiRedacted" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-words">Paste text above to preview safe redacted output.</code></pre>
+                    <pre class="m-0 max-h-56 overflow-auto"><code id="piiRedacted" data-ph-mask class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-words">Paste text above to preview safe redacted output.</code></pre>
                 </div>
             </section>
 
@@ -109,7 +109,7 @@ const jsonLd = JSON.stringify({
 
                 <div class="rounded-xl border border-border bg-white/[0.02] p-5 flex-1">
                     <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-3">Detected findings</p>
-                    <ul id="piiFindingsList" class="m-0 p-0 list-none flex flex-col gap-2 text-[13px]">
+                    <ul id="piiFindingsList" data-ph-mask class="m-0 p-0 list-none flex flex-col gap-2 text-[13px]">
                         <li class="text-ink-muted">No secrets or PII detected yet.</li>
                     </ul>
                 </div>

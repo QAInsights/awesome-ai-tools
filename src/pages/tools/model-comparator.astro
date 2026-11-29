@@ -171,6 +171,13 @@ const jsonLd = JSON.stringify({
                 const select = document.createElement('select');
                 select.ariaLabel = `Model slot ${idx + 1}`;
                 select.className = 'w-full rounded-lg border border-border bg-black px-3 py-2 text-[13px] text-white outline-none focus:border-gold/60';
+                if (idx >= 2) {
+                    const emptyOpt = document.createElement('option');
+                    emptyOpt.value = '';
+                    emptyOpt.textContent = '— None —';
+                    if (!selectedId) emptyOpt.selected = true;
+                    select.appendChild(emptyOpt);
+                }
                 for (const m of models) {
                     const opt = document.createElement('option');
                     opt.value = m.id;
@@ -208,7 +215,12 @@ const jsonLd = JSON.stringify({
                 provDiv.className = 'text-[11px] text-ink-muted mt-0.5';
                 provDiv.textContent = row.model.provider;
                 th.append(nameDiv, provDiv);
-                if (row.isCheapest) {
+                if (!row.compatible) {
+                    const pill = document.createElement('span');
+                    pill.className = 'inline-block mt-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-300';
+                    pill.textContent = row.incompatibilityReason || 'Exceeds limits';
+                    th.appendChild(pill);
+                } else if (row.isCheapest) {
                     const pill = document.createElement('span');
                     pill.className = 'inline-block mt-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300';
                     pill.textContent = 'Lowest cost';
@@ -271,7 +283,11 @@ const jsonLd = JSON.stringify({
                 if (data?.models?.length) {
                     models = data.models;
                     selectedIds = pickDefaultModelIds(models, MAX_COMPARED_MODELS);
-                    if (sourceNote) sourceNote.textContent = `${models.length} live models (${data.source})`;
+                    if (sourceNote) {
+                        sourceNote.textContent = data.source === 'fallback'
+                            ? `${models.length} built-in fallback models`
+                            : `${models.length} live models (${data.source})`;
+                    }
                     renderSelectors();
                     renderTable();
                 } else if (sourceNote) {

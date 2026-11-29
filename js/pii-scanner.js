@@ -28,7 +28,14 @@ const RULES = [
         label: 'Private Key Block',
         severity: 'critical',
         placeholder: '[REDACTED_PRIVATE_KEY]',
-        pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/g,
+        pattern: /-----BEGIN ((?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----[\s\S]*?-----END \1-----/g,
+    },
+    {
+        id: 'aws_secret_key',
+        label: 'AWS Secret Access Key',
+        severity: 'critical',
+        placeholder: '[REDACTED_AWS_SECRET]',
+        pattern: /(?<=\bAWS_SECRET_ACCESS_KEY\s*[:=]\s*["']?)[A-Za-z0-9/+=]{40}(?=["']?(?:\s|$|[,;}]))/g,
     },
     {
         id: 'anthropic_key',

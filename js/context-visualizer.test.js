@@ -28,6 +28,18 @@ describe('context-visualizer', () => {
         expect(analysis.results[1].pct).toBeCloseTo(20, 1);
     });
 
+    test('flags outputOverflow separately when reserved output exceeds outputLimit but total fits context', () => {
+        const opus = { id: 'claude-opus-4-5', name: 'Claude Opus 4.5', provider: 'Anthropic', context: 200_000, outputLimit: 64_000, cost: { input: 5, output: 25 } };
+        const analysis = analyzeContextUsage(
+            { systemTokens: 0, codeTokens: 0, historyTokens: 0, reservedOutputTokens: 65_536 },
+            [opus],
+        );
+        expect(analysis.results[0].overflow).toBe(false);
+        expect(analysis.results[0].outputOverflow).toBe(true);
+        expect(analysis.results[0].status).toBe('output_overflow');
+        expect(analysis.results[0].remaining).toBe(134_464);
+    });
+
     test('provides non-empty sample segments', () => {
         expect(estimateSegmentTokens(SAMPLE_CONTEXT_SEGMENTS.code, true)).toBeGreaterThan(200);
     });
