@@ -5,7 +5,8 @@ import {
     hasPricingPage,
     selectPricingTools,
 } from './compare';
-import type { Tool } from './tools';
+import { summarizeIndexing } from './indexing';
+import { getAllTools, type Tool } from './tools';
 
 function mockTool(slug: string, overrides: Partial<NonNullable<Tool['enriched']>> = {}): Tool {
     return {
@@ -52,6 +53,13 @@ describe('selectPricingTools', () => {
         expect(selected.map(t => t.slug)).toEqual(['cursor', 'paid-tool', 'oss-detailed']);
     });
 
+    test('excludes discontinued and winding-down tools', () => {
+        const active = mockTool('active-tool');
+        const discontinued = mockTool('firebender', { status: 'discontinued' });
+        const windingDown = mockTool('codebuff', { status: 'winding-down' });
+        expect(selectPricingTools([discontinued, windingDown, active], [discontinued], 10).map(t => t.slug)).toEqual(['active-tool']);
+    });
+
     test('respects the requested limit', () => {
         const tools = [mockTool('a'), mockTool('b'), mockTool('c')];
         expect(selectPricingTools(tools, [], 2).map(t => t.slug)).toEqual(['a', 'b']);
@@ -59,11 +67,19 @@ describe('selectPricingTools', () => {
 });
 
 describe('getTopPricingTools (catalog)', () => {
-    test('scales pricing pages to 200+ qualifying tools and matches hasPricingPage', () => {
+    test('scales to 200+ indexable pricing pages and rejects real tools below the cutoff', () => {
         const pricingTools = getTopPricingTools();
+        const pricingSlugs = new Set(pricingTools.map(t => t.slug));
         expect(pricingTools.length).toBeGreaterThanOrEqual(200);
         expect(pricingTools.length).toBeLessThanOrEqual(DEFAULT_PRICING_PAGE_LIMIT);
+
+        const pricingSummary = summarizeIndexing().find(s => s.type === 'pricing');
+        expect(pricingSummary?.indexable).toBeGreaterThanOrEqual(200);
+        expect(pricingSummary?.noindexed).toEqual([]);
+
         expect(hasPricingPage(pricingTools[0]!.slug)).toBe(true);
-        expect(hasPricingPage('nonexistent-tool-slug')).toBe(false);
+        const excludedRealTool = getAllTools().find(t => !pricingSlugs.has(t.slug));
+        expect(excludedRealTool).toBeDefined();
+        expect(hasPricingPage(excludedRealTool!.slug)).toBe(false);
     });
 });

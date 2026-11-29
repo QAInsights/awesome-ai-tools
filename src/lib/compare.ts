@@ -9,6 +9,7 @@
 
 import comparisonsJson from '../../data/comparisons.json';
 import { getAlternativesFor, getAllTools, getToolBySlug, type Tool } from './tools';
+import { isRecommendationCandidate } from './tool-availability.js';
 
 export interface Comparison {
     slug: string;
@@ -130,7 +131,8 @@ export function selectPricingTools(
 ): Tool[] {
     const comparedSlugs = new Set(comparedOrder.map(t => t.slug));
     const eligible = (tool: Tool) =>
-        hasPricingText(tool.enriched?.pricing)
+        isRecommendationCandidate(tool)
+        && hasPricingText(tool.enriched?.pricing)
         && hasPricingText(tool.enriched?.pricingDetail)
         && hasPricingText(tool.enriched?.lastUpdated);
 

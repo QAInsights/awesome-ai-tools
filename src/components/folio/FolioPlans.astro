@@ -17,7 +17,7 @@ const { plans, entry, model, scale } = priceSummary(pricing, detail);
                 <tr>
                     <td class="n">{p.name}{p === entry && <span class="fo-tag">Entry plan</span>}</td>
                     <td class="p">{monthly(p) === 0 ? 'Free' : p.price}</td>
-                    <td class="u">{monthly(p) === 0 ? '' : unitWords(p.unit)}</td>
+                    <td class="u">{monthly(p) === 0 ? '' : unitWords(p.unit, detail)}</td>
                 </tr>
             ))}
         </tbody>

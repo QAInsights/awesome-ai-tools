@@ -21,11 +21,13 @@ export interface PricingBreakdown {
 const NAME = String.raw`[A-Z][\w+]*(?:\s+(?:\d+(?:\.\d+)?x|[A-Z][\w+]*))?`;
 const AMOUNT = String.raw`\$\d+(?:,\d{3})*(?:\.\d+)?`;
 const PRICE = String.raw`${AMOUNT}(?:\s*[-\u2013]\s*${AMOUNT})?`;
-const UNIT = String.raw`(?:\s+per\s+[a-z]+(?:\s*\/\s*[a-z]+|\s+per\s+[a-z]+)*|(?:\s*\/\s*[a-z]+)+)?`;
+const UNIT = String.raw`(?:\s+(?:per|a)\s+[a-z]+(?:\s*\/\s*[a-z]+|\s+(?:per|a)\s+[a-z]+)*|(?:\s*\/\s*[a-z]+)+)?`;
 
 const NAMED_PAREN = new RegExp(String.raw`(${NAME})\s*\(\s*(${PRICE})(${UNIT})([^)]*)\)`, 'g');
 const PRICE_PAREN = new RegExp(String.raw`(${PRICE})(${UNIT})\s*\((${NAME})\)`, 'g');
 const NAMED_AT = new RegExp(String.raw`(${NAME})(?:\s+(?:plans?|subscriptions?|tiers?))?\s+(?:is|at|costs)\s+(${PRICE})(${UNIT})`, 'g');
+const PRICE_BEFORE_NAME = new RegExp(String.raw`(${PRICE})\+?(${UNIT})\s+(${NAME})\s+(?:plans?|tiers?|subscriptions?)`, 'g');
+const PRICE_FOR_NAME = new RegExp(String.raw`(${PRICE})(${UNIT})\s+for\s+(${NAME})`, 'g');
 const NAMED_BARE = new RegExp(String.raw`(${NAME})\s+(${PRICE})(${UNIT})`, 'g');
 const STARTS_AT = new RegExp(String.raw`(?:starting at|starts at|starting from|from)\s+(${AMOUNT})(${UNIT})`, 'i');
 const PRICE_TOKEN = new RegExp(String.raw`(${AMOUNT}${UNIT})`, 'g');
@@ -38,12 +40,20 @@ const NOT_PLAN_NAMES = new Set([
 const LICENSE = /\b(MIT|Apache(?:[ -]2\.0)?|AGPL(?:-?v?3(?:\.0)?)?|LGPL(?:-?v?3(?:\.0)?)?|GPL(?:-?v?[23](?:\.0)?)?|GNU GPLv?3|BSD(?:-\d-Clause)?|MPL(?:-?2\.0)?)\b/;
 
 function normalizeUnit(raw: string): string {
-    const cleaned = raw.replace(/\bper\s+/gi, '/');
+    const cleaned = raw.replace(/\b(?:per|a)\s+/gi, '/');
     const parts = cleaned.split('/').map(p => p.trim().toLowerCase()).filter(Boolean);
     return parts
         .map(p => ({ month: 'mo', monthly: 'mo', mo: 'mo', year: 'yr', yr: 'yr', annually: 'yr', seat: 'seat', user: 'user' } as Record<string, string>)[p] ?? p)
         .map(p => `/${p}`)
         .join('');
+}
+
+function inferSharedUnit(detail: string, plans: PricingPlan[]): string {
+    if (/\bone[- ]time\b/i.test(detail)) return '';
+    if (/\bbilled monthly\b|\bmonthly credits\b|\bmonthly plans?\b/i.test(detail)) return '/mo';
+    if (/\bbilled (?:annually|yearly)\b/i.test(detail)) return '/yr';
+    const distinctUnits = new Set(plans.map(p => p.unit).filter(Boolean));
+    return distinctUnits.size === 1 ? [...distinctUnits][0]! : '';
 }
 
 function cleanName(raw: string): string | null {
@@ -72,8 +82,13 @@ export function extractPlans(detail: string): PricingPlan[] {
     for (const m of detail.matchAll(NAMED_PAREN)) add(m.index ?? 0, m[1], m[2], m[3], m[4]);
     for (const m of detail.matchAll(PRICE_PAREN)) add(m.index ?? 0, m[3], m[1], m[2]);
     for (const m of detail.matchAll(NAMED_AT)) add(m.index ?? 0, m[1], m[2], m[3]);
+    for (const m of detail.matchAll(PRICE_BEFORE_NAME)) add(m.index ?? 0, m[3], m[1], m[2]);
+    for (const m of detail.matchAll(PRICE_FOR_NAME)) add(m.index ?? 0, m[3], m[1], m[2]);
     for (const m of detail.matchAll(NAMED_BARE)) add(m.index ?? 0, m[1], m[2], m[3]);
-    return found.sort((a, b) => a.index - b.index).map(f => f.plan);
+    const sorted = found.sort((a, b) => a.index - b.index).map(f => f.plan);
+    const sharedUnit = inferSharedUnit(detail, sorted);
+    if (!sharedUnit) return sorted;
+    return sorted.map(plan => (plan.unit || priceValue(plan.price) === 0 ? plan : { ...plan, unit: sharedUnit }));
 }
 
 export function pricingSignals(detail: string): string[] {
