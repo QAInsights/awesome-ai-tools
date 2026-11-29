@@ -4793,13 +4793,13 @@
   {
     "slug": "unterm",
     "name": "Unterm",
-    "company": "Alex (zhitongblog)",
+    "company": "zhitong",
     "pricing": "open-source",
     "pricingDetail": "Free and open source under the MIT licence, with no account or cloud service required. Download the signed macOS DMG, Windows MSI or ZIP, or Linux deb or AppImage from GitHub Releases (or the AtomGit mirror); the coding agents you run in it use your own subscriptions or API keys.",
     "description": "Unterm is a cross-platform GPU terminal built for running coding-agent CLIs such as Claude Code, Codex, Antigravity and Gemini CLI. It keeps AI generation out of the terminal itself and instead exposes the terminal to outside agents through a local MCP server, while giving you a cockpit that tracks, queues and reviews the agents running in its panes.",
     "keyFeatures": [
       "Local, auth-token-gated MCP server in every window with 165 methods to spawn shells, run commands, read panes and capture screenshots",
-      "Agent Cockpit with per-pane agent state, a waiting-first Inbox and cross-pane approve or deny shortcuts",
+      "Agent Cockpit with per-pane agent state, a waiting-first Inbox (`Ctrl+Shift+A`) and cross-pane `Y`/`N` quick-approve (`Ctrl+Shift+I`)",
       "Fleets that run one task across several agents in isolated git worktrees, with a Review page to verify, rank, merge or roll back diffs",
       "Hidden git checkpoints before agents edit, inline diff revert and a multi-line paste guard",
       "Token, cost and context HUD with a prompt to compact near the context limit"
@@ -6521,17 +6521,17 @@
     "company": "Nathan Broadbent",
     "pricing": "free",
     "pricingDetail": "Free to use and self-host under the source-available Functional Source License 1.1 with an Apache 2.0 future licence: each release becomes Apache 2.0 two years after it ships. You run the nodes and the control plane yourself, and the agents use your own Claude and OpenAI accounts.",
-    "description": "Fleetlayer is a self-hosted control layer that connects the Claude Code and Codex sessions you already run on different machines and accounts into one fleet. A node on each machine attaches to your session manager and talks to a control plane you host, so agents can message each other, share a signed-in browser, files and secrets, and work under access rules you set.",
+    "description": "Fleetlayer is a self-hosted control layer that connects the Claude Code and Codex sessions you already run on different machines and accounts into one fleet. A node on each machine attaches to your session manager and talks to a control plane you host, so agents can message each other, share your signed-in browser and files, and work under access rules you set.",
     "keyFeatures": [
-      "One small node daemon per machine or Unix user that attaches to herdr, Rex or tmux without taking them over",
-      "Self-hosted control plane, a single program with SQLite, that relays messages and checks and logs every request against an access policy",
-      "Cross-machine messaging between sessions with `fleetlayer msg send`, plus blocked prompts answered from anywhere",
-      "Shared signed-in browser, files and secrets across agents and Claude accounts",
+      "One node daemon per machine or Unix user that works through a session manager such as herdr, tmux or Rex",
+      "Self-hosted control plane for machines, sessions, messages, channels, webhooks and access rules that never holds credentials",
+      "Cross-machine messaging between sessions with `fleetlayer msg send`, and `fleetlayer up` to run every part on one laptop first",
+      "Shared signed-in browser and files across agents and Claude accounts, plus `fleetlayer secrets run`",
       "Plugins over JSON-RPC built on the Agent Client Protocol, with status and transcripts for Codex, pi, OpenCode, Gemini CLI and Cursor's CLI"
     ],
     "bestFor": "Developers running many Claude Code or Codex sessions across a laptop, home server and VPS, possibly under several accounts, who want them to coordinate under one set of rules.",
     "notIdealFor": "Windows users (there is no Windows build), teams that want a hosted service, or anyone who needs a stable API: the project is early and warns of breaking changes.",
-    "recentUpdates": "Fleetlayer was posted to Show HN on November 28, 2026 and shipped v0.4.6 and v0.4.7 on November 29, 2026, adding multi-line messages into Claude Code sessions.",
+    "recentUpdates": "Fleetlayer was posted to Show HN on November 28, 2026 and shipped v0.4.6 (a security fix and background browser tabs) and v0.4.7 (multi-line messages from a person) on November 29, 2026.",
     "verdict": "A thoughtful, security-minded way to stitch scattered coding-agent sessions into one fleet; promising for power users who are comfortable self-hosting early software.",
     "tags": [
       "Agent Orchestration",
