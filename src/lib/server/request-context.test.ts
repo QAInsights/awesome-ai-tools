@@ -5,6 +5,9 @@ describe('analytics request context', () => {
     test('normalizes high-cardinality content routes', () => {
         expect(normalizeRoute('/tools/cursor')).toBe('/tools/:slug');
         expect(normalizeRoute('/tools/cursor/alternatives')).toBe('/tools/:slug/alternatives');
+        expect(normalizeRoute('/tools/pii-scanner')).toBe('/tools/pii-scanner');
+        expect(normalizeRoute('/tools/model-comparator')).toBe('/tools/model-comparator');
+        expect(normalizeRoute('/tools/context-visualizer')).toBe('/tools/context-visualizer');
         expect(normalizeRoute('/compare/cursor-vs-devin')).toBe('/compare/:pair');
         expect(normalizeRoute('/api/follows/cursor')).toBe('/api/follows/:slug');
     });

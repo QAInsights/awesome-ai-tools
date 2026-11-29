@@ -1,0 +1,231 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import { buildBreadcrumbList } from '../../lib/seo-jsonld';
+
+const pageUrl = 'https://ai.dosa.dev/tools/pii-scanner';
+const faqs = [
+    {
+        q: 'Does the Prompt PII & Secret Scanner send my text to a server?',
+        a: 'No. Every regex check, Luhn card validation, and redaction runs 100% locally in your browser. Zero prompt data leaves your device.',
+    },
+    {
+        q: 'What secrets and PII does it detect?',
+        a: 'It flags Critical secrets (OpenAI, Anthropic, GitHub, AWS, Stripe, Slack, Google API keys, private key blocks, JWTs, database URIs with passwords, SSNs, and Luhn-valid credit cards) and Warning PII (emails, phone numbers, and non-local IPv4 addresses).',
+    },
+    {
+        q: 'How does one-click redaction work?',
+        a: 'Clicking Redact & Copy replaces every detected secret or PII value with a typed placeholder like [REDACTED_OPENAI_KEY] or [REDACTED_EMAIL] while preserving surrounding code and prose.',
+    },
+];
+
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebApplication',
+            '@id': `${pageUrl}#app`,
+            name: 'Prompt PII & Secret Scanner',
+            url: pageUrl,
+            description: 'Free 100% client-side scanner that detects API keys, tokens, credentials, and PII in prompts before you paste them into ChatGPT, Claude, or Cursor.',
+            applicationCategory: 'DeveloperApplication',
+            operatingSystem: 'Any',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            isPartOf: { '@type': 'WebSite', '@id': 'https://ai.dosa.dev/#website' },
+        },
+        {
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(f => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+        },
+        buildBreadcrumbList([
+            { name: 'Home', item: 'https://ai.dosa.dev/' },
+            { name: 'Prompt PII & Secret Scanner', item: pageUrl },
+        ]),
+    ],
+});
+---
+
+<DashboardLayout
+    title="Prompt PII & Secret Scanner — Redact API Keys Before Pasting | ai.dosa.dev"
+    description="Free, 100% client-side prompt PII and secret scanner. Catch OpenAI/Anthropic/AWS/GitHub keys, DB credentials, emails, and cards before pasting into AI tools."
+    canonical={pageUrl}
+    jsonLd={jsonLd}
+    activeNav="pii-scanner"
+>
+    <div class="max-w-[1100px] mx-auto w-full flex flex-col grow shrink-0 p-4 md:p-8 gap-6">
+        <header class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0 max-w-2xl">
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">100% Client-Side · Zero Server Calls</p>
+                <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-white m-0">Prompt PII &amp; Secret Scanner</h1>
+                <p class="text-ink-secondary text-[14px] md:text-[15px] mt-2 mb-0">
+                    Catch API keys, database passwords, JWTs, emails, and credit cards before pasting code or logs into ChatGPT, Claude, or Cursor.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="piiSampleBtn" type="button" class="rounded-full border border-border px-4 py-2 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-border-strong transition-colors cursor-pointer">
+                    Load sample
+                </button>
+                <button id="piiRedactCopyBtn" type="button" class="rounded-full bg-gold px-4 py-2 font-mono text-[12px] font-semibold text-page hover:opacity-90 transition-opacity cursor-pointer">
+                    Redact &amp; Copy
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <section class="lg:col-span-7 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="piiInput" class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Prompt or log snippet</label>
+                    <button id="piiClearBtn" type="button" class="font-mono text-[11px] text-ink-muted hover:text-white transition-colors cursor-pointer">Clear</button>
+                </div>
+                <textarea
+                    id="piiInput"
+                    rows="12"
+                    spellcheck="false"
+                    autocomplete="off"
+                    placeholder="Paste your prompt, stack trace, .env snippet, or SQL log here…"
+                    class="w-full rounded-xl border border-border bg-panel p-4 font-mono text-[13px] text-ink placeholder:text-ink-muted outline-none focus:border-gold/60 resize-y"
+                ></textarea>
+
+                <div class="rounded-xl border border-border bg-white/[0.02] p-4">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Redacted output preview</span>
+                        <span id="piiCopyStatus" role="status" class="font-mono text-[11px] text-gold"></span>
+                    </div>
+                    <pre class="m-0 max-h-56 overflow-auto"><code id="piiRedacted" data-ph-mask class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-words">Paste text above to preview safe redacted output.</code></pre>
+                </div>
+            </section>
+
+            <aside class="lg:col-span-5 flex flex-col gap-4">
+                <div id="piiSummaryCard" class="rounded-xl border border-border bg-panel p-5">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Scan summary</p>
+                    <div class="flex items-baseline justify-between gap-3">
+                        <span id="piiRiskLabel" class="text-xl font-semibold text-emerald-400">Ready to scan</span>
+                        <span id="piiCounts" class="font-mono text-[12px] text-ink-muted">0 critical · 0 warning</span>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-border bg-white/[0.02] p-5 flex-1">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-3">Detected findings</p>
+                    <ul id="piiFindingsList" data-ph-mask class="m-0 p-0 list-none flex flex-col gap-2 text-[13px]">
+                        <li class="text-ink-muted">No secrets or PII detected yet.</li>
+                    </ul>
+                </div>
+
+                <div class="rounded-xl border border-border bg-white/[0.02] p-4 text-[13px] text-ink-secondary">
+                    Need to estimate prompt size or API cost next? Try the
+                    <a href="/tools/context-visualizer" class="text-gold hover:underline">Context Window Visualizer</a>
+                    or
+                    <a href="/tools/model-comparator" class="text-gold hover:underline">Model Spec Comparator</a>.
+                </div>
+            </aside>
+        </div>
+
+        <section class="border-t border-border pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {faqs.map(f => (
+                <div class="rounded-xl border border-border bg-white/[0.02] p-4">
+                    <h2 class="text-[14px] font-semibold text-white m-0 mb-2">{f.q}</h2>
+                    <p class="text-[13px] text-ink-secondary m-0 leading-relaxed">{f.a}</p>
+                </div>
+            ))}
+        </section>
+    </div>
+
+    <script is:inline type="module">
+        import { redactPrompt, SAMPLE_RISKY_PROMPT, scanPrompt } from '/dist/pii-scanner.js';
+
+        const input = document.getElementById('piiInput');
+        const redactedEl = document.getElementById('piiRedacted');
+        const riskLabel = document.getElementById('piiRiskLabel');
+        const countsEl = document.getElementById('piiCounts');
+        const findingsList = document.getElementById('piiFindingsList');
+        const statusEl = document.getElementById('piiCopyStatus');
+        const sampleBtn = document.getElementById('piiSampleBtn');
+        const clearBtn = document.getElementById('piiClearBtn');
+        const redactCopyBtn = document.getElementById('piiRedactCopyBtn');
+
+        let lastRedacted = '';
+
+        function render() {
+            const text = input?.value ?? '';
+            const result = scanPrompt(text);
+            lastRedacted = redactPrompt(text, result.findings);
+
+            if (redactedEl) {
+                redactedEl.textContent = text ? lastRedacted : 'Paste text above to preview safe redacted output.';
+            }
+            if (countsEl) {
+                countsEl.textContent = `${result.criticalCount} critical · ${result.warningCount} warning`;
+            }
+            if (riskLabel) {
+                if (!text.trim()) {
+                    riskLabel.textContent = 'Ready to scan';
+                    riskLabel.className = 'text-xl font-semibold text-ink-secondary';
+                } else if (result.riskLevel === 'critical') {
+                    riskLabel.textContent = 'Critical secrets found';
+                    riskLabel.className = 'text-xl font-semibold text-rose-400';
+                } else if (result.riskLevel === 'warning') {
+                    riskLabel.textContent = 'PII warnings found';
+                    riskLabel.className = 'text-xl font-semibold text-amber-400';
+                } else {
+                    riskLabel.textContent = 'Clean — no secrets detected';
+                    riskLabel.className = 'text-xl font-semibold text-emerald-400';
+                }
+            }
+            if (findingsList) {
+                findingsList.innerHTML = '';
+                if (!result.findings.length) {
+                    const li = document.createElement('li');
+                    li.className = 'text-ink-muted';
+                    li.textContent = text.trim() ? 'No known secrets or PII patterns matched.' : 'No secrets or PII detected yet.';
+                    findingsList.appendChild(li);
+                    return;
+                }
+                for (const f of result.findings) {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center justify-between gap-2 rounded-lg border border-border bg-black/40 px-3 py-2';
+                    const left = document.createElement('div');
+                    left.className = 'min-w-0';
+                    const title = document.createElement('div');
+                    title.className = 'font-medium text-ink truncate';
+                    title.textContent = f.label;
+                    const preview = document.createElement('div');
+                    preview.className = 'font-mono text-[11px] text-ink-muted truncate';
+                    preview.textContent = `${f.preview} → ${f.placeholder}`;
+                    left.append(title, preview);
+
+                    const badge = document.createElement('span');
+                    badge.className = f.severity === 'critical'
+                        ? 'shrink-0 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-rose-300'
+                        : 'shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-amber-300';
+                    badge.textContent = f.severity;
+                    li.append(left, badge);
+                    findingsList.appendChild(li);
+                }
+            }
+        }
+
+        input?.addEventListener('input', render);
+        sampleBtn?.addEventListener('click', () => {
+            if (input) input.value = SAMPLE_RISKY_PROMPT;
+            render();
+        });
+        clearBtn?.addEventListener('click', () => {
+            if (input) input.value = '';
+            if (statusEl) statusEl.textContent = '';
+            render();
+        });
+        redactCopyBtn?.addEventListener('click', async () => {
+            if (!lastRedacted) return;
+            try {
+                await navigator.clipboard.writeText(lastRedacted);
+                if (statusEl) statusEl.textContent = 'Redacted prompt copied!';
+            } catch {
+                if (statusEl) statusEl.textContent = 'Copy unavailable — select redacted output manually.';
+            }
+        });
+        render();
+    </script>
+</DashboardLayout>

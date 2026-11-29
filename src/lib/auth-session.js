@@ -10,6 +10,9 @@ export const AUTH_RETURN_PATHS = Object.freeze([
     '/tools/cost-calculator',
     '/tools/stack-matcher',
     '/tools/token-counter',
+    '/tools/model-comparator',
+    '/tools/context-visualizer',
+    '/tools/pii-scanner',
     '/tools/hallucination-scorer',
     '/tools/rules-converter',
 ]);

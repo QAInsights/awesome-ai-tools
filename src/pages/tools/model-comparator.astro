@@ -1,0 +1,301 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import { FALLBACK_MODEL_PRICING } from '../../lib/models-pricing';
+import { buildBreadcrumbList } from '../../lib/seo-jsonld';
+import { safeJsonForScript } from '../../lib/serialize';
+
+const pageUrl = 'https://ai.dosa.dev/tools/model-comparator';
+const fallbackJson = safeJsonForScript(FALLBACK_MODEL_PRICING);
+const faqs = [
+    {
+        q: 'Where does the LLM pricing and spec data come from?',
+        a: 'Model specs and per-1M-token USD pricing load live from /api/v1/models.json (backed by models.dev) with a built-in fallback snapshot so the comparator works even offline.',
+    },
+    {
+        q: 'How is prompt caching factored into monthly cost?',
+        a: 'For models that publish a cache-read rate, the selected cache-hit percentage of input tokens is billed at the cached rate and the rest at the standard input rate.',
+    },
+    {
+        q: 'Can I export or share a model comparison?',
+        a: 'Yes. Use Copy Markdown to paste a formatted comparison table into GitHub PRs, Slack, or docs.',
+    },
+];
+
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebApplication',
+            '@id': `${pageUrl}#app`,
+            name: 'LLM Model Spec & Pricing Comparator',
+            url: pageUrl,
+            description: 'Compare 2–4 coding and reasoning LLMs side-by-side: context window, max output, input/output/cached token pricing, and estimated monthly API spend.',
+            applicationCategory: 'DeveloperApplication',
+            operatingSystem: 'Any',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            isPartOf: { '@type': 'WebSite', '@id': 'https://ai.dosa.dev/#website' },
+        },
+        {
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(f => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+        },
+        buildBreadcrumbList([
+            { name: 'Home', item: 'https://ai.dosa.dev/' },
+            { name: 'LLM Model Spec Comparator', item: pageUrl },
+        ]),
+    ],
+});
+---
+
+<DashboardLayout
+    title="LLM Model Spec & API Pricing Comparator — Claude, GPT, Gemini, DeepSeek | ai.dosa.dev"
+    description="Compare up to 4 LLM APIs side-by-side: context window, output limit, per-1M token pricing, cache discounts, and monthly workload cost."
+    canonical={pageUrl}
+    jsonLd={jsonLd}
+    activeNav="model-comparator"
+>
+    <div class="max-w-[1150px] mx-auto w-full flex flex-col grow shrink-0 p-4 md:p-8 gap-6">
+        <header class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0 max-w-2xl">
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Live Pricing · Side-by-Side Specs</p>
+                <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-white m-0">LLM Model Spec &amp; Pricing Comparator</h1>
+                <p class="text-ink-secondary text-[14px] md:text-[15px] mt-2 mb-0">
+                    Pick 2–4 models to compare context windows, token rates, prompt-caching savings, and monthly spend for your workload.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="mcCopyStatus" role="status" class="font-mono text-[11px] text-gold"></span>
+                <button id="mcCopyMdBtn" type="button" class="rounded-full border border-border px-4 py-2 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-border-strong transition-colors cursor-pointer">
+                    Copy Markdown
+                </button>
+            </div>
+        </header>
+
+        <section class="rounded-xl border border-border bg-white/[0.02] p-5 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <label class="block">
+                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Requests / day</span>
+                <input id="mcRpd" type="number" min="1" max="1000000" value="100" class="w-full rounded-lg border border-border bg-black px-3 py-2 font-mono text-[13px] text-white outline-none focus:border-gold/60" />
+            </label>
+            <label class="block">
+                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Input tokens / req</span>
+                <input id="mcIn" type="number" min="1" max="2000000" value="4000" class="w-full rounded-lg border border-border bg-black px-3 py-2 font-mono text-[13px] text-white outline-none focus:border-gold/60" />
+            </label>
+            <label class="block">
+                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Output tokens / req</span>
+                <input id="mcOut" type="number" min="1" max="200000" value="1000" class="w-full rounded-lg border border-border bg-black px-3 py-2 font-mono text-[13px] text-white outline-none focus:border-gold/60" />
+            </label>
+            <label class="block">
+                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Cache hit %</span>
+                <input id="mcCache" type="number" min="0" max="100" value="30" class="w-full rounded-lg border border-border bg-black px-3 py-2 font-mono text-[13px] text-white outline-none focus:border-gold/60" />
+            </label>
+        </section>
+
+        <section class="rounded-xl border border-border bg-white/[0.02] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Selected models (up to 4)</span>
+                <span id="mcSourceNote" class="font-mono text-[11px] text-ink-muted">Loading live catalog…</span>
+            </div>
+            <div id="mcSlots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </section>
+
+        <section class="rounded-xl border border-border bg-panel overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[13px]">
+                <thead>
+                    <tr id="mcTableHead" class="border-b border-border font-mono text-[11px] uppercase tracking-wider text-ink-muted"></tr>
+                </thead>
+                <tbody id="mcTableBody" class="divide-y divide-border/60"></tbody>
+            </table>
+        </section>
+
+        <div class="rounded-xl border border-border bg-white/[0.02] p-4 text-[13px] text-ink-secondary flex flex-wrap items-center justify-between gap-3">
+            <span>Want to see how much of a model's context window your actual prompt fills?</span>
+            <div class="flex items-center gap-4">
+                <a href="/tools/context-visualizer" class="text-gold hover:underline">Context Window Visualizer →</a>
+                <a href="/tools/cost-calculator" class="text-ink-secondary hover:text-white">Full Seat + API Calculator →</a>
+            </div>
+        </div>
+
+        <section class="border-t border-border pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {faqs.map(f => (
+                <div class="rounded-xl border border-border bg-white/[0.02] p-4">
+                    <h2 class="text-[14px] font-semibold text-white m-0 mb-2">{f.q}</h2>
+                    <p class="text-[13px] text-ink-secondary m-0 leading-relaxed">{f.a}</p>
+                </div>
+            ))}
+        </section>
+    </div>
+
+    <script type="application/json" id="mc-fallback-models" is:inline set:html={fallbackJson} />
+    <script is:inline type="module">
+        import {
+            buildComparisonMarkdown,
+            compareModels,
+            formatContextTokens,
+            formatUsd,
+            MAX_COMPARED_MODELS,
+            pickDefaultModelIds,
+        } from '/dist/model-comparator.js';
+
+        const fallback = JSON.parse(document.getElementById('mc-fallback-models')?.textContent || '[]');
+        let models = fallback;
+        let selectedIds = pickDefaultModelIds(models, MAX_COMPARED_MODELS);
+
+        const slotsEl = document.getElementById('mcSlots');
+        const headEl = document.getElementById('mcTableHead');
+        const bodyEl = document.getElementById('mcTableBody');
+        const sourceNote = document.getElementById('mcSourceNote');
+        const copyBtn = document.getElementById('mcCopyMdBtn');
+        const copyStatus = document.getElementById('mcCopyStatus');
+        const rpdInput = document.getElementById('mcRpd');
+        const inInput = document.getElementById('mcIn');
+        const outInput = document.getElementById('mcOut');
+        const cacheInput = document.getElementById('mcCache');
+
+        function getWorkload() {
+            return {
+                requestsPerDay: Number(rpdInput?.value) || 0,
+                inputTokens: Number(inInput?.value) || 0,
+                outputTokens: Number(outInput?.value) || 0,
+                cacheHitPercent: Number(cacheInput?.value) || 0,
+            };
+        }
+
+        function renderSelectors() {
+            if (!slotsEl) return;
+            slotsEl.innerHTML = '';
+            selectedIds.forEach((selectedId, idx) => {
+                const select = document.createElement('select');
+                select.ariaLabel = `Model slot ${idx + 1}`;
+                select.className = 'w-full rounded-lg border border-border bg-black px-3 py-2 text-[13px] text-white outline-none focus:border-gold/60';
+                if (idx >= 2) {
+                    const emptyOpt = document.createElement('option');
+                    emptyOpt.value = '';
+                    emptyOpt.textContent = '— None —';
+                    if (!selectedId) emptyOpt.selected = true;
+                    select.appendChild(emptyOpt);
+                }
+                for (const m of models) {
+                    const opt = document.createElement('option');
+                    opt.value = m.id;
+                    opt.textContent = `${m.name} (${m.provider})`;
+                    if (m.id === selectedId) opt.selected = true;
+                    select.appendChild(opt);
+                }
+                select.addEventListener('change', () => {
+                    selectedIds[idx] = select.value;
+                    renderTable();
+                });
+                slotsEl.appendChild(select);
+            });
+        }
+
+        function renderTable() {
+            const byId = new Map(models.map(m => [m.id, m]));
+            const chosen = selectedIds.map(id => byId.get(id)).filter(Boolean);
+            const compared = compareModels(chosen, getWorkload());
+            if (!headEl || !bodyEl) return;
+
+            headEl.innerHTML = '';
+            const metricTh = document.createElement('th');
+            metricTh.className = 'p-4';
+            metricTh.textContent = 'Spec / Cost';
+            headEl.appendChild(metricTh);
+
+            for (const row of compared) {
+                const th = document.createElement('th');
+                th.className = 'p-4 text-white';
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'text-[14px] font-semibold normal-case tracking-normal';
+                nameDiv.textContent = row.model.name;
+                const provDiv = document.createElement('div');
+                provDiv.className = 'text-[11px] text-ink-muted mt-0.5';
+                provDiv.textContent = row.model.provider;
+                th.append(nameDiv, provDiv);
+                if (!row.compatible) {
+                    const pill = document.createElement('span');
+                    pill.className = 'inline-block mt-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-300';
+                    pill.textContent = row.incompatibilityReason || 'Exceeds limits';
+                    th.appendChild(pill);
+                } else if (row.isCheapest) {
+                    const pill = document.createElement('span');
+                    pill.className = 'inline-block mt-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300';
+                    pill.textContent = 'Lowest cost';
+                    th.appendChild(pill);
+                }
+                headEl.appendChild(th);
+            }
+
+            const metrics = [
+                { label: 'Est. Monthly Spend', render: r => formatUsd(r.estimate.totalMonthly), highlight: true },
+                { label: 'Cost / Request', render: r => formatUsd(r.estimate.perRequest) },
+                { label: 'Input / 1M tokens', render: r => formatUsd(r.model.cost.input) },
+                { label: 'Output / 1M tokens', render: r => formatUsd(r.model.cost.output) },
+                { label: 'Cache Read / 1M', render: r => r.model.cost.cacheRead != null ? formatUsd(r.model.cost.cacheRead) : '—' },
+                { label: 'Context Window', render: r => `${formatContextTokens(r.model.context)}${r.isLargestContext ? ' ★' : ''}` },
+                { label: 'Max Output', render: r => formatContextTokens(r.model.outputLimit) },
+                { label: 'Reasoning', render: r => r.model.reasoning ? 'Yes' : 'No' },
+                { label: 'Open Weights', render: r => r.model.openWeights ? 'Yes' : 'No' },
+            ];
+
+            bodyEl.innerHTML = '';
+            for (const metric of metrics) {
+                const tr = document.createElement('tr');
+                const labelTd = document.createElement('td');
+                labelTd.className = 'p-4 font-mono text-[12px] text-ink-muted whitespace-nowrap';
+                labelTd.textContent = metric.label;
+                tr.appendChild(labelTd);
+
+                for (const row of compared) {
+                    const td = document.createElement('td');
+                    td.className = metric.highlight
+                        ? 'p-4 font-mono text-[15px] font-semibold text-gold whitespace-nowrap'
+                        : 'p-4 font-mono text-[13px] text-ink whitespace-nowrap';
+                    td.textContent = metric.render(row);
+                    tr.appendChild(td);
+                }
+                bodyEl.appendChild(tr);
+            }
+        }
+
+        [rpdInput, inInput, outInput, cacheInput].forEach(el => el?.addEventListener('input', renderTable));
+        copyBtn?.addEventListener('click', async () => {
+            const byId = new Map(models.map(m => [m.id, m]));
+            const chosen = selectedIds.map(id => byId.get(id)).filter(Boolean);
+            const md = buildComparisonMarkdown(compareModels(chosen, getWorkload()), getWorkload());
+            try {
+                await navigator.clipboard.writeText(md);
+                if (copyStatus) copyStatus.textContent = 'Markdown copied!';
+            } catch {
+                if (copyStatus) copyStatus.textContent = 'Copy failed';
+            }
+        });
+
+        renderSelectors();
+        renderTable();
+
+        fetch('/api/v1/models.json')
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => {
+                if (data?.models?.length) {
+                    models = data.models;
+                    selectedIds = pickDefaultModelIds(models, MAX_COMPARED_MODELS);
+                    if (sourceNote) {
+                        sourceNote.textContent = data.source === 'fallback'
+                            ? `${models.length} built-in fallback models`
+                            : `${models.length} live models (${data.source})`;
+                    }
+                    renderSelectors();
+                    renderTable();
+                } else if (sourceNote) {
+                    sourceNote.textContent = `${models.length} built-in models`;
+                }
+            })
+            .catch(() => {
+                if (sourceNote) sourceNote.textContent = `${models.length} built-in models`;
+            });
+    </script>
+</DashboardLayout>
