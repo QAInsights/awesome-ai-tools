@@ -4,7 +4,9 @@ import {
     compareModels,
     estimateMonthlyModelCost,
     formatContextTokens,
+    formatModelChipBadge,
     formatUsd,
+    groupModelsByProvider,
     pickDefaultModelIds,
     pickDiverseModels,
 } from './model-comparator.js';
@@ -121,6 +123,22 @@ describe('model-comparator', () => {
         expect(rows[0].exceedsContext).toBe(false);
         expect(rows[0].incompatibilityReason).toContain('922K max input');
         expect(rows[1].compatible).toBe(true);
+    });
+
+    test('groups models by provider newest-first and formats Apple-style chip badges', () => {
+        const grouped = groupModelsByProvider([
+            { id: 'old-gpt', name: 'GPT-4o', provider: 'OpenAI', releaseDate: '2024-05-13' },
+            { id: 'new-gpt', name: 'GPT-6.2 Astra', provider: 'OpenAI', releaseDate: '2026-11-17' },
+            { id: 'claude', name: 'Claude Fable 5.2', provider: 'Anthropic', releaseDate: '2026-11-09' },
+        ]);
+        expect(grouped.map(g => g.provider)).toEqual(['Anthropic', 'OpenAI']);
+        expect(grouped[1].models.map(m => m.id)).toEqual(['new-gpt', 'old-gpt']);
+
+        expect(formatModelChipBadge({ name: 'Claude Fable 5.2', provider: 'Anthropic' })).toEqual({ code: 'F5.2', sub: 'CLAUDE' });
+        expect(formatModelChipBadge({ name: 'GPT-6.2 Astra', provider: 'OpenAI' })).toEqual({ code: '6.2', sub: 'ASTRA' });
+        expect(formatModelChipBadge({ name: 'Gemini 4 Neon', provider: 'Google' })).toEqual({ code: 'G4', sub: 'NEON' });
+        expect(formatModelChipBadge({ name: 'DeepSeek V4 Pro', provider: 'DeepSeek' })).toEqual({ code: 'V4', sub: 'PRO' });
+        expect(formatModelChipBadge({ name: 'Grok 4.7', provider: 'xAI' })).toEqual({ code: '4.7', sub: 'GROK' });
     });
 
     test('formats Markdown table and helper labels', () => {
