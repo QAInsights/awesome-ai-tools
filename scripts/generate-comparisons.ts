@@ -24,11 +24,10 @@ const PRIORITY_PAIRS: [string, string][] = [
     ['cursor', 'void'], ['cursor', 'pearai'], ['trae', 'zed'], ['trae', 'antigravity'],
     ['zed', 'antigravity'], ['zed', 'void'], ['devin', 'antigravity'], ['devin', 'void'],
     // IDE Extensions
-    ['cline', 'augment-code'], ['cline', 'cody'], ['cline', 'tabnine'], ['cline', 'junie'],
-    ['cline', 'amazon-q-developer'], ['cline', 'gemini-code-assist'], ['roo-code', 'github-copilot'],
-    ['kilo-code', 'github-copilot'], ['augment-code', 'github-copilot'], ['cody', 'github-copilot'],
-    ['amazon-q-developer', 'gemini-code-assist'], ['junie', 'tabnine'], ['augment-code', 'roo-code'],
-    ['cody', 'tabnine'],
+    ['cline', 'augment-code'], ['cline', 'cody'], ['cline', 'junie'],
+    ['cline', 'amazon-q-developer'], ['kilo-code', 'github-copilot'],
+    ['augment-code', 'github-copilot'], ['cody', 'github-copilot'],
+    ['augment-code', 'kilo-code'], ['cody', 'kilo-code'], ['junie', 'kilo-code'],
     // Terminal & CLI Agents
     ['aider', 'opencode'], ['aider', 'gemini-cli'], ['aider', 'amp'], ['aider', 'goose'],
     ['claude-code', 'amp'], ['claude-code', 'goose'], ['claude-code', 'qwen-cli'],
@@ -57,7 +56,7 @@ const PRIORITY_PAIRS: [string, string][] = [
 ];
 const PRIORITY_TOOLS = [
     'cursor', 'devin', 'trae', 'zed', 'antigravity', 'void', 'pearai', 'openchamber',
-    'github-copilot', 'cline', 'roo-code', 'kilo-code', 'augment-code', 'cody', 'tabnine', 'junie',
+    'github-copilot', 'cline', 'kilo-code', 'augment-code', 'cody', 'junie',
     'claude-code', 'codex-cli', 'aider', 'gemini-cli', 'opencode', 'amp', 'goose', 'qwen-cli',
     'openhands', 'swe-agent', 'boltnew', 'v0', 'lovable', 'replit', 'dyad',
     'coderabbit', 'cubic', 'kodus', 'warp', 'wave',

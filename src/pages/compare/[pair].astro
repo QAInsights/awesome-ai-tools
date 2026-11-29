@@ -55,6 +55,7 @@ const lastUpdatedLabel = formatDate(comparison.lastUpdated);
 
 const related = getResolvedComparisons()
     .filter(c => c.slug !== comparison.slug && (c.a === toolA.slug || c.b === toolA.slug || c.a === toolB.slug || c.b === toolB.slug))
+    .sort((a, b) => Number(Boolean(a.source)) - Number(Boolean(b.source)))
     .slice(0, 6);
 const alternativesLinks = [toolA, toolB].filter(t => hasAlternativesPage(t.slug));
 const switchGuides = getSwitchGuidesBetween(toolA.slug, toolB.slug);

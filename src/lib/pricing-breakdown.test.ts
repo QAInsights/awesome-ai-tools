@@ -57,6 +57,31 @@ describe('priceSummary', () => {
         expect(priceSummary('oss', 'Licensed under MIT.').freeTier).toBe(true);
         expect(priceSummary('open_source', 'Self-hosted binary.').freeTier).toBe(true);
     });
+
+    test('extracts published prices for Pieces, Bito, and Qodo instead of falling back to Custom', () => {
+        const pieces = priceSummary(
+            'paid',
+            'Paid plans start at $18.99 per user per month, with an enterprise option at $22.99 per user per month or $69.99 per user per quarter; a 7-day free trial is available.',
+        );
+        expect(pieces.main).toBe('$18.99');
+        expect(pieces.unit).toBe('per user / month');
+
+        const bito = priceSummary(
+            'paid',
+            'Bito offers a Team plan for $15 per seat monthly ($12 if billed annually) and a Professional plan for $25 per seat monthly ($20 if billed annually). Enterprise plans offer custom pricing.',
+        );
+        expect(bito.main).toBe('$15');
+        expect(bito.unit).toBe('per seat / month');
+        expect(bito.paid.map(p => `${p.name} ${p.price}${p.unit}`)).toEqual(['Team $15/seat/mo', 'Professional $25/seat/mo']);
+
+        const qodo = priceSummary(
+            'paid',
+            'Pro Team plans use a credit-based system at $0.012 per credit ($30/month for 2,500 credits) with no permanent free tier.',
+        );
+        expect(qodo.main).toBe('$30');
+        expect(qodo.unit).toBe('per month');
+        expect(qodo.freeTier).toBe(false);
+    });
 });
 
 describe('extractPlans', () => {

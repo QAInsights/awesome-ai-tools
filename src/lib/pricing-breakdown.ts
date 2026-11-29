@@ -14,6 +14,7 @@ export interface PricingBreakdown {
     headline: string;
     headlineCaption: string;
     plans: PricingPlan[];
+    startingPlan: PricingPlan | null;
     signals: string[];
     points: PricingSegment[][];
 }
@@ -21,15 +22,17 @@ export interface PricingBreakdown {
 const NAME = String.raw`[A-Z][\w+]*(?:\s+(?:\d+(?:\.\d+)?x|[A-Z][\w+]*))?`;
 const AMOUNT = String.raw`\$\d+(?:,\d{3})*(?:\.\d+)?`;
 const PRICE = String.raw`${AMOUNT}(?:\s*[-\u2013]\s*${AMOUNT})?`;
-const UNIT = String.raw`(?:\s+(?:per|a)\s+[a-z]+(?:\s*\/\s*[a-z]+|\s+(?:per|a)\s+[a-z]+)*|(?:\s*\/\s*[a-z]+)+)?`;
+const UNIT = String.raw`(?:\s+(?:per|a)\s+[a-z]+(?:\s*\/\s*[a-z]+|\s+(?:per|a)\s+[a-z]+|\s+(?:monthly|annually|yearly))*|(?:\s*\/\s*[a-z]+)+)?`;
 
 const NAMED_PAREN = new RegExp(String.raw`(${NAME})\s*\(\s*(${PRICE})(${UNIT})([^)]*)\)`, 'g');
 const PRICE_PAREN = new RegExp(String.raw`(${PRICE})(${UNIT})\s*\((${NAME})\)`, 'g');
 const NAMED_AT = new RegExp(String.raw`(${NAME})(?:\s+(?:plans?|subscriptions?|tiers?))?\s+(?:is|at|costs)\s+(${PRICE})(${UNIT})`, 'g');
+const NAMED_PLAN_FOR = new RegExp(String.raw`(${NAME})\s+(?:plans?|subscriptions?|tiers?)\s+for\s+(${PRICE})(${UNIT})`, 'g');
 const PRICE_BEFORE_NAME = new RegExp(String.raw`(${PRICE})\+?(${UNIT})\s+(${NAME})\s+(?:plans?|tiers?|subscriptions?)`, 'g');
 const PRICE_FOR_NAME = new RegExp(String.raw`(${PRICE})(${UNIT})\s+for\s+(${NAME})`, 'g');
 const NAMED_BARE = new RegExp(String.raw`(${NAME})\s+(${PRICE})(${UNIT})`, 'g');
-const STARTS_AT = new RegExp(String.raw`(?:starting at|starts at|starting from|from)\s+(${AMOUNT})(${UNIT})`, 'i');
+const STARTS_AT = new RegExp(String.raw`(?:starting at|starts? at|starting from|from)\s+(${AMOUNT})(${UNIT})`, 'i');
+const RECURRING_PRICE = new RegExp(String.raw`(${AMOUNT})((?:\s*\/\s*(?:user|seat|developer|member)|\s+(?:per|a)\s+(?:user|seat|developer|member))?(?:\s*\/\s*(?:mo(?:nth)?|yr|year)|\s+(?:per|a)\s+(?:mo(?:nth)?|yr|year)|\s+(?:monthly|annually|yearly)))\b`, 'gi');
 const PRICE_TOKEN = new RegExp(String.raw`(${AMOUNT}${UNIT})`, 'g');
 
 const NOT_PLAN_NAMES = new Set([
@@ -40,10 +43,12 @@ const NOT_PLAN_NAMES = new Set([
 const LICENSE = /\b(MIT|Apache(?:[ -]2\.0)?|AGPL(?:-?v?3(?:\.0)?)?|LGPL(?:-?v?3(?:\.0)?)?|GPL(?:-?v?[23](?:\.0)?)?|GNU GPLv?3|BSD(?:-\d-Clause)?|MPL(?:-?2\.0)?)\b/;
 
 function normalizeUnit(raw: string): string {
-    const cleaned = raw.replace(/\b(?:per|a)\s+/gi, '/');
+    const cleaned = raw
+        .replace(/\b(?:per|a)\s+/gi, '/')
+        .replace(/\s+(monthly|annually|yearly)\b/gi, '/$1');
     const parts = cleaned.split('/').map(p => p.trim().toLowerCase()).filter(Boolean);
     return parts
-        .map(p => ({ month: 'mo', monthly: 'mo', mo: 'mo', year: 'yr', yr: 'yr', annually: 'yr', seat: 'seat', user: 'user' } as Record<string, string>)[p] ?? p)
+        .map(p => ({ month: 'mo', monthly: 'mo', mo: 'mo', year: 'yr', yr: 'yr', annually: 'yr', yearly: 'yr', seat: 'seat', user: 'user' } as Record<string, string>)[p] ?? p)
         .map(p => `/${p}`)
         .join('');
 }
@@ -82,6 +87,7 @@ export function extractPlans(detail: string): PricingPlan[] {
     for (const m of detail.matchAll(NAMED_PAREN)) add(m.index ?? 0, m[1], m[2], m[3], m[4]);
     for (const m of detail.matchAll(PRICE_PAREN)) add(m.index ?? 0, m[3], m[1], m[2]);
     for (const m of detail.matchAll(NAMED_AT)) add(m.index ?? 0, m[1], m[2], m[3]);
+    for (const m of detail.matchAll(NAMED_PLAN_FOR)) add(m.index ?? 0, m[1], m[2], m[3]);
     for (const m of detail.matchAll(PRICE_BEFORE_NAME)) add(m.index ?? 0, m[3], m[1], m[2]);
     for (const m of detail.matchAll(PRICE_FOR_NAME)) add(m.index ?? 0, m[3], m[1], m[2]);
     for (const m of detail.matchAll(NAMED_BARE)) add(m.index ?? 0, m[1], m[2], m[3]);
@@ -124,12 +130,26 @@ export function splitPricePoints(detail: string): PricingSegment[][] {
             .map(text => ({ text, price: /^\$\d/.test(text) })));
 }
 
-function headlineFor(pricing: string, plans: PricingPlan[], detail: string): { headline: string; caption: string } {
+function extractStartingPlan(detail: string): PricingPlan | null {
+    const [, startPrice = '', startUnit = ''] = detail.match(STARTS_AT) ?? [];
+    if (startPrice && priceValue(startPrice) > 0) {
+        return { name: 'Starting', price: startPrice, unit: normalizeUnit(startUnit), note: '' };
+    }
+    const recurring = [...detail.matchAll(RECURRING_PRICE)]
+        .map(m => ({ price: m[1] ?? '', unit: normalizeUnit(m[2] ?? '') }))
+        .filter(p => priceValue(p.price) > 0)
+        .sort((a, b) => priceValue(a.price) - priceValue(b.price));
+    if (recurring[0]) {
+        return { name: 'Starting', price: recurring[0].price, unit: recurring[0].unit, note: '' };
+    }
+    return null;
+}
+
+function headlineFor(pricing: string, plans: PricingPlan[], startingPlan: PricingPlan | null): { headline: string; caption: string } {
     const paid = plans.filter(p => priceValue(p.price) > 0).sort((a, b) => priceValue(a.price) - priceValue(b.price));
     const cheapest = paid[0];
     if (cheapest) return { headline: `${cheapest.price}${cheapest.unit}`, caption: 'Lowest listed paid plan' };
-    const [, startPrice = '', startUnit = ''] = detail.match(STARTS_AT) ?? [];
-    if (startPrice && priceValue(startPrice) > 0) return { headline: `${startPrice}${normalizeUnit(startUnit)}`, caption: 'Starting price' };
+    if (startingPlan) return { headline: `${startingPlan.price}${startingPlan.unit}`, caption: 'Starting price' };
     const model = pricing.toLowerCase();
     if (model === 'free' || model === 'open-source' || model === 'open_source' || model === 'oss') {
         return { headline: 'Free', caption: model === 'free' ? 'Free to use' : 'Open source, no license fee' };
@@ -142,11 +162,13 @@ function headlineFor(pricing: string, plans: PricingPlan[], detail: string): { h
 export function buildPricingBreakdown(pricing: string | undefined, detail: string | undefined): PricingBreakdown {
     const text = (detail ?? '').trim();
     const plans = extractPlans(text);
-    const { headline, caption } = headlineFor(pricing ?? '', plans, text);
+    const startingPlan = plans.some(p => priceValue(p.price) > 0) ? null : extractStartingPlan(text);
+    const { headline, caption } = headlineFor(pricing ?? '', plans, startingPlan);
     return {
         headline,
         headlineCaption: caption,
         plans,
+        startingPlan,
         signals: pricingSignals(text),
         points: text ? splitPricePoints(text) : [],
     };
