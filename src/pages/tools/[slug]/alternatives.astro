@@ -13,10 +13,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import DirectoryShare from '../../../components/DirectoryShare.astro';
-import { formatDate, getAlternativesFor, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
+import ToolNewsMentions from '../../../components/ToolNewsMentions.astro';
+import { formatDate, getAllTools, getAlternativesFor, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
 import { robotsFor } from '../../../lib/indexing';
 import { getAlternativesPageTools, getComparisonsForTool, hasAlternativesPage, humanizePricing } from '../../../lib/compare';
 import { blogPostsLinkingTo, buildAlternativesSeo, openSourceLabel, rankAlternatives, switchReason, whySwitch } from '../../../lib/alternatives';
+import { getNewsMentionsForTool } from '../../../lib/tool-news';
 import { entryLabel } from '../../../lib/folio';
 import FolioStyles from '../../../components/folio/FolioStyles.astro';
 import FolioTitle from '../../../components/folio/FolioTitle.astro';
@@ -56,8 +58,11 @@ const enrichedAlts = alternatives.filter(t => t.enriched);
 const topNames = (enrichedAlts.length > 0 ? enrichedAlts : alternatives).slice(0, 3).map(nameOf);
 const bestPick = alternatives[0]!;
 
-// Honest freshness: latest enrichment stamp across this tool + its alternatives
-const lastUpdated = maxLastUpdated([tool, ...alternatives].map(t => t.enriched?.lastUpdated));
+const blogPosts = await getCollection('blog', ({ data }) => data.draft !== true);
+const newsMentions = getNewsMentionsForTool(tool.slug, blogPosts, getAllTools(), 4);
+
+// Honest freshness: latest enrichment stamp across this tool + its alternatives + recent Today in AI mentions
+const lastUpdated = maxLastUpdated([tool, ...alternatives].map(t => t.enriched?.lastUpdated).concat(newsMentions[0]?.pubDate));
 
 const pageUrl = `https://ai.dosa.dev/tools/${tool.slug}/alternatives`;
 const { title: seoTitle, description: descMeta } = buildAlternativesSeo(tool, alternatives);
@@ -149,7 +154,6 @@ const siblingAltPages = getAlternativesPageTools()
     .slice(0, 6);
 
 // Blog posts that link to this tool
-const blogPosts = await getCollection('blog', ({ data }) => data.draft !== true);
 const reading = blogPostsLinkingTo(blogPosts, tool.slug);
 
 const updated = lastUpdated ? formatDate(lastUpdated) : null;
@@ -159,7 +163,7 @@ const facts = [
     { k: 'Head-to-head pages', v: String(headToHead.length) },
     { k: 'Category', v: tool.categoryShort },
 ];
-const sections = ['glance', 'community', 'list', 'faq', reading.length && 'reading', 'more'].filter(Boolean) as string[];
+const sections = ['glance', 'community', 'list', 'faq', newsMentions.length && 'news', reading.length && 'reading', 'more'].filter(Boolean) as string[];
 const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
 
 ---
@@ -326,6 +330,8 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                     <h2 class="fo-label"><em>{num('faq')}</em>FAQ</h2>
                     <FolioFaq faqs={faqs} />
                 </section>
+
+                <ToolNewsMentions mentions={newsMentions} heading={`Recent news about ${displayName}`} num={num('news')} standalone />
 
                 {reading.length > 0 && (
                     <nav class="fo-sec" id="reading" aria-label="Related reading">

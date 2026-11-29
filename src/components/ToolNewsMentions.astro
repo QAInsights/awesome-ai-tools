@@ -1,0 +1,51 @@
+---
+import { formatDate } from '../lib/tools';
+import type { ToolNewsMention } from '../lib/tool-news';
+import { t } from '../i18n/zh';
+
+interface Props {
+    mentions: ToolNewsMention[];
+    lang?: string;
+    heading?: string;
+    num?: string;
+    standalone?: boolean;
+}
+
+const { mentions, lang = 'en', heading, num, standalone = false } = Astro.props;
+const label = heading ?? t(lang, 'td.newsMentions', 'In Today in AI');
+const moreLabel = t(lang, 'td.allNews', 'All Today in AI briefs →');
+---
+
+{mentions.length > 0 && (
+    standalone ? (
+        <section class="fo-sec" id="news" aria-label={label}>
+            <h2 class="fo-label">{num && <em>{num}</em>}{label}</h2>
+            <div class="fo-body">
+                {mentions.map(m => (
+                    <a class="fo-alt" href={m.href}>
+                        <span><b>{m.title}</b></span>
+                        <small>{m.pubDate ? formatDate(m.pubDate) : ''}</small>
+                        <span class="pr"></span>
+                        <i aria-hidden="true">→</i>
+                    </a>
+                ))}
+                <div class="fo-more"><a href="/blog?tag=today-in-ai">{moreLabel}</a></div>
+            </div>
+        </section>
+    ) : (
+        <div class="mt-6 pt-5 border-t border-border/60">
+            <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted mb-3">{label}</p>
+            <div>
+                {mentions.map(m => (
+                    <a class="fo-alt" href={m.href}>
+                        <span><b>{m.title}</b></span>
+                        <small>{m.pubDate ? formatDate(m.pubDate) : ''}</small>
+                        <span class="pr"></span>
+                        <i aria-hidden="true">→</i>
+                    </a>
+                ))}
+            </div>
+            <div class="fo-more"><a href="/blog?tag=today-in-ai">{moreLabel}</a></div>
+        </div>
+    )
+)}
