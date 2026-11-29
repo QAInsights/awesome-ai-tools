@@ -105,22 +105,63 @@ export function hasAlternativesPage(slug: string): boolean {
 }
 
 let _topPricing: Tool[] | null = null;
+let _topPricingSlugs: Set<string> | null = null;
+
+export const DEFAULT_PRICING_PAGE_LIMIT = 250;
+const PRICING_PLACEHOLDERS = new Set(['', '-', 'n/a', 'na', 'none', 'null', 'tbd', 'todo', 'unknown', 'undefined']);
+const COMMERCIAL_PRICING_TYPES = new Set(['paid', 'freemium', 'enterprise']);
+const MIN_FREE_PRICING_DETAIL_LEN = 40;
+
+function hasPricingText(value: string | undefined): boolean {
+    if (typeof value !== 'string') return false;
+    return !PRICING_PLACEHOLDERS.has(value.replace(/\s+/g, ' ').trim().toLowerCase());
+}
 
 /**
- * Most-compared tools that have enriched pricing data. With no impressions
- * data, comparison frequency is the proxy for high-intent "X pricing"
- * queries (same heuristic as the alternatives pages).
+ * Rank and select tools for /tools/{slug}/pricing:
+ *   1. Hand-compared tools (preserves all legacy top pricing pages first)
+ *   2. Commercial pricing models (freemium, paid, enterprise) with full pricing detail
+ *   3. Free / open-source tools with substantive pricing detail (BYOK/self-hosting/tier notes)
  */
-export function getTopPricingTools(limit = 30): Tool[] {
+export function selectPricingTools(
+    allTools: Tool[],
+    comparedOrder: Tool[],
+    limit = DEFAULT_PRICING_PAGE_LIMIT,
+): Tool[] {
+    const comparedSlugs = new Set(comparedOrder.map(t => t.slug));
+    const eligible = (tool: Tool) =>
+        hasPricingText(tool.enriched?.pricing)
+        && hasPricingText(tool.enriched?.pricingDetail)
+        && hasPricingText(tool.enriched?.lastUpdated);
+
+    const compared = comparedOrder.filter(eligible);
+    const rest = allTools.filter(t => !comparedSlugs.has(t.slug) && eligible(t));
+    const commercial = rest.filter(t => COMMERCIAL_PRICING_TYPES.has((t.enriched?.pricing ?? '').toLowerCase()));
+    const detailedFree = rest.filter(t =>
+        !COMMERCIAL_PRICING_TYPES.has((t.enriched?.pricing ?? '').toLowerCase())
+        && (t.enriched?.pricingDetail?.trim().length ?? 0) >= MIN_FREE_PRICING_DETAIL_LEN,
+    );
+
+    return [...compared, ...commercial, ...detailedFree].slice(0, limit);
+}
+
+/**
+ * Tools that get /tools/{slug}/pricing: most-compared tools first, then
+ * commercial (freemium/paid/enterprise) tools, then free/OSS tools with
+ * substantive pricing details (BYOK, self-hosting, or enterprise notes).
+ */
+export function getTopPricingTools(limit = DEFAULT_PRICING_PAGE_LIMIT): Tool[] {
     if (!_topPricing) {
-        _topPricing = getTopComparedTools(getAllTools().length).filter(t => t.enriched?.pricing);
+        const allTools = getAllTools();
+        _topPricing = selectPricingTools(allTools, getTopComparedTools(allTools.length), allTools.length);
     }
     return _topPricing.slice(0, limit);
 }
 
 /** Whether /tools/{slug}/pricing is generated for this tool. */
 export function hasPricingPage(slug: string): boolean {
-    return getTopPricingTools().some(t => t.slug === slug);
+    _topPricingSlugs ??= new Set(getTopPricingTools().map(t => t.slug));
+    return _topPricingSlugs.has(slug);
 }
 
 export function humanizePricing(val?: string): string {
