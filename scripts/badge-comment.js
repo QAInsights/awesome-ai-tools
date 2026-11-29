@@ -10,21 +10,35 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { slugify } from '../js/parser.js';
+import { buildBadgeSnippets, buildMakerShareKit } from '../src/lib/maker-kit.js';
 
 export function buildBadgeComment({ name, slug }) {
-    return `🎉 **${name}** has been approved and will appear at https://ai.dosa.dev/tools/${slug} once the PR merges.
+    const featured = buildBadgeSnippets(slug, 'featured');
+    const compact = buildBadgeSnippets(slug, 'compact');
+    const kit = buildMakerShareKit({ name, slug });
+    return `🎉 **${name}** has been approved and will appear at ${kit.toolUrl} once the PR merges.
 
-Are you the maker? Add the Featured badge to your README - it links back to your tool page:
+Are you the maker? Add a Featured badge to your GitHub README or docs — it links back to your tool page:
 
+**Compact README pill (28px):**
 \`\`\`markdown
-[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](https://ai.dosa.dev/tools/${slug}?ref=badge)
+${compact.markdown}
 \`\`\`
 
+**Featured card (44px):**
+\`\`\`markdown
+${featured.markdown}
+\`\`\`
+
+**HTML:**
 \`\`\`html
-<a href="https://ai.dosa.dev/tools/${slug}?ref=badge" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>
+${featured.html}
 \`\`\`
 
-More formats and a preview: https://ai.dosa.dev/badge?tool=${slug}`;
+- Dark, light & compact previews + reStructuredText: ${kit.badgePageUrl}
+- Social preview card (OG image): ${kit.ogImageUrl}
+- Share your listing: [Post on X](${kit.xUrl}) · [Share on LinkedIn](${kit.linkedInUrl})
+- Need to update pricing or details later? [Request a listing update](${kit.updateIssueUrl})`;
 }
 
 export function resolveToolSlug(name, slugs) {

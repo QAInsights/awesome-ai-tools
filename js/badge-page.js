@@ -1,23 +1,21 @@
 import { completeBadgeStep } from './onboarding.js';
+import {
+    buildBadgeShareUrl,
+    buildBadgeSnippets,
+    buildMakerShareKit,
+    getBadgeVariant,
+} from '../src/lib/maker-kit.js';
 
-const BADGE_URL = 'https://ai.dosa.dev/badge/featured.svg';
-const SITE_URL = 'https://ai.dosa.dev';
+export { buildBadgeShareUrl };
 
-export function buildSnippets(slug) {
-    const link = slug ? `${SITE_URL}/tools/${slug}?ref=badge` : `${SITE_URL}/?ref=badge`;
-    return {
-        markdown: `[![Featured on ai.dosa.dev](${BADGE_URL})](${link})`,
-        html: `<a href="${link}" target="_blank" rel="noopener"><img src="${BADGE_URL}" alt="Featured on ai.dosa.dev" width="212" height="44"></a>`,
-    };
+export function buildSnippets(slug, variantId = 'featured') {
+    const { markdown, html, rst } = buildBadgeSnippets(slug, variantId);
+    return { markdown, html, rst };
 }
 
 export function resolvePreselectedSlug(search, availableSlugs) {
     const slug = new URLSearchParams(search).get('tool') ?? '';
     return slug && availableSlugs.includes(slug) ? slug : '';
-}
-
-export function buildBadgeShareUrl(slug) {
-    return slug ? `${SITE_URL}/badge?tool=${encodeURIComponent(slug)}` : `${SITE_URL}/badge`;
 }
 
 export function filterToolOptions(options, query) {
@@ -35,7 +33,7 @@ export function resolveNextSelectedSlug(currentValue, filtered) {
 }
 
 export function shouldCompleteBadgeStep(targetId) {
-    return targetId === 'badgeMd' || targetId === 'badgeHtml';
+    return targetId === 'badgeMd' || targetId === 'badgeHtml' || targetId === 'badgeRst';
 }
 
 function initializeBadgePage() {
@@ -45,16 +43,63 @@ function initializeBadgePage() {
     const directLink = document.getElementById('badgeDirectLink');
     const markdown = document.getElementById('badgeMd');
     const html = document.getElementById('badgeHtml');
+    const rst = document.getElementById('badgeRst');
+    const previewDark = document.getElementById('badgePreviewDark');
+    const previewLight = document.getElementById('badgePreviewLight');
+    const launchCopy = document.getElementById('badgeLaunchCopy');
+    const shareX = document.getElementById('badgeShareX');
+    const shareLi = document.getElementById('badgeShareLi');
+    const ogLink = document.getElementById('badgeOgLink');
+    const updateLink = document.getElementById('badgeUpdateLink');
+    const variantButtons = [...document.querySelectorAll('[data-badge-variant]')];
+
+    let activeVariant = 'featured';
     const allOptions = toolSelect
-        ? [...toolSelect.options].map(option => ({ value: option.value, label: option.textContent ?? '' }))
+        ? [...toolSelect.options].map(option => ({
+            value: option.value,
+            label: option.textContent ?? '',
+            name: option.dataset.name ?? '',
+        }))
         : [];
+    const nameBySlug = new Map(allOptions.map(opt => [opt.value, opt.name]));
+
+    const updateVariantButtons = () => {
+        for (const btn of variantButtons) {
+            const isActive = btn.dataset.badgeVariant === activeVariant;
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            btn.classList.toggle('border-gold/60', isActive);
+            btn.classList.toggle('bg-gold/10', isActive);
+            btn.classList.toggle('text-gold', isActive);
+            btn.classList.toggle('font-semibold', isActive);
+            btn.classList.toggle('border-border', !isActive);
+            btn.classList.toggle('text-ink-secondary', !isActive);
+        }
+    };
 
     const updateSnippets = () => {
         const slug = toolSelect?.value ?? '';
-        const snippets = buildSnippets(slug);
+        const name = nameBySlug.get(slug) ?? '';
+        const variant = getBadgeVariant(activeVariant);
+        const snippets = buildSnippets(slug, activeVariant);
+        const kit = buildMakerShareKit({ name, slug });
+
         if (markdown) markdown.textContent = snippets.markdown;
         if (html) html.textContent = snippets.html;
+        if (rst) rst.textContent = snippets.rst;
         if (directLink) directLink.textContent = buildBadgeShareUrl(slug);
+
+        for (const img of [previewDark, previewLight]) {
+            if (!img) continue;
+            img.src = variant.path;
+            img.width = variant.width;
+            img.height = variant.height;
+        }
+
+        if (launchCopy) launchCopy.textContent = kit.postText;
+        if (shareX) shareX.href = kit.xUrl;
+        if (shareLi) shareLi.href = kit.linkedInUrl;
+        if (ogLink) ogLink.href = kit.ogImageUrl;
+        if (updateLink) updateLink.href = kit.updateIssueUrl;
     };
 
     if (toolSelect && typeof location !== 'undefined') {
@@ -62,6 +107,14 @@ function initializeBadgePage() {
         const preselected = resolvePreselectedSlug(location.search, available);
         if (preselected) toolSelect.value = preselected;
     }
+
+    variantButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeVariant = btn.dataset.badgeVariant || 'featured';
+            updateVariantButtons();
+            updateSnippets();
+        });
+    });
 
     toolSearch?.addEventListener('input', () => {
         if (!toolSelect) return;
@@ -72,6 +125,7 @@ function initializeBadgePage() {
             const el = document.createElement('option');
             el.value = opt.value;
             el.textContent = opt.label;
+            el.dataset.name = opt.name;
             toolSelect.appendChild(el);
         }
         const matchCount = filtered.filter(opt => opt.value).length;
@@ -81,6 +135,7 @@ function initializeBadgePage() {
     });
 
     toolSelect?.addEventListener('change', updateSnippets);
+    updateVariantButtons();
     updateSnippets();
 
     document.querySelectorAll('[data-copy-target]').forEach(button => {

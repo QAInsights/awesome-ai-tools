@@ -2,6 +2,12 @@
 import DashboardLayout from '../layouts/DashboardLayout.astro';
 import { getAllTools } from '../lib/tools';
 import { buildBreadcrumbList } from '../lib/seo-jsonld';
+import {
+    BADGE_VARIANTS,
+    buildBadgeShareUrl,
+    buildBadgeSnippets,
+    buildMakerShareKit,
+} from '../lib/maker-kit.js';
 
 const tools = getAllTools()
     .map(tool => ({
@@ -11,18 +17,18 @@ const tools = getAllTools()
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-const defaultLink = 'https://ai.dosa.dev/?ref=badge';
-const defaultMarkdown = `[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](${defaultLink})`;
-const defaultHtml = `<a href="${defaultLink}" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>`;
-const defaultDirectLink = 'https://ai.dosa.dev/badge';
+const variants = Object.values(BADGE_VARIANTS);
+const defaultSnippets = buildBadgeSnippets('', 'featured');
+const defaultDirectLink = buildBadgeShareUrl('');
+const defaultKit = buildMakerShareKit({ name: '', slug: '' });
 const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
         {
             '@type': 'WebPage',
             url: defaultDirectLink,
-            name: 'Featured on ai.dosa.dev Badge',
-            description: 'Add the Featured on ai.dosa.dev badge to your README or site.',
+            name: 'Maker Kit & Featured Badge · ai.dosa.dev',
+            description: 'Add the Featured on ai.dosa.dev badge to your README or site, grab your social card, and share your listing.',
             isPartOf: { '@id': 'https://ai.dosa.dev/#website' },
         },
         buildBreadcrumbList([
@@ -34,36 +40,22 @@ const jsonLd = JSON.stringify({
 ---
 
 <DashboardLayout
-    title="Featured badge · ai.dosa.dev"
-    description="Add the Featured on ai.dosa.dev badge to your README or site."
+    title="Maker Kit & Featured badge · ai.dosa.dev"
+    description="Add the Featured on ai.dosa.dev badge to your README or site, download your OG card, and share your listing."
     canonical="https://ai.dosa.dev/badge"
     jsonLd={jsonLd}
     activeNav="badge"
 >
     <div class="max-w-[1100px] mx-auto w-full flex flex-col grow shrink-0 p-6 md:p-8">
         <header class="mb-7 max-w-3xl">
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Growth kit</p>
+            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Maker growth kit</p>
             <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">Featured on ai.dosa.dev</h1>
-            <p class="text-ink-secondary text-[15px] mt-2">Listed in the directory? Show it. Paste the badge into your README or site. It links back to your tool's page.</p>
+            <p class="text-ink-secondary text-[15px] mt-2">Listed in the directory? Pick your tool to grab README badges (dark, light, or compact pill), ready-to-post launch copy, and your social preview card.</p>
         </header>
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">Preview</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="border border-border rounded-xl p-5 bg-panel">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">Dark</p>
-                    <img src="/badge/featured.svg" width="212" height="44" alt="Featured on ai.dosa.dev" />
-                </div>
-                <div class="border border-border rounded-xl p-5 bg-white">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">Light</p>
-                    <img src="/badge/featured.svg" width="212" height="44" alt="Featured on ai.dosa.dev" />
-                </div>
-            </div>
-        </section>
-
-        <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <label for="badgeTool" class="block font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Link target</label>
+                <label for="badgeTool" class="block font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">1. Select your tool</label>
                 <span id="badgeToolCount" class="font-mono text-[11px] text-ink-muted">{tools.length} tools</span>
             </div>
             <input
@@ -74,33 +66,92 @@ const jsonLd = JSON.stringify({
                 class="w-full bg-black border border-border rounded-2xl px-4 py-2 text-[14px] text-white placeholder:text-ink-muted outline-none focus:border-[#444] mb-3"
             />
             <select id="badgeTool" class="w-full bg-black border border-border rounded-2xl px-4 py-2.5 text-[14px] text-white outline-none focus:border-[#444]">
-                <option value="">Directory home (ai.dosa.dev)</option>
+                <option value="" data-name="">Directory home (ai.dosa.dev)</option>
                 {tools.map(tool => (
-                    <option value={tool.slug}>{tool.name} ({tool.company})</option>
+                    <option value={tool.slug} data-name={tool.name}>{tool.name} ({tool.company})</option>
                 ))}
             </select>
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-muted">
-                <span>Shareable badge link: <code id="badgeDirectLink" class="font-mono text-ink-secondary">{defaultDirectLink}</code></span>
+                <span>Shareable kit link: <code id="badgeDirectLink" class="font-mono text-ink-secondary">{defaultDirectLink}</code></span>
                 <button type="button" data-copy-target="badgeDirectLink" class="rounded-full border border-border px-3 py-1 text-[11px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors">Copy link</button>
             </div>
         </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-7">
+        <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">2. Badge style &amp; preview</p>
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Badge style">
+                    {variants.map((variant, index) => (
+                        <button
+                            type="button"
+                            data-badge-variant={variant.id}
+                            aria-pressed={index === 0 ? 'true' : 'false'}
+                            class:list={[
+                                'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-colors cursor-pointer',
+                                index === 0
+                                    ? 'border-gold/60 bg-gold/10 text-gold font-semibold'
+                                    : 'border-border text-ink-secondary hover:text-white hover:border-[#444]',
+                            ]}
+                        >
+                            {variant.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="border border-border rounded-xl p-5 bg-panel">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">On Dark</p>
+                    <img id="badgePreviewDark" src="/badge/featured.svg" width="212" height="44" alt="Featured on ai.dosa.dev" />
+                </div>
+                <div class="border border-border rounded-xl p-5 bg-white">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">On Light</p>
+                    <img id="badgePreviewLight" src="/badge/featured.svg" width="212" height="44" alt="Featured on ai.dosa.dev" />
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
             <section class="border border-border bg-white/[0.02] rounded-xl p-5">
                 <div class="flex items-center justify-between gap-3 mb-4">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Markdown</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">Markdown (README)</p>
                     <button type="button" data-copy-target="badgeMd" class="rounded-full border border-border px-4 py-1.5 text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors active:scale-[0.98]">Copy</button>
                 </div>
-                <pre class="m-0"><code id="badgeMd" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultMarkdown}</code></pre>
+                <pre class="m-0"><code id="badgeMd" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultSnippets.markdown}</code></pre>
             </section>
             <section class="border border-border bg-white/[0.02] rounded-xl p-5">
                 <div class="flex items-center justify-between gap-3 mb-4">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">HTML</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">HTML</p>
                     <button type="button" data-copy-target="badgeHtml" class="rounded-full border border-border px-4 py-1.5 text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors active:scale-[0.98]">Copy</button>
                 </div>
-                <pre class="m-0"><code id="badgeHtml" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultHtml}</code></pre>
+                <pre class="m-0"><code id="badgeHtml" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultSnippets.html}</code></pre>
+            </section>
+            <section class="border border-border bg-white/[0.02] rounded-xl p-5">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">reStructuredText</p>
+                    <button type="button" data-copy-target="badgeRst" class="rounded-full border border-border px-4 py-1.5 text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors active:scale-[0.98]">Copy</button>
+                </div>
+                <pre class="m-0"><code id="badgeRst" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultSnippets.rst}</code></pre>
             </section>
         </div>
+
+        <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">3. Launch share kit &amp; listing updates</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a id="badgeShareX" href={defaultKit.xUrl} target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors no-underline">Post on X</a>
+                    <a id="badgeShareLi" href={defaultKit.linkedInUrl} target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors no-underline">Share on LinkedIn</a>
+                    <a id="badgeOgLink" href={defaultKit.ogImageUrl} target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors no-underline">Social card (PNG)</a>
+                    <a id="badgeUpdateLink" href={defaultKit.updateIssueUrl} target="_blank" rel="noopener noreferrer" class="rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1.5 font-mono text-[12px] text-gold hover:border-gold transition-colors no-underline">Request listing update</a>
+                </div>
+            </div>
+            <div class="rounded-lg border border-border bg-black/50 p-4">
+                <div class="flex items-center justify-between gap-3 mb-2">
+                    <span class="font-mono text-[11px] text-ink-muted">Ready-to-post copy</span>
+                    <button type="button" data-copy-target="badgeLaunchCopy" class="rounded-full border border-border px-3 py-1 text-[11px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors">Copy post</button>
+                </div>
+                <p id="badgeLaunchCopy" class="m-0 text-[13px] text-ink-secondary whitespace-pre-line">{defaultKit.postText}</p>
+            </div>
+        </section>
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5">
             <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">Guidelines</p>

@@ -30,6 +30,7 @@ import { buildToolFaqs } from '../../lib/tool-faqs';
 import { buildToolReview, buildToolSeo } from '../../lib/tool-seo';
 import { blogPostsLinkingTo } from '../../lib/alternatives';
 import { addOutboundUtmParams } from '../../lib/outbound-utm.js';
+import { buildClaimUpdateUrl } from '../../lib/maker-kit.js';
 import { t, localePrefix, zhCategoryName } from '../../i18n/zh';
 
 interface Props {
@@ -470,7 +471,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
 
                 <div class="fo-notes">
                     <span>{t(lang, 'aiContentNote', "Content on this page is AI-generated. Please verify details with the vendor's website for accuracy.")}</span>
-                    <span>{t(lang, 'makerNote', 'Are you the maker?')} <a href={`/badge?tool=${tool.slug}`}>{t(lang, 'getBadge', 'Get your Featured badge')}</a></span>
+                    <span>{t(lang, 'makerNote', 'Are you the maker?')} <a href={`/badge?tool=${tool.slug}`}>{t(lang, 'getBadge', 'Get your Maker Kit & README badge')}</a> &middot; <a href={buildClaimUpdateUrl({ name: displayName, slug: tool.slug })} target="_blank" rel="noopener noreferrer">{t(lang, 'requestUpdate', 'Request an update')}</a></span>
                     <a class="back" href={`${p}/`}>{t(lang, 'backToDirectory', '← Back to directory')}</a>
                 </div>
             </article>
