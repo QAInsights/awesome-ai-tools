@@ -21,6 +21,7 @@
     "validate:slugs": "node scripts/check-slugs-sync.js",
     "validate:enriched": "bun run scripts/validate-enriched.js",
     "compare:generate": "bun scripts/generate-comparisons.ts",
+    "maker:kit": "node scripts/maker-outreach.js",
     "og:homepage": "node scripts/render-homepage-og.mjs"
   },
   "devDependencies": {

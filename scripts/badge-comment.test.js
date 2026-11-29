@@ -3,14 +3,18 @@ import { describe, expect, test } from 'bun:test';
 import { buildBadgeComment, resolveToolSlug } from './badge-comment.js';
 
 describe('buildBadgeComment', () => {
-    test('includes the tool page link, both snippet formats, and the badge page link', () => {
+    test('includes the tool page link, compact + featured snippets, social share links, and maker kit link', () => {
         const body = buildBadgeComment({ name: 'Cursor', slug: 'cursor' });
 
         expect(body).toContain('**Cursor** has been approved');
         expect(body).toContain('https://ai.dosa.dev/tools/cursor once the PR merges');
+        expect(body).toContain('[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/compact.svg)](https://ai.dosa.dev/tools/cursor?ref=badge)');
         expect(body).toContain('[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](https://ai.dosa.dev/tools/cursor?ref=badge)');
         expect(body).toContain('<a href="https://ai.dosa.dev/tools/cursor?ref=badge"');
         expect(body).toContain('https://ai.dosa.dev/badge?tool=cursor');
+        expect(body).toContain('https://ai.dosa.dev/images/og/cursor.png');
+        expect(body).toContain('Post on X');
+        expect(body).toContain('Share on LinkedIn');
     });
 });
 

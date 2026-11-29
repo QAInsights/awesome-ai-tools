@@ -20,6 +20,8 @@ const zh: Record<string, string> = {
     'aiContentNote': '本页内容由 AI 生成，请以工具官网信息为准。',
     'makerNote': '你是该工具的开发者？',
     'getBadge': '领取精选徽章',
+    'getMakerKit': '领取开发者推广包与 README 徽章',
+    'requestUpdate': '申请更新信息',
 
     // ── SiteHeader chrome ────────────────────────────────────────────────
     'hd.langSwitch': '查看本页英文版',

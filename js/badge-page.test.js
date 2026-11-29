@@ -13,14 +13,20 @@ describe('buildSnippets', () => {
         expect(buildSnippets('')).toEqual({
             markdown: '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](https://ai.dosa.dev/?ref=badge)',
             html: '<a href="https://ai.dosa.dev/?ref=badge" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>',
+            rst: '.. image:: https://ai.dosa.dev/badge/featured.svg\n   :target: https://ai.dosa.dev/?ref=badge\n   :alt: Featured on ai.dosa.dev',
         });
     });
 
-    test('builds tool snippets', () => {
+    test('builds tool snippets across badge variants', () => {
         expect(buildSnippets('cursor')).toEqual({
             markdown: '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](https://ai.dosa.dev/tools/cursor?ref=badge)',
             html: '<a href="https://ai.dosa.dev/tools/cursor?ref=badge" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>',
+            rst: '.. image:: https://ai.dosa.dev/badge/featured.svg\n   :target: https://ai.dosa.dev/tools/cursor?ref=badge\n   :alt: Featured on ai.dosa.dev',
         });
+        expect(buildSnippets('cursor', 'compact').markdown).toBe(
+            '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/compact.svg)](https://ai.dosa.dev/tools/cursor?ref=badge)',
+        );
+        expect(buildSnippets('cursor', 'light').html).toContain('/badge/featured-light.svg');
     });
 });
 
@@ -85,9 +91,11 @@ describe('resolveNextSelectedSlug', () => {
 });
 
 describe('shouldCompleteBadgeStep', () => {
-    test('completes onboarding only for Markdown and HTML badge snippets, not the direct page link', () => {
+    test('completes onboarding only for badge snippets, not direct link or launch copy', () => {
         expect(shouldCompleteBadgeStep('badgeMd')).toBe(true);
         expect(shouldCompleteBadgeStep('badgeHtml')).toBe(true);
+        expect(shouldCompleteBadgeStep('badgeRst')).toBe(true);
         expect(shouldCompleteBadgeStep('badgeDirectLink')).toBe(false);
+        expect(shouldCompleteBadgeStep('badgeLaunchCopy')).toBe(false);
     });
 });
