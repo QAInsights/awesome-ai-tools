@@ -10,6 +10,48 @@ describe('priceSummary', () => {
         expect(summary.unit).toBe('pricing not yet listed');
         expect(priceSummary('paid', 'Contact sales.').main).toBe('Custom');
     });
+
+    test('parses shared "billed monthly", "a month", "$X/mo Name plan", and "$X/mo for Name" forms', () => {
+        const zozo = priceSummary(
+            'freemium',
+            'The Local Stack is free for personal use. Hosted plans are billed monthly at $40 (Standard), $50 (Plus), and $60 (Pro).',
+        );
+        expect(zozo.main).toBe('$40');
+        expect(zozo.unit).toBe('per month');
+
+        const instabox = priceSummary(
+            'freemium',
+            'Pro costs $20 a month, Builder $100 and Team $500, each including that amount in monthly credits.',
+        );
+        expect(instabox.main).toBe('$20');
+        expect(instabox.unit).toBe('per month');
+        expect(instabox.plans.map(p => `${p.name} ${p.price}${p.unit}`)).toEqual(['Pro $20/mo', 'Builder $100/mo', 'Team $500/mo']);
+
+        const cmdCode = priceSummary(
+            'freemium',
+            'Plans range from a $1/month Go plan to $100+/month Max plans, with a Provider API plan at $15/month.',
+        );
+        expect(cmdCode.main).toBe('$1');
+        expect(cmdCode.unit).toBe('per month');
+
+        const screenBrowser = priceSummary(
+            'paid',
+            'Subscription-based with tiers starting at $49/month for Starter and $149/month for Pro.',
+        );
+        expect(screenBrowser.main).toBe('$49');
+        expect(screenBrowser.unit).toBe('per month');
+        expect(screenBrowser.paid).toHaveLength(2);
+    });
+
+    test('detects a free version on paid tools and only labels one-time when stated', () => {
+        const director = priceSummary(
+            'paid',
+            '$59 one-time purchase for the full version; a free version is available with limits.',
+        );
+        expect(director.freeTier).toBe(true);
+        expect(unitWords('', '$59 one-time purchase')).toBe('one-time');
+        expect(unitWords('', 'Hosted plans at $40')).toBe('');
+    });
 });
 
 describe('extractPlans', () => {

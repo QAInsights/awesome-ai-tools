@@ -8,9 +8,10 @@ export function monthly(p: PricingPlan): number {
     return /\/yr/.test(p.unit) ? v / 12 : v;
 }
 
-export function unitWords(unit: string): string {
+export function unitWords(unit: string, detail = ''): string {
     const parts = unit.split('/').filter(Boolean).map(u => ({ mo: 'month', yr: 'year' } as Record<string, string>)[u] ?? u);
-    return parts.length ? `per ${parts.join(' / ')}` : 'one-time';
+    if (parts.length) return `per ${parts.join(' / ')}`;
+    return /\bone[- ]time\b/i.test(detail) ? 'one-time' : '';
 }
 
 export interface PriceSummary {
@@ -51,14 +52,17 @@ function buildScale(paid: PricingPlan[], min: number, span: number): { p: Pricin
 }
 
 export function priceSummary(pricing?: string, detail?: string): PriceSummary {
-    const plans = buildPricingBreakdown(pricing, detail).plans.filter(p => Number.isFinite(monthly(p)));
+    const breakdown = buildPricingBreakdown(pricing, detail);
+    const plans = breakdown.plans.filter(p => Number.isFinite(monthly(p)));
     const paid = plans.filter(p => monthly(p) > 0).sort((a, b) => monthly(a) - monthly(b));
     const entry = paid[0] ?? null;
-    const freeTier = /free|open-source|freemium/i.test(pricing ?? '') || plans.some(p => monthly(p) === 0);
+    const freeTier = /free|open-source|freemium/i.test(pricing ?? '')
+        || plans.some(p => monthly(p) === 0)
+        || breakdown.signals.includes('Free tier');
     const listed = !!pricing && pricing.toLowerCase() !== 'unknown';
     const main = entry ? entry.price : freeTier ? 'Free' : listed ? 'Custom' : '—';
     const unit = entry
-        ? unitWords(entry.unit)
+        ? unitWords(entry.unit, detail)
         : freeTier
             ? (/open-source/i.test(pricing ?? '') ? 'open source' : 'free to use')
             : listed ? 'pricing on request' : 'pricing not yet listed';
