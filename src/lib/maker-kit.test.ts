@@ -44,7 +44,7 @@ describe('maker-kit', () => {
         expect(kit.xUrl).toContain('twitter.com/intent/tweet');
         expect(kit.linkedInUrl).toContain('linkedin.com/feed');
         expect(kit.updateIssueUrl).toContain('github.com/QAInsights/awesome-ai-tools/issues/new');
-        expect(kit.updateIssueUrl).toContain('listing-update');
+        expect(kit.updateIssueUrl).not.toContain('labels=');
     });
 
     test('builds complete outreach message with compact + featured badges and kit links', () => {

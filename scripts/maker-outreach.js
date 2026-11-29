@@ -7,7 +7,21 @@
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { parseMarkdown, slugify } from '../js/parser.js';
 import { buildMakerOutreachMessage, buildMakerShareKit } from '../src/lib/maker-kit.js';
+
+export function attachToolUrls(entries, readmeMarkdown) {
+    const parsed = parseMarkdown(readmeMarkdown);
+    const urlBySlug = new Map();
+    for (const tool of parsed) {
+        const slug = tool.slug || slugify(tool.name ?? '');
+        if (slug && tool.url) urlBySlug.set(slug, tool.url);
+    }
+    return entries.map(entry => ({
+        ...entry,
+        url: entry.url || urlBySlug.get(entry.slug) || '',
+    }));
+}
 
 export function selectOutreachTargets(slugs, args, now = new Date()) {
     const recentIdx = args.indexOf('--recent');
@@ -53,7 +67,12 @@ function main() {
         console.error('No matching tools found.');
         process.exit(1);
     }
-    console.log(formatOutreachReport(targets));
+    let readme = '';
+    try {
+        readme = readFileSync('README.md', 'utf8');
+    } catch { /* README optional */ }
+    const enriched = readme ? attachToolUrls(targets, readme) : targets;
+    console.log(formatOutreachReport(enriched));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatOutreachReport, selectOutreachTargets } from './maker-outreach.js';
+import { attachToolUrls, formatOutreachReport, selectOutreachTargets } from './maker-outreach.js';
 
 describe('maker-outreach CLI helpers', () => {
     const slugs = [
@@ -26,5 +26,18 @@ describe('maker-outreach CLI helpers', () => {
         expect(report).toContain('Homepage/Repo: https://github.com/example/pax');
         expect(report).toContain('https://ai.dosa.dev/badge?tool=pax');
         expect(report).toContain('https://ai.dosa.dev/badge/compact.svg');
+    });
+
+    test('joins tool URLs from README.md onto slug catalog entries that omit url', () => {
+        const catalogWithoutUrls = [{ slug: 'cursor', name: 'Cursor', addedAt: '2026-06-01' }];
+        const readme = [
+            '## AI-Native IDEs & Editors',
+            '| Tool | Company / Creator | Description | Pricing |',
+            '| --- | --- | --- | --- |',
+            '| [Cursor](https://cursor.com) | Anysphere | AI code editor | Freemium |',
+        ].join('\n');
+        const enriched = attachToolUrls(catalogWithoutUrls, readme);
+        expect(enriched[0].url).toBe('https://cursor.com');
+        expect(formatOutreachReport(enriched)).toContain('Homepage/Repo: https://cursor.com');
     });
 });

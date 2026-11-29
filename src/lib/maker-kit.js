@@ -77,7 +77,7 @@ export function buildClaimUpdateUrl({ name, slug }) {
         'Requested updates (pricing, description, features, or homepage URL):',
         '- ',
     ].join('\n');
-    const params = new URLSearchParams({ title, body, labels: 'listing-update' });
+    const params = new URLSearchParams({ title, body });
     return `${REPO_URL}/issues/new?${params.toString()}`;
 }
 
