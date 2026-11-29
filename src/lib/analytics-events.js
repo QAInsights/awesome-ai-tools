@@ -27,10 +27,10 @@ export const AUTH_TRIGGERS = Object.freeze(['sidebar', 'favorite_heart', 'follow
 export const AD_STYLES = Object.freeze(['stickybox', 'fixedfooter']);
 export const BROWSE_GATE_SURFACES = Object.freeze(['wall', 'nudge']);
 export const OUTBOUND_TRIGGERS = Object.freeze(['tool_card', 'tool_detail', 'comparison', 'category', 'unknown']);
-export const NEWS_NEXT_STEP_TRIGGERS = Object.freeze(['tool_card', 'tool_alternatives', 'next_brief', 'prev_brief']);
+export const NEWS_NEXT_STEP_TRIGGERS = Object.freeze(['tool_card', 'tool_alternatives', 'tool_pricing', 'tool_compare', 'next_brief', 'prev_brief']);
 export const ONBOARDING_TRIGGERS = Object.freeze(['inline', 'float', 'unknown']);
 export const ONBOARDING_STEP_SUBJECTS = Object.freeze(['favorites', 'follows', 'badge']);
-export const DIRECTORY_SHARE_SOURCES = Object.freeze({ tool: 'tool_share', category: 'category_share', switch: 'switch_share', drop: 'drop_share' });
+export const DIRECTORY_SHARE_SOURCES = Object.freeze({ tool: 'tool_share', category: 'category_share', switch: 'switch_share', drop: 'drop_share', compare: 'compare_share' });
 export const REF_SOURCES = Object.freeze(['badge', 'newsletter', 'social', 'other', ...Object.values(DIRECTORY_SHARE_SOURCES)]);
 export const ANALYTICS_PROVIDERS = Object.freeze(['github', 'google', 'dev', 'email']);
 

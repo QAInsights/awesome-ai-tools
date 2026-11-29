@@ -1,5 +1,6 @@
 ---
 import { DIRECTORY_SHARE_SOURCES } from '../lib/analytics-events.js';
+import { buildMarkdownShareLink, buildSocialShareLinks } from '../lib/share-links';
 
 interface Props {
     canonical: string;
@@ -16,6 +17,8 @@ const source = DIRECTORY_SHARE_SOURCES[kind];
 const shareUrl = new URL(canonical);
 shareUrl.search = new URLSearchParams({ ref: source }).toString();
 shareUrl.hash = '';
+const socialLinks = buildSocialShareLinks({ url: shareUrl.href, title: `${name} | ai.dosa.dev` });
+const markdownLink = buildMarkdownShareLink(name, shareUrl.href);
 ---
 
 <details data-directory-share={source} data-share-slug={slug} class="relative max-w-full text-sm max-[600px]:static">
@@ -45,9 +48,28 @@ shareUrl.hash = '';
                 class="mt-1 block w-full min-w-0 resize-none field-sizing-content break-all rounded-lg border border-border bg-page px-2 py-1.5 font-mono text-xs text-ink"
             >{shareUrl.href}</textarea>
         </label>
-        <button type="button" hidden data-share-copy class="mt-2 min-h-9 cursor-pointer rounded-full border border-border px-3 text-ink hover:border-border-strong">
-            Copy link
-        </button>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" hidden data-share-copy class="min-h-9 cursor-pointer rounded-full border border-border px-3 text-ink hover:border-border-strong">
+                Copy link
+            </button>
+            <button type="button" hidden data-share-copy-md={markdownLink} class="min-h-9 cursor-pointer rounded-full border border-border px-3 text-ink-secondary hover:border-border-strong hover:text-ink">
+                Copy Markdown
+            </button>
+        </div>
+        <div class="mt-2.5 flex items-center gap-1.5 border-t border-border pt-2.5">
+            {socialLinks.map(link => (
+                <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Share ${name} on ${link.name}`}
+                    title={`Share on ${link.name}`}
+                    class="inline-flex size-8 items-center justify-center rounded-md border border-border bg-white/[0.03] text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
+                >
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={link.icon} />
+                </a>
+            ))}
+        </div>
         <p data-share-status role="status" class="text-xs text-ink-secondary empty:hidden mt-2"></p>
     </div>
 </details>

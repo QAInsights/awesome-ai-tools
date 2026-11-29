@@ -23,22 +23,30 @@ export function initializeDirectoryShare({
         const status = panel.querySelector('[data-share-status]');
         if (!button || !field || !status) continue;
 
-        button.hidden = false;
-        button.addEventListener('click', async () => {
+        const copyText = async (text, successMessage) => {
             status.textContent = '';
             try {
-                await clipboard.writeText(field.value);
+                await clipboard.writeText(text);
             } catch {
                 field.focus();
                 field.select();
                 status.textContent = 'Copy isn’t available here. Copy the selected link manually.';
                 return;
             }
-            status.textContent = 'Link copied.';
+            status.textContent = successMessage;
             track(EVENTS.DIRECTORY_LINK_COPIED, {
                 trigger: panel.dataset.directoryShare,
                 subject: panel.dataset.shareSlug,
             });
-        });
+        };
+
+        button.hidden = false;
+        button.addEventListener('click', () => copyText(field.value, 'Link copied.'));
+
+        const mdButton = panel.querySelector('[data-share-copy-md]');
+        if (mdButton) {
+            mdButton.hidden = false;
+            mdButton.addEventListener('click', () => copyText(mdButton.dataset.shareCopyMd ?? field.value, 'Markdown copied.'));
+        }
     }
 }

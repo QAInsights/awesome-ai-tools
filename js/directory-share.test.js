@@ -11,16 +11,23 @@ function setup(clipboard, directoryShare = 'tool_share', shareSlug = 'cursor') {
     };
     let click;
     const button = { hidden: true, addEventListener: (type, handler) => { click = handler; } };
+    let mdClick;
+    const mdButton = {
+        hidden: true,
+        dataset: { shareCopyMd: `[Cursor](https://ai.dosa.dev/tools/${shareSlug}?ref=${directoryShare})` },
+        addEventListener: (type, handler) => { mdClick = handler; },
+    };
     const panel = {
         dataset: { directoryShare, shareSlug },
         querySelector: selector => ({
             '[data-share-copy]': button,
+            '[data-share-copy-md]': mdButton,
             '[data-share-url]': field,
             '[data-share-status]': status,
         })[selector],
     };
     initializeDirectoryShare({ clipboard, track, root: { querySelectorAll: () => [panel] } });
-    return { button, click, field, status, track };
+    return { button, click, mdButton, mdClick, field, status, track };
 }
 
 test('copies the tagged link and measures the successful copy', async () => {
@@ -30,6 +37,16 @@ test('copies the tagged link and measures the successful copy', async () => {
     await click();
     expect(writeText).toHaveBeenCalledWith('https://ai.dosa.dev/tools/cursor?ref=tool_share');
     expect(status.textContent).toBe('Link copied.');
+    expect(track).toHaveBeenCalledWith('directory_link_copied', { trigger: 'tool_share', subject: 'cursor' });
+});
+
+test('copies the formatted Markdown link when Copy Markdown is clicked', async () => {
+    const writeText = mock(async () => {});
+    const { mdButton, mdClick, status, track } = setup({ writeText });
+    expect(mdButton.hidden).toBe(false);
+    await mdClick();
+    expect(writeText).toHaveBeenCalledWith('[Cursor](https://ai.dosa.dev/tools/cursor?ref=tool_share)');
+    expect(status.textContent).toBe('Markdown copied.');
     expect(track).toHaveBeenCalledWith('directory_link_copied', { trigger: 'tool_share', subject: 'cursor' });
 });
 

@@ -9,6 +9,7 @@ import TrendingBoard from '../../components/TrendingBoard.astro';
 import { formatWeekSpan, formatWeekTitle } from '../../lib/trending';
 import { getLatestTrendingSnapshot, getTrendingSnapshots } from '../../lib/trending-data';
 import { NOINDEX_ROBOTS, robotsFor } from '../../lib/indexing';
+import { buildBreadcrumbList } from '../../lib/seo-jsonld';
 
 const latest = getLatestTrendingSnapshot();
 const archive = getTrendingSnapshots();
@@ -41,6 +42,10 @@ const jsonLd = JSON.stringify({
                 "url": `https://ai.dosa.dev/tools/${entry.slug}`,
             })),
         }] : []),
+        buildBreadcrumbList([
+            { name: 'Home', item: 'https://ai.dosa.dev/' },
+            { name: 'Trending', item: pageUrl },
+        ]),
     ],
 });
 ---
