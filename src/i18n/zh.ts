@@ -127,6 +127,8 @@ const zh: Record<string, string> = {
     'td.editorial': 'ai.dosa.dev 编辑部',
     'td.secLatest': '近期更新',
     'td.asOf': '截至',
+    'td.newsMentions': 'Today in AI 近期报道',
+    'td.allNews': '查看全部 Today in AI 日报 →',
     'td.secFaq': '定价与常见问题',
     'td.secMore': '更多 {cat} 工具',
     'td.seeAllAlts': '查看 {name} 的全部替代工具 →',

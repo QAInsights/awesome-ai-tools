@@ -28,10 +28,11 @@ function escapeRegex(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function matchNewsTools<T extends NamedTool>(body: string, catalog: T[], override?: string[]): T[] {
+export function matchNewsTools<T extends NamedTool>(body: string, catalog: T[], override?: string[], limit = 6): T[] {
     const bySlug = new Map(catalog.map(tool => [tool.slug, tool]));
     if (override !== undefined) {
-        return [...new Set(override)].flatMap(slug => bySlug.get(slug) ?? []).slice(0, 6);
+        const list = [...new Set(override)].flatMap(slug => bySlug.get(slug) ?? []);
+        return Number.isFinite(limit) ? list.slice(0, limit) : list;
     }
 
     const text = body
@@ -65,9 +66,10 @@ export function matchNewsTools<T extends NamedTool>(body: string, catalog: T[], 
     }
     matches.sort((a, b) => a.start - b.start);
     const seen = new Set<string>();
-    return matches.flatMap(({ tool }) => {
+    const unique = matches.flatMap(({ tool }) => {
         if (seen.has(tool.slug)) return [];
         seen.add(tool.slug);
         return [tool];
-    }).slice(0, 6);
+    });
+    return Number.isFinite(limit) ? unique.slice(0, limit) : unique;
 }

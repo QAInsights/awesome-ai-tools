@@ -26,9 +26,11 @@ import FolioScroll from '../../components/folio/FolioScroll.astro';
 import NewsSubscribeCta from '../../components/NewsSubscribeCta.astro';
 import DirectoryShare from '../../components/DirectoryShare.astro';
 import DirectorySignupCta from '../../components/DirectorySignupCta.astro';
+import ToolNewsMentions from '../../components/ToolNewsMentions.astro';
 import { buildToolFaqs } from '../../lib/tool-faqs';
 import { buildToolReview, buildToolSeo } from '../../lib/tool-seo';
 import { blogPostsLinkingTo } from '../../lib/alternatives';
+import { getNewsMentionsForTool, latestFreshnessDate } from '../../lib/tool-news';
 import { addOutboundUtmParams } from '../../lib/outbound-utm.js';
 import { buildClaimUpdateUrl } from '../../lib/maker-kit.js';
 import { t, localePrefix, zhCategoryName } from '../../i18n/zh';
@@ -48,6 +50,9 @@ const displayCompany = enriched?.company ?? tool.company;
 const isDiscontinued = (enriched?.status ?? '').toLowerCase() === 'discontinued';
 const isWindingDown = (enriched?.status ?? '').toLowerCase() === 'winding-down';
 const successor = isDiscontinued && enriched?.successor ? getToolBySlug(enriched.successor) : undefined;
+const blogPosts = await getCollection('blog', ({ data }) => data.draft !== true);
+const newsMentions = getNewsMentionsForTool(tool.slug, blogPosts, getAllTools(), 4);
+const freshnessDate = latestFreshnessDate(enriched?.lastUpdated, newsMentions);
 const hasSiteLink = typeof tool.url === 'string' && /^https?:\/\//i.test(tool.url);
 const displayDescription = enriched?.description ?? tool.notes;
 
@@ -98,9 +103,8 @@ const softwareApp: Record<string, unknown> = {
     ...(enriched?.keyFeatures?.length ? { "featureList": enriched.keyFeatures } : {}),
     ...(enriched?.tags?.length ? { "keywords": enriched.tags.join(', ') } : {}),
     ...(review ? { "review": review } : {}),
-    // Honest freshness: dateModified reflects the enrichment pipeline's
-    // lastUpdated stamp for this tool, not the build date.
-    ...(enriched?.lastUpdated ? { "dateModified": enriched.lastUpdated } : {}),
+    // Honest freshness: latest of enrichment lastUpdated and recent Today in AI mentions.
+    ...(freshnessDate ? { "dateModified": freshnessDate } : {}),
     "isPartOf": {
         "@type": "WebSite",
         "@id": "https://ai.dosa.dev/#website",
@@ -124,7 +128,7 @@ const webPage: Record<string, unknown> = {
     "about": { "@id": appId },
     "mainEntity": { "@id": appId },
     "primaryImageOfPage": { "@type": "ImageObject", "url": `https://ai.dosa.dev/images/og/${tool.slug}.png`, "width": 1200, "height": 630 },
-    ...(enriched?.lastUpdated ? { "dateModified": enriched.lastUpdated } : {}),
+    ...(freshnessDate ? { "dateModified": freshnessDate } : {}),
     "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["h1", ".td-summary", ".td-verdict"] },
 };
 
@@ -148,7 +152,6 @@ const showAlternativesLink = hasAlternativesPage(tool.slug);
 const showPricingLink = hasPricingPage(tool.slug);
 
 // Blog posts that link to this tool
-const blogPosts = await getCollection('blog', ({ data }) => data.draft !== true);
 const reading = blogPostsLinkingTo(blogPosts, tool.slug);
 const migrationGuide = reading.find(post => post.id === `${tool.slug}-alternatives`);
 
@@ -184,7 +187,8 @@ const notIdealFor = enriched?.notIdealFor ?? '';
 const verdict = enriched?.verdict ?? '';
 const updates = enriched?.recentUpdates ?? '';
 const tags = enriched?.tags ?? [];
-const updated = enriched?.lastUpdated ? formatDate(enriched.lastUpdated) : null;
+const updated = freshnessDate ? formatDate(freshnessDate) : null;
+const reviewUpdated = enriched?.lastUpdated ? formatDate(enriched.lastUpdated) : null;
 const model = humanizePricing(enriched?.pricing) || 'Unlisted';
 const siteHref = hasSiteLink ? addOutboundUtmParams(tool.url) : '';
 
@@ -209,7 +213,7 @@ const sections = [
     hasPricing && 'pricing',
     (bestFor || notIdealFor) && 'fit',
     verdict && 'verdict',
-    updates && 'latest',
+    (updates || newsMentions.length > 0) && 'latest',
     faqs.length >= 2 && 'faq',
     related.length && 'alternatives',
     comparisons.length && 'compare',
@@ -232,7 +236,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
     ogDescription={descMeta}
     ogImage={`https://ai.dosa.dev/images/og/${tool.slug}.png`}
     ogType="article"
-    modifiedTime={enriched?.lastUpdated}
+    modifiedTime={freshnessDate}
     twitterTitle={seoTitle}
     twitterDescription={descMeta}
     jsonLd={jsonLd}
@@ -256,7 +260,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                             <span class="fo-status">
                                 {isDiscontinued && <span class="fo-off">{t(lang, 'td.discontinued', 'Discontinued')}</span>}
                                 {isWindingDown && <span class="fo-off">{t(lang, 'td.windingDown', 'Winding down')}</span>}
-                                {enriched?.lastUpdated && <span>{t(lang, 'updated', 'Updated')} <time datetime={enriched.lastUpdated}>{updated}</time></span>}
+                                {freshnessDate && <span>{t(lang, 'updated', 'Updated')} <time datetime={freshnessDate}>{updated}</time></span>}
                             </span>
                         </div>
                         <div class="fo-rule"></div>
@@ -374,17 +378,18 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                         <div class="fo-label"><em>{num('verdict')}</em>{t(lang, 'td.secVerdict', 'Verdict')}</div>
                         <div class="fo-body">
                             <blockquote class="fo-verdict td-verdict">{verdict.split(/\s+/).map(w => <span class="w">{w} </span>)}</blockquote>
-                            <div class="fo-sign">{t(lang, 'td.editorial', 'ai.dosa.dev editorial')}{updated && ` · ${updated}`}</div>
+                            <div class="fo-sign">{t(lang, 'td.editorial', 'ai.dosa.dev editorial')}{reviewUpdated && ` · ${reviewUpdated}`}</div>
                         </div>
                     </section>
                 )}
 
-                {updates && (
+                {(updates || newsMentions.length > 0) && (
                     <section class="fo-sec" id="latest">
                         <div class="fo-label"><em>{num('latest')}</em>{t(lang, 'td.secLatest', 'Recent updates')}</div>
                         <div class="fo-body fo-reveal">
-                            <p class="fo-text sm">{updates}</p>
-                            {enriched?.lastUpdated && <p class="fo-note">{t(lang, 'td.asOf', 'As of')} <time datetime={enriched.lastUpdated}>{updated}</time></p>}
+                            {updates && <p class="fo-text sm">{updates}</p>}
+                            {enriched?.lastUpdated && <p class="fo-note">{t(lang, 'td.asOf', 'As of')} <time datetime={enriched.lastUpdated}>{reviewUpdated}</time></p>}
+                            <ToolNewsMentions mentions={newsMentions} lang={lang} />
                         </div>
                     </section>
                 )}
