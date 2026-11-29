@@ -19,8 +19,51 @@ import { getAllTools } from '../src/lib/tools';
 import type { Comparison } from '../src/lib/compare';
 import { coFavoriteCounts, generateCandidates, parseGscPagesCsv, serializeComparisons } from '../src/lib/compare-candidates';
 
-const PRIORITY_PAIRS: [string, string][] = [['roo-code', 'kilo-code']];
-const PRIORITY_TOOLS = ['opencode', 'zed', 'codebuff', 'openchamber'];
+const PRIORITY_PAIRS: [string, string][] = [
+    // AI-Native IDEs
+    ['cursor', 'void'], ['cursor', 'pearai'], ['trae', 'zed'], ['trae', 'antigravity'],
+    ['zed', 'antigravity'], ['zed', 'void'], ['devin', 'antigravity'], ['devin', 'void'],
+    // IDE Extensions
+    ['cline', 'augment-code'], ['cline', 'cody'], ['cline', 'tabnine'], ['cline', 'junie'],
+    ['cline', 'amazon-q-developer'], ['cline', 'gemini-code-assist'], ['roo-code', 'github-copilot'],
+    ['kilo-code', 'github-copilot'], ['augment-code', 'github-copilot'], ['cody', 'github-copilot'],
+    ['amazon-q-developer', 'gemini-code-assist'], ['junie', 'tabnine'], ['augment-code', 'roo-code'],
+    ['cody', 'tabnine'],
+    // Terminal & CLI Agents
+    ['aider', 'opencode'], ['aider', 'gemini-cli'], ['aider', 'amp'], ['aider', 'goose'],
+    ['claude-code', 'amp'], ['claude-code', 'goose'], ['claude-code', 'qwen-cli'],
+    ['codex-cli', 'amp'], ['codex-cli', 'goose'], ['codex-cli', 'qwen-cli'],
+    ['gemini-cli', 'opencode'], ['gemini-cli', 'amp'], ['gemini-cli', 'goose'], ['gemini-cli', 'qwen-cli'],
+    ['opencode', 'amp'], ['opencode', 'goose'], ['opencode', 'qwen-cli'],
+    // Autonomous & Async Agents
+    ['openhands', 'sweep'], ['openhands', 'ellipsis'], ['swe-agent', 'mini-swe-agent'], ['swe-agent', 'sweep'],
+    // Browser-Based Builders
+    ['boltnew', 'replit'], ['v0', 'replit'], ['boltnew', 'dyad'], ['lovable', 'dyad'],
+    ['v0', 'dyad'], ['replit', 'dyad'], ['lovable', 'emergentsh'], ['boltnew', 'emergentsh'],
+    // Code Review & Security
+    ['coderabbit', 'kodus'], ['coderabbit', 'vercel-agent'], ['cubic', 'kodus'],
+    ['cubic', 'qodo-qodo'],
+    // General AI Assistants
+    ['claude', 'deepseek'], ['chatgpt', 'deepseek'], ['gemini', 'deepseek'],
+    ['claude', 'perplexity'], ['chatgpt', 'perplexity'], ['gemini', 'perplexity'], ['deepseek', 'perplexity'],
+    // Personal AI Agents
+    ['openclaw', 'hermes-agent'], ['openclaw', 'nanoclaw'], ['openclaw', 'zeroclaw'],
+    ['openclaw', 'picoclaw'], ['openclaw', 'nanobot'], ['hermes-agent', 'nanobot'],
+    // Editor Platforms
+    ['visual-studio-code', 'jetbrains-ides'], ['visual-studio-code', 'xcode'],
+    ['visual-studio-code', 'visual-studio'], ['jetbrains-ides', 'xcode'],
+    // AI Testing & QA
+    ['promptfoo', 'momentic'], ['agent-qa', 'momentic'], ['agentdiff', 'reticle'],
+];
+const PRIORITY_TOOLS = [
+    'cursor', 'devin', 'trae', 'zed', 'antigravity', 'void', 'pearai', 'openchamber',
+    'github-copilot', 'cline', 'roo-code', 'kilo-code', 'augment-code', 'cody', 'tabnine', 'junie',
+    'claude-code', 'codex-cli', 'aider', 'gemini-cli', 'opencode', 'amp', 'goose', 'qwen-cli',
+    'openhands', 'swe-agent', 'boltnew', 'v0', 'lovable', 'replit', 'dyad',
+    'coderabbit', 'cubic', 'kodus', 'warp', 'wave',
+    'claude', 'chatgpt', 'gemini', 'deepseek', 'perplexity',
+    'openclaw', 'hermes-agent', 'promptfoo', 'greptile',
+];
 
 const ROOT = process.cwd();
 const COMPARISONS = join(ROOT, 'data', 'comparisons.json');
