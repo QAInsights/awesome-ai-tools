@@ -20,7 +20,7 @@ import { addOutboundUtmParams } from '../../../lib/outbound-utm.js';
 import { formatDate, getAlternativesFor, getCategorySlug, type Tool } from '../../../lib/tools';
 import { robotsFor } from '../../../lib/indexing';
 import { getTopPricingTools, hasAlternativesPage, humanizePricing, truncate } from '../../../lib/compare';
-import { buildToolFaqs, isKnownFree, isOpenSource } from '../../../lib/tool-faqs';
+import { buildToolFaqs, isOpenSource } from '../../../lib/tool-faqs';
 
 export async function getStaticPaths() {
     return getTopPricingTools().map(tool => ({
@@ -39,7 +39,6 @@ const { enriched } = tool;
 const displayName = enriched?.name ?? tool.name;
 const displayCompany = enriched?.company ?? tool.company;
 const pricingLabel = humanizePricing(enriched?.pricing);
-const freeTier = enriched?.pricing?.toLowerCase() === 'freemium' ? 'Free tier' : (isKnownFree(enriched?.pricing) ? 'Yes' : 'No');
 const openSource = isOpenSource(enriched) ? 'Yes' : 'No';
 const lastUpdated = enriched?.lastUpdated;
 
@@ -92,7 +91,7 @@ const updated = lastUpdated ? formatDate(lastUpdated) : null;
 const showAlternativesLink = hasAlternativesPage(tool.slug);
 const facts = [
     { k: 'Pricing model', v: pricingLabel },
-    { k: 'Free tier', v: freeTier === 'No' ? 'No' : 'Yes' },
+    { k: 'Free tier', v: price.freeTier ? 'Yes' : 'No' },
     { k: 'Open source', v: openSource },
     { k: 'Paid plans', v: price.paid.length ? String(price.paid.length) : 'None listed' },
 ];
