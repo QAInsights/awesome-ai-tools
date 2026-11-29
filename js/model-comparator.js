@@ -42,20 +42,28 @@ export function estimateMonthlyModelCost(model, workload = DEFAULT_WORKLOAD) {
 }
 
 const PREFERRED_MODEL_IDS = [
-    'claude-sonnet-4-5',
-    'gpt-4.1',
-    'gemini-2.5-pro',
-    'deepseek-r1',
-    'deepseek-chat',
-    'gpt-4o',
-    'grok-3',
-    'mistral-large-latest',
-    'claude-opus-4-5',
+    'claude-fable-5-2',
+    'gpt-6.2-astra',
+    'gemini-4-neon',
+    'deepseek-v4-pro',
+    'grok-4.7',
+    'mistral-large-4',
+    'qwen4-max',
+    'muse-wonder-1.0',
+    'command-a-reasoning-08-2025',
+    'claude-sonnet-5-5',
+    'gpt-6.2-sol',
+    'gemini-4-carbon',
+    'deepseek-v4-flash',
 ];
 
-/** Select up to `count` diverse models prioritizing preferred IDs and distinct providers first. */
+/** Select up to `count` diverse models prioritizing latest flagship IDs, recency, and distinct providers first. */
 export function pickDiverseModels(models, count = 4) {
     const byId = new Map(models.map(m => [m.id, m]));
+    const byRecency = [...models].sort((a, b) =>
+        (b.releaseDate || '').localeCompare(a.releaseDate || '')
+        || (b.lastUpdated || '').localeCompare(a.lastUpdated || ''),
+    );
     const picked = [];
     const seenIds = new Set();
     const seenProviders = new Set();
@@ -70,9 +78,9 @@ export function pickDiverseModels(models, count = 4) {
     };
 
     for (const id of PREFERRED_MODEL_IDS) tryAdd(byId.get(id), true);
-    for (const m of models) tryAdd(m, true);
+    for (const m of byRecency) tryAdd(m, true);
     for (const id of PREFERRED_MODEL_IDS) tryAdd(byId.get(id), false);
-    for (const m of models) tryAdd(m, false);
+    for (const m of byRecency) tryAdd(m, false);
     return picked;
 }
 

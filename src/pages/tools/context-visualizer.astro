@@ -108,7 +108,7 @@ const jsonLd = JSON.stringify({
                         <span>Reserved output tokens</span>
                         <span id="cvOutputVal" class="text-white">4,096 tok</span>
                     </span>
-                    <input id="cvOutput" type="range" min="256" max="65536" step="256" value="4096" class="w-full accent-gold" />
+                    <input id="cvOutput" type="range" min="256" max="131072" step="256" value="4096" class="w-full accent-gold" />
                 </label>
             </section>
 
@@ -154,7 +154,7 @@ const jsonLd = JSON.stringify({
         import { formatContextTokens, formatUsd, pickDiverseModels } from '/dist/model-comparator.js';
 
         const fallback = JSON.parse(document.getElementById('cv-fallback-models')?.textContent || '[]');
-        let models = pickDiverseModels(fallback, 8);
+        let models = pickDiverseModels(fallback, 9);
 
         const sysInput = document.getElementById('cvSystem');
         const codeInput = document.getElementById('cvCode');
@@ -269,7 +269,7 @@ const jsonLd = JSON.stringify({
             .then(r => (r.ok ? r.json() : null))
             .then(data => {
                 if (data?.models?.length) {
-                    models = pickDiverseModels(data.models, 8);
+                    models = pickDiverseModels(data.models, 9);
                     render();
                 }
             })

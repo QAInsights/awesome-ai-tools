@@ -94,7 +94,9 @@ describe('normalizeModelsDevCatalog', () => {
         const fallback = normalizeModelsDevCatalog(null, '2026-10-17T00:00:00.000Z');
         expect(fallback.source).toBe('fallback');
         expect(fallback.count).toBeGreaterThan(5);
-        expect(fallback.models.some(m => m.id === 'claude-sonnet-4-5')).toBe(true);
+        expect(fallback.models.some(m => m.id === 'claude-sonnet-5-5')).toBe(true);
+        expect(fallback.models.some(m => m.id === 'gpt-6.2-astra')).toBe(true);
+        expect(fallback.models.some(m => m.id === 'gemini-4-neon')).toBe(true);
     });
 });
 

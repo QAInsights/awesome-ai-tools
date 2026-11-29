@@ -109,7 +109,7 @@ describe('cost-calculator engine', () => {
   });
 
   test('calculates monthly LLM token costs accounting for prompt cache hits', () => {
-    const sonnet = FALLBACK_MODEL_PRICING.find(m => m.id === 'claude-sonnet-4-5')!;
+    const sonnet = FALLBACK_MODEL_PRICING.find(m => m.id === 'claude-sonnet-5-5')!;
     const cost = calculateModelMonthlyCost(
       sonnet,
       {
@@ -121,12 +121,12 @@ describe('cost-calculator engine', () => {
       5,
     );
 
-    // Per dev/month: 20M input (10M uncached @ $3 = $30, 10M cached @ $0.30 = $3) + 4M output @ $15 = $60 => $93/dev/mo
-    expect(cost.perDevMonthly).toBe(93);
-    expect(cost.teamMonthly).toBe(465);
-    expect(cost.uncachedInputCost).toBe(150);
-    expect(cost.cachedInputCost).toBe(15);
-    expect(cost.outputCost).toBe(300);
+    // Per dev/month: 20M input (10M uncached @ $2 = $20, 10M cached @ $0.10 = $1) + 4M output @ $10 = $40 => $61/dev/mo
+    expect(cost.perDevMonthly).toBe(61);
+    expect(cost.teamMonthly).toBe(305);
+    expect(cost.uncachedInputCost).toBe(100);
+    expect(cost.cachedInputCost).toBe(5);
+    expect(cost.outputCost).toBe(200);
   });
 
   test('computes combined seat + BYOK stack burn and generates ranked savings alternatives', () => {
@@ -138,7 +138,7 @@ describe('cost-calculator engine', () => {
         { slug: 'cursor', planName: 'Business' },
         { slug: 'github-copilot', planName: 'Business' },
       ],
-      selectedModels: [{ id: 'claude-opus-4-5', share: 1 }],
+      selectedModels: [{ id: 'claude-opus-5-5', share: 1 }],
       teamSize: 10,
       billingCycle: 'monthly',
       usage: WORKLOAD_PRESETS.daily,
@@ -173,7 +173,7 @@ describe('cost-calculator engine', () => {
         { slug: 'cursor', planName: 'Business' },
         { slug: 'github-copilot', planName: 'Business' },
       ],
-      selectedModels: [{ id: 'claude-opus-4-5', share: 1 }],
+      selectedModels: [{ id: 'claude-opus-5-5', share: 1 }],
       teamSize: 10,
       billingCycle: 'monthly',
       discountPercent: 20,
