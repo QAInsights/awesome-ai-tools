@@ -15,16 +15,18 @@ export const MAX_COMPARED_MODELS = 4;
 /** Resolve per-1M-token USD rates for a request size, applying long-context tiers when exceeded. */
 export function resolveTokenRates(cost, inputTokens = 0) {
     let active = cost ?? {};
+    let activeTierMin = null;
     const tiers = Array.isArray(cost?.tiers) ? cost.tiers : [];
     for (const tier of tiers) {
         if (Number(tier.minInputTokens) > 0 && inputTokens > Number(tier.minInputTokens)) {
             active = tier;
+            activeTierMin = Number(tier.minInputTokens);
         }
     }
     const input = Number(active.input) || 0;
     const output = Number(active.output) || 0;
     const cacheRead = active.cacheRead != null ? Number(active.cacheRead) : input;
-    return { input, output, cacheRead };
+    return { input, output, cacheRead, tiered: activeTierMin !== null, activeTierMin };
 }
 
 /** Compute monthly USD cost for a single model under a given workload. */
@@ -38,7 +40,8 @@ export function estimateMonthlyModelCost(model, workload = DEFAULT_WORKLOAD) {
     const totalInputM = (monthlyRequests * inTok) / 1_000_000;
     const totalOutputM = (monthlyRequests * outTok) / 1_000_000;
 
-    const { input: inputRate, output: outputRate, cacheRead: cacheRate } = resolveTokenRates(model?.cost, inTok);
+    const rates = resolveTokenRates(model?.cost, inTok);
+    const { input: inputRate, output: outputRate, cacheRead: cacheRate } = rates;
 
     const uncachedInputCost = totalInputM * (1 - cachePct) * inputRate;
     const cachedInputCost = totalInputM * cachePct * cacheRate;
@@ -51,6 +54,7 @@ export function estimateMonthlyModelCost(model, workload = DEFAULT_WORKLOAD) {
         outputCost,
         totalMonthly,
         perRequest: monthlyRequests > 0 ? totalMonthly / monthlyRequests : 0,
+        rates,
     };
 }
 
@@ -154,13 +158,79 @@ export function formatContextTokens(tokens) {
     return String(n);
 }
 
+/** Group models by provider (alphabetical), with each provider's models sorted newest-first. */
+export function groupModelsByProvider(models) {
+    const map = new Map();
+    for (const m of models) {
+        const provider = m.provider || m.providerId || 'Other';
+        const list = map.get(provider) ?? [];
+        list.push(m);
+        map.set(provider, list);
+    }
+    const entries = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    return entries.map(([provider, list]) => ({
+        provider,
+        models: [...list].sort((a, b) =>
+            (b.releaseDate || '').localeCompare(a.releaseDate || '')
+            || (b.lastUpdated || '').localeCompare(a.lastUpdated || '')
+            || (a.name || '').localeCompare(b.name || ''),
+        ),
+    }));
+}
+
+/** Resolve a comparison slot against provider groups, preserving an explicit empty optional slot. */
+export function resolveProviderModelSelection(slot, providerGroups, { allowEmpty = false } = {}) {
+    const groupMap = new Map((providerGroups || []).map(g => [g.provider, g.models]));
+    const fallbackGroup = providerGroups?.[0];
+    let provider = slot?.provider ?? '';
+    let models = groupMap.get(provider);
+    if (!models?.length) {
+        provider = fallbackGroup?.provider ?? '';
+        models = fallbackGroup?.models ?? [];
+    }
+    const explicitlyEmpty = allowEmpty && slot?.modelId === '';
+    const model = explicitlyEmpty ? null : (models.find(m => m.id === slot?.modelId) ?? models[0] ?? null);
+    return { provider, models, model, explicitlyEmpty };
+}
+
+/** Human-readable catalog provenance shown in the comparator header. */
+export function catalogSourceNote(count, source) {
+    return source === 'models.dev' ? `${count} live models (models.dev)` : `${count} fallback models`;
+}
+
+/** Derive a compact 2-line Apple-style chip badge ({ code, sub }) for any LLM model. */
+export function formatModelChipBadge(model) {
+    const name = String(model?.name ?? model?.id ?? '').trim();
+    const prov = String(model?.provider ?? '').toUpperCase().replace(/\s*\([^)]*\)/, '').slice(0, 7);
+    const claude = name.match(/Claude\s+([A-Za-z]+)\s+(\d+(?:\.\d+)?)/i);
+    if (claude) return { code: `${claude[1][0].toUpperCase()}${claude[2]}`, sub: 'CLAUDE' };
+    const gpt = name.match(/GPT[- ]?(\d+(?:\.\d+)?)(?:\s+([A-Za-z]+))?/i);
+    if (gpt) return { code: gpt[1], sub: (gpt[2] || 'GPT').toUpperCase().slice(0, 7) };
+    const gemini = name.match(/Gemini\s+(\d+(?:\.\d+)?)(?:\s+([A-Za-z]+))?/i);
+    if (gemini) return { code: `G${gemini[1]}`, sub: (gemini[2] || 'GEMINI').toUpperCase().slice(0, 7) };
+    const deepseek = name.match(/DeepSeek\s+([VR]\d+(?:\.\d+)?)(?:\s+([A-Za-z]+))?/i);
+    if (deepseek) return { code: deepseek[1].toUpperCase(), sub: (deepseek[2] || 'DEEPSEEK').toUpperCase().slice(0, 7) };
+    const grok = name.match(/Grok\s+(\d+(?:\.\d+)?)/i);
+    if (grok) return { code: grok[1], sub: 'GROK' };
+    const qwen = name.match(/Qwen\s*(\d+(?:\.\d+)?)(?:\s+([A-Za-z]+))?/i);
+    if (qwen) return { code: `Q${qwen[1]}`, sub: (qwen[2] || 'QWEN').toUpperCase().slice(0, 7) };
+    const version = name.match(/(\d+(?:\.\d+)?)/);
+    const firstWord = (name.split(/\s+/)[0] || 'AI').toUpperCase();
+    return {
+        code: version ? `${firstWord[0]}${version[1]}`.slice(0, 5) : firstWord.slice(0, 4),
+        sub: prov || 'LLM',
+    };
+}
+
 /** Export the current comparison as a clean Markdown table. */
 export function buildComparisonMarkdown(comparedRows, workload = DEFAULT_WORKLOAD) {
     const header = '| Model | Provider | Input / 1M | Output / 1M | Context | Est. Monthly |';
     const sep = '| --- | --- | ---: | ---: | ---: | ---: |';
-    const lines = comparedRows.map(({ model, estimate }) =>
-        `| ${model.name} | ${model.provider} | ${formatUsd(model.cost.input)} | ${formatUsd(model.cost.output)} | ${formatContextTokens(model.context)} | ${formatUsd(estimate.totalMonthly)} |`,
-    );
+    const lines = comparedRows.map(({ model, estimate }) => {
+        const inRate = estimate?.rates?.input ?? model.cost.input;
+        const outRate = estimate?.rates?.output ?? model.cost.output;
+        return `| ${model.name} | ${model.provider} | ${formatUsd(inRate)} | ${formatUsd(outRate)} | ${formatContextTokens(model.context)} | ${formatUsd(estimate.totalMonthly)} |`;
+    });
     return [
         `LLM API comparison (${workload.requestsPerDay} req/day · ${workload.inputTokens} in / ${workload.outputTokens} out · ${workload.cacheHitPercent}% cache):`,
         '',
