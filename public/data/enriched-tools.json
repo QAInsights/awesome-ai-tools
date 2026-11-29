@@ -4380,6 +4380,60 @@
     "lastUpdated": "2026-11-25"
   },
   {
+    "slug": "vt-code",
+    "name": "VT Code",
+    "company": "Vinh Nguyen (vinhnx)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT OR Apache-2.0. You bring your own model access: an API key for a hosted provider, a ChatGPT subscription login for OpenAI, a GitHub Copilot login, or a local model through Ollama, LM Studio or llama.cpp.",
+    "description": "VT Code is an open-source coding agent written in Rust. One shared runloop powers a terminal TUI and a native macOS app, with read-only planning, turn diffs, a sandboxed command policy and resumable headless runs, and it can use many hosted or local model providers per task.",
+    "keyFeatures": [
+      "Terminal TUI and native macOS desktop app sharing the same agent runloop, sessions and config",
+      "Read-only planning mode, turn diff review and a sandboxed, auditable command policy",
+      "Resumable headless exec mode with snapshots and subagents",
+      "MCP, skills, plugins, ACP for editors such as Zed, and a WebMCP editor",
+      "Per-task providers including OpenAI, Anthropic, Gemini, DeepSeek, xAI, GitHub Copilot, OpenRouter, Ollama, LM Studio and llama.cpp"
+    ],
+    "bestFor": "Developers who want an open-source, provider-agnostic terminal coding agent with strict execution policy and the option of a native Mac app.",
+    "notIdealFor": "Teams that want a hosted, managed agent service, or Windows and Intel Mac users who want a packaged desktop app (the desktop cask ships Apple Silicon builds only).",
+    "recentUpdates": "v0.185.3 shipped on November 27, 2026 with streaming, MCP preview and accessibility fixes, following v0.185.2 on November 24, 2026, which patched RUSTSEC advisories and tightened sandbox and shell preflight checks.",
+    "verdict": "A fast-moving, security-minded open-source alternative to closed terminal agents, maintained mainly by one developer with near-daily releases.",
+    "tags": [
+      "CLI",
+      "Terminal",
+      "Open Source",
+      "Rust",
+      "MCP"
+    ],
+    "lastUpdated": "2026-11-27"
+  },
+  {
+    "slug": "pax",
+    "name": "Pax",
+    "company": "Pydantic",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT licence. Install with `uv tool install pydantic-ai-pax` (Python 3.11+) or try it with `uvx pydantic-ai-pax`. Model usage is billed by your provider: sign in with a ChatGPT or GitHub Copilot subscription, or bring an API key for OpenAI, Anthropic or another Pydantic AI provider.",
+    "description": "Pax is the Pydantic team's terminal coding agent, built on the Pydantic AI Harness SDK's Coder agent. It reads your code, edits files and runs commands with any model, and because everything in it is a plugin, including the coding agent, you can add tools, commands, sandboxes and workspaces or run your own Pydantic AI agent inside it.",
+    "keyFeatures": [
+      "Any model or account: ChatGPT and GitHub Copilot sign-in, OpenAI, Anthropic, Google and other providers, with mid-conversation switching and fallback chains",
+      "Plugin architecture covering tools, commands, menus, sandboxes, workspaces and the coding agent itself",
+      "`pax --agent my_module:agent` runs your own Pydantic AI agent in the terminal",
+      "Code mode lets the model call many tools from one Python snippet, with optional speculative execution",
+      "Saved sessions you can resume, fork or rewind, plus `--resume-claude` and `--resume-codex` to continue Claude Code or Codex sessions"
+    ],
+    "bestFor": "Python developers who want an open, hackable terminal coding agent, or who build agents with Pydantic AI and want to drive them from a coding TUI.",
+    "notIdealFor": "Developers who want a sandboxed, approval-gated agent by default: Pax runs commands and edits files as you unless you put it in a sandbox.",
+    "recentUpdates": "Pydantic released Pax in beta on November 25, 2026. On November 27 and 28, 2026 it added `pax -x NAME` to load a plugin for one launch, showed the `/permissions` mode in the footer and added configurable input bindings and queue delivery.",
+    "verdict": "A credible, fast-moving open-source terminal agent from a well-known Python team, most compelling for anyone already building on Pydantic AI.",
+    "tags": [
+      "CLI",
+      "Terminal",
+      "Coding Agent",
+      "Open Source",
+      "Python"
+    ],
+    "lastUpdated": "2026-11-28"
+  },
+  {
     "slug": "warp",
     "name": "Warp",
     "company": "Warp",
@@ -4622,6 +4676,87 @@
       "Developer Tools"
     ],
     "lastUpdated": "2026-11-25"
+  },
+  {
+    "slug": "caw",
+    "name": "Caw",
+    "company": "04mg",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT licence. You download a single binary for Linux, macOS (Apple Silicon) or Windows and run it locally; the agents it launches use your own subscriptions or API keys.",
+    "description": "Caw is a web terminal multiplexer for AI coding agents. It runs a local server, detects the CLI agents installed on your machine and opens each one in a browser terminal pane, with a live status board, per-agent git worktrees, push notifications and usage-limit tracking.",
+    "keyFeatures": [
+      "Runs Claude Code, Codex CLI, GitHub Copilot, OpenCode, Antigravity, Pi, Hermes and other CLI agents side by side in the browser",
+      "Agent Control Center Kanban board showing Working, Needs Input or Idle from each agent transcript",
+      "Automatic isolated git worktree and branch per agent",
+      "Push notifications on desktop or phone when an agent needs input or finishes",
+      "Live usage limits and reset times for Claude, Codex, Copilot, OpenCode, Ollama, OpenRouter, Zed and more"
+    ],
+    "bestFor": "Developers who run several CLI coding agents at once and want to watch and answer them from one browser tab, including from a phone.",
+    "notIdealFor": "Teams that need a hosted, multi-user agent platform, or developers who prefer a native terminal app over a browser interface.",
+    "recentUpdates": "v0.3.7 shipped on November 1, 2026, following v0.3.6 on September 6, 2026; the project launched on Product Hunt as an open-source web interface for AI agents.",
+    "verdict": "A lightweight, self-hosted way to supervise many CLI agents from a browser; still pre-1.0 and maintained by a small team.",
+    "tags": [
+      "Terminal",
+      "Multi-Agent",
+      "Git Worktrees",
+      "Open Source",
+      "Developer Productivity"
+    ],
+    "lastUpdated": "2026-11-26"
+  },
+  {
+    "slug": "mulmoterminal",
+    "name": "MulmoTerminal",
+    "company": "receptron",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT licence. You run it locally with `npx mulmoterminal@latest` (Node 24.15+, plus `git`, `gh` and, by default, a logged-in `claude` CLI; pass `--agent codex` or set `defaultAgent` to start with another agent); the agents it launches use your own subscriptions or API keys.",
+    "description": "MulmoTerminal is a browser terminal for running several AI coding agents in parallel. Each session runs in its own real pty cell, colour-coded by state, with a roster of every session, git worktree isolation, cost readouts and phone notifications when an agent finishes or needs input.",
+    "keyFeatures": [
+      "Grid of live agent sessions colour-coded working, done or needs you, with an attention chime",
+      "Claude Code by default plus Codex, Antigravity, Grok, Muse, GitHub Copilot CLI and Cursor CLI",
+      "tmux-backed sessions that survive server restarts",
+      "One-click git worktrees with diff, commit, push and open PR from each cell",
+      "Web Push and a RemoteHost companion to answer agents from a phone"
+    ],
+    "bestFor": "Developers who run many CLI coding agents at once and lose track of which session is waiting for them.",
+    "notIdealFor": "Developers who run a single agent at a time, or teams that need a hosted, multi-user agent platform.",
+    "recentUpdates": "v13.10.0 shipped on November 27, 2026 with two new built-in themes, following v13.9.0 on November 26, 2026, which stopped background git reads from colliding with your own git commands.",
+    "verdict": "A polished, actively maintained local cockpit for supervising parallel coding agents, shipping several releases a week.",
+    "tags": [
+      "Terminal",
+      "Multi-Agent",
+      "Git Worktrees",
+      "Open Source",
+      "Developer Productivity"
+    ],
+    "lastUpdated": "2026-11-27"
+  },
+  {
+    "slug": "velaterm",
+    "name": "VelaTerm",
+    "company": "VLINX Software",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT licence. Download installers for macOS, Windows and Linux from velaterm.com or run `brew install --cask velaterm` on macOS; the coding agents it manages use your own subscriptions or API keys.",
+    "description": "VelaTerm is an agentic development environment that combines Codex-style agent session management with iTerm2-style split terminals. It runs Claude Code, Codex, OpenCode, Copilot, Cursor, Antigravity, Cline, Pi and other agents as managed sessions in a project tree, and lets agents spawn, search and message each other across sessions.",
+    "keyFeatures": [
+      "Managed sessions for Claude Code, Codex, OpenCode, Copilot, Cursor, Antigravity, Cline, Pi and more, with live status and notifications",
+      "`vspawn` child sessions in their own git worktree, plus `vsearch`, `vrefer` and `vtell` for cross-session search and messaging",
+      "Plan / Execute mode that splits a large task across planner and executor sessions",
+      "Built-in Markdown and code editors, Git panel with PR creation and inline diff review comments",
+      "Remote access over SSH, in a browser with end-to-end encryption, or from iOS and Android apps"
+    ],
+    "bestFor": "Developers running many coding agents at once who want one native workspace for sessions, terminals, worktrees and review across desktop, browser and phone.",
+    "notIdealFor": "Developers who prefer a lightweight terminal multiplexer inside their existing terminal, or who run a single agent at a time.",
+    "recentUpdates": "v0.3.7 shipped on November 26, 2026, letting you bind existing sessions into orchestration workflows and making Antigravity a first-class orchestration agent, following v0.3.6 on November 24, 2026 with inline diff review comments and pull request creation from the Git panel.",
+    "verdict": "A feature-rich, actively developed open-source cockpit for multi-agent coding that ships several releases a week.",
+    "tags": [
+      "Terminal",
+      "Multi-Agent",
+      "Git Worktrees",
+      "Open Source",
+      "Developer Productivity"
+    ],
+    "lastUpdated": "2026-11-28"
   },
   {
     "slug": "jules",
@@ -9193,6 +9328,33 @@
       "Accessibility"
     ],
     "lastUpdated": "2026-11-25"
+  },
+  {
+    "slug": "githits",
+    "name": "GitHits",
+    "company": "GitHits",
+    "pricing": "free",
+    "pricingDetail": "The CLI and MCP server are open source under Apache-2.0. The hosted index launched as a free beta in June 2026 and needs a GitHits account; the company said a commercial version would follow, and no pricing page was published as of November 26, 2026.",
+    "description": "GitHits gives AI coding agents a version-aware index of open-source code, documentation and package data. Through an MCP server, CLI or REST API, agents can search and read dependency source at the exact version they use, find source-cited examples, and check package health before changing code.",
+    "keyFeatures": [
+      "Search, grep and read dependency source and docs at a specific package version or repository ref",
+      "Source-cited code examples from real open-source projects",
+      "Package inspection for dependencies, licences, vulnerabilities and changelogs, plus upgrade reviews and version diffs",
+      "`npx githits@latest init` configures Claude Code, Cursor, Windsurf, VS Code, Cline, Codex CLI, Gemini CLI, OpenCode, Zed and more",
+      "Public REST API and githits-scan for SBOMs and lockfile audits"
+    ],
+    "bestFor": "Developers whose coding agents guess at third-party library behaviour and need source-backed answers about the dependencies they use or plan to upgrade.",
+    "notIdealFor": "Work that depends mainly on private or proprietary libraries, or teams that cannot send queries to a hosted service.",
+    "recentUpdates": "CLI and MCP v0.41.0 (November 19, 2026) added package lifecycle evidence and unified vulnerability findings; githits-scan 0.6.0 and 0.6.1 (November 19 and 20, 2026) added audit presentation JSON and upgrade dependency checks.",
+    "verdict": "A focused context layer for the code beyond your repository, shipping weekly; the hosted index is still labelled beta and pricing is not yet published.",
+    "tags": [
+      "MCP",
+      "Code Search",
+      "Context Engineering",
+      "Dependencies",
+      "CLI"
+    ],
+    "lastUpdated": "2026-11-26"
   },
   {
     "slug": "pieces-for-developers",
@@ -13926,6 +14088,35 @@
     "lastUpdated": "2026-11-25"
   },
   {
+    "slug": "100x-engineer-skill",
+    "name": "100x Engineer Skill",
+    "company": "DeadInternetStudios",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open-source under the MIT license. The optional CLI and skills install via npm; a lite preset reduces model calls, but normal runs consume a substantial share of your agent plan's usage.",
+    "description": "An open-source skill suite for Claude Code, Cursor and Codex that plans a coding job, splits it into small blocks, formally verifies each block and their seams, then has a second AI model review the work and produce a report with screenshots and test results.",
+    "keyFeatures": [
+      "Block-level formal verification using six properties (state, transitions, preconditions, postconditions, invariants, liveness)",
+      "Second AI model reviews code and screens in rounds",
+      "Ledger at verify/ledger.tsv hashes covered code so changes mark properties stale",
+      "13 skill folders including /100x, /100x-overnight, /100x-judge, /100x-grind and /100x-mockup",
+      "Optional CLI for screenshots, timing, judging and HTML report writing",
+      "State saved in .100x/STATE.md so runs can resume after interruptions",
+      "Pinned install with SHA-256 verification"
+    ],
+    "bestFor": "Developers using Claude Code, Cursor or Codex who want agent-generated code that is verified and evidence-backed before being called done.",
+    "notIdealFor": "Those wanting quick, cheap one-shot generations, since normal runs take hours and consume a large share of plan usage.",
+    "recentUpdates": "v0.1.0 first beta release on Nov 25, 2026; v0.1.1 on Nov 28, 2026 added pinned installs and pinned Playwright/@cursor/sdk dependencies; v0.1.2 on Nov 28, 2026 added plugin manifests for Claude Code, Codex, Cursor, Grok Build and generic hosts plus a standalone 'prove-it' skill.",
+    "verdict": "A promising, fast-growing beta skill that adds rigorous verification and review to agentic coding, though its long run times and heavy token consumption make it best suited to serious projects rather than quick tasks.",
+    "tags": [
+      "agent-skills",
+      "formal-verification",
+      "claude-code",
+      "cursor",
+      "codex"
+    ],
+    "lastUpdated": "2026-11-29"
+  },
+  {
     "slug": "visual-studio-code",
     "name": "Visual Studio Code",
     "company": "Microsoft",
@@ -14298,167 +14489,5 @@
       "GPU Acceleration"
     ],
     "lastUpdated": "2026-11-25"
-  },
-  {
-    "slug": "caw",
-    "name": "Caw",
-    "company": "04mg",
-    "pricing": "open-source",
-    "pricingDetail": "Free and open source under the MIT licence. You download a single binary for Linux, macOS (Apple Silicon) or Windows and run it locally; the agents it launches use your own subscriptions or API keys.",
-    "description": "Caw is a web terminal multiplexer for AI coding agents. It runs a local server, detects the CLI agents installed on your machine and opens each one in a browser terminal pane, with a live status board, per-agent git worktrees, push notifications and usage-limit tracking.",
-    "keyFeatures": [
-      "Runs Claude Code, Codex CLI, GitHub Copilot, OpenCode, Antigravity, Pi, Hermes and other CLI agents side by side in the browser",
-      "Agent Control Center Kanban board showing Working, Needs Input or Idle from each agent transcript",
-      "Automatic isolated git worktree and branch per agent",
-      "Push notifications on desktop or phone when an agent needs input or finishes",
-      "Live usage limits and reset times for Claude, Codex, Copilot, OpenCode, Ollama, OpenRouter, Zed and more"
-    ],
-    "bestFor": "Developers who run several CLI coding agents at once and want to watch and answer them from one browser tab, including from a phone.",
-    "notIdealFor": "Teams that need a hosted, multi-user agent platform, or developers who prefer a native terminal app over a browser interface.",
-    "recentUpdates": "v0.3.7 shipped on November 1, 2026, following v0.3.6 on September 6, 2026; the project launched on Product Hunt as an open-source web interface for AI agents.",
-    "verdict": "A lightweight, self-hosted way to supervise many CLI agents from a browser; still pre-1.0 and maintained by a small team.",
-    "tags": [
-      "Terminal",
-      "Multi-Agent",
-      "Git Worktrees",
-      "Open Source",
-      "Developer Productivity"
-    ],
-    "lastUpdated": "2026-11-26"
-  },
-  {
-    "slug": "githits",
-    "name": "GitHits",
-    "company": "GitHits",
-    "pricing": "free",
-    "pricingDetail": "The CLI and MCP server are open source under Apache-2.0. The hosted index launched as a free beta in June 2026 and needs a GitHits account; the company said a commercial version would follow, and no pricing page was published as of November 26, 2026.",
-    "description": "GitHits gives AI coding agents a version-aware index of open-source code, documentation and package data. Through an MCP server, CLI or REST API, agents can search and read dependency source at the exact version they use, find source-cited examples, and check package health before changing code.",
-    "keyFeatures": [
-      "Search, grep and read dependency source and docs at a specific package version or repository ref",
-      "Source-cited code examples from real open-source projects",
-      "Package inspection for dependencies, licences, vulnerabilities and changelogs, plus upgrade reviews and version diffs",
-      "`npx githits@latest init` configures Claude Code, Cursor, Windsurf, VS Code, Cline, Codex CLI, Gemini CLI, OpenCode, Zed and more",
-      "Public REST API and githits-scan for SBOMs and lockfile audits"
-    ],
-    "bestFor": "Developers whose coding agents guess at third-party library behaviour and need source-backed answers about the dependencies they use or plan to upgrade.",
-    "notIdealFor": "Work that depends mainly on private or proprietary libraries, or teams that cannot send queries to a hosted service.",
-    "recentUpdates": "CLI and MCP v0.41.0 (November 19, 2026) added package lifecycle evidence and unified vulnerability findings; githits-scan 0.6.0 and 0.6.1 (November 19 and 20, 2026) added audit presentation JSON and upgrade dependency checks.",
-    "verdict": "A focused context layer for the code beyond your repository, shipping weekly; the hosted index is still labelled beta and pricing is not yet published.",
-    "tags": [
-      "MCP",
-      "Code Search",
-      "Context Engineering",
-      "Dependencies",
-      "CLI"
-    ],
-    "lastUpdated": "2026-11-26"
-  },
-  {
-    "slug": "vt-code",
-    "name": "VT Code",
-    "company": "Vinh Nguyen (vinhnx)",
-    "pricing": "open-source",
-    "pricingDetail": "Free and open source under MIT OR Apache-2.0. You bring your own model access: an API key for a hosted provider, a ChatGPT subscription login for OpenAI, a GitHub Copilot login, or a local model through Ollama, LM Studio or llama.cpp.",
-    "description": "VT Code is an open-source coding agent written in Rust. One shared runloop powers a terminal TUI and a native macOS app, with read-only planning, turn diffs, a sandboxed command policy and resumable headless runs, and it can use many hosted or local model providers per task.",
-    "keyFeatures": [
-      "Terminal TUI and native macOS desktop app sharing the same agent runloop, sessions and config",
-      "Read-only planning mode, turn diff review and a sandboxed, auditable command policy",
-      "Resumable headless exec mode with snapshots and subagents",
-      "MCP, skills, plugins, ACP for editors such as Zed, and a WebMCP editor",
-      "Per-task providers including OpenAI, Anthropic, Gemini, DeepSeek, xAI, GitHub Copilot, OpenRouter, Ollama, LM Studio and llama.cpp"
-    ],
-    "bestFor": "Developers who want an open-source, provider-agnostic terminal coding agent with strict execution policy and the option of a native Mac app.",
-    "notIdealFor": "Teams that want a hosted, managed agent service, or Windows and Intel Mac users who want a packaged desktop app (the desktop cask ships Apple Silicon builds only).",
-    "recentUpdates": "v0.185.3 shipped on November 27, 2026 with streaming, MCP preview and accessibility fixes, following v0.185.2 on November 24, 2026, which patched RUSTSEC advisories and tightened sandbox and shell preflight checks.",
-    "verdict": "A fast-moving, security-minded open-source alternative to closed terminal agents, maintained mainly by one developer with near-daily releases.",
-    "tags": [
-      "CLI",
-      "Terminal",
-      "Open Source",
-      "Rust",
-      "MCP"
-    ],
-    "lastUpdated": "2026-11-27"
-  },
-  {
-    "slug": "mulmoterminal",
-    "name": "MulmoTerminal",
-    "company": "receptron",
-    "pricing": "open-source",
-    "pricingDetail": "Free and open source under the MIT licence. You run it locally with `npx mulmoterminal@latest` (Node 24.15+, plus `git`, `gh` and, by default, a logged-in `claude` CLI; pass `--agent codex` or set `defaultAgent` to start with another agent); the agents it launches use your own subscriptions or API keys.",
-    "description": "MulmoTerminal is a browser terminal for running several AI coding agents in parallel. Each session runs in its own real pty cell, colour-coded by state, with a roster of every session, git worktree isolation, cost readouts and phone notifications when an agent finishes or needs input.",
-    "keyFeatures": [
-      "Grid of live agent sessions colour-coded working, done or needs you, with an attention chime",
-      "Claude Code by default plus Codex, Antigravity, Grok, Muse, GitHub Copilot CLI and Cursor CLI",
-      "tmux-backed sessions that survive server restarts",
-      "One-click git worktrees with diff, commit, push and open PR from each cell",
-      "Web Push and a RemoteHost companion to answer agents from a phone"
-    ],
-    "bestFor": "Developers who run many CLI coding agents at once and lose track of which session is waiting for them.",
-    "notIdealFor": "Developers who run a single agent at a time, or teams that need a hosted, multi-user agent platform.",
-    "recentUpdates": "v13.10.0 shipped on November 27, 2026 with two new built-in themes, following v13.9.0 on November 26, 2026, which stopped background git reads from colliding with your own git commands.",
-    "verdict": "A polished, actively maintained local cockpit for supervising parallel coding agents, shipping several releases a week.",
-    "tags": [
-      "Terminal",
-      "Multi-Agent",
-      "Git Worktrees",
-      "Open Source",
-      "Developer Productivity"
-    ],
-    "lastUpdated": "2026-11-27"
-  },
-  {
-    "slug": "pax",
-    "name": "Pax",
-    "company": "Pydantic",
-    "pricing": "open-source",
-    "pricingDetail": "Free and open source under the MIT licence. Install with `uv tool install pydantic-ai-pax` (Python 3.11+) or try it with `uvx pydantic-ai-pax`. Model usage is billed by your provider: sign in with a ChatGPT or GitHub Copilot subscription, or bring an API key for OpenAI, Anthropic or another Pydantic AI provider.",
-    "description": "Pax is the Pydantic team's terminal coding agent, built on the Pydantic AI Harness SDK's Coder agent. It reads your code, edits files and runs commands with any model, and because everything in it is a plugin, including the coding agent, you can add tools, commands, sandboxes and workspaces or run your own Pydantic AI agent inside it.",
-    "keyFeatures": [
-      "Any model or account: ChatGPT and GitHub Copilot sign-in, OpenAI, Anthropic, Google and other providers, with mid-conversation switching and fallback chains",
-      "Plugin architecture covering tools, commands, menus, sandboxes, workspaces and the coding agent itself",
-      "`pax --agent my_module:agent` runs your own Pydantic AI agent in the terminal",
-      "Code mode lets the model call many tools from one Python snippet, with optional speculative execution",
-      "Saved sessions you can resume, fork or rewind, plus `--resume-claude` and `--resume-codex` to continue Claude Code or Codex sessions"
-    ],
-    "bestFor": "Python developers who want an open, hackable terminal coding agent, or who build agents with Pydantic AI and want to drive them from a coding TUI.",
-    "notIdealFor": "Developers who want a sandboxed, approval-gated agent by default: Pax runs commands and edits files as you unless you put it in a sandbox.",
-    "recentUpdates": "Pydantic released Pax in beta on November 25, 2026. On November 27 and 28, 2026 it added `pax -x NAME` to load a plugin for one launch, showed the `/permissions` mode in the footer and added configurable input bindings and queue delivery.",
-    "verdict": "A credible, fast-moving open-source terminal agent from a well-known Python team, most compelling for anyone already building on Pydantic AI.",
-    "tags": [
-      "CLI",
-      "Terminal",
-      "Coding Agent",
-      "Open Source",
-      "Python"
-    ],
-    "lastUpdated": "2026-11-28"
-  },
-  {
-    "slug": "velaterm",
-    "name": "VelaTerm",
-    "company": "VLINX Software",
-    "pricing": "open-source",
-    "pricingDetail": "Free and open source under the MIT licence. Download installers for macOS, Windows and Linux from velaterm.com or run `brew install --cask velaterm` on macOS; the coding agents it manages use your own subscriptions or API keys.",
-    "description": "VelaTerm is an agentic development environment that combines Codex-style agent session management with iTerm2-style split terminals. It runs Claude Code, Codex, OpenCode, Copilot, Cursor, Antigravity, Cline, Pi and other agents as managed sessions in a project tree, and lets agents spawn, search and message each other across sessions.",
-    "keyFeatures": [
-      "Managed sessions for Claude Code, Codex, OpenCode, Copilot, Cursor, Antigravity, Cline, Pi and more, with live status and notifications",
-      "`vspawn` child sessions in their own git worktree, plus `vsearch`, `vrefer` and `vtell` for cross-session search and messaging",
-      "Plan / Execute mode that splits a large task across planner and executor sessions",
-      "Built-in Markdown and code editors, Git panel with PR creation and inline diff review comments",
-      "Remote access over SSH, in a browser with end-to-end encryption, or from iOS and Android apps"
-    ],
-    "bestFor": "Developers running many coding agents at once who want one native workspace for sessions, terminals, worktrees and review across desktop, browser and phone.",
-    "notIdealFor": "Developers who prefer a lightweight terminal multiplexer inside their existing terminal, or who run a single agent at a time.",
-    "recentUpdates": "v0.3.7 shipped on November 26, 2026, letting you bind existing sessions into orchestration workflows and making Antigravity a first-class orchestration agent, following v0.3.6 on November 24, 2026 with inline diff review comments and pull request creation from the Git panel.",
-    "verdict": "A feature-rich, actively developed open-source cockpit for multi-agent coding that ships several releases a week.",
-    "tags": [
-      "Terminal",
-      "Multi-Agent",
-      "Git Worktrees",
-      "Open Source",
-      "Developer Productivity"
-    ],
-    "lastUpdated": "2026-11-28"
   }
 ]
