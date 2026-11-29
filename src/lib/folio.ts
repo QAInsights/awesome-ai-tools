@@ -56,7 +56,7 @@ export function priceSummary(pricing?: string, detail?: string): PriceSummary {
     const plans = breakdown.plans.filter(p => Number.isFinite(monthly(p)));
     const paid = plans.filter(p => monthly(p) > 0).sort((a, b) => monthly(a) - monthly(b));
     const entry = paid[0] ?? null;
-    const freeTier = /free|open-source|freemium/i.test(pricing ?? '')
+    const freeTier = /free|open[-_ ]source|freemium|\boss\b/i.test(pricing ?? '')
         || plans.some(p => monthly(p) === 0)
         || breakdown.signals.includes('Free tier');
     const listed = !!pricing && pricing.toLowerCase() !== 'unknown';
@@ -64,7 +64,7 @@ export function priceSummary(pricing?: string, detail?: string): PriceSummary {
     const unit = entry
         ? unitWords(entry.unit, detail)
         : freeTier
-            ? (/open-source/i.test(pricing ?? '') ? 'open source' : 'free to use')
+            ? (/open[-_ ]source|\boss\b/i.test(pricing ?? '') ? 'open source' : 'free to use')
             : listed ? 'pricing on request' : 'pricing not yet listed';
     const min = paid.length ? Math.min(...paid.map(monthly)) : 0;
     const max = paid.length ? Math.max(...paid.map(monthly)) : 0;

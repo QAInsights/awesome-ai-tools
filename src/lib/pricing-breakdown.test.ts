@@ -54,6 +54,8 @@ describe('priceSummary', () => {
 
         expect(priceSummary('paid', 'No free tier; every plan starts with a 14-day free trial.').freeTier).toBe(false);
         expect(priceSummary('paid', 'Pro Team plans at $30/month with no permanent free tier.').freeTier).toBe(false);
+        expect(priceSummary('oss', 'Licensed under MIT.').freeTier).toBe(true);
+        expect(priceSummary('open_source', 'Self-hosted binary.').freeTier).toBe(true);
     });
 });
 
