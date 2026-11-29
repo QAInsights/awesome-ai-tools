@@ -1,192 +1,332 @@
 [
   {
-    "slug": "free-ai-coding-tools",
-    "title": "Best Free AI Coding Tools",
-    "short": "Free",
-    "keyword": "free AI coding tools",
+    "slug": "free-ai-coding-tools", "title": "Best Free AI Coding Tools", "short": "Free", "keyword": "free AI coding tools",
     "intro": "You don't have to pay for a capable AI coding assistant. Every tool here is free to use or fully open source, with no paid plan needed to get started. Most still need an API key or a local model for inference, so check each tool's pricing notes for model costs.",
     "criteria": "Tools whose reviewed pricing is free or open source. Ranked by how often developers compare them, then by how recently their review was updated.",
     "include": { "pricing": ["free", "open-source"] }
   },
   {
-    "slug": "open-source-ai-coding-tools",
-    "title": "Best Open-Source AI Coding Tools",
-    "short": "Open source",
-    "keyword": "open-source AI coding tools",
+    "slug": "open-source-ai-coding-tools", "title": "Best Open-Source AI Coding Tools", "short": "Open source", "keyword": "open-source AI coding tools",
     "intro": "Open-source AI coding tools let you read the code, self-host, swap models, and fork them if the project changes direction. This list covers agents, editors, and workflow tools that publish their source under licenses like MIT, Apache 2.0, or AGPL.",
     "criteria": "Tools priced as open source, or whose review mentions an open-source license. Tools that mention it in their name, tags, or best-for summary rank higher.",
-    "include": {
-      "pricing": ["open-source"],
-      "patterns": ["open[- ]source", "\\bApache[- ]2\\.0\\b", "\\bMIT[- ]licen[cs]ed\\b", "\\bAGPL", "\\bGPL-?[23]"]
-    }
+    "include": { "pricing": ["open-source"], "patterns": ["open[- ]source", "\\bApache[- ]2\\.0\\b", "\\bMIT[- ]licen[cs]ed\\b", "\\bAGPL", "\\bGPL-?[23]"] }
   },
   {
-    "slug": "self-hosted-ai-coding-tools",
-    "title": "Best Self-Hosted & Local-Model AI Coding Tools",
-    "short": "Self-hosted & local",
-    "keyword": "self-hosted AI coding tools with local models",
+    "slug": "self-hosted-ai-coding-tools", "title": "Best Self-Hosted & Local-Model AI Coding Tools", "short": "Self-hosted & local", "keyword": "self-hosted AI coding tools with local models",
     "intro": "If your code can't leave your network, or you'd rather not pay per token, you need a tool that runs on your own hardware or talks to a local model. These tools can be self-hosted or support local inference through runtimes like Ollama, LM Studio, or llama.cpp.",
     "criteria": "Tools whose review mentions self-hosting, on-prem or air-gapped deployment, offline use, or local model runtimes. Tools where this is central rank higher.",
-    "include": {
-      "patterns": ["self[- ]host", "\\bon[- ]prem", "air[- ]gapped", "\\boffline\\b", "\\bOllama\\b", "LM Studio", "llama\\.cpp", "\\bvLLM\\b", "local (LLM|model)s?", "local inference", "runs? (entirely |fully )?locally"]
-    }
+    "include": { "patterns": ["self[- ]host", "\\bon[- ]prem", "air[- ]gapped", "\\boffline\\b", "\\bOllama\\b", "LM Studio", "llama\\.cpp", "\\bvLLM\\b", "local (LLM|model)s?", "local inference", "runs? (entirely |fully )?locally"] }
   },
   {
-    "slug": "ai-coding-assistants-for-jetbrains",
-    "title": "Best AI Coding Assistants for JetBrains IDEs",
-    "short": "JetBrains",
-    "keyword": "AI coding assistant for JetBrains",
+    "slug": "ai-coding-assistants-for-jetbrains", "title": "Best AI Coding Assistants for JetBrains IDEs", "short": "JetBrains", "keyword": "AI coding assistant for JetBrains",
     "intro": "IntelliJ IDEA, PyCharm, WebStorm, GoLand, and the rest of the JetBrains family have their own plugin ecosystem, and many AI assistants are built for VS Code first. These tools support JetBrains IDEs through a plugin or native integration.",
     "criteria": "Tools whose review mentions JetBrains or a JetBrains IDE (IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, CLion, PhpStorm, RubyMine, Android Studio).",
-    "include": {
-      "patterns": ["JetBrains", "IntelliJ", "PyCharm", "WebStorm", "GoLand", "\\bRider\\b", "CLion", "PhpStorm", "RubyMine", "Android Studio"]
-    }
+    "include": { "patterns": ["JetBrains", "IntelliJ", "PyCharm", "WebStorm", "GoLand", "\\bRider\\b", "CLion", "PhpStorm", "RubyMine", "Android Studio"] }
   },
   {
-    "slug": "ai-coding-assistants-for-vs-code",
-    "title": "Best AI Coding Assistants for VS Code",
-    "short": "VS Code",
-    "keyword": "AI coding assistant for VS Code",
+    "slug": "ai-coding-assistants-for-vs-code", "title": "Best AI Coding Assistants for VS Code", "short": "VS Code", "keyword": "AI coding assistant for VS Code",
     "intro": "VS Code has the biggest AI extension ecosystem, and many AI-native editors are VS Code forks that keep its extensions and keybindings. This list covers extensions, VS Code-based editors, and agents that integrate with VS Code.",
     "criteria": "Tools whose review mentions VS Code, Visual Studio Code, or Open VSX. Extensions and VS Code-based editors that name it in their tags or summary rank higher.",
-    "include": {
-      "patterns": ["VS ?Code", "Visual Studio Code", "Open VSX"]
-    }
+    "include": { "patterns": ["VS ?Code", "Visual Studio Code", "Open VSX"] }
   },
   {
-    "slug": "ai-coding-agents-for-terminal",
-    "title": "Best Terminal & CLI AI Coding Agents",
-    "short": "Terminal & CLI",
-    "keyword": "AI coding agents for the terminal",
+    "slug": "ai-coding-agents-for-terminal", "title": "Best Terminal & CLI AI Coding Agents", "short": "Terminal & CLI", "keyword": "AI coding agents for the terminal",
     "intro": "Terminal-first AI coding agents run alongside your shell, git, and test runner, work over SSH, and script easily in CI. This list covers CLI agents, AI-native terminals, and other tools with a command-line interface.",
     "criteria": "Tools in the Terminal & CLI Agents or AI-Native Terminals categories, plus tools whose review mentions a CLI, the terminal, or a TUI.",
-    "include": {
-      "categories": ["Terminal & CLI Agents", "AI-Native Terminals"],
-      "patterns": ["\\bCLI\\b", "\\bterminal\\b", "\\bTUI\\b", "command[- ]line"]
-    }
+    "include": { "categories": ["Terminal & CLI Agents", "AI-Native Terminals"], "patterns": ["\\bCLI\\b", "\\bterminal\\b", "\\bTUI\\b", "command[- ]line"] }
   },
   {
-    "slug": "enterprise-ai-coding-tools",
-    "title": "Best Enterprise AI Coding Tools (SOC 2, SSO & Private Deployment)",
-    "short": "Enterprise & SOC 2",
-    "keyword": "enterprise AI coding tools with SOC 2",
+    "slug": "enterprise-ai-coding-tools", "title": "Best Enterprise AI Coding Tools (SOC 2, SSO & Private Deployment)", "short": "Enterprise & SOC 2", "keyword": "enterprise AI coding tools with SOC 2",
     "intro": "Buying an AI coding tool for a company usually means a security review. You'll need compliance reports like SOC 2, single sign-on, audit logs, data-retention controls, and sometimes a private or on-prem deployment. These tools document at least one of those controls.",
     "criteria": "Tools whose review mentions SOC 2, ISO 27001, HIPAA, SSO/SAML, audit logs, zero data retention, data residency, VPC, or on-prem deployment. Compliance named in the summary or pricing ranks higher.",
-    "include": {
-      "patterns": ["SOC ?2", "ISO ?27001", "\\bHIPAA\\b", "\\bSAML\\b", "\\bSSO\\b", "single sign-on", "audit (logs?|trails?)", "zero[- ]data[- ]retention", "data residency", "\\bVPC\\b", "\\bon[- ]prem"]
-    }
+    "include": { "patterns": ["SOC ?2", "ISO ?27001", "\\bHIPAA\\b", "\\bSAML\\b", "\\bSSO\\b", "single sign-on", "audit (logs?|trails?)", "zero[- ]data[- ]retention", "data residency", "\\bVPC\\b", "\\bon[- ]prem"] }
   },
   {
-    "slug": "ai-coding-tools-for-beginners",
-    "title": "Best AI Coding Tools for Beginners",
-    "short": "Beginners",
-    "keyword": "AI coding tools for beginners",
+    "slug": "ai-coding-tools-for-beginners", "title": "Best AI Coding Tools for Beginners", "short": "Beginners", "keyword": "AI coding tools for beginners",
     "intro": "If you're new to programming, the best AI tools hide setup and let you describe what you want in plain language. This list mixes browser-based app builders with assistants that are explicitly aimed at beginners, students, or non-technical builders.",
     "criteria": "Tools in the Browser-Based & App Builders category, plus tools whose review mentions beginners, students, non-technical users, or no-code building.",
-    "include": {
-      "categories": ["Browser-Based & App Builders"],
-      "patterns": ["beginner", "\\bnovice", "\\bstudents?\\b", "non[- ]technical", "non[- ]developers?", "no[- ]code", "learning to code", "first[- ]time (coders|developers|programmers)"]
-    }
+    "include": { "categories": ["Browser-Based & App Builders"], "patterns": ["beginner", "\\bnovice", "\\bstudents?\\b", "non[- ]technical", "non[- ]developers?", "no[- ]code", "learning to code", "first[- ]time (coders|developers|programmers)"] }
   },
   {
-    "slug": "ai-coding-tools-for-python",
-    "title": "Best AI Coding Tools for Python",
-    "short": "Python",
-    "keyword": "AI coding tools for Python",
+    "slug": "ai-coding-tools-for-python", "title": "Best AI Coding Tools for Python", "short": "Python", "keyword": "AI coding tools for Python",
     "intro": "Python developers often work in notebooks, data pipelines, and backend frameworks like Django and FastAPI, where good tooling understands imports, type hints, and the environment. These tools explicitly support Python, Jupyter, or the Python ecosystem.",
     "criteria": "Tools whose review mentions Python, Jupyter or notebooks, Django, FastAPI, or pandas. Python named in the tags or summary ranks higher.",
-    "include": {
-      "patterns": ["\\bPython\\b", "Jupyter", "\\bDjango\\b", "FastAPI", "\\bpandas\\b"]
-    }
+    "include": { "patterns": ["\\bPython\\b", "Jupyter", "\\bDjango\\b", "FastAPI", "\\bpandas\\b"] }
   },
   {
-    "slug": "ai-coding-tools-for-typescript",
-    "title": "Best AI Coding Tools for TypeScript & JavaScript",
-    "short": "TypeScript",
-    "keyword": "AI coding tools for TypeScript",
+    "slug": "ai-coding-tools-for-typescript", "title": "Best AI Coding Tools for TypeScript & JavaScript", "short": "TypeScript", "keyword": "AI coding tools for TypeScript",
     "intro": "TypeScript and JavaScript work spans frontend frameworks, Node.js backends, and full-stack apps, so useful AI tools need to handle types, components, and package tooling. These tools explicitly target TypeScript, JavaScript, Node.js, or React and Next.js.",
     "criteria": "Tools whose review mentions TypeScript, JavaScript, Node.js, React, or Next.js. TypeScript named in the tags or summary ranks higher.",
-    "include": {
-      "patterns": ["TypeScript", "JavaScript", "\\bNode\\.?js\\b", "\\bReact\\b", "Next\\.js"]
-    }
+    "include": { "patterns": ["TypeScript", "JavaScript", "\\bNode\\.?js\\b", "\\bReact\\b", "Next\\.js"] }
   },
   {
-    "slug": "ai-testing-tools",
-    "title": "Best AI Testing & QA Tools",
-    "short": "Testing & QA",
-    "keyword": "AI testing tools",
+    "slug": "ai-testing-tools", "title": "Best AI Testing & QA Tools", "short": "Testing & QA", "keyword": "AI testing tools",
     "intro": "AI testing tools write unit and end-to-end tests, run them against real browsers or apps, and flag regressions before they ship. This list covers dedicated AI QA products and coding tools with strong test-generation or test-automation features.",
     "criteria": "Tools in the AI Testing & Quality Assurance category, plus tools whose review mentions testing, QA, test generation, unit or end-to-end tests, test automation, or browser-testing frameworks like Playwright, Selenium, and Cypress.",
-    "include": {
-      "categories": ["AI Testing & Quality Assurance"],
-      "patterns": ["\\bQA\\b", "\\btesting\\b", "\\btests?\\b", "test generation", "generates? (unit |end-to-end |e2e )?tests", "unit tests?", "end-to-end test", "\\be2e\\b", "test automation", "regression test", "\\bPlaywright\\b", "\\bSelenium\\b", "\\bCypress\\b"]
-    }
+    "include": { "categories": ["AI Testing & Quality Assurance"], "patterns": ["\\bQA\\b", "\\btesting\\b", "\\btests?\\b", "test generation", "generates? (unit |end-to-end |e2e )?tests", "unit tests?", "end-to-end test", "\\be2e\\b", "test automation", "regression test", "\\bPlaywright\\b", "\\bSelenium\\b", "\\bCypress\\b"] }
   },
   {
-    "slug": "ai-code-review-tools",
-    "title": "Best AI Code Review Tools",
-    "short": "Code review",
-    "keyword": "AI code review tools",
+    "slug": "ai-code-review-tools", "title": "Best AI Code Review Tools", "short": "Code review", "keyword": "AI code review tools",
     "intro": "AI code reviewers comment on pull requests, summarize diffs, and catch bugs and style issues before a human reviewer looks. This list covers dedicated PR-review bots and coding tools with a built-in review workflow.",
     "criteria": "Tools whose review mentions code review, pull-request or PR review, or reviewing diffs. Tools where review is the main purpose rank higher.",
-    "include": {
-      "patterns": ["code reviews?", "reviews? (pull requests|PRs|diffs)", "\\bPR reviews?", "pull[- ]request reviews?", "review(er|ing)? (bot|agent)s?"]
-    }
+    "include": { "patterns": ["code reviews?", "reviews? (pull requests|PRs|diffs)", "\\bPR reviews?", "pull[- ]request reviews?", "review(er|ing)? (bot|agent)s?"] }
   },
   {
-    "slug": "ai-code-security-tools",
-    "title": "Best AI Code Security & Sandboxing Tools",
-    "short": "Security",
-    "keyword": "AI code security tools",
+    "slug": "ai-code-security-tools", "title": "Best AI Code Security & Sandboxing Tools", "short": "Security", "keyword": "AI code security tools",
     "intro": "As coding agents write and run more code, teams need tools that find vulnerabilities, scan for secrets, and keep agents inside a sandbox. This list covers AI security scanners, pentest agents, and sandboxes for running agent code safely.",
     "criteria": "Tools in the AI Code Review & Security category, plus tools whose review mentions security, vulnerabilities, SAST, secret scanning, CVEs, pentesting, prompt injection, supply-chain risk, or sandboxing.",
-    "include": {
-      "categories": ["AI Code Review & Security"],
-      "patterns": ["\\bsecurity\\b", "vulnerabilit", "\\bSAST\\b", "secrets? scann", "\\bCVEs?\\b", "pen(etration )?test", "prompt injection", "supply[- ]chain", "\\bsandbox"]
-    }
+    "include": { "categories": ["AI Code Review & Security"], "patterns": ["\\bsecurity\\b", "vulnerabilit", "\\bSAST\\b", "secrets? scann", "\\bCVEs?\\b", "pen(etration )?test", "prompt injection", "supply[- ]chain", "\\bsandbox"] }
   },
   {
-    "slug": "mcp-servers-for-ai-coding",
-    "title": "Best MCP Servers & Tools for AI Coding Agents",
-    "short": "MCP",
-    "keyword": "MCP servers for AI coding",
+    "slug": "mcp-servers-for-ai-coding", "title": "Best MCP Servers & Tools for AI Coding Agents", "short": "MCP", "keyword": "MCP servers for AI coding",
     "intro": "The Model Context Protocol (MCP) lets coding agents like Claude Code, Cursor, and Codex call external tools, from databases and browsers to docs and design files. This list covers MCP servers, gateways, and clients that developers plug into their agents.",
     "criteria": "Tools whose review mentions MCP or the Model Context Protocol. Tools where MCP is named in the name, tags, or summary rank higher.",
-    "include": {
-      "patterns": ["\\bMCP\\b", "Model Context Protocol"]
-    }
+    "include": { "patterns": ["\\bMCP\\b", "Model Context Protocol"] }
   },
   {
-    "slug": "multi-agent-coding-tools",
-    "title": "Best Tools for Parallel & Multi-Agent Coding",
-    "short": "Multi-agent",
-    "keyword": "multi-agent coding tools",
+    "slug": "multi-agent-coding-tools", "title": "Best Tools for Parallel & Multi-Agent Coding", "short": "Multi-agent", "keyword": "multi-agent coding tools",
     "intro": "Running several coding agents at once, each on its own branch or task, is one of the fastest ways to scale AI-assisted development. This list covers orchestrators, agent workspaces, and IDEs that run agents in parallel, often in separate git worktrees.",
     "criteria": "Tools whose review mentions multi-agent workflows, running agents in parallel, agent orchestration, subagents, swarms, or git worktrees.",
-    "include": {
-      "patterns": ["multi[- ]agents?", "parallel (agents|sessions|tasks|coding)", "(agents|sessions|tasks) in parallel", "orchestrat", "\\bworktrees?\\b", "\\bsub-?agents?\\b", "\\bswarms?\\b"]
-    }
+    "include": { "patterns": ["multi[- ]agents?", "parallel (agents|sessions|tasks|coding)", "(agents|sessions|tasks) in parallel", "orchestrat", "\\bworktrees?\\b", "\\bsub-?agents?\\b", "\\bswarms?\\b"] }
   },
   {
-    "slug": "ai-devops-sre-tools",
-    "title": "Best AI Tools for DevOps & SRE",
-    "short": "DevOps & SRE",
-    "keyword": "AI DevOps tools",
+    "slug": "ai-devops-sre-tools", "title": "Best AI Tools for DevOps & SRE", "short": "DevOps & SRE", "keyword": "AI DevOps tools",
     "intro": "AI DevOps and SRE tools help with infrastructure as code, CI/CD pipelines, Kubernetes, and incident response, from writing Terraform to triaging alerts while on call. This list covers agents and assistants built for operations work.",
     "criteria": "Tools whose review mentions DevOps, SRE, incident response, on-call, Kubernetes, Terraform, infrastructure as code, CI/CD, or observability.",
-    "include": {
-      "patterns": ["\\bDevOps\\b", "\\bSREs?\\b", "incident", "on[- ]call", "Kubernetes", "\\bk8s\\b", "Terraform", "infrastructure[- ]as[- ]code", "\\bIaC\\b", "\\bCI/CD\\b", "observability"]
-    }
+    "include": { "patterns": ["\\bDevOps\\b", "\\bSREs?\\b", "incident", "on[- ]call", "Kubernetes", "\\bk8s\\b", "Terraform", "infrastructure[- ]as[- ]code", "\\bIaC\\b", "\\bCI/CD\\b", "observability"] }
   },
   {
-    "slug": "hidden-gems",
-    "title": "Hidden Gems: Underrated AI Coding Tools",
-    "short": "Hidden gems",
-    "keyword": "underrated AI coding tools",
+    "slug": "hidden-gems", "title": "Hidden Gems: Underrated AI Coding Tools", "short": "Hidden gems", "keyword": "underrated AI coding tools",
     "intro": "The tools everyone already knows dominate every list, so the most interesting work in AI-assisted development often goes unnoticed. These are small, actively maintained projects that solve one real problem unusually well: keeping agent sessions alive in tmux, compressing context for marathon sessions, replaying exactly what an agent did, sandboxing agents on real projects, or approving them from your phone. None of them has a big marketing budget or a famous parent company, and most are free or open source, which makes them cheap to try and easy to drop into a workflow you already have.",
     "criteria": "Hand-picked by the editors in October 2026 from the directory's reviews: each tool had commits in the past month, had fewer than 3,000 GitHub stars when picked, had not yet been covered by one of the site's editorial head-to-head comparisons, and does something its better-known rivals don't.",
-    "include": {
-      "slugs": ["workmux", "codenotch", "billion-context", "nanocoder", "gortex", "zero", "kodus", "maki", "agent-deck", "agent-qa", "codync", "coop", "scrawl", "graphicle", "agentplay", "neckbeard", "looptroop", "corgi"]
-    }
+    "include": { "slugs": ["workmux", "codenotch", "billion-context", "nanocoder", "gortex", "zero", "kodus", "maki", "agent-deck", "agent-qa", "codync", "coop", "scrawl", "graphicle", "agentplay", "neckbeard", "looptroop", "corgi"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-rust", "title": "Best AI Coding Tools for Rust", "short": "Rust", "keyword": "AI coding tools for Rust",
+    "intro": "Rust's borrow checker, lifetimes, and Cargo workspaces reward tools that run compiler feedback loops and understand systems-level code. This list covers editors, CLI agents, and native Rust tools built for Rust developers.",
+    "criteria": "Tools whose review mentions Rust or Cargo. Tools written in Rust or explicitly tailored for Rust workflows rank higher.",
+    "include": { "patterns": ["\\bRust\\b", "\\bCargo\\b"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-java", "title": "Best AI Coding Tools for Java & JVM", "short": "Java", "keyword": "AI coding tools for Java",
+    "intro": "Enterprise Java and Spring Boot codebases rely on multi-module Maven or Gradle builds, strict typing, and deep IDE refactoring. These tools explicitly document support for Java, JVM languages, or Spring workflows.",
+    "criteria": "Tools whose review mentions Java, Spring Boot, Maven, Gradle, or the JVM.",
+    "include": { "patterns": ["\\bJava\\b(?!Script)", "Spring Boot", "\\bMaven\\b", "\\bGradle\\b", "\\bJVM\\b"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-cpp", "title": "Best AI Coding Tools for C++ & Systems Programming", "short": "C++", "keyword": "AI coding tools for C++",
+    "intro": "C++ and embedded projects involve complex build systems, headers, and memory safety constraints. These tools explicitly mention C++, CMake, or embedded systems development.",
+    "criteria": "Tools whose review mentions C++, CMake, or embedded systems workflows.",
+    "include": { "patterns": ["C\\+\\+", "\\bCMake\\b", "\\bembedded\\b"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-swift-ios", "title": "Best AI Coding Tools for Swift & iOS", "short": "Swift & iOS", "keyword": "AI coding tools for Swift and iOS",
+    "intro": "Building for Apple platforms means working with Xcode, SwiftUI, simulators, and strict App Store tooling. These tools integrate with Xcode or explicitly support Swift and iOS app development.",
+    "criteria": "Tools whose review mentions Swift, iOS, Xcode, SwiftUI, or macOS app development.",
+    "include": { "patterns": ["\\bSwift\\b", "\\biOS\\b", "\\bXcode\\b", "SwiftUI", "macOS app"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-android", "title": "Best AI Coding Tools for Android & Kotlin", "short": "Android & Kotlin", "keyword": "AI coding tools for Android",
+    "intro": "Android development spans Kotlin, Jetpack Compose, Gradle builds, and emulator testing. This list covers assistants, agents, and mobile QA tools that support Android and Kotlin workflows.",
+    "criteria": "Tools whose review mentions Android, Kotlin, Jetpack Compose, or Android Studio.",
+    "include": { "patterns": ["\\bAndroid\\b", "\\bKotlin\\b", "Jetpack Compose", "Android Studio"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-mobile-apps", "title": "Best AI Coding Tools for Mobile App Development", "short": "Mobile apps", "keyword": "AI coding tools for mobile app development",
+    "intro": "Whether you ship native iOS and Android apps or cross-platform React Native, Expo, and Flutter builds, mobile AI tools handle device previews, UI generation, and mobile testing.",
+    "criteria": "Tools whose review mentions mobile development, iOS, Android, React Native, Flutter, or Expo.",
+    "include": { "patterns": ["\\bmobile\\b", "\\biOS\\b", "\\bAndroid\\b", "React Native", "\\bFlutter\\b", "\\bExpo\\b"] }
+  },
+  {
+    "slug": "ai-coding-assistants-for-neovim", "title": "Best AI Coding Assistants for Neovim & Vim", "short": "Neovim & Vim", "keyword": "AI coding assistant for Neovim",
+    "intro": "Neovim and Vim users expect keyboard-first speed, zero mouse friction, and composable terminal workflows. These tools offer native Neovim/Vim integrations or editor-agnostic CLI loops that fit right beside Vim.",
+    "criteria": "Tools whose review mentions Neovim, Nvim, or Vim integration.",
+    "include": { "patterns": ["Neovim", "\\bNvim\\b", "\\bVim\\b"] }
+  },
+  {
+    "slug": "ollama-local-ai-coding-tools", "title": "Best AI Coding Tools for Ollama & Local LLMs", "short": "Ollama & local LLMs", "keyword": "AI coding tools for Ollama",
+    "intro": "Running coding models locally with Ollama, LM Studio, or llama.cpp eliminates token bills and keeps proprietary source code on your machine. These tools connect directly to local inference runtimes.",
+    "criteria": "Tools whose review explicitly mentions Ollama, LM Studio, llama.cpp, or GGUF local models.",
+    "include": { "patterns": ["\\bOllama\\b", "LM Studio", "llama\\.cpp", "\\bGGUF\\b"] }
+  },
+  {
+    "slug": "byok-ai-coding-tools", "title": "Best BYOK (Bring Your Own API Key) AI Coding Tools", "short": "BYOK", "keyword": "BYOK AI coding tools",
+    "intro": "Bring-Your-Own-Key (BYOK) tools let you pay raw API rates directly to Anthropic, OpenAI, Google, or OpenRouter without seat markups or vendor lock-in. Every tool here supports user-supplied API keys.",
+    "criteria": "Tools whose review explicitly mentions BYOK, bringing your own API key, or user-provided API keys.",
+    "include": { "patterns": ["\\bBYOK\\b", "bring your own (API )?key", "own API keys?"] }
+  },
+  {
+    "slug": "privacy-first-ai-coding-tools", "title": "Best Privacy-First & Zero-Retention AI Coding Tools", "short": "Privacy-first", "keyword": "privacy-first AI coding tools",
+    "intro": "Regulated teams and security-conscious engineers need coding tools that keep source code private through local execution, air-gapped deployments, zero data retention, or zero telemetry.",
+    "criteria": "Tools whose review mentions privacy-first design, zero data retention, air-gapped or local-first operation, offline mode, or no telemetry.",
+    "include": { "patterns": ["privacy[- ]first", "zero[- ]data[- ]retention", "air[- ]gapped", "local[- ]first", "\\boffline\\b", "no telemetry"] }
+  },
+  {
+    "slug": "hardware-edge-ai-coding-tools", "title": "Best Edge & Local Hardware AI Coding Tools", "short": "Hardware & Edge AI", "keyword": "edge AI coding tools",
+    "intro": "From WebGPU browser inference to dedicated local accelerators and lightweight inference engines, these tools bring AI coding and model execution directly to edge devices and developer hardware.",
+    "criteria": "Tools in the Hardware & Edge AI category.",
+    "include": { "categories": ["Hardware & Edge AI"] }
+  },
+  {
+    "slug": "ai-native-ides", "title": "Best AI-Native IDEs & Code Editors", "short": "AI-Native IDEs", "keyword": "AI-native IDEs",
+    "intro": "AI-native IDEs rebuild the editing experience around multi-file agent diffs, codebase indexing, and inline chat rather than bolting AI onto a sidebar. Compare the leading AI-first code editors.",
+    "criteria": "Tools in the AI-Native IDEs & Editors category, ranked by comparison popularity and freshness.",
+    "include": { "categories": ["AI-Native IDEs & Editors"] }
+  },
+  {
+    "slug": "ai-ide-extensions", "title": "Best AI IDE Extensions & Plugins", "short": "IDE Extensions", "keyword": "AI IDE extensions",
+    "intro": "If you want to keep your existing VS Code or JetBrains setup, AI IDE extensions add autocomplete, inline edits, and agentic workflows directly into the editor you already know.",
+    "criteria": "Tools in the IDE Extensions & Plugins category, ranked by comparison popularity and freshness.",
+    "include": { "categories": ["IDE Extensions & Plugins"] }
+  },
+  {
+    "slug": "autonomous-ai-coding-agents", "title": "Best Autonomous & Background AI Coding Agents", "short": "Autonomous Agents", "keyword": "autonomous AI coding agents",
+    "intro": "Autonomous and async coding agents take an issue or spec, spin up an isolated environment, write and test the patch, and open a pull request while you work on other tasks.",
+    "criteria": "Tools in the Autonomous & Async Agents category, ranked by comparison popularity and freshness.",
+    "include": { "categories": ["Autonomous & Async Agents"] }
+  },
+  {
+    "slug": "ai-browser-app-builders", "title": "Best AI Browser-Based App Builders", "short": "App Builders", "keyword": "AI browser app builders",
+    "intro": "Browser-based AI app builders turn plain-language prompts into full-stack web apps with live previews, auth, databases, and one-click deploys — no local environment setup required.",
+    "criteria": "Tools in the Browser-Based & App Builders category, ranked by comparison popularity and freshness.",
+    "include": { "categories": ["Browser-Based & App Builders"] }
+  },
+  {
+    "slug": "personal-ai-agents", "title": "Best Self-Hosted & Personal AI Agents", "short": "Personal Agents", "keyword": "personal AI agents",
+    "intro": "Personal AI agents run continuously on your machine or VPS, connecting to messaging apps, local files, and developer tools to automate daily engineering and personal workflows.",
+    "criteria": "Tools in the Personal AI Agents category, ranked by comparison popularity and freshness.",
+    "include": { "categories": ["Personal AI Agents"] }
+  },
+  {
+    "slug": "ai-codebase-knowledge-tools", "title": "Best AI Codebase Knowledge & Context Tools", "short": "Codebase Knowledge", "keyword": "AI codebase knowledge tools",
+    "intro": "Large repositories overwhelm raw context windows. Codebase knowledge tools build AST graphs, semantic indexes, and architecture docs so coding agents retrieve exact context fast.",
+    "criteria": "Tools in the AI Codebase Knowledge & Generation category, ranked by comparison popularity and freshness.",
+    "include": { "categories": ["AI Codebase Knowledge & Generation"] }
+  },
+  {
+    "slug": "vibe-coding-tools", "title": "Best Vibe Coding Tools", "short": "Vibe coding", "keyword": "vibe coding tools",
+    "intro": "Vibe coding tools let builders iterate from natural-language intent to working software rapidly, handling scaffolding, UI polish, and deployment in tight feedback loops.",
+    "criteria": "Tools whose review mentions vibe coding, natural-language-to-app, prompt-to-app, or rapid full-stack app generation.",
+    "include": { "patterns": ["vibe coding", "natural language to app", "prompt[- ]to[- ]app", "full[- ]stack app"] }
+  },
+  {
+    "slug": "claude-code-tools-and-extensions", "title": "Best Tools, Skills & Companions for Claude Code", "short": "Claude Code", "keyword": "Claude Code tools and extensions",
+    "intro": "An entire ecosystem of statuslines, session managers, sandboxes, skills, and MCP servers has grown around Claude Code. These tools explicitly integrate with or extend Claude Code.",
+    "criteria": "Tools whose review mentions Claude Code or CLAUDE.md. Tools built specifically for Claude Code rank higher.",
+    "include": { "patterns": ["Claude Code", "\\bCLAUDE\\.md\\b"] }
+  },
+  {
+    "slug": "cursor-companion-tools", "title": "Best Tools & Extensions for Cursor", "short": "Cursor ecosystem", "keyword": "Cursor AI tools and extensions",
+    "intro": "From rules managers and MCP servers to external memory layers and code reviewers, these tools complement Cursor and integrate with .cursorrules or Cursor workflows.",
+    "criteria": "Tools whose review mentions Cursor or .cursorrules. Tools focused on extending Cursor rank higher.",
+    "include": { "patterns": ["\\bCursor\\b", "\\.cursorrules"] }
+  },
+  {
+    "slug": "ai-tools-for-github-pull-requests", "title": "Best AI Tools for GitHub & Pull Requests", "short": "GitHub & PRs", "keyword": "AI tools for GitHub pull requests",
+    "intro": "Whether automating PR reviews, resolving GitHub Issues asynchronously, or running inside GitHub Actions, these tools plug directly into GitHub repositories and pull-request workflows.",
+    "criteria": "Tools whose review mentions GitHub Actions, GitHub PRs, pull requests, or GitHub integrations.",
+    "include": { "patterns": ["GitHub Actions", "GitHub PR", "pull requests?", "\\bGitHub\\b"] }
+  },
+  {
+    "slug": "tmux-ai-coding-tools", "title": "Best AI Coding Tools for tmux & Persistent Sessions", "short": "tmux & sessions", "keyword": "tmux AI coding tools",
+    "intro": "Running long-horizon CLI agents works best when sessions survive disconnects and split cleanly across panes. These tools integrate directly with tmux or provide persistent terminal multiplexing.",
+    "criteria": "Tools whose review mentions tmux, terminal multiplexers, or persistent terminal sessions.",
+    "include": { "patterns": ["\\btmux\\b", "terminal multiplexer", "persistent sessions?"] }
+  },
+  {
+    "slug": "ai-browser-automation-tools", "title": "Best AI Browser Automation & Headless Agent Tools", "short": "Browser automation", "keyword": "AI browser automation tools",
+    "intro": "Coding and QA agents increasingly need to click, inspect DOM state, verify UI flows, and scrape docs in real browsers. These tools provide headless browsers, Playwright wrappers, and DevTools bridges for AI agents.",
+    "criteria": "Tools whose review mentions browser automation, headless browsers, Playwright, Chrome DevTools, or web scraping for agents.",
+    "include": { "patterns": ["browser automation", "headless browser", "\\bPlaywright\\b", "Chrome DevTools", "web scraping"] }
+  },
+  {
+    "slug": "ai-agent-memory-tools", "title": "Best Persistent Memory & Context Tools for AI Agents", "short": "Agent memory", "keyword": "AI agent memory tools",
+    "intro": "Coding agents lose context between sessions unless backed by persistent memory. These tools store architectural decisions, session history, and knowledge graphs across runs and across agents.",
+    "criteria": "Tools whose review mentions persistent memory, long-term memory, agent memory, context management, or knowledge graphs.",
+    "include": { "patterns": ["persistent memory", "long-term memory", "agent memory", "context management", "knowledge graph"] }
+  },
+  {
+    "slug": "ai-llm-gateways-and-routers", "title": "Best AI Gateways, LLM Routers & API Proxies", "short": "AI Gateways", "keyword": "AI gateway and LLM router tools",
+    "intro": "AI gateways and LLM routers sit between your coding tools and model providers to unify APIs, fall back across providers, enforce budgets, and cache repeated prompts.",
+    "criteria": "Tools whose review mentions AI gateways, API gateways, LLM routers, model routing, proxies, or rate limiting.",
+    "include": { "patterns": ["API gateway", "AI gateway", "LLM router", "model rout", "\\bproxy\\b", "rate limit"] }
+  },
+  {
+    "slug": "ai-agent-observability-tools", "title": "Best AI Agent Observability, Tracing & Cost Tracking Tools", "short": "Observability & Cost", "keyword": "AI agent observability and cost tracking tools",
+    "intro": "Autonomous coding sessions burn tokens quickly and can fail silently mid-loop. These tools trace agent calls, monitor token spend, replay sessions, and surface bottlenecks.",
+    "criteria": "Tools whose review mentions observability, tracing, telemetry, token usage, cost tracking, or session auditing.",
+    "include": { "patterns": ["observability", "\\btracing\\b", "telemetry", "token usage", "cost tracking"] }
+  },
+  {
+    "slug": "ai-agent-skills-and-rules", "title": "Best AI Agent Skills, Rules & Prompt Workflow Tools", "short": "Skills & Rules", "keyword": "AI agent skills and rules tools",
+    "intro": "Reusable agent skills, rules files, and slash-command libraries standardize how Claude Code, Cursor, and Codex follow your team's conventions across repositories.",
+    "criteria": "Tools whose review mentions agent skills, rules files, slash commands, or reusable prompt workflow templates.",
+    "include": { "patterns": ["agent skills?", "slash commands?", "workflow templates?", "\\brules\\b"] }
+  },
+  {
+    "slug": "ai-code-refactoring-tools", "title": "Best AI Tools for Refactoring & Legacy Codebases", "short": "Refactoring", "keyword": "AI code refactoring tools",
+    "intro": "Safely refactoring legacy modules and migrating frameworks requires multi-file reasoning and test verification. These tools highlight large-scale refactoring, migrations, and codebase modernization.",
+    "criteria": "Tools whose review mentions refactoring, legacy code, codebase migration, or modernization.",
+    "include": { "patterns": ["refactor", "legacy code", "codebase migration", "moderniz"] }
+  },
+  {
+    "slug": "ai-code-documentation-tools", "title": "Best AI Tools for Code Documentation & Architecture Diagrams", "short": "Docs & Diagrams", "keyword": "AI code documentation tools",
+    "intro": "Keep READMEs, API references, and architecture diagrams in sync with fast-moving repositories using AI tools that read your codebase and generate structured docs and Mermaid diagrams.",
+    "criteria": "Tools whose review mentions documentation generation, API docs, architecture diagrams, Mermaid, or README generation.",
+    "include": { "patterns": ["documentation", "API docs", "architecture diagram", "\\bMermaid\\b", "\\bREADME\\b"] }
+  },
+  {
+    "slug": "ai-frontend-ui-coding-tools", "title": "Best AI Coding Tools for Frontend & UI Engineering", "short": "Frontend & UI", "keyword": "AI coding tools for frontend development",
+    "intro": "Frontend engineering blends layout precision, design systems, Tailwind CSS, and component state. These tools focus on UI generation, Figma-to-code, visual previews, and frontend workflows.",
+    "criteria": "Tools whose review mentions frontend development, UI design, Tailwind, Figma, components, or CSS.",
+    "include": { "patterns": ["frontend", "UI design", "Tailwind", "\\bFigma\\b", "\\bCSS\\b"] }
+  },
+  {
+    "slug": "ai-backend-api-coding-tools", "title": "Best AI Coding Tools for Backend & API Development", "short": "Backend & APIs", "keyword": "AI coding tools for backend development",
+    "intro": "Backend engineers need tools that handle REST and GraphQL schemas, microservices, database migrations, and integration tests reliably across server codebases.",
+    "criteria": "Tools whose review mentions backend development, REST APIs, GraphQL, microservices, or server-side databases.",
+    "include": { "patterns": ["backend", "REST API", "GraphQL", "microservice"] }
+  },
+  {
+    "slug": "ai-sql-database-tools", "title": "Best AI Tools for SQL, Postgres & Databases", "short": "SQL & Databases", "keyword": "AI SQL and database tools",
+    "intro": "From generating optimized SQL queries and migrations to exposing Postgres, Supabase, or SQLite safely via MCP, these tools connect AI coding workflows to your data layer.",
+    "criteria": "Tools whose review mentions SQL, Postgres, PostgreSQL, Supabase, SQLite, or database tooling.",
+    "include": { "patterns": ["\\bSQL\\b", "Postgres", "PostgreSQL", "Supabase", "SQLite", "\\bdatabase\\b"] }
+  },
+  {
+    "slug": "ai-docker-sandbox-tools", "title": "Best Docker, Container & MicroVM Sandboxes for AI Agents", "short": "Sandboxes & Docker", "keyword": "AI agent sandbox and Docker tools",
+    "intro": "Letting an AI agent run arbitrary shell commands on your host machine is risky. These tools isolate agent execution inside Docker containers, microVMs, Firecracker sandboxes, or ephemeral VMs.",
+    "criteria": "Tools whose review mentions Docker, containers, microVMs, Firecracker, or agent sandboxing.",
+    "include": { "patterns": ["\\bDocker\\b", "\\bcontainer", "microVM", "Firecracker", "\\bsandbox"] }
+  },
+  {
+    "slug": "ai-cloud-infrastructure-tools", "title": "Best AI Coding Tools for AWS, GCP, Azure & Cloudflare", "short": "Cloud & Infra", "keyword": "AI coding tools for AWS and cloud",
+    "intro": "Cloud-native teams deploy across AWS, Google Cloud, Azure, and Cloudflare Workers. These tools provide cloud-aware assistants, IAM-safe workflows, and infrastructure automation.",
+    "criteria": "Tools whose review mentions AWS, Google Cloud, GCP, Azure, or Cloudflare.",
+    "include": { "patterns": ["\\bAWS\\b", "Google Cloud", "\\bGCP\\b", "\\bAzure\\b", "Cloudflare"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-monorepos", "title": "Best AI Coding Tools for Monorepos & Large Codebases", "short": "Monorepos", "keyword": "AI coding tools for monorepos",
+    "intro": "Monorepos and multi-million-line repositories break naive file-stuffing prompts. These tools use cross-repo indexing, semantic graphs, and scoped retrieval built for enterprise scale.",
+    "criteria": "Tools whose review mentions monorepos, large codebases, multi-repo, or cross-repo context.",
+    "include": { "patterns": ["monorepo", "large codebases?", "multi-repo", "cross-repo"] }
+  },
+  {
+    "slug": "ai-code-search-tools", "title": "Best AI Code Search, AST & Code Graph Tools", "short": "Code Search & AST", "keyword": "AI code search and AST tools",
+    "intro": "Accurate code retrieval beats brute-force grepping. These tools use tree-sitter ASTs, call graphs, and semantic code search to feed coding agents the exact symbols they need.",
+    "criteria": "Tools whose review mentions semantic search, code search, AST parsing, code graphs, or tree-sitter.",
+    "include": { "patterns": ["semantic search", "code search", "\\bAST\\b", "code graph", "tree-sitter"] }
+  },
+  {
+    "slug": "voice-ai-coding-tools", "title": "Best Voice & Hands-Free AI Coding Tools", "short": "Voice coding", "keyword": "voice AI coding tools",
+    "intro": "Dictating prompts, reviewing diffs by voice, or steering agents hands-free speeds up ideation and reduces keyboard strain. These tools support voice input or speech-to-text coding workflows.",
+    "criteria": "Tools whose review mentions voice control, speech-to-text, dictation, or hands-free workflows.",
+    "include": { "patterns": ["\\bvoice\\b", "speech[- ]to[- ]text", "dictation", "hands[- ]free"] }
+  },
+  {
+    "slug": "ai-coding-tools-for-solo-developers", "title": "Best AI Coding Tools for Solo & Indie Developers", "short": "Solo & Indie", "keyword": "AI coding tools for solo developers",
+    "intro": "Solo founders and indie hackers need high leverage per dollar: generous free tiers, fast full-stack iteration, and minimal ops overhead. These tools are explicitly suited for individual builders.",
+    "criteria": "Tools whose review mentions solo developers, indie hackers, individual developers, or side projects.",
+    "include": { "patterns": ["solo developer", "\\bindie\\b", "individual developer", "side project", "freelance"] }
   }
 ]
