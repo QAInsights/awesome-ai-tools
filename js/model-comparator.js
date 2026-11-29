@@ -178,6 +178,26 @@ export function groupModelsByProvider(models) {
     }));
 }
 
+/** Resolve a comparison slot against provider groups, preserving an explicit empty optional slot. */
+export function resolveProviderModelSelection(slot, providerGroups, { allowEmpty = false } = {}) {
+    const groupMap = new Map((providerGroups || []).map(g => [g.provider, g.models]));
+    const fallbackGroup = providerGroups?.[0];
+    let provider = slot?.provider ?? '';
+    let models = groupMap.get(provider);
+    if (!models?.length) {
+        provider = fallbackGroup?.provider ?? '';
+        models = fallbackGroup?.models ?? [];
+    }
+    const explicitlyEmpty = allowEmpty && slot?.modelId === '';
+    const model = explicitlyEmpty ? null : (models.find(m => m.id === slot?.modelId) ?? models[0] ?? null);
+    return { provider, models, model, explicitlyEmpty };
+}
+
+/** Human-readable catalog provenance shown in the comparator header. */
+export function catalogSourceNote(count, source) {
+    return source === 'models.dev' ? `${count} live models (models.dev)` : `${count} fallback models`;
+}
+
 /** Derive a compact 2-line Apple-style chip badge ({ code, sub }) for any LLM model. */
 export function formatModelChipBadge(model) {
     const name = String(model?.name ?? model?.id ?? '').trim();

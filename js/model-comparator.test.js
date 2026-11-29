@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
     buildComparisonMarkdown,
+    catalogSourceNote,
     compareModels,
     estimateMonthlyModelCost,
     formatContextTokens,
@@ -9,6 +10,7 @@ import {
     groupModelsByProvider,
     pickDefaultModelIds,
     pickDiverseModels,
+    resolveProviderModelSelection,
 } from './model-comparator.js';
 
 const MODELS = [
@@ -139,6 +141,26 @@ describe('model-comparator', () => {
         expect(formatModelChipBadge({ name: 'Gemini 4 Neon', provider: 'Google' })).toEqual({ code: 'G4', sub: 'NEON' });
         expect(formatModelChipBadge({ name: 'DeepSeek V4 Pro', provider: 'DeepSeek' })).toEqual({ code: 'V4', sub: 'PRO' });
         expect(formatModelChipBadge({ name: 'Grok 4.7', provider: 'xAI' })).toEqual({ code: '4.7', sub: 'GROK' });
+    });
+
+    test('preserves explicitly empty optional slots while required slots fall back to a model', () => {
+        const grouped = groupModelsByProvider(MODELS);
+        const emptyOptional = resolveProviderModelSelection({ provider: 'Google', modelId: '' }, grouped, { allowEmpty: true });
+        expect(emptyOptional.provider).toBe('Google');
+        expect(emptyOptional.models.map(m => m.id)).toEqual(['gemini-2.5-pro']);
+        expect(emptyOptional.model).toBeNull();
+
+        const required = resolveProviderModelSelection({ provider: 'Google', modelId: '' }, grouped);
+        expect(required.model?.id).toBe('gemini-2.5-pro');
+
+        const missingProvider = resolveProviderModelSelection({ provider: 'Missing', modelId: 'unknown' }, grouped, { allowEmpty: true });
+        expect(missingProvider.provider).toBe('Anthropic');
+        expect(missingProvider.model?.id).toBe('claude-sonnet-4-5');
+    });
+
+    test('labels live and fallback model catalogs accurately', () => {
+        expect(catalogSourceNote(162, 'models.dev')).toBe('162 live models (models.dev)');
+        expect(catalogSourceNote(15, 'fallback')).toBe('15 fallback models');
     });
 
     test('formats Markdown table and helper labels', () => {

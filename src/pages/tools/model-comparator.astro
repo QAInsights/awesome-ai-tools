@@ -128,6 +128,7 @@ const jsonLd = JSON.stringify({
     <script is:inline type="module">
         import {
             buildComparisonMarkdown,
+            catalogSourceNote,
             compareModels,
             formatContextTokens,
             formatModelChipBadge,
@@ -135,6 +136,7 @@ const jsonLd = JSON.stringify({
             groupModelsByProvider,
             MAX_COMPARED_MODELS,
             pickDefaultModelIds,
+            resolveProviderModelSelection,
         } from '/dist/model-comparator.js';
 
         const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -145,10 +147,14 @@ const jsonLd = JSON.stringify({
 
         function buildInitialSlots(list) {
             const byId = new Map(list.map(m => [m.id, m]));
-            return pickDefaultModelIds(list, MAX_COMPARED_MODELS)
+            const initial = pickDefaultModelIds(list, MAX_COMPARED_MODELS)
                 .map(id => byId.get(id))
                 .filter(Boolean)
                 .map(m => ({ provider: m.provider || m.providerId || 'Other', modelId: m.id }));
+            while (initial.length < MAX_COMPARED_MODELS) {
+                initial.push({ provider: providerGroups[0]?.provider ?? '', modelId: '' });
+            }
+            return initial;
         }
 
         let slots = buildInitialSlots(models);
@@ -162,6 +168,13 @@ const jsonLd = JSON.stringify({
         const sourceNoteMobile = document.getElementById('mcSourceNoteMobile');
         const copyBtn = document.getElementById('mcCopyMdBtn');
         const copyStatus = document.getElementById('mcCopyStatus');
+
+        function setSourceNotes(text) {
+            if (sourceNote) sourceNote.textContent = text;
+            if (sourceNoteMobile) sourceNoteMobile.textContent = text;
+        }
+
+        setSourceNotes(catalogSourceNote(models.length, 'fallback'));
 
         function currentWorkload() {
             return {
@@ -287,32 +300,26 @@ const jsonLd = JSON.stringify({
         }
 
         function resolveSelectedModels() {
-            const groupMap = new Map(providerGroups.map(g => [g.provider, g.models]));
-            const fallbackGroup = providerGroups[0];
-            return slots.map(slot => {
-                let list = groupMap.get(slot.provider);
-                if (!list || !list.length) {
-                    slot.provider = fallbackGroup?.provider ?? '';
-                    list = fallbackGroup?.models ?? [];
-                }
-                const match = list.find(m => m.id === slot.modelId) ?? list[0];
-                if (match) slot.modelId = match.id;
-                return { slot, provModels: list, model: match };
-            }).filter(entry => Boolean(entry.model));
+            return slots.map((slot, index) => {
+                const selection = resolveProviderModelSelection(slot, providerGroups, { allowEmpty: index >= 2 });
+                slot.provider = selection.provider;
+                if (selection.model) slot.modelId = selection.model.id;
+                return { slot, provModels: selection.models, model: selection.model, index };
+            });
         }
 
-        function render() {
+        function render(focusTarget = null) {
             if (!columnsEl) return;
             const workload = currentWorkload();
             const resolved = resolveSelectedModels();
-            const compared = compareModels(resolved.map(r => r.model), workload);
+            const activeEntries = resolved.filter(entry => entry.model);
+            const compared = compareModels(activeEntries.map(entry => entry.model), workload);
+            const rowsByIndex = new Map(activeEntries.map((entry, activeIdx) => [entry.index, compared[activeIdx]]));
 
             columnsEl.innerHTML = '';
-            compared.forEach((row, idx) => {
-                const { slot, provModels } = resolved[idx];
-                const { model, estimate } = row;
-                const rates = estimate.rates;
-                const cacheDiscount = rates.input > 0 ? Math.round((1 - rates.cacheRead / rates.input) * 100) : 0;
+            resolved.forEach((entry, idx) => {
+                const { slot, provModels, model } = entry;
+                const row = rowsByIndex.get(idx);
 
                 const col = document.createElement('article');
                 col.className = 'w-[84vw] max-w-[330px] shrink-0 snap-center sm:w-auto sm:max-w-none flex flex-col rounded-2xl border border-border bg-panel overflow-hidden';
@@ -329,6 +336,8 @@ const jsonLd = JSON.stringify({
                 provLbl.textContent = 'Provider';
                 const provSel = document.createElement('select');
                 provSel.setAttribute('aria-label', `Column ${idx + 1} provider`);
+                provSel.dataset.slotIndex = String(idx);
+                provSel.dataset.control = 'provider';
                 provSel.className = 'w-full min-h-[44px] rounded-xl border border-border bg-black px-3 py-2 text-[13px] font-semibold text-ink outline-none focus:border-gold/60 cursor-pointer';
                 for (const g of providerGroups) {
                     const opt = document.createElement('option');
@@ -342,7 +351,7 @@ const jsonLd = JSON.stringify({
                     slot.provider = provSel.value;
                     const nextList = providerGroups.find(g => g.provider === slot.provider)?.models ?? [];
                     slot.modelId = nextList[0]?.id ?? '';
-                    render();
+                    render({ slotIndex: idx, control: 'provider' });
                 });
                 provWrap.append(provLbl, provSel);
 
@@ -354,20 +363,52 @@ const jsonLd = JSON.stringify({
                 modLbl.textContent = 'Model';
                 const modSel = document.createElement('select');
                 modSel.setAttribute('aria-label', `Column ${idx + 1} model`);
+                modSel.dataset.slotIndex = String(idx);
+                modSel.dataset.control = 'model';
                 modSel.className = 'w-full min-h-[44px] rounded-xl border border-border bg-black px-3 py-2 text-[14px] font-semibold text-white outline-none focus:border-gold/60 cursor-pointer';
+                if (idx >= 2) {
+                    const emptyOpt = document.createElement('option');
+                    emptyOpt.value = '';
+                    emptyOpt.textContent = 'None';
+                    if (!model) emptyOpt.selected = true;
+                    modSel.appendChild(emptyOpt);
+                }
                 for (const m of provModels) {
                     const opt = document.createElement('option');
                     opt.value = m.id;
                     opt.textContent = m.name;
-                    if (m.id === model.id) opt.selected = true;
+                    if (model && m.id === model.id) opt.selected = true;
                     modSel.appendChild(opt);
                 }
                 modSel.addEventListener('change', () => {
                     userCustomized = true;
                     slot.modelId = modSel.value;
-                    render();
+                    render({ slotIndex: idx, control: 'model' });
                 });
                 modWrap.append(modLbl, modSel);
+                top.append(provWrap, modWrap);
+
+                if (!row || !model) {
+                    const empty = document.createElement('div');
+                    empty.className = 'flex-1 grid place-items-center p-8 text-center';
+                    const emptyInner = document.createElement('div');
+                    emptyInner.className = 'space-y-2';
+                    const emptyTitle = document.createElement('p');
+                    emptyTitle.className = 'text-[14px] font-semibold text-white m-0';
+                    emptyTitle.textContent = 'No model selected';
+                    const emptyCopy = document.createElement('p');
+                    emptyCopy.className = 'text-[12px] text-ink-muted m-0';
+                    emptyCopy.textContent = 'Choose a model to compare in this column.';
+                    emptyInner.append(emptyTitle, emptyCopy);
+                    empty.appendChild(emptyInner);
+                    col.append(top, empty);
+                    columnsEl.appendChild(col);
+                    return;
+                }
+
+                const { estimate } = row;
+                const rates = estimate.rates;
+                const cacheDiscount = rates.input > 0 ? Math.round((1 - rates.cacheRead / rates.input) * 100) : 0;
 
                 // Hero price & badges
                 const hero = document.createElement('div');
@@ -391,7 +432,7 @@ const jsonLd = JSON.stringify({
                 if (row.isLargestContext) badges.appendChild(makePill('Largest Context', 'bg-sky-500/15 text-sky-300 border border-sky-500/30'));
 
                 hero.append(priceEl, rateLine, badges);
-                top.append(provWrap, modWrap, hero);
+                top.appendChild(hero);
 
                 // Centered Apple-style spec blocks with bespoke minimal LLM icons
                 const specs = document.createElement('div');
@@ -449,14 +490,19 @@ const jsonLd = JSON.stringify({
                 col.append(top, specs);
                 columnsEl.appendChild(col);
             });
+
+            if (focusTarget) {
+                const selector = `[data-slot-index="${focusTarget.slotIndex}"][data-control="${focusTarget.control}"]`;
+                columnsEl.querySelector(selector)?.focus({ preventScroll: true });
+            }
         }
 
         [rpdInput, inInput, outInput, cacheInput].forEach(el => el?.addEventListener('input', render));
 
         copyBtn?.addEventListener('click', async () => {
             const workload = currentWorkload();
-            const resolved = resolveSelectedModels();
-            const md = buildComparisonMarkdown(compareModels(resolved.map(r => r.model), workload), workload);
+            const activeModels = resolveSelectedModels().filter(entry => entry.model).map(entry => entry.model);
+            const md = buildComparisonMarkdown(compareModels(activeModels, workload), workload);
             try {
                 await navigator.clipboard.writeText(md);
                 if (copyStatus) copyStatus.textContent = 'Copied Markdown!';
@@ -477,16 +523,14 @@ const jsonLd = JSON.stringify({
                     if (!userCustomized) {
                         slots = buildInitialSlots(models);
                     }
-                    const note = `${models.length} live models (${data.source})`;
-                    if (sourceNote) sourceNote.textContent = note;
-                    if (sourceNoteMobile) sourceNoteMobile.textContent = note;
+                    setSourceNotes(catalogSourceNote(models.length, data.source));
                     render();
-                } else if (sourceNote) {
-                    sourceNote.textContent = `${models.length} fallback models`;
+                } else {
+                    setSourceNotes(catalogSourceNote(models.length, 'fallback'));
                 }
             })
             .catch(() => {
-                if (sourceNote) sourceNote.textContent = `${models.length} fallback models`;
+                setSourceNotes(catalogSourceNote(models.length, 'fallback'));
             });
     </script>
 </DashboardLayout>
