@@ -55,7 +55,7 @@ export function priceSummary(pricing?: string, detail?: string): PriceSummary {
     const breakdown = buildPricingBreakdown(pricing, detail);
     const plans = breakdown.plans.filter(p => Number.isFinite(monthly(p)));
     const paid = plans.filter(p => monthly(p) > 0).sort((a, b) => monthly(a) - monthly(b));
-    const entry = paid[0] ?? null;
+    const entry = paid[0] ?? (breakdown.startingPlan && Number.isFinite(monthly(breakdown.startingPlan)) ? breakdown.startingPlan : null);
     const freeTier = /free|open[-_ ]source|freemium|\boss\b/i.test(pricing ?? '')
         || plans.some(p => monthly(p) === 0)
         || breakdown.signals.includes('Free tier');
