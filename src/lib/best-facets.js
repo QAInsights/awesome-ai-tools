@@ -13,6 +13,7 @@ import { isRecommendationCandidate } from './tool-availability.js';
  * @property {string[]} [categories] README categories (emoji stripped) that match.
  * @property {string[]} [patterns] Case-insensitive regex sources tested against the tool's text fields.
  * @property {string[]} [slugs] Hand-picked tool slugs that match (editorial collections).
+ * @property {string[]} [excludeSlugs] Tool slugs explicitly excluded from this facet (e.g. host tools on companion lists).
  */
 
 /**
@@ -78,7 +79,8 @@ function fieldTexts(tool) {
  */
 export function facetScore(facet, tool) {
     if (!isRecommendationCandidate(tool)) return 0;
-    const { pricing = [], categories = [], patterns = [], slugs = [] } = facet.include;
+    const { pricing = [], categories = [], patterns = [], slugs = [], excludeSlugs = [] } = facet.include;
+    if (excludeSlugs.includes(tool.slug)) return 0;
     let score = 0;
     if (slugs.includes(tool.slug)) score += PICK_WEIGHT;
     const toolPricing = (tool.enriched?.pricing ?? '').toLowerCase();

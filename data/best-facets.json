@@ -115,9 +115,9 @@
   },
   {
     "slug": "ai-coding-tools-for-cpp", "title": "Best AI Coding Tools for C++ & Systems Programming", "short": "C++", "keyword": "AI coding tools for C++",
-    "intro": "C++ and embedded projects involve complex build systems, headers, and memory safety constraints. These tools explicitly mention C++, CMake, or embedded systems development.",
-    "criteria": "Tools whose review mentions C++, CMake, or embedded systems workflows.",
-    "include": { "patterns": ["C\\+\\+", "\\bCMake\\b", "\\bembedded\\b"] }
+    "intro": "C++ and embedded systems projects involve complex build systems, headers, and memory safety constraints. These tools explicitly mention C++, CMake, embedded systems, or firmware development.",
+    "criteria": "Tools whose review mentions C++, CMake, embedded systems, or firmware development.",
+    "include": { "patterns": ["C\\+\\+", "\\bCMake\\b", "embedded systems?", "embedded development", "\\bfirmware\\b"] }
   },
   {
     "slug": "ai-coding-tools-for-swift-ios", "title": "Best AI Coding Tools for Swift & iOS", "short": "Swift & iOS", "keyword": "AI coding tools for Swift and iOS",
@@ -128,20 +128,14 @@
   {
     "slug": "ai-coding-tools-for-android", "title": "Best AI Coding Tools for Android & Kotlin", "short": "Android & Kotlin", "keyword": "AI coding tools for Android",
     "intro": "Android development spans Kotlin, Jetpack Compose, Gradle builds, and emulator testing. This list covers assistants, agents, and mobile QA tools that support Android and Kotlin workflows.",
-    "criteria": "Tools whose review mentions Android, Kotlin, Jetpack Compose, or Android Studio.",
-    "include": { "patterns": ["\\bAndroid\\b", "\\bKotlin\\b", "Jetpack Compose", "Android Studio"] }
+    "criteria": "Tools whose review mentions Android app development, Android SDK/Studio/testing, Kotlin, or Jetpack Compose.",
+    "include": { "patterns": ["Android (app|dev|SDK|Studio|UI|test|emulator|project)", "\\bKotlin\\b", "Jetpack Compose", "android[- ]skills"] }
   },
   {
     "slug": "ai-coding-tools-for-mobile-apps", "title": "Best AI Coding Tools for Mobile App Development", "short": "Mobile apps", "keyword": "AI coding tools for mobile app development",
     "intro": "Whether you ship native iOS and Android apps or cross-platform React Native, Expo, and Flutter builds, mobile AI tools handle device previews, UI generation, and mobile testing.",
     "criteria": "Tools whose review mentions mobile development, iOS, Android, React Native, Flutter, or Expo.",
     "include": { "patterns": ["\\bmobile\\b", "\\biOS\\b", "\\bAndroid\\b", "React Native", "\\bFlutter\\b", "\\bExpo\\b"] }
-  },
-  {
-    "slug": "ai-coding-assistants-for-neovim", "title": "Best AI Coding Assistants for Neovim & Vim", "short": "Neovim & Vim", "keyword": "AI coding assistant for Neovim",
-    "intro": "Neovim and Vim users expect keyboard-first speed, zero mouse friction, and composable terminal workflows. These tools offer native Neovim/Vim integrations or editor-agnostic CLI loops that fit right beside Vim.",
-    "criteria": "Tools whose review mentions Neovim, Nvim, or Vim integration.",
-    "include": { "patterns": ["Neovim", "\\bNvim\\b", "\\bVim\\b"] }
   },
   {
     "slug": "ollama-local-ai-coding-tools", "title": "Best AI Coding Tools for Ollama & Local LLMs", "short": "Ollama & local LLMs", "keyword": "AI coding tools for Ollama",
@@ -212,14 +206,14 @@
   {
     "slug": "claude-code-tools-and-extensions", "title": "Best Tools, Skills & Companions for Claude Code", "short": "Claude Code", "keyword": "Claude Code tools and extensions",
     "intro": "An entire ecosystem of statuslines, session managers, sandboxes, skills, and MCP servers has grown around Claude Code. These tools explicitly integrate with or extend Claude Code.",
-    "criteria": "Tools whose review mentions Claude Code or CLAUDE.md. Tools built specifically for Claude Code rank higher.",
-    "include": { "patterns": ["Claude Code", "\\bCLAUDE\\.md\\b"] }
+    "criteria": "Companion tools whose review mentions Claude Code or CLAUDE.md (excluding Claude Code itself). Tools built specifically for Claude Code rank higher.",
+    "include": { "patterns": ["Claude Code", "\\bCLAUDE\\.md\\b"], "excludeSlugs": ["claude-code"] }
   },
   {
     "slug": "cursor-companion-tools", "title": "Best Tools & Extensions for Cursor", "short": "Cursor ecosystem", "keyword": "Cursor AI tools and extensions",
     "intro": "From rules managers and MCP servers to external memory layers and code reviewers, these tools complement Cursor and integrate with .cursorrules or Cursor workflows.",
-    "criteria": "Tools whose review mentions Cursor or .cursorrules. Tools focused on extending Cursor rank higher.",
-    "include": { "patterns": ["\\bCursor\\b", "\\.cursorrules"] }
+    "criteria": "Companion tools whose review mentions Cursor or .cursorrules (excluding Cursor itself). Tools focused on extending Cursor rank higher.",
+    "include": { "patterns": ["\\bCursor\\b", "\\.cursorrules"], "excludeSlugs": ["cursor"] }
   },
   {
     "slug": "ai-tools-for-github-pull-requests", "title": "Best AI Tools for GitHub & Pull Requests", "short": "GitHub & PRs", "keyword": "AI tools for GitHub pull requests",
@@ -319,9 +313,9 @@
   },
   {
     "slug": "voice-ai-coding-tools", "title": "Best Voice & Hands-Free AI Coding Tools", "short": "Voice coding", "keyword": "voice AI coding tools",
-    "intro": "Dictating prompts, reviewing diffs by voice, or steering agents hands-free speeds up ideation and reduces keyboard strain. These tools support voice input or speech-to-text coding workflows.",
-    "criteria": "Tools whose review mentions voice control, speech-to-text, dictation, or hands-free workflows.",
-    "include": { "patterns": ["\\bvoice\\b", "speech[- ]to[- ]text", "dictation", "hands[- ]free"] }
+    "intro": "Dictating prompts, reviewing diffs by voice, or steering agents hands-free speeds up ideation and reduces keyboard strain. These tools support voice control, dictation, or hands-free coding workflows.",
+    "criteria": "Tools whose review mentions voice control, voice commands, speech-to-text, dictation, or hands-free coding workflows.",
+    "include": { "patterns": ["voice[- ](control|command|driven|input|coding|to[- ]code|chat|mode|assistant)", "speech[- ]to[- ]text", "dictation", "hands[- ]free"] }
   },
   {
     "slug": "ai-coding-tools-for-solo-developers", "title": "Best AI Coding Tools for Solo & Indie Developers", "short": "Solo & Indie", "keyword": "AI coding tools for solo developers",

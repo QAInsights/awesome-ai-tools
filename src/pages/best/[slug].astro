@@ -123,6 +123,7 @@ const currentSlugs = new Set(tools.map(t => t.slug));
 const otherPages = getBestPages()
     .filter(p => p.facet.slug !== facet.slug)
     .map(p => ({ page: p, overlap: p.tools.filter(t => currentSlugs.has(t.slug)).length }))
+    .filter(entry => entry.overlap > 0)
     .sort((a, b) => b.overlap - a.overlap)
     .slice(0, 12)
     .map(entry => entry.page);
