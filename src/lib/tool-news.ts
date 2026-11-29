@@ -31,7 +31,7 @@ let cachedKey = '';
 let cachedIndex: Map<string, ToolNewsMention[]> | null = null;
 
 function cacheKeyFor(posts: readonly NewsPostLike[], catalog: readonly CatalogToolLike[]): string {
-    return `${posts.length}:${catalog.length}:${posts.map(p => p.id).join('|')}`;
+    return `${posts.length}:${catalog.length}:${posts.map(p => `${p.id}:${p.data.title}:${toIsoDate(p.data.pubDate)}:${(p.body ?? '').length}:${(p.data.tools ?? []).join(',')}`).join('|')}`;
 }
 
 function toIsoDate(value: Date | string): string {
@@ -63,7 +63,7 @@ export function buildToolNewsIndex(
     for (const post of posts) {
         if (!isNewsBriefPost(post)) continue;
         const pubDate = toIsoDate(post.data.pubDate);
-        const mentioned = matchNewsTools(post.body ?? '', catalogList, post.data.tools);
+        const mentioned = matchNewsTools(post.body ?? '', catalogList, post.data.tools, Infinity);
         if (!mentioned.length) continue;
 
         const mention: ToolNewsMention = {

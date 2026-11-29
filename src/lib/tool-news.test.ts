@@ -53,6 +53,31 @@ describe('tool-news', () => {
         expect(getNewsMentionsForTool('unknown-tool', POSTS, CATALOG)).toEqual([]);
     });
 
+    test('credits all matched tools beyond the 6-card display cap and invalidates cache on same-ID edits', () => {
+        const manyCatalog = [
+            { slug: 'aider', name: 'Aider' },
+            { slug: 'cursor', name: 'Cursor' },
+            { slug: 'claude', name: 'Claude' },
+            { slug: 'cline', name: 'Cline' },
+            { slug: 'deepseek', name: 'DeepSeek' },
+            { slug: 'devin', name: 'Devin' },
+            { slug: 'gemini', name: 'Gemini' },
+            { slug: 'replit', name: 'Replit' },
+        ];
+        const postV1: NewsPostLike[] = [{
+            id: 'today-in-ai-2026-11-30',
+            body: 'Aider, Cursor, Claude, Cline, DeepSeek, Devin, Gemini, and Replit all shipped updates.',
+            data: { title: 'Eight-tool brief v1', pubDate: '2026-11-30', tags: ['today-in-ai'] },
+        }];
+        expect(getNewsMentionsForTool('replit', postV1, manyCatalog)[0]?.title).toBe('Eight-tool brief v1');
+
+        const postV2: NewsPostLike[] = [{
+            ...postV1[0]!,
+            data: { ...postV1[0]!.data, title: 'Eight-tool brief v2' },
+        }];
+        expect(getNewsMentionsForTool('replit', postV2, manyCatalog)[0]?.title).toBe('Eight-tool brief v2');
+    });
+
     test('latestFreshnessDate picks the newer of enrichment lastUpdated and newest news mention', () => {
         const mentions = getNewsMentionsForTool('cursor', POSTS, CATALOG);
         expect(latestFreshnessDate('2026-10-15', mentions)).toBe('2026-11-29');

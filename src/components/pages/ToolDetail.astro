@@ -378,7 +378,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                         <div class="fo-label"><em>{num('verdict')}</em>{t(lang, 'td.secVerdict', 'Verdict')}</div>
                         <div class="fo-body">
                             <blockquote class="fo-verdict td-verdict">{verdict.split(/\s+/).map(w => <span class="w">{w} </span>)}</blockquote>
-                            <div class="fo-sign">{t(lang, 'td.editorial', 'ai.dosa.dev editorial')}{updated && ` · ${updated}`}</div>
+                            <div class="fo-sign">{t(lang, 'td.editorial', 'ai.dosa.dev editorial')}{reviewUpdated && ` · ${reviewUpdated}`}</div>
                         </div>
                     </section>
                 )}
