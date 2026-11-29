@@ -27,10 +27,14 @@ describe('facetScore', () => {
         expect(facetScore(FACET, tool('e', { description: 'Nothing relevant.', pricing: 'paid' }))).toBe(0);
     });
 
-    test('matches hand-picked slugs', () => {
+    test('matches hand-picked slugs and honors excludeSlugs', () => {
         const picks: BestFacet = { ...FACET, include: { slugs: ['gem'] } };
         expect(facetScore(picks, tool('gem', {}))).toBe(4);
         expect(facetScore(picks, tool('other', {}))).toBe(0);
+
+        const companion: BestFacet = { ...FACET, include: { patterns: ['Cursor'], excludeSlugs: ['cursor'] } };
+        expect(facetScore(companion, tool('cursor', { name: 'Cursor', description: 'Cursor IDE' }))).toBe(0);
+        expect(facetScore(companion, tool('cursor-helper', { description: 'Works with Cursor' }))).toBeGreaterThan(0);
     });
 });
 
@@ -112,6 +116,12 @@ describe('best-of pages', () => {
             expect(page.tools.length).toBeGreaterThanOrEqual(5);
             expect(decisions.get(`/best/${page.facet.slug}`)).toEqual({ indexable: true, reasons: [] });
         }
+        const bySlug = new Map(getBestPages().map(p => [p.facet.slug, new Set(p.tools.map(t => t.slug))]));
+        expect(bySlug.get('cursor-companion-tools')?.has('cursor')).toBe(false);
+        expect(bySlug.get('claude-code-tools-and-extensions')?.has('claude-code')).toBe(false);
+        expect(bySlug.get('ai-coding-tools-for-cpp')?.has('ob-1')).toBe(false);
+        expect(bySlug.get('voice-ai-coding-tools')?.has('rork')).toBe(false);
+        expect(bySlug.get('ai-coding-tools-for-android')?.has('picoclaw')).toBe(false);
     });
 
     test('free pick is the first free tool below the top pick', () => {
