@@ -51,6 +51,9 @@ describe('priceSummary', () => {
         expect(director.freeTier).toBe(true);
         expect(unitWords('', '$59 one-time purchase')).toBe('one-time');
         expect(unitWords('', 'Hosted plans at $40')).toBe('');
+
+        expect(priceSummary('paid', 'No free tier; every plan starts with a 14-day free trial.').freeTier).toBe(false);
+        expect(priceSummary('paid', 'Pro Team plans at $30/month with no permanent free tier.').freeTier).toBe(false);
     });
 });
 

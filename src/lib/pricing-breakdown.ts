@@ -91,12 +91,16 @@ export function extractPlans(detail: string): PricingPlan[] {
     return sorted.map(plan => (plan.unit || priceValue(plan.price) === 0 ? plan : { ...plan, unit: sharedUnit }));
 }
 
+const NEGATED_FREE_TIER = /\b(?:no|without(?:\s+a)?|(?:does|do)\s+not\s+(?:offer|have|include)(?:\s+a)?|doesn't\s+(?:offer|have|include)(?:\s+a)?|lacks?(?:\s+a)?)\s+(?:permanent\s+|ongoing\s+)?free\s+(?:tier|plan|hobby|version)\b/gi;
+const AFFIRMATIVE_FREE_TIER = /free (?:tier|plan|hobby|version)|free for individuals|free to (?:use|download)|\bis free\b|\$0(?![.\d])/i;
+
 export function pricingSignals(detail: string): string[] {
     const signals: string[] = [];
     const license = detail.match(LICENSE);
     if (license) signals.push(`Open source (${license[1]})`);
     else if (/open[- ]source/i.test(detail)) signals.push('Open source');
-    if (!license && /free (?:tier|plan|hobby|version)|free for individuals|free to (?:use|download)|\bis free\b|\$0(?![.\d])/i.test(detail)) {
+    const withoutNegatedFree = detail.replace(NEGATED_FREE_TIER, ' ');
+    if (!license && AFFIRMATIVE_FREE_TIER.test(withoutNegatedFree)) {
         signals.push('Free tier');
     }
     const trial = detail.match(/(\d+)-day free trial/i);
