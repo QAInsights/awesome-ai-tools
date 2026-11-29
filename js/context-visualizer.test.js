@@ -40,6 +40,28 @@ describe('context-visualizer', () => {
         expect(analysis.results[0].remaining).toBe(134_464);
     });
 
+    test('applies long-context pricing tiers and flags inputOverflow above inputLimit', () => {
+        const astra = {
+            id: 'gpt-6.2-astra',
+            name: 'GPT-6.2 Astra',
+            provider: 'OpenAI',
+            context: 1_050_000,
+            inputLimit: 922_000,
+            outputLimit: 128_000,
+            cost: { input: 8, output: 40, tiers: [{ minInputTokens: 272_000, input: 16, output: 60 }] },
+        };
+        const shortTurn = analyzeContextUsage({ systemTokens: 272_000, codeTokens: 0, historyTokens: 0, reservedOutputTokens: 1_000 }, [astra]);
+        expect(shortTurn.results[0].turnCost).toBeCloseTo(2.216, 4);
+
+        const longTurn = analyzeContextUsage({ systemTokens: 300_000, codeTokens: 0, historyTokens: 0, reservedOutputTokens: 1_000 }, [astra]);
+        expect(longTurn.results[0].turnCost).toBeCloseTo(4.86, 4);
+
+        const oversizedInput = analyzeContextUsage({ systemTokens: 950_000, codeTokens: 0, historyTokens: 0, reservedOutputTokens: 1_000 }, [astra]);
+        expect(oversizedInput.results[0].overflow).toBe(false);
+        expect(oversizedInput.results[0].inputOverflow).toBe(true);
+        expect(oversizedInput.results[0].status).toBe('input_overflow');
+    });
+
     test('provides non-empty sample segments', () => {
         expect(estimateSegmentTokens(SAMPLE_CONTEXT_SEGMENTS.code, true)).toBeGreaterThan(200);
     });

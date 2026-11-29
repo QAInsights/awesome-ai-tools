@@ -94,7 +94,35 @@ describe('normalizeModelsDevCatalog', () => {
         const fallback = normalizeModelsDevCatalog(null, '2026-10-17T00:00:00.000Z');
         expect(fallback.source).toBe('fallback');
         expect(fallback.count).toBeGreaterThan(5);
-        expect(fallback.models.some(m => m.id === 'claude-sonnet-4-5')).toBe(true);
+        expect(fallback.models.some(m => m.id === 'claude-sonnet-5-5')).toBe(true);
+        expect(fallback.models.some(m => m.id === 'gpt-6.2-astra' && m.inputLimit === 922_000 && m.cost.tiers?.[0]?.minInputTokens === 272_000)).toBe(true);
+        expect(fallback.models.some(m => m.id === 'gemini-4-neon')).toBe(true);
+        expect(fallback.models.find(m => m.id === 'deepseek-v4-pro')?.canonicalId).toBe('deepseek/deepseek-v4-pro-0813');
+        expect(fallback.models.find(m => m.id === 'deepseek-v4-flash')?.canonicalId).toBe('deepseek/deepseek-v4.1-flash-1017');
+    });
+
+    test('preserves limit.input and long-context pricing tiers from models.dev', () => {
+        const raw = {
+            openai: {
+                models: {
+                    'gpt-6.2-astra': {
+                        id: 'gpt-6.2-astra',
+                        name: 'GPT-6.2 Astra',
+                        modalities: { input: ['text'], output: ['text'] },
+                        limit: { context: 1_050_000, input: 922_000, output: 128_000 },
+                        cost: {
+                            input: 8, output: 40, cache_read: 0.4, cache_write: 10,
+                            tiers: [{ input: 16, output: 60, cache_read: 0.8, cache_write: 20, tier: { type: 'context', size: 272_000 } }],
+                        },
+                    },
+                },
+            },
+        };
+        const result = normalizeModelsDevCatalog(raw, '2026-11-29T00:00:00.000Z');
+        expect(result.models[0]?.inputLimit).toBe(922_000);
+        expect(result.models[0]?.cost.tiers).toEqual([
+            { minInputTokens: 272_000, input: 16, output: 60, cacheRead: 0.8, cacheWrite: 20 },
+        ]);
     });
 });
 

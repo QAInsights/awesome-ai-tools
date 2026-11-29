@@ -215,7 +215,7 @@ export function parseCalculatorStateFromUrl(search) {
             .map(s => s.trim())
             .filter(Boolean)
             .map(id => ({ id }))
-    : [{ id: 'claude-sonnet-4-5' }];
+    : [{ id: 'claude-sonnet-5-5' }];
 
   const basePreset = WORKLOAD_PRESETS[preset === 'custom' ? 'daily' : preset];
   const usageParamNumber = key => {

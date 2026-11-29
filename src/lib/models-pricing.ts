@@ -8,6 +8,15 @@
 export const MODELS_DEV_API_URL = 'https://models.dev/api.json';
 export const MODELS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
+export interface ContextPricingTier {
+    /** Prompt/input token threshold (> minInputTokens) where this tier applies. */
+    minInputTokens: number;
+    input: number;
+    output: number;
+    cacheRead: number | null;
+    cacheWrite: number | null;
+}
+
 export interface ModelTokenCost {
     /** USD per 1M uncached input tokens */
     input: number;
@@ -17,6 +26,8 @@ export interface ModelTokenCost {
     cacheRead: number | null;
     /** USD per 1M cache-write tokens (if supported by provider) */
     cacheWrite: number | null;
+    /** Optional higher-cost tiers for long-context requests, sorted ascending by minInputTokens. */
+    tiers?: readonly ContextPricingTier[];
 }
 
 export interface ModelPricing {
@@ -26,6 +37,7 @@ export interface ModelPricing {
     providerId: string;
     provider: string;
     context: number;
+    inputLimit?: number | null;
     outputLimit: number;
     reasoning: boolean;
     openWeights: boolean;
@@ -74,179 +86,48 @@ const EXCLUDE_MODEL_PATTERNS = [
     /preview-\d{2}-\d{2}$/i,
 ];
 
-export const FALLBACK_MODEL_PRICING: readonly ModelPricing[] = Object.freeze([
-    {
-        id: 'claude-sonnet-4-5',
-        canonicalId: 'anthropic/claude-sonnet-4-5',
-        name: 'Claude Sonnet 4.5',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 200_000,
-        outputLimit: 64_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-09-29',
-        lastUpdated: '2025-09-29',
-        cost: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
-    },
-    {
-        id: 'claude-opus-4-5',
-        canonicalId: 'anthropic/claude-opus-4-5',
-        name: 'Claude Opus 4.5',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 200_000,
-        outputLimit: 64_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-11-01',
-        lastUpdated: '2025-11-01',
-        cost: { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
-    },
-    {
-        id: 'claude-haiku-4-5',
-        canonicalId: 'anthropic/claude-haiku-4-5',
-        name: 'Claude Haiku 4.5',
-        providerId: 'anthropic',
-        provider: 'Anthropic',
-        context: 200_000,
-        outputLimit: 64_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-10-15',
-        lastUpdated: '2025-10-15',
-        cost: { input: 1, output: 5, cacheRead: 0.1, cacheWrite: 1.25 },
-    },
-    {
-        id: 'gpt-5',
-        canonicalId: 'openai/gpt-5',
-        name: 'GPT-5',
-        providerId: 'openai',
-        provider: 'OpenAI',
-        context: 400_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-08-07',
-        lastUpdated: '2025-08-07',
-        cost: { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: null },
-    },
-    {
-        id: 'gpt-5-mini',
-        canonicalId: 'openai/gpt-5-mini',
-        name: 'GPT-5 mini',
-        providerId: 'openai',
-        provider: 'OpenAI',
-        context: 400_000,
-        outputLimit: 128_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-08-07',
-        lastUpdated: '2025-08-07',
-        cost: { input: 0.25, output: 2, cacheRead: 0.025, cacheWrite: null },
-    },
-    {
-        id: 'gpt-4o',
-        canonicalId: 'openai/gpt-4o',
-        name: 'GPT-4o',
-        providerId: 'openai',
-        provider: 'OpenAI',
-        context: 128_000,
-        outputLimit: 16_384,
-        reasoning: false,
-        openWeights: false,
-        releaseDate: '2024-05-13',
-        lastUpdated: '2024-11-20',
-        cost: { input: 2.5, output: 10, cacheRead: 1.25, cacheWrite: null },
-    },
-    {
-        id: 'o3',
-        canonicalId: 'openai/o3',
-        name: 'o3',
-        providerId: 'openai',
-        provider: 'OpenAI',
-        context: 200_000,
-        outputLimit: 100_000,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-04-16',
-        lastUpdated: '2025-06-10',
-        cost: { input: 2, output: 8, cacheRead: 0.5, cacheWrite: null },
-    },
-    {
-        id: 'gemini-2.5-pro',
-        canonicalId: 'google/gemini-2.5-pro',
-        name: 'Gemini 2.5 Pro',
-        providerId: 'google',
-        provider: 'Google',
-        context: 1_048_576,
-        outputLimit: 65_536,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-03-25',
-        lastUpdated: '2025-06-05',
-        cost: { input: 1.25, output: 10, cacheRead: 0.31, cacheWrite: null },
-    },
-    {
-        id: 'gemini-2.5-flash',
-        canonicalId: 'google/gemini-2.5-flash',
-        name: 'Gemini 2.5 Flash',
-        providerId: 'google',
-        provider: 'Google',
-        context: 1_048_576,
-        outputLimit: 65_536,
-        reasoning: true,
-        openWeights: false,
-        releaseDate: '2025-04-17',
-        lastUpdated: '2025-06-17',
-        cost: { input: 0.3, output: 2.5, cacheRead: 0.075, cacheWrite: null },
-    },
-    {
-        id: 'deepseek-chat',
-        canonicalId: 'deepseek/deepseek-chat',
-        name: 'DeepSeek V3',
-        providerId: 'deepseek',
-        provider: 'DeepSeek',
-        context: 128_000,
-        outputLimit: 8_192,
-        reasoning: false,
-        openWeights: true,
-        releaseDate: '2024-12-26',
-        lastUpdated: '2025-03-24',
-        cost: { input: 0.27, output: 1.1, cacheRead: 0.07, cacheWrite: null },
-    },
-    {
-        id: 'deepseek-reasoner',
-        canonicalId: 'deepseek/deepseek-reasoner',
-        name: 'DeepSeek R1',
-        providerId: 'deepseek',
-        provider: 'DeepSeek',
-        context: 128_000,
-        outputLimit: 64_000,
-        reasoning: true,
-        openWeights: true,
-        releaseDate: '2025-01-20',
-        lastUpdated: '2025-05-28',
-        cost: { input: 0.55, output: 2.19, cacheRead: 0.14, cacheWrite: null },
-    },
-    {
-        id: 'grok-3',
-        canonicalId: 'xai/grok-3',
-        name: 'Grok 3',
-        providerId: 'xai',
-        provider: 'xAI',
-        context: 131_072,
-        outputLimit: 16_384,
-        reasoning: false,
-        openWeights: false,
-        releaseDate: '2025-02-17',
-        lastUpdated: '2025-04-01',
-        cost: { input: 3, output: 15, cacheRead: 0.75, cacheWrite: null },
-    },
-]);
+import { FALLBACK_MODEL_PRICING } from './models-pricing-fallback';
+
+export { FALLBACK_MODEL_PRICING };
 
 function finiteNonNegative(value: unknown): number | null {
     return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function parseContextTiers(costObj: Record<string, unknown>): ContextPricingTier[] {
+    const out: ContextPricingTier[] = [];
+    if (Array.isArray(costObj.tiers)) {
+        for (const raw of costObj.tiers) {
+            if (!raw || typeof raw !== 'object') continue;
+            const entry = raw as Record<string, unknown>;
+            const tierMeta = (entry.tier ?? {}) as Record<string, unknown>;
+            const minInput = finiteNonNegative(tierMeta.size);
+            const input = finiteNonNegative(entry.input);
+            const output = finiteNonNegative(entry.output);
+            if (tierMeta.type !== 'context' || !minInput || input === null || output === null) continue;
+            out.push({
+                minInputTokens: minInput,
+                input,
+                output,
+                cacheRead: finiteNonNegative(entry.cache_read),
+                cacheWrite: finiteNonNegative(entry.cache_write),
+            });
+        }
+    } else if (costObj.context_over_200k && typeof costObj.context_over_200k === 'object') {
+        const over = costObj.context_over_200k as Record<string, unknown>;
+        const input = finiteNonNegative(over.input);
+        const output = finiteNonNegative(over.output);
+        if (input !== null && output !== null) {
+            out.push({
+                minInputTokens: 200_000,
+                input,
+                output,
+                cacheRead: finiteNonNegative(over.cache_read),
+                cacheWrite: finiteNonNegative(over.cache_write),
+            });
+        }
+    }
+    return out.sort((a, b) => a.minInputTokens - b.minInputTokens);
 }
 
 export function buildFallbackModelCatalog(fetchedAt = new Date().toISOString()): ModelCatalogResponse {
@@ -299,9 +180,10 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
                 continue;
             }
 
-            const limit = (model.limit ?? {}) as { context?: unknown; output?: unknown };
+            const limit = (model.limit ?? {}) as { context?: unknown; input?: unknown; output?: unknown };
             const context = finiteNonNegative(limit.context) ?? 0;
             if (context < 8_192) continue;
+            const inputLimit = finiteNonNegative(limit.input);
             const outputLimit = finiteNonNegative(limit.output) ?? 0;
 
             const costObj = (model.cost ?? {}) as Record<string, unknown>;
@@ -312,6 +194,7 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
 
             const cacheRead = finiteNonNegative(costObj.cache_read);
             const cacheWrite = finiteNonNegative(costObj.cache_write);
+            const tiers = parseContextTiers(costObj);
             const canonicalId =
                 typeof model.canonical_model_id === 'string' && model.canonical_model_id
                     ? model.canonical_model_id
@@ -324,6 +207,7 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
                 providerId,
                 provider: providerLabel,
                 context,
+                ...(inputLimit && inputLimit > 0 ? { inputLimit } : {}),
                 outputLimit,
                 reasoning: Boolean(model.reasoning),
                 openWeights: Boolean(model.open_weights),
@@ -334,6 +218,7 @@ export function normalizeModelsDevCatalog(raw: unknown, fetchedAt = new Date().t
                     output: outputCost,
                     cacheRead,
                     cacheWrite,
+                    ...(tiers.length ? { tiers } : {}),
                 },
             });
         }

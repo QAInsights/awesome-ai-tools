@@ -108,7 +108,7 @@ const jsonLd = JSON.stringify({
                         <span>Reserved output tokens</span>
                         <span id="cvOutputVal" class="text-white">4,096 tok</span>
                     </span>
-                    <input id="cvOutput" type="range" min="256" max="65536" step="256" value="4096" class="w-full accent-gold" />
+                    <input id="cvOutput" type="range" min="256" max="131072" step="256" value="4096" class="w-full accent-gold" />
                 </label>
             </section>
 
@@ -154,7 +154,7 @@ const jsonLd = JSON.stringify({
         import { formatContextTokens, formatUsd, pickDiverseModels } from '/dist/model-comparator.js';
 
         const fallback = JSON.parse(document.getElementById('cv-fallback-models')?.textContent || '[]');
-        let models = pickDiverseModels(fallback, 8);
+        let models = pickDiverseModels(fallback, 9);
 
         const sysInput = document.getElementById('cvSystem');
         const codeInput = document.getElementById('cvCode');
@@ -203,16 +203,18 @@ const jsonLd = JSON.stringify({
                 const right = document.createElement('div');
                 right.className = 'font-mono text-[12px] flex items-center gap-3';
                 const pctSpan = document.createElement('span');
-                pctSpan.className = row.overflow
+                pctSpan.className = row.overflow || row.inputOverflow
                     ? 'text-rose-400 font-semibold'
                     : row.outputOverflow || row.status === 'high'
                         ? 'text-amber-400 font-semibold'
                         : 'text-emerald-400';
                 pctSpan.textContent = row.overflow
                     ? `OVERFLOW (${row.pct.toFixed(1)}%)`
-                    : row.outputOverflow
-                        ? `EXCEEDS MAX OUTPUT (${formatContextTokens(row.outputLimit)})`
-                        : `${row.pct.toFixed(2)}% used`;
+                    : row.inputOverflow
+                        ? `EXCEEDS MAX INPUT (${formatContextTokens(row.inputLimit)})`
+                        : row.outputOverflow
+                            ? `EXCEEDS MAX OUTPUT (${formatContextTokens(row.outputLimit)})`
+                            : `${row.pct.toFixed(2)}% used`;
                 const costSpan = document.createElement('span');
                 costSpan.className = 'text-ink-muted';
                 costSpan.textContent = `${formatUsd(row.turnCost)} / turn`;
@@ -239,9 +241,11 @@ const jsonLd = JSON.stringify({
                 foot.className = 'mt-1.5 font-mono text-[11px] text-ink-muted';
                 foot.textContent = row.overflow
                     ? `Exceeds context by ${Math.abs(row.remaining).toLocaleString()} tokens`
-                    : row.outputOverflow
-                        ? `${row.remaining.toLocaleString()} context tokens remaining · reserved output exceeds ${row.outputLimit.toLocaleString()} output cap`
-                        : `${row.remaining.toLocaleString()} tokens remaining`;
+                    : row.inputOverflow
+                        ? `${row.remaining.toLocaleString()} context tokens remaining · input exceeds ${row.inputLimit.toLocaleString()} max input cap`
+                        : row.outputOverflow
+                            ? `${row.remaining.toLocaleString()} context tokens remaining · reserved output exceeds ${row.outputLimit.toLocaleString()} output cap`
+                            : `${row.remaining.toLocaleString()} tokens remaining`;
 
                 card.append(top, track, foot);
                 barsEl.appendChild(card);
@@ -269,7 +273,7 @@ const jsonLd = JSON.stringify({
             .then(r => (r.ok ? r.json() : null))
             .then(data => {
                 if (data?.models?.length) {
-                    models = pickDiverseModels(data.models, 8);
+                    models = pickDiverseModels(data.models, 9);
                     render();
                 }
             })
