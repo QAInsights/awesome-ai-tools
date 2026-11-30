@@ -154,6 +154,7 @@ AI coding agents that live in your terminal or command line.
 
 | Tool | Company | Notes |
 |------|---------|-------|
+| **[Soloknuckle](https://github.com/z99wE/soloknuckle)** | z99wE | Local hygiene gate with secret scanning, command firewall and MCP verdicts |
 | **[Claude Code](https://docs.anthropic.com/en/docs/claude-code)** | Anthropic | Terminal-native agentic coding; top-rated for complex reasoning & large refactors |
 | **[Codex CLI](https://github.com/openai/codex)** | OpenAI | Re-emerged as agent-first tool; runs against real repos from the CLI |
 | **[Amp](https://ampcode.com/)** | Sourcegraph | Multi-model coding agent available through a CLI and VS Code, with shareable threads, MCP, custom skills, and an SDK |
