@@ -8,8 +8,6 @@ tools: ["plannotator", "claude-code"]
 
 In this blog post, we will see how to catch a bad assumption before an agent edits your code. This Plannotator tutorial for Claude Code takes one plan through review, revision, and approval. I checked the install steps and commands against the official docs on November 30, 2026. I did not run them.
 
-{/* Featured image: plannotator-claude-code-plan-review.webp. Alt: Plannotator plan review for Claude Code with a selected line and its comment. Caption: A browser review makes it clear which part of the plan needs to change. Capture the real UI using the toy plan below. */}
-
 ## Table of Contents
 
 1. [The short answer](#the-short-answer)
@@ -74,14 +72,10 @@ Plannotator opens Claude Code’s proposed plan in a local browser tab. Select t
 2. When Claude calls `ExitPlanMode`, Plannotator opens the plan in the browser. If the proposal says “replace the text formatter with JSON output,” select that sentence and comment: “Keep the existing formatter for calls without the flag. Add a regression test that compares the default output with the exact text we emit today.”
 3. Choose **Send Feedback**. This asks Claude to revise the plan instead of accepting it.
 
-{/* Screenshot placeholder: plannotator-inline-plan-feedback.webp. Alt: Plannotator tutorial for Claude Code showing a comment on the default output step. Caption: Select the sentence that would break existing callers, then send it back. Capture the comment before sending. */}
-
 ### Compare the revision before approving
 
 1. Open the next revision and use the [plan comparison view](https://docs.plannotator.ai/open-source/workflows/plan-review). Look for two changes: JSON output is opt-in, and the no-flag path has its own regression test.
 2. Choose **Approve** only if both changes are there. If the text now mentions the regression test but still says to replace the formatter, send another comment on the formatter line.
-
-{/* Screenshot placeholder: plannotator-plan-revision-diff.webp. Alt: Plannotator revision diff for a Claude Code plan that keeps text output as the default. Caption: Check that the replacement step is gone, not just that a test was added. Capture the revised toy plan in the comparison view. */}
 
 If you already have a plan in a local `plan.md` file, you can open it directly without waiting for an agent handoff:
 
@@ -100,8 +94,6 @@ plannotator review
 ```
 
 The [local review docs](https://docs.plannotator.ai/open-source/workflows/local-changes) say the default Git view compares the working tree against the branch’s merge base when the base resolves. It can show committed, staged, unstaged, and untracked changes together. In this example, check that the formatter change and both tests ended up in the diff.
-
-{/* Diagram placeholder: plannotator-claude-code-review-loop.svg. Alt: Claude Code plan review loop in Plannotator from feedback to revised plan and code diff. Caption: Check the plan before implementation and the diff after it. Draw the two review points, not a simulated product screen. */}
 
 ## Limitations and troubleshooting
 
