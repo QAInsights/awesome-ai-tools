@@ -1,0 +1,78 @@
+---
+title: "Antitrust suit targets AI labs' slowdown pact"
+description: "Paid subscribers sue Anthropic, OpenAI, SpaceXAI and Google over a claimed slowdown deal, plus KT's single-GPU model and a 4B model that beats DeepSeek."
+pubDate: 2026-11-30
+tags: ["news","today-in-ai","antitrust","chips","tsmc","research","agents","models"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-11-30 UTC.
+
+A proposed class action takes aim at four labs' public agreement to slow down, while chip and model news keeps landing from Seoul, Taipei and IBM's research bench.
+
+## Paid subscribers sue four labs over alleged slowdown pact
+
+**What happened:** A lawsuit filed Friday in the Northern District of California claims Anthropic, OpenAI, SpaceXAI and Google violated antitrust law by coordinating to slow AI development, citing a Sept. 12 essay by Dario Amodei and same-day agreement from Sam Altman, Elon Musk and Demis Hassabis.
+
+**Why it matters:** If the class is certified, the discovery would pull internal roadmaps and safety commitments into the open, and any remedy could touch how labs pace releases developers build against.
+
+[Source: AP](<https://www.krgv.com/news/lawsuit-says-anthropic-openai-spacexai-and-google-made-illegal-agreement-on-ai-slowdown/>)
+
+## KT squeezes a 120B-parameter model onto one B200
+
+**What happened:** South Korean telecom KT unveiled M:um K 3.0 Pro, a 120-billion-parameter model that uses sparse activation to run on a single NVIDIA B200 GPU, aimed at enterprise workloads.
+
+**Why it matters:** A 120B model on one GPU changes the sizing math for teams that want a large in-house model without a multi-node cluster.
+
+[Source: AI Understanding](<https://aiunderstanding.org/research/ai-release-tracker>)
+
+## IBM fine-tunes a 4B model to beat DeepSeek on analog chips
+
+**What happened:** IBM Research's SLIC trains a 4B-scale, locally deployable model for closed-loop analog circuit optimization. It reports 87.1% in-distribution four-spec Pass@1 within eight turns, 48.5 points above the 763B DeepSeek-V4.1-Flash Think, and 49.9% held-out-topology Pass@1 on a commercial TSMC 65nm PDK.
+
+**Why it matters:** Small local models can iterate against proprietary PDKs without shipping design data to a hosted API, which is the blocker for most analog design shops.
+
+[Source: IBM Research](<https://research.ibm.com/publications/slic-reinforcement-fine-tuning-small-lms-for-multi-turn-analog-circuit-optimization>)
+
+## TSMC ships version 0.9 of its A14 1.4nm design kit
+
+**What happened:** TSMC released version 0.9 of its A14 1.4nm-class Process Design Kit, letting customers start new chip projects on the node ahead of risk production.
+
+**Why it matters:** Designers can begin floorplans on the next node now, and the kit is the first place accelerator teams will see what the process allows.
+
+[Source: Yahoo Finance](<https://finance.yahoo.com/technology/articles/taiwan-semiconductor-manufacturing-tsm-reached-120919876.html>)
+
+## Only two of five frontier models built a working SoC
+
+**What happened:** IBM Research's HSCO-Bench tests LLM agents on end-to-end hardware-software co-design for accelerator-rich SoCs deployed on an AMD Virtex-7 FPGA VC707 kit. Of five frontier models, only two produced valid SoC prototypes, with a peak 16.22x speedup but at most 23.67% additional resource utilization.
+
+**Why it matters:** Agents can sketch accelerators but leave most of the hardware idle, so treat co-design output as a starting point that still needs an engineer.
+
+[Source: IBM Research](<https://research.ibm.com/publications/hsco-bench-an-agent-driven-end-to-end-hardware-software-co-design-benchmark-for-systems-on-chip>)
+
+## Gint runs unmodified GPU bytecode across three vendors
+
+**What happened:** A SIGGRAPH Asia paper presents Gint, a device-side bytecode interpreter for GPU kernels that matches Triton within 0.5 to 10% on bandwidth-bound kernels with 0.3 ms startup, trails compiled code by about 10x on compute-bound work, and runs unmodified bytecode on NVIDIA, AMD and T-head accelerators.
+
+**Why it matters:** Portable interpreted kernels open a path to building and launching programs on the device, at the cost of compute-bound throughput.
+
+[Source: SIGGRAPH Asia](<https://doi.org/10.1145/3829340.3842218>)
+
+## Scale Labs pits three coding agents against drug discovery
+
+**What happened:** Scale Labs ran Claude Code (Opus 4.7), Codex (GPT-5.5) and Gemini CLI (Gemini 3.1 Pro) on 66 expert-curated biomedical tasks in a shared tool environment. GPT-5.5 led structural reasoning and database screening, Opus 4.7 led patent mining and molecular biology, and the longest pipelines defeated all three.
+
+**Why it matters:** Agent choice should follow the task type, and long multi-step pipelines remain the place where builders need checkpoints and human review.
+
+[Source: Scale Labs](<https://labs.scale.com/blog/coding-agents-drug-discovery>)
+
+## Sources
+
+- [AP](<https://www.krgv.com/news/lawsuit-says-anthropic-openai-spacexai-and-google-made-illegal-agreement-on-ai-slowdown/>)
+- [AI Understanding](<https://aiunderstanding.org/research/ai-release-tracker>)
+- [IBM Research](<https://research.ibm.com/publications/slic-reinforcement-fine-tuning-small-lms-for-multi-turn-analog-circuit-optimization>)
+- [Yahoo Finance](<https://finance.yahoo.com/technology/articles/taiwan-semiconductor-manufacturing-tsm-reached-120919876.html>)
+- [IBM Research](<https://research.ibm.com/publications/hsco-bench-an-agent-driven-end-to-end-hardware-software-co-design-benchmark-for-systems-on-chip>)
+- [SIGGRAPH Asia](<https://doi.org/10.1145/3829340.3842218>)
+- [Scale Labs](<https://labs.scale.com/blog/coding-agents-drug-discovery>)
