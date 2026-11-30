@@ -14603,5 +14603,59 @@
       "GPU Acceleration"
     ],
     "lastUpdated": "2026-11-25"
+  },
+  {
+    "slug": "paneflow",
+    "name": "Paneflow",
+    "company": "Arthur Jean",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under GPL-3.0-or-later. Install with `brew install --cask arthjean/paneflow/paneflow` on macOS or download the AppImage, deb, rpm or MSI from GitHub Releases; the coding agents you run in it use your own subscriptions or API keys.",
+    "description": "Paneflow is a native terminal multiplexer built for running CLI coding agents in parallel. Written in Rust on Zed's GPUI with Ghostty's terminal engine, it keeps agent sessions alive after the window closes, shows which agents need attention, and lets you review their changes and send file comments back to them without leaving the app.",
+    "keyFeatures": [
+      "Tabs and split panes for Claude Code, Codex, Gemini CLI, OpenCode, Pi, Hermes or any CLI agent, with optional per-task branches and git worktrees",
+      "Separate session host process so terminals and agents keep running after you close the window",
+      "Dock with a Changes diff against `HEAD`, a Files editor with line comments you can send to an agent, and a terminal",
+      "`paneflow` CLI and `paneflow-conductor` skill so agents can read, search, write to and ask across panes, with cross-agent writes gated by approval",
+      "Declarative workspaces with `paneflow up`, `flow.toml` workflows and `init.lua` scripting"
+    ],
+    "bestFor": "Developers who run several terminal coding agents at once and want a native, cross-platform multiplexer that tracks agent status and keeps diffs and files beside the terminals.",
+    "notIdealFor": "Developers who want a built-in AI assistant or hosted agents, or who prefer staying inside tmux without a GUI app.",
+    "recentUpdates": "Paneflow v0.20.0 (November 19, 2026) turned the dock into a file workspace with a Files tree, project search, find and replace, file viewers and Send to Agent, added the Classic interface style and moved to libghostty-vt 1.0.1.",
+    "verdict": "A polished, fast-moving open-source multiplexer for agent-heavy workflows; a strong pick if you want cmux-style agent awareness on Linux and Windows as well as macOS.",
+    "tags": [
+      "Terminal",
+      "Multiplexer",
+      "Rust",
+      "Coding Agents",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-11-30"
+  },
+  {
+    "slug": "symphony",
+    "name": "Symphony",
+    "company": "Stavros Korokithakis",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under AGPL-3.0-only. Run it with `uvx symphony-agent` or `pip install symphony-agent`; there is no hosted service, and the coding agent you connect (OpenCode, OMP or pi) uses its own login and model provider.",
+    "description": "Symphony is a self-hosted web UI that runs your coding agent on tickets on your own machine. You write a ticket, it clones the repository and runs OpenCode, OMP or pi in a bubblewrap sandbox, then posts the agent's reply on the ticket so you can answer from your desk or your phone and resume the same session.",
+    "keyFeatures": [
+      "Ticket-based workflow where the ticket text is the prompt and your reply resumes the same agent session",
+      "Bubblewrap sandbox per turn that can write only to the ticket's checkout and caches, with SSH keys and common credential directories hidden",
+      "Up to ten tickets in parallel, each in its own clone and branch, with per-ticket model selection",
+      "Phone-friendly installable UI with push notifications, question cards, attachments and optional dictation",
+      "Linear or GitHub Projects as alternative trackers, plus a JSON agent API"
+    ],
+    "bestFor": "Developers on Linux who want to hand tasks to OpenCode, OMP or pi asynchronously and answer them later from any device, without a cloud service.",
+    "notIdealFor": "Windows users, anyone who needs a sandbox on macOS, or teams that rely on Claude Code or Codex as their agent.",
+    "recentUpdates": "Symphony added its built-in web UI tracker and agent API in v0.9.0 (November 25, 2026), question cards in v0.10.0 (November 27), spoken summaries in v0.11.0 (November 29) and a settings page in v0.12.0 (November 30, 2026), and was posted to Show HN on November 30.",
+    "verdict": "A thoughtful, minimal self-hosted way to run coding agents asynchronously with real sandboxing; best suited to Linux users of OpenCode, OMP or pi.",
+    "tags": [
+      "Autonomous Agents",
+      "Self-Hosted",
+      "Sandbox",
+      "Coding Agents",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-11-30"
   }
 ]
