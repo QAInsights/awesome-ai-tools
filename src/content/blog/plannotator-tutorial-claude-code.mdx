@@ -1,0 +1,134 @@
+---
+title: "Plannotator tutorial for Claude Code: Review a plan before editing"
+description: "This Plannotator tutorial for Claude Code shows how to install the plugin, annotate a plan in the browser, and check the revision before approving code changes."
+pubDate: 2026-11-30
+tags: ["plannotator", "claude-code", "plan-review", "code-review", "open-source", "tutorial"]
+tools: ["plannotator", "claude-code"]
+---
+
+In this blog post, we will see how to catch a bad assumption before an agent edits your code. This Plannotator tutorial for Claude Code takes one plan through review, revision, and approval. I checked the install steps and commands against the official docs on November 30, 2026. I did not run them.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What Plannotator adds to plan mode](#what-plannotator-adds-to-plan-mode)
+3. [Install Plannotator for Claude Code](#install-plannotator-for-claude-code)
+4. [Try it: keep a CLI change backward compatible](#try-it-keep-a-cli-change-backward-compatible)
+5. [Review the code after implementation](#review-the-code-after-implementation)
+6. [Limitations and troubleshooting](#limitations-and-troubleshooting)
+7. [FAQ](#faq)
+8. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+
+## The short answer
+
+Plannotator opens Claude Code’s proposed plan in a local browser tab. Select the exact sentence that needs work, leave a comment, and send it back for revision. Compare the new plan with the old one before approving. Use it when a mistaken assumption would cost more to fix in code than in the plan.
+
+## What Plannotator adds to plan mode
+
+[Claude Code’s built-in plan mode](https://code.claude.com/docs/en/permission-modes) lets you review a proposal before implementation. The [VS Code extension](https://code.claude.com/docs/en/vs-code) can already edit plans before accepting them. If you just need to say “add a test for empty input,” built-in plan mode is enough.
+
+[Plannotator](https://github.com/backnotprop/plannotator) is for developers who want to mark up the proposal itself. It keeps the selected text and line information, when available, with each comment in structured Markdown. Direct text edits go back as a unified diff. The [plan review docs](https://docs.plannotator.ai/open-source/workflows/plan-review) also show how to compare revisions, so you can tell whether Claude removed the wrong step or merely added a note below it.
+
+### Release, license, and price
+
+- **Release:** [v0.29.8](https://github.com/backnotprop/plannotator/releases/tag/v0.29.8), published November 29, 2026, was the latest release listed when I checked. It follows [v0.29.3](https://github.com/backnotprop/plannotator/releases/tag/v0.29.3) on November 23.
+- **Maintenance:** GitHub showed [commits](https://github.com/backnotprop/plannotator/commits), [issue activity](https://github.com/backnotprop/plannotator/issues), and [pull request activity](https://github.com/backnotprop/plannotator/pulls) on November 30. The [repo](https://github.com/backnotprop/plannotator) had about 15.8k stars as of that date.
+- **License:** The [README](https://github.com/backnotprop/plannotator#license) says the app is dual-licensed under Apache 2.0 or MIT, your choice.
+- **Price:** The local app is free. The separate hosted [Spaces pricing page](https://plannotator.ai/workspaces/pricing/) lists Free for up to three members, three guests, and 10 GB of uploads. Team 5, Team 10, and Team Unlimited are listed at $29, $59, and $119 per month per team. The [privacy policy](https://plannotator.ai/privacy/) describes a waitlist for the hosted product; you do not need it for this tutorial.
+
+## Install Plannotator for Claude Code
+
+1. Head to [the Claude Code integration guide](https://docs.plannotator.ai/open-source/agents/claude-code). On macOS, Linux, or WSL, use the documented installer:
+
+   ```bash
+   curl -fsSL https://plannotator.ai/install.sh | bash
+   ```
+
+   On Windows, use the [PowerShell installer](https://github.com/backnotprop/plannotator#install):
+
+   ```powershell
+   irm https://plannotator.ai/install.ps1 | iex
+   ```
+
+   Both commands execute a downloaded script. Read the script first if that is not something you normally run.
+
+2. Inside Claude Code, add the marketplace and install the plugin:
+
+   ```text
+   /plugin marketplace add backnotprop/plannotator
+   /plugin install plannotator@plannotator
+   ```
+
+3. Restart Claude Code. The standard installer also creates the `/plannotator-review`, `/plannotator-annotate`, and `/plannotator-last` skills under `~/.claude/skills` by default.
+
+## Try it: keep a CLI change backward compatible
+
+### Comment on the risky line
+
+1. Open a small CLI repo and press **Shift+Tab** until Claude Code shows **plan mode**. Ask for a plan, not a patch:
+
+   > Plan how to add a `--json` flag to the status command. Keep the current text output as the default. Include a test for each output format. Do not edit any files yet.
+
+2. When Claude calls `ExitPlanMode`, Plannotator opens the plan in the browser. If the proposal says “replace the text formatter with JSON output,” select that sentence and comment: “Keep the existing formatter for calls without the flag. Add a regression test that compares the default output with the exact text we emit today.”
+3. Choose **Send Feedback**. This asks Claude to revise the plan instead of accepting it.
+
+### Compare the revision before approving
+
+1. Open the next revision and use the [plan comparison view](https://docs.plannotator.ai/open-source/workflows/plan-review). Look for two changes: JSON output is opt-in, and the no-flag path has its own regression test.
+2. Choose **Approve** only if both changes are there. If the text now mentions the regression test but still says to replace the formatter, send another comment on the formatter line.
+
+If you already have a plan in a local `plan.md` file, you can open it directly without waiting for an agent handoff:
+
+```bash
+plannotator annotate plan.md --gate
+```
+
+The [CLI reference](https://docs.plannotator.ai/open-source/reference/cli) says `--gate` adds an **Approve** action to that document session. Running it in a separate terminal does not attach an approval gate to an existing Claude Code run.
+
+## Review the code after implementation
+
+Once Claude implements the approved plan, type `/plannotator-review` inside Claude Code if you want to send line-specific feedback to that session. To inspect local changes directly from the repository, use:
+
+```bash
+plannotator review
+```
+
+The [local review docs](https://docs.plannotator.ai/open-source/workflows/local-changes) say the default Git view compares the working tree against the branch’s merge base when the base resolves. It can show committed, staged, unstaged, and untracked changes together. In this example, check that the formatter change and both tests ended up in the diff.
+
+## Limitations and troubleshooting
+
+### Check which Claude Code handoff you are using
+
+The [integration guide](https://docs.plannotator.ai/open-source/agents/claude-code) says the Plannotator mod is on by default for interactive Claude Code 2.1.287 or later outside Windows. Claude does not have to wait for the browser review to finish; the decision arrives later as a message. On Windows, in `claude -p` or SDK runs, on older versions, or with the mod off, a `PermissionRequest` hook holds `ExitPlanMode` open while you decide. That difference matters if you expected a blocking prompt.
+
+If no tab opens, restart Claude Code after installing the plugin. For an active review whose tab you closed, use `plannotator sessions --open`. If the wrong browser opens, the [environment reference](https://docs.plannotator.ai/open-source/reference/environment-variables) lists `PLANNOTATOR_BROWSER` for choosing one.
+
+### Know what the diff and share link do not protect
+
+The local review treats an untracked text file larger than 5 MiB as a binary addition. Check generated fixtures of that size separately instead of assuming you reviewed their contents.
+
+The [privacy policy](https://plannotator.ai/privacy/) distinguishes two kinds of share links. Ordinary Markdown fragment links are compressed, not encrypted. Encrypted short links keep the key in the URL fragment, but anyone with the complete link can decrypt the review. Keep sensitive plans local rather than passing the link around.
+
+## FAQ
+
+### Do I need Plannotator to use Claude Code plan mode?
+
+No. Claude Code can propose and approve plans on its own, and its VS Code extension lets you edit plans before accepting them. Plannotator adds comments tied to exact text and a view for comparing plan revisions.
+
+### Does Plannotator stop Claude Code until I approve?
+
+Not in supported interactive sessions using the Plannotator mod: the review decision arrives later as a message. The fallback hook does wait on Windows, in older Claude Code versions, in `claude -p` and SDK runs, or when the mod is disabled.
+
+### Can I review a Markdown plan without Claude Code?
+
+Yes. Run `plannotator annotate plan.md --gate` with an existing local Markdown file to open a browser review with an Approve action. That decision belongs to the standalone session, not to a running Claude Code task.
+
+### Is Plannotator free for local plan review?
+
+Yes. The local app is free and dual-licensed under Apache 2.0 or MIT. Hosted Spaces is a separate product with its own plans, and a model provider can still bill for the coding agent you use.
+
+## How this ties to ai.dosa.dev
+
+The directory lists [Plannotator](/tools/plannotator) under AI Code Review & Security and [Claude Code](/tools/claude-code) under Terminal & CLI Agents. For more on the agent itself, read the [Claude Code deep dive](/blog/claude-code-deep-dive).
+
+Happy Testing! Which line in your last coding plan would you send back before approving?
