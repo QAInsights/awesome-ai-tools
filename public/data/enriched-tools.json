@@ -14633,5 +14633,86 @@
       "Open Source"
     ],
     "lastUpdated": "2026-11-30"
+  },
+  {
+    "slug": "tuicommander",
+    "name": "TUICommander",
+    "company": "Stefano Straus",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Install with `brew install sstraus/tap/tuicommander` on macOS, `curl -fsSL https://tuicommander.com/install.sh | sh` on macOS or Linux, or `irm https://tuicommander.com/install.ps1 | iex` on Windows; the coding agents you run in it use your own subscriptions or API keys.",
+    "description": "TUICommander is a desktop IDE for multi-agent development, built with Tauri 2, Rust and SolidJS. It runs many coding-agent terminals in parallel, each on its own git worktree, detects which agent is running in each one, and surfaces rate limits, pending questions, usage and diffs, PRs and CI status in one window.",
+    "keyFeatures": [
+      "Up to 50 parallel terminal sessions, with a git worktree created automatically when you click a branch",
+      "Detects Claude Code, Codex CLI, Gemini CLI, Amp, Cursor Agent, OpenCode, Droid, Goose, Grok and pi, with rate-limit countdowns, question detection, usage tracking and session-aware resume",
+      "Git panel with diffs, blame and commit graph, GitHub PR merge and issues across several github.com and GitHub Enterprise Server accounts",
+      "CI Auto-Heal that fetches failing CI logs and feeds them back to the agent",
+      "MCP `progress` journal, MCP proxy hub, built-in editor and `tuic` CLI for spawning and messaging agents"
+    ],
+    "bestFor": "Developers who run several CLI coding agents at once and want one desktop workspace that tracks agent status, worktrees, diffs, PRs and CI.",
+    "notIdealFor": "Developers who want a hosted agent or a built-in model client; AI Chat relies on `ego` over ACP and the app stores no model API key.",
+    "recentUpdates": "TUICommander v2.1.2 (November 26, 2026) let MCP agent spawn use Ego's interactive prompt, made AI Chat `/clear` reset agent context, added native Linux ARM64 deb, rpm and AppImage builds and fixed notification, toast and scheduled-trigger issues.",
+    "verdict": "A feature-dense, actively released open-source workspace for agent-heavy workflows; worth a look if you want agent awareness plus Git and GitHub tooling in one app.",
+    "tags": [
+      "IDE",
+      "Coding Agents",
+      "Git Worktrees",
+      "Tauri",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "kumoss",
+    "name": "Kumoss",
+    "company": "Inditex Tech",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Self-hosted: run the full stack locally with Docker Compose or deploy it for a team; you bring the LLM (any LiteLLM-supported model, including self-hosted ones), the OIDC identity provider and the cloud accounts.",
+    "description": "Kumoss is an open-source AI assistant from Inditex for day-2 cloud infrastructure. Developers describe a change in plain language, and its agents generate Terraform/OpenTofu code that follows the organization's standards, fix drift against what is deployed, validate the plan and open a reviewed pull request, with high-impact changes held for an administrator.",
+    "keyFeatures": [
+      "Plain-language requests turned into Terraform/OpenTofu pull requests with a passing plan, a readable report and a cost estimate",
+      "Generate, drift-remediation and import modes, treating the deployed infrastructure as the source of truth",
+      "Compliance agent plus OPA/Rego policy checks, with high-impact or non-compliant sessions locked until an administrator reviews them",
+      "Works with GitHub, Azure DevOps or GitLab and with AWS, Azure, Google Cloud, OCI, Kubernetes and VMware vSphere",
+      "Swappable sidecars behind OpenAPI contracts for authorization, IaC execution, notifications and repository mapping, with OpenTelemetry and Langfuse tracing"
+    ],
+    "bestFor": "Platform engineering and DevOps teams that want developers to self-serve Terraform/OpenTofu changes through reviewed, policy-checked pull requests.",
+    "notIdealFor": "Individual developers who want a quick hosted tool; Kumoss is a self-hosted stack that needs an LLM, an OIDC provider and an authorization implementation.",
+    "recentUpdates": "Kumoss v1.1.0 (November 26, 2026) is a compliance release with breaking changes: final plans are checked against OPA/Rego policies, Langfuse replaces Arize Phoenix, providers and scopes move to a `kumoss.yaml` manifest, authorization moves to OpenID AuthZEN 1.0 and sidecar contracts move to 2.0.0.",
+    "verdict": "A serious, enterprise-backed open-source take on AI-assisted infrastructure as code; a good fit if you want guardrails and human review rather than a free-form agent touching your cloud.",
+    "tags": [
+      "Infrastructure as Code",
+      "Terraform",
+      "OpenTofu",
+      "DevOps",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "draftmux",
+    "name": "Draftmux",
+    "company": "Raine Virta",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT. Install with `curl -fsSL https://raw.githubusercontent.com/raine/draftmux/main/install.sh | sh` (or `brew install --cask raine/draftmux/draftmux` on macOS, or the PowerShell script on Windows); drafts run on your own Claude Code or pi setup.",
+    "description": "Draftmux is a desktop editor for polishing the text a coding agent writes before it goes out, such as PR descriptions, issues and Slack updates. A fork of your Claude Code or pi session writes the first draft next to a live preview of the destination, you refine it by hand or with the agent, and the original agent then uses the text exactly as you left it.",
+    "keyFeatures": [
+      "`/draftmux` skill for Claude Code and pi that forks the current session to write the first draft",
+      "Live preview as GitHub, Slack, rich text or plain text while you edit",
+      "Chat edits for the whole draft or a selection, background rewordings and inline sentence completion",
+      "Hand back to the original agent with a phrase like \"done, open the PR\" (`draftmux show`), or copy formatted for the target",
+      "Opens Markdown files such as READMEs as drafts, with custom selection actions in plain JSON settings"
+    ],
+    "bestFor": "Developers who let Claude Code or pi write PR descriptions, issues and status updates and want a proper editor to refine them before posting.",
+    "notIdealFor": "Teams on agents other than Claude Code or pi, or anyone who just wants a general-purpose Markdown editor.",
+    "recentUpdates": "Draftmux v0.8.0 (November 27, 2026) added find in draft with highlighted matches; its Show HN on December 1, 2026 drew more than 140 points.",
+    "verdict": "A small, focused tool that fixes a real gap in agent workflows; an easy recommendation for Claude Code and pi users who care how their PRs and updates read.",
+    "tags": [
+      "Writing",
+      "Claude Code",
+      "Pull Requests",
+      "Productivity",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
   }
 ]
