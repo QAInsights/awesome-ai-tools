@@ -94,7 +94,7 @@ describe('sorting', () => {
     describe('sortTools', () => {
         const mockTools = [
             { name: 'Zed', company: 'Zed Industries', category: 'AI IDEs' },
-            { name: 'Grok Build', company: 'X', category: 'AI IDEs' },
+            { name: 'Cursor', company: 'Cursor Inc', category: 'AI IDEs' },
             { name: 'Aider', company: 'Aider', category: 'CLI Agents' }
         ];
 
@@ -109,7 +109,7 @@ describe('sorting', () => {
             setSortState('name', 'asc');
             const sorted = sortTools(mockTools);
             expect(sorted[0].name).toBe('Aider');
-            expect(sorted[1].name).toBe('Grok Build');
+            expect(sorted[1].name).toBe('Cursor');
             expect(sorted[2].name).toBe('Zed');
         });
 
@@ -117,7 +117,7 @@ describe('sorting', () => {
             setSortState('name', 'desc');
             const sorted = sortTools(mockTools);
             expect(sorted[0].name).toBe('Zed');
-            expect(sorted[1].name).toBe('Grok Build');
+            expect(sorted[1].name).toBe('Cursor');
             expect(sorted[2].name).toBe('Aider');
         });
 
@@ -125,7 +125,7 @@ describe('sorting', () => {
             setSortState('company', 'asc');
             const sorted = sortTools(mockTools);
             expect(sorted[0].company).toBe('Aider');
-            expect(sorted[1].company).toBe('X');
+            expect(sorted[1].company).toBe('Cursor Inc');
             expect(sorted[2].company).toBe('Zed Industries');
         });
 

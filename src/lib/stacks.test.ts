@@ -39,20 +39,20 @@ describe('stack validation', () => {
     });
 
     test('uses an allowed dev fallback for a blocked first source', () => {
-        expect(suggestUsername('grok-build', '', '', username => username !== 'grok-build')).toBe('grok-build-dev');
+        expect(suggestUsername('cursor', '', '', username => username !== 'cursor')).toBe('cursor-dev');
     });
 
     test('continues to the next source when the fallback is blocked', () => {
         expect(suggestUsername(
-            'grok-build',
+            'cursor',
             'ada@example.com',
             '',
-            username => username !== 'grok-build' && username !== 'grok-build-dev',
+            username => username !== 'cursor' && username !== 'cursor-dev',
         )).toBe('ada');
     });
 
     test('returns the final fallback when every source is blocked', () => {
-        expect(suggestUsername('grok-build', 'ada@example.com', 'Grace Hopper', () => false)).toBe('user-dev');
+        expect(suggestUsername('cursor', 'ada@example.com', 'Grace Hopper', () => false)).toBe('user-dev');
     });
 
     test('creates and validates stack slugs', () => {
@@ -84,23 +84,23 @@ describe('stack validation', () => {
 
     test('validates catalog items, duplicates, limits, lengths, and ordering', () => {
         const valid = validateItems([
-            { slug: 'grok-build', purpose: 'Plan code', usageNotes: 'First\nSecond' },
+            { slug: 'cursor', purpose: 'Plan code', usageNotes: 'First\nSecond' },
             { slug: 'zed', purpose: 'Review\u200F code', usageNotes: 'How\u202E it works', enabled: false },
-        ], new Set(['grok-build', 'zed']));
+        ], new Set(['cursor', 'zed']));
         expect(valid).toEqual({
             ok: true,
             value: [
-                { slug: 'grok-build', purpose: 'Plan code', usageNotes: 'First\nSecond', enabled: true, position: 0 },
+                { slug: 'cursor', purpose: 'Plan code', usageNotes: 'First\nSecond', enabled: true, position: 0 },
                 { slug: 'zed', purpose: 'Review code', usageNotes: 'How it works', enabled: false, position: 1 },
             ],
         });
-        expect(validateItems([{ slug: 'unknown', purpose: 'Try it' }], new Set(['grok-build'])))
+        expect(validateItems([{ slug: 'unknown', purpose: 'Try it' }], new Set(['cursor'])))
             .toMatchObject({ ok: false });
         expect(validateItems([
-            { slug: 'grok-build', purpose: 'Try it' },
-            { slug: 'grok-build', purpose: 'Try it twice' },
-        ], new Set(['grok-build']))).toMatchObject({ ok: false });
-        expect(validateItems([{ slug: 'grok-build', purpose: 'x'.repeat(61) }], new Set(['grok-build'])))
+            { slug: 'cursor', purpose: 'Try it' },
+            { slug: 'cursor', purpose: 'Try it twice' },
+        ], new Set(['cursor']))).toMatchObject({ ok: false });
+        expect(validateItems([{ slug: 'cursor', purpose: 'x'.repeat(61) }], new Set(['cursor'])))
             .toMatchObject({ ok: false });
         expect(validateItems(
             Array.from({ length: MAX_ITEMS_PER_STACK + 1 }, (_, index) => ({

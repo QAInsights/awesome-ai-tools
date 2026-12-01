@@ -159,7 +159,7 @@ describe('app deferred auth bootstrap', () => {
             searchInput: { value: '', focus: () => {} },
             'tools-data': {
                 textContent: JSON.stringify([
-                    { name: 'Grok Build', company: 'X', category: 'AI IDEs', enriched: { ignore: true } }
+                    { name: 'Cursor', company: 'Anysphere', category: 'AI IDEs', enriched: { ignore: true } }
                 ])
             },
             openSidebarDesktop: { click: () => {} },
@@ -215,7 +215,7 @@ describe('app deferred auth bootstrap', () => {
         expect(refreshVotingButtonsCalls).toBe(2);
         expect(loadFavoritesCalls).toBeGreaterThanOrEqual(2);
 
-        capturedFavoriteOptions.onToggle(false, 'grok-build');
+        capturedFavoriteOptions.onToggle(false, 'cursor');
         await flushMicrotasks();
         expect(loadFollowsCalls).toBe(1);
     });

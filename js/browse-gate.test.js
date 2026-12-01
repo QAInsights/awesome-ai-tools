@@ -183,7 +183,7 @@ describe('isDefaultDirectoryView', () => {
     test('only the pristine list counts as default', () => {
         expect(isDefaultDirectoryView({ query: '', category: null })).toBe(true);
         expect(isDefaultDirectoryView({ query: '  ', category: 'all' })).toBe(true);
-        expect(isDefaultDirectoryView({ query: 'grok-build', category: null })).toBe(false);
+        expect(isDefaultDirectoryView({ query: 'cursor', category: null })).toBe(false);
         expect(isDefaultDirectoryView({ query: '', category: 'AI IDEs' })).toBe(false);
     });
 });
@@ -290,7 +290,7 @@ describe('initBrowseGate', () => {
         const { doc, grid } = setup();
         await flush();
 
-        doc.dispatch('directory:filtered', { query: 'grok-build', category: null });
+        doc.dispatch('directory:filtered', { query: 'cursor', category: null });
         expect(grid.classList.contains('browse-gated')).toBe(false);
         expect(doc.querySelector(CARD_SEL)).toBeNull();
 

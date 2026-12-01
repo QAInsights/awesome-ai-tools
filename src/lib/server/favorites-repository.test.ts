@@ -45,13 +45,13 @@ describe('favorites repository', () => {
     test('lists favorites newest first using database column names', async () => {
         const { db, calls } = makeDatabase({
             results: [
-                { tool_slug: 'grok-build', created_at: 20 },
+                { tool_slug: 'cursor', created_at: 20 },
                 { tool_slug: 'claude-code', created_at: 10 },
             ],
         });
 
         expect(await listFavorites(db, 'google:123')).toEqual([
-            { slug: 'grok-build', createdAt: 20 },
+            { slug: 'cursor', createdAt: 20 },
             { slug: 'claude-code', createdAt: 10 },
         ]);
         expect(calls[0]?.sql).toContain('ORDER BY created_at DESC');
@@ -60,38 +60,38 @@ describe('favorites repository', () => {
 
     test('returns the persisted timestamp when adding a favorite', async () => {
         const { db, calls } = makeDatabase({
-            results: [{ tool_slug: 'grok-build', created_at: 30 }],
+            results: [{ tool_slug: 'cursor', created_at: 30 }],
             meta: { changes: 1 },
         });
 
-        expect(await addFavorite(db, 'github:456', 'grok-build', 30)).toEqual({
-            favorite: { slug: 'grok-build', createdAt: 30 },
+        expect(await addFavorite(db, 'github:456', 'cursor', 30)).toEqual({
+            favorite: { slug: 'cursor', createdAt: 30 },
             created: true,
         });
         expect(calls[0]?.sql).toContain('RETURNING tool_slug, created_at');
-        expect(calls[0]?.values).toEqual(['github:456', 'grok-build', 30]);
+        expect(calls[0]?.values).toEqual(['github:456', 'cursor', 30]);
     });
 
     test('returns the original timestamp when the favorite already exists', async () => {
         const { db, calls } = makeDatabase(
             { results: [], meta: { changes: 0 } },
-            { tool_slug: 'grok-build', created_at: 10 },
+            { tool_slug: 'cursor', created_at: 10 },
         );
 
-        expect(await addFavorite(db, 'github:456', 'grok-build', 30)).toEqual({
-            favorite: { slug: 'grok-build', createdAt: 10 },
+        expect(await addFavorite(db, 'github:456', 'cursor', 30)).toEqual({
+            favorite: { slug: 'cursor', createdAt: 10 },
             created: false,
         });
         expect(calls[1]?.sql).toContain('WHERE user_id = ? AND tool_slug = ?');
-        expect(calls[1]?.values).toEqual(['github:456', 'grok-build']);
+        expect(calls[1]?.values).toEqual(['github:456', 'cursor']);
     });
 
     test('removes only the current user favorite', async () => {
         const { db, calls } = makeDatabase({ meta: { changes: 1 } });
 
-        expect(await removeFavorite(db, 'github:456', 'grok-build')).toBe(true);
+        expect(await removeFavorite(db, 'github:456', 'cursor')).toBe(true);
         expect(calls[0]?.sql).toContain('user_id = ?');
-        expect(calls[0]?.values).toEqual(['github:456', 'grok-build']);
+        expect(calls[0]?.values).toEqual(['github:456', 'cursor']);
     });
 
     test('removes the favorite and follow in one batch', async () => {
@@ -104,7 +104,7 @@ describe('favorites repository', () => {
             ],
         );
 
-        expect(await removeFavoriteWithFollow(db, 'github:456', 'grok-build')).toBe(true);
+        expect(await removeFavoriteWithFollow(db, 'github:456', 'cursor')).toBe(true);
         expect(batches[0]).toHaveLength(2);
         expect(calls[0]?.sql).toContain('DELETE FROM favorites');
         expect(calls[1]?.sql).toContain('DELETE FROM follows');
@@ -118,7 +118,7 @@ describe('favorites repository', () => {
             new Error('batch failed'),
         );
 
-        await expect(removeFavoriteWithFollow(db, 'github:456', 'grok-build')).rejects.toThrow('batch failed');
+        await expect(removeFavoriteWithFollow(db, 'github:456', 'cursor')).rejects.toThrow('batch failed');
         expect(batches).toHaveLength(1);
         expect(getRunCalls()).toBe(0);
     });

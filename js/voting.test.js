@@ -102,7 +102,7 @@ describe('voting', () => {
             mockFetchResponse = {
                 ok: true,
                 json: () => Promise.resolve({
-                    'votes:x-grokbuild': 500,
+                    'votes:cursorinc-cursor': 500,
                     'votes:aider-aider': 300
                 })
             };
@@ -112,7 +112,7 @@ describe('voting', () => {
             } catch (e) {
                 // DOM operations may fail in test env
             }
-            expect(getVoteCount('x-grokbuild')).toBe(500);
+            expect(getVoteCount('cursorinc-cursor')).toBe(500);
             expect(getVoteCount('aider-aider')).toBe(300);
         });
 
@@ -276,7 +276,7 @@ describe('voting', () => {
             authAttribution.open = (trigger) => { authOpenCalls.push(trigger); };
             auth.user = { id: 'github:test-user' };
             window.cfTokenValue = 'test-cf-token';
-            mockFetchResponse = { ok: true, json: () => Promise.resolve({ 'votes:x-grokbuild': 5 }) };
+            mockFetchResponse = { ok: true, json: () => Promise.resolve({ 'votes:cursor': 5 }) };
             await initVoting();
             mockFetchResponse = null;
         });
@@ -291,7 +291,7 @@ describe('voting', () => {
         });
 
         test('signed-out click opens sign-in and keeps the count visible', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             auth.user = null;
 
             click(btn);
@@ -304,7 +304,7 @@ describe('voting', () => {
         });
 
         test('posts { tool_id, cf_token } to the same-origin vote endpoint', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             mockFetchResponse = { ok: true, status: 200 };
 
             click(btn);
@@ -312,14 +312,14 @@ describe('voting', () => {
 
             const voteCall = fetchCalls.find(call => call.url === '/api/v1/vote');
             expect(voteCall.options.method).toBe('POST');
-            expect(JSON.parse(voteCall.options.body)).toEqual({ tool_id: 'x-grokbuild', cf_token: 'test-cf-token' });
+            expect(JSON.parse(voteCall.options.body)).toEqual({ tool_id: 'cursor', cf_token: 'test-cf-token' });
             expect(btn.classes.has('zapped')).toBe(true);
-            expect(getVoteCount('x-grokbuild')).toBe(6);
+            expect(getVoteCount('cursor')).toBe(6);
             expect(btn.disabled).toBe(false);
         });
 
         test('waits for persistence before incrementing and blocks repeat pending clicks', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             let completeVote;
             global.fetch = (url, options) => {
                 fetchCalls.push({ url, options });
@@ -332,7 +332,7 @@ describe('voting', () => {
 
             expect(btn.disabled).toBe(true);
             expect(btn.countEl.textContent).toBe('5');
-            expect(getVoteCount('x-grokbuild')).toBe(5);
+            expect(getVoteCount('cursor')).toBe(5);
             expect(btn.classes.has('zapped')).toBe(false);
             expect(fetchCalls.filter(call => call.url === '/api/v1/vote')).toHaveLength(1);
 
@@ -341,7 +341,7 @@ describe('voting', () => {
 
             expect(btn.disabled).toBe(false);
             expect(btn.countEl.textContent).toBe('6');
-            expect(getVoteCount('x-grokbuild')).toBe(6);
+            expect(getVoteCount('cursor')).toBe(6);
             expect(btn.classes.has('zapped')).toBe(true);
         });
 
@@ -353,29 +353,29 @@ describe('voting', () => {
                     return { ok: true, status: 200 };
                 }
                 const count = options.cache === 'no-store' ? savedCount : 5;
-                return { ok: true, json: async () => ({ 'votes:x-grokbuild': count }) };
+                return { ok: true, json: async () => ({ 'votes:cursor': count }) };
             };
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
 
             click(btn);
             await flush();
-            expect(getVoteCount('x-grokbuild')).toBe(6);
+            expect(getVoteCount('cursor')).toBe(6);
 
             await initVoting();
-            expect(getVoteCount('x-grokbuild')).toBe(6);
+            expect(getVoteCount('cursor')).toBe(6);
         });
 
         test.each([
             new TypeError('Failed to fetch'),
             new DOMException('Request timed out', 'AbortError'),
         ])('keeps the saved count and allows retry after a network failure: %s', async error => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             global.fetch = async () => { throw error; };
 
             click(btn);
             await flush();
 
-            expect(getVoteCount('x-grokbuild')).toBe(5);
+            expect(getVoteCount('cursor')).toBe(5);
             expect(btn.disabled).toBe(false);
             expect(btn.classes.has('zapped')).toBe(false);
             expect(btn.countEl.textContent).toBe('Failed');
@@ -387,14 +387,14 @@ describe('voting', () => {
             click(btn);
             await flush();
 
-            expect(getVoteCount('x-grokbuild')).toBe(6);
+            expect(getVoteCount('cursor')).toBe(6);
             expect(btn.classes.has('zapped')).toBe(true);
             expect(btn.dataset.tip).toBe('Zap!');
             expect(btn.countEl.style.color).toBe('');
         });
 
         test('replaces an earlier failure timer and restores the original tooltip', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             const { timers, restore } = captureErrorTimers();
             try {
                 mockFetchResponse = { ok: false, status: 403 };
@@ -422,7 +422,7 @@ describe('voting', () => {
         });
 
         test('keeps error reset timers independent for different buttons', async () => {
-            const first = makeBtn('x-grokbuild');
+            const first = makeBtn('cursor');
             const second = makeBtn('another-tool');
             second.dataset.tip = 'Zap another tool';
             const { timers, restore } = captureErrorTimers();
@@ -449,7 +449,7 @@ describe('voting', () => {
         });
 
         test('starts the request deadline only after Turnstile supplies a token', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             const originalSetTimeout = global.setTimeout;
             const deadlines = [];
             let provideToken;
@@ -477,14 +477,14 @@ describe('voting', () => {
 
                 expect(deadlines).toEqual([10000]);
                 expect(btn.disabled).toBe(false);
-                expect(getVoteCount('x-grokbuild')).toBe(6);
+                expect(getVoteCount('cursor')).toBe(6);
             } finally {
                 global.setTimeout = originalSetTimeout;
             }
         });
 
         test('aborts a stalled vote request and re-enables the button', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             const originalSetTimeout = global.setTimeout;
             let voteSignal;
             global.setTimeout = (callback, delay, ...args) => originalSetTimeout(callback, delay === 10000 ? 0 : delay, ...args);
@@ -500,7 +500,7 @@ describe('voting', () => {
                 await flush();
 
                 expect(voteSignal.aborted).toBe(true);
-                expect(getVoteCount('x-grokbuild')).toBe(5);
+                expect(getVoteCount('cursor')).toBe(5);
                 expect(btn.disabled).toBe(false);
                 expect(btn.countEl.textContent).toBe('Failed');
             } finally {
@@ -509,7 +509,7 @@ describe('voting', () => {
         });
 
         test('re-enables the vote button when Turnstile reports an unsupported browser', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             let options;
             window.cfTokenValue = '';
             window.turnstile = {
@@ -523,19 +523,19 @@ describe('voting', () => {
             await flush();
             expect(btn.disabled).toBe(false);
             expect(btn.countEl.textContent).toBe('Failed');
-            expect(getVoteCount('x-grokbuild')).toBe(5);
+            expect(getVoteCount('cursor')).toBe(5);
             expect(fetchCalls.some(call => call.url === '/api/v1/vote')).toBe(false);
         });
 
         test('keeps a confirmed vote even if resetting Turnstile fails', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             window.turnstile = { reset: () => { throw new Error('Widget unavailable'); } };
             mockFetchResponse = { ok: true, status: 200 };
 
             click(btn);
             await flush();
 
-            expect(getVoteCount('x-grokbuild')).toBe(6);
+            expect(getVoteCount('cursor')).toBe(6);
             expect(btn.classes.has('zapped')).toBe(true);
             expect(btn.disabled).toBe(false);
         });
@@ -546,13 +546,13 @@ describe('voting', () => {
             [400, "Zap'd"],
             [500, 'Failed'],
         ])('leaves the count unchanged and shows %s error state', async (status, label) => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             mockFetchResponse = { ok: false, status };
 
             click(btn);
             await flush();
 
-            expect(getVoteCount('x-grokbuild')).toBe(5);
+            expect(getVoteCount('cursor')).toBe(5);
             expect(btn.disabled).toBe(false);
             expect(btn.classes.has('zapped')).toBe(false);
             expect(btn.countEl.textContent).toBe(label);
@@ -560,13 +560,13 @@ describe('voting', () => {
         });
 
         test('401 leaves the count unchanged and prompts sign-in', async () => {
-            const btn = makeBtn('x-grokbuild');
+            const btn = makeBtn('cursor');
             mockFetchResponse = { ok: false, status: 401 };
 
             click(btn);
             await flush();
 
-            expect(getVoteCount('x-grokbuild')).toBe(5);
+            expect(getVoteCount('cursor')).toBe(5);
             expect(btn.classes.has('zapped')).toBe(false);
             expect(btn.countEl.textContent).toBe('5');
             expect(authOpenCalls).toEqual(['zap_btn']);

@@ -15,10 +15,10 @@ const eventTarget = { addEventListener() {} };
 describe('analytics client', () => {
     test('mirrors normalized switch destinations and actions with source path', () => {
         const calls = [];
-        mirrorClientEvent(EVENTS.SWITCH_VOTE, { subject: 'grok-build', target: 'cline', action: 'change', source_path: '/tools/grok-build/alternatives', token_ms: 0, request_ms: 500.5, token_prefetched: false, secret: 'private' }, (...args) => calls.push(args));
+        mirrorClientEvent(EVENTS.SWITCH_VOTE, { subject: 'cursor', target: 'cline', action: 'change', source_path: '/tools/cursor/alternatives', token_ms: 0, request_ms: 500.5, token_prefetched: false, secret: 'private' }, (...args) => calls.push(args));
         mirrorClientEvent(EVENTS.SWITCH_VOTE, { target: 'bad@email', action: 'delete' }, (...args) => calls.push(args));
         expect(calls).toEqual([
-            ['switch_vote', { subject: 'grok-build', target: 'cline', action: 'change', source_path: '/tools/grok-build/alternatives', token_ms: 0, request_ms: 500.5, token_prefetched: false }],
+            ['switch_vote', { subject: 'cursor', target: 'cline', action: 'change', source_path: '/tools/cursor/alternatives', token_ms: 0, request_ms: 500.5, token_prefetched: false }],
             ['switch_vote', {}],
         ]);
     });
@@ -92,7 +92,7 @@ describe('analytics client', () => {
             eventTarget,
             mirror: (...args) => calls.push(args),
         });
-        const fields = { trigger: 'tool_detail', subject: 'grok-build' };
+        const fields = { trigger: 'tool_detail', subject: 'cursor' };
 
         client.track(EVENTS.OUTBOUND_CLICK, fields);
         client.flush();
@@ -111,7 +111,7 @@ describe('analytics client', () => {
             mirror() { throw new Error('mirror unavailable'); },
         });
 
-        expect(() => client.track(EVENTS.OUTBOUND_CLICK, { subject: 'grok-build' })).not.toThrow();
+        expect(() => client.track(EVENTS.OUTBOUND_CLICK, { subject: 'cursor' })).not.toThrow();
         expect(() => client.flush()).not.toThrow();
         expect(JSON.parse(calls[0][1].body).events).toHaveLength(1);
     });
@@ -120,7 +120,7 @@ describe('analytics client', () => {
         const calls = [];
         mirrorClientEvent(EVENTS.OUTBOUND_CLICK, {
             trigger: 'tool_detail',
-            subject: 'grok-build',
+            subject: 'cursor',
             provider: 'github',
             value: 2,
             durationMs: 25,
@@ -132,7 +132,7 @@ describe('analytics client', () => {
 
         expect(calls).toEqual([[
             EVENTS.OUTBOUND_CLICK,
-            { trigger: 'tool_detail', subject: 'grok-build', provider: 'github', value: 2, durationMs: 25 },
+            { trigger: 'tool_detail', subject: 'cursor', provider: 'github', value: 2, durationMs: 25 },
         ]]);
     });
 });

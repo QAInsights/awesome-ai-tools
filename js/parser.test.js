@@ -8,7 +8,7 @@ import { slugify, parseMarkdown, getShortCategory, extractCategories } from './p
 describe('parser', () => {
     describe('slugify', () => {
         test('should convert simple string to kebab-case', () => {
-            expect(slugify('Grok Build')).toBe('grok-build');
+            expect(slugify('Cursor')).toBe('cursor');
             expect(slugify('GitHub Copilot')).toBe('github-copilot');
         });
 
@@ -18,7 +18,7 @@ describe('parser', () => {
         });
 
         test('should strip emojis', () => {
-            expect(slugify('Grok Build IDE')).toBe('grok-build-ide');
+            expect(slugify('Cursor IDE')).toBe('cursor-ide');
             expect(slugify('Tool Name Here')).toBe('tool-name-here');
         });
 
@@ -66,17 +66,17 @@ describe('parser', () => {
 
 | Tool | Company | Notes |
 |------|---------|-------|
-| [Grok Build](https://x.ai/build) | X | AI-first IDE |
+| [Cursor](https://cursor.sh) | Cursor Inc | AI-first IDE |
 | [GitHub Copilot](https://github.com/features/copilot) | GitHub | Code completion |
 `;
             const tools = parseMarkdown(md);
             
             expect(tools.length).toBe(2);
-            expect(tools[0].name).toBe('Grok Build');
-            expect(tools[0].url).toBe('https://x.ai/build');
-            expect(tools[0].company).toBe('X');
+            expect(tools[0].name).toBe('Cursor');
+            expect(tools[0].url).toBe('https://cursor.sh');
+            expect(tools[0].company).toBe('Cursor Inc');
             expect(tools[0].category).toBe('AI IDEs');
-            expect(tools[0].slug).toBe('grok-build');
+            expect(tools[0].slug).toBe('cursor');
         });
 
         test('should skip Table of Contents section', () => {
@@ -88,11 +88,11 @@ describe('parser', () => {
 
 | Tool | Company | Notes |
 |------|---------|-------|
-| [Grok Build](https://x.ai/build) | X | AI IDE |
+| [Cursor](https://cursor.sh) | Cursor Inc | AI IDE |
 `;
             const tools = parseMarkdown(md);
             expect(tools.length).toBe(1);
-            expect(tools[0].name).toBe('Grok Build');
+            expect(tools[0].name).toBe('Cursor');
         });
 
         test('should handle tools without links (bold names)', () => {
@@ -114,10 +114,10 @@ describe('parser', () => {
 
 | Tool | Company | Notes |
 |------|---------|-------|
-| [**Grok Build**](https://x.ai/build) | X | AI IDE |
+| [**Cursor**](https://cursor.sh) | Cursor Inc | AI IDE |
 `;
             const tools = parseMarkdown(md);
-            expect(tools[0].name).toBe('Grok Build');
+            expect(tools[0].name).toBe('Cursor');
         });
 
         test('should assign unique slugs with collision resolution', () => {
@@ -125,14 +125,14 @@ describe('parser', () => {
 
 | Tool | Company | Notes |
 |------|---------|-------|
-| [Grok Build](https://a.com) | Company A | First |
-| [Grok Build](https://b.com) | Company B | Second |
+| [Cursor](https://a.com) | Company A | First |
+| [Cursor](https://b.com) | Company B | Second |
 `;
             const tools = parseMarkdown(md);
             
             expect(tools.length).toBe(2);
-            expect(tools[0].slug).toBe('grok-build');
-            expect(tools[1].slug).toBe('grok-build-company-b');
+            expect(tools[0].slug).toBe('cursor');
+            expect(tools[1].slug).toBe('cursor-company-b');
         });
 
         test('should handle triple collision with numeric suffix', () => {
@@ -170,7 +170,7 @@ Some text without tables.
 
 | Tool | Company | Notes |
 |------|---------|-------|
-| [Grok Build](https://x.ai/build) | X | IDE |
+| [Cursor](https://cursor.sh) | Cursor | IDE |
 
 ## CLI Agents
 
@@ -190,7 +190,7 @@ Some text without tables.
 
 | Tool | Company | Notes |
 |------|---------|-------|
-| [Grok Build](https://x.ai/build) | X | Notes with "quotes" & symbols! |
+| [Cursor](https://cursor.sh) | Cursor | Notes with "quotes" & symbols! |
 `;
             const tools = parseMarkdown(md);
             expect(tools[0].notes).toBe('Notes with "quotes" & symbols!');

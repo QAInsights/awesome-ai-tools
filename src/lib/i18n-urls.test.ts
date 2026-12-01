@@ -10,8 +10,8 @@ describe('i18n-urls', () => {
     });
 
     test('normalizes nested paths without trailing slashes', () => {
-        expect(localizedHref('en', '/tools/grok-build/')).toBe('/tools/grok-build');
-        expect(localizedHref('zh', '/tools/grok-build/')).toBe('/zh/tools/grok-build');
+        expect(localizedHref('en', '/tools/cursor/')).toBe('/tools/cursor');
+        expect(localizedHref('zh', '/tools/cursor/')).toBe('/zh/tools/cursor');
         expect(localizedCanonical('zh', '/category/ai-ides')).toBe('https://ai.dosa.dev/zh/category/ai-ides');
     });
 
@@ -21,10 +21,10 @@ describe('i18n-urls', () => {
             { rel: 'alternate', hreflang: 'zh-Hans', href: 'https://ai.dosa.dev/zh' },
             { rel: 'alternate', hreflang: 'x-default', href: 'https://ai.dosa.dev/' },
         ]);
-        expect(buildI18nAlternates('/tools/grok-build')).toEqual([
-            { rel: 'alternate', hreflang: 'en', href: 'https://ai.dosa.dev/tools/grok-build' },
-            { rel: 'alternate', hreflang: 'zh-Hans', href: 'https://ai.dosa.dev/zh/tools/grok-build' },
-            { rel: 'alternate', hreflang: 'x-default', href: 'https://ai.dosa.dev/tools/grok-build' },
+        expect(buildI18nAlternates('/tools/cursor')).toEqual([
+            { rel: 'alternate', hreflang: 'en', href: 'https://ai.dosa.dev/tools/cursor' },
+            { rel: 'alternate', hreflang: 'zh-Hans', href: 'https://ai.dosa.dev/zh/tools/cursor' },
+            { rel: 'alternate', hreflang: 'x-default', href: 'https://ai.dosa.dev/tools/cursor' },
         ]);
     });
 });

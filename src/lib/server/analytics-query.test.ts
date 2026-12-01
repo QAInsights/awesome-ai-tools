@@ -11,10 +11,10 @@ describe('funnel view model', () => {
             { event: 'signin_modal_shown', trigger: 'zap_btn', subject: '', provider: '', n: 10 },
             { event: 'signin_started', trigger: 'zap_btn', subject: '', provider: 'github', n: 6 },
             { event: 'signin_completed', trigger: 'zap_btn', subject: '', provider: 'github', n: 4 },
-            { event: 'gate_blocked', trigger: 'zap_btn', subject: 'grok-build', provider: '', n: 8 },
-            { event: 'outbound_click', trigger: 'tool_card', subject: 'grok-build', provider: '', n: 5 },
-            { event: 'outbound_click', trigger: 'tool_detail', subject: 'grok-build', provider: '', n: 2 },
-            { event: 'badge_referral', trigger: 'tool_page', subject: 'grok-build', provider: '', n: 3 },
+            { event: 'gate_blocked', trigger: 'zap_btn', subject: 'cursor', provider: '', n: 8 },
+            { event: 'outbound_click', trigger: 'tool_card', subject: 'cursor', provider: '', n: 5 },
+            { event: 'outbound_click', trigger: 'tool_detail', subject: 'cursor', provider: '', n: 2 },
+            { event: 'badge_referral', trigger: 'tool_page', subject: 'cursor', provider: '', n: 3 },
             { event: 'badge_referral', trigger: 'home', subject: '', provider: '', n: 1 },
             { event: 'ad_closed', trigger: 'stickybox', subject: '', provider: '', n: 9 },
             { event: 'ad_closed', trigger: 'fixedfooter', subject: '', provider: '', n: 3 },
@@ -36,8 +36,8 @@ describe('funnel view model', () => {
             completed: 2,
         });
         expect(model.triggers).toContainEqual({ trigger: 'zap_btn', blocked: 8, completed: 4 });
-        expect(model.outbound[0]).toEqual(['grok-build', 7]);
-        expect(model.badgeReferrals).toEqual([['grok-build', 3], ['(home)', 1]]);
+        expect(model.outbound[0]).toEqual(['cursor', 7]);
+        expect(model.badgeReferrals).toEqual([['cursor', 3], ['(home)', 1]]);
         expect(model.adPrompt).toEqual({ closed: 12, shown: 7, opened: 2, completed: 1 });
     });
 
@@ -87,8 +87,8 @@ describe('growth baseline', () => {
             { event: 'visit', trigger: 'social', subject: 'chatgpt.com', day: today - 30, n: 9 },
             { event: 'signin_completed', trigger: 'sidebar', subject: '', day: today - 1, n: 2 },
             { event: 'signin_completed', trigger: 'zap_btn', subject: '', day: today - 9, n: 4 },
-            { event: 'favorite_added', trigger: 'favorite_heart', subject: 'grok-build', day: today - 6, n: 3 },
-            { event: 'follow_added', trigger: 'follow_bell', subject: 'grok-build', day: today - 13, n: 1 },
+            { event: 'favorite_added', trigger: 'favorite_heart', subject: 'cursor', day: today - 6, n: 3 },
+            { event: 'follow_added', trigger: 'follow_bell', subject: 'cursor', day: today - 13, n: 1 },
             { event: 'visit', trigger: '', subject: 'google.com', day: today + 1, n: 99 },
         ], [], today);
 

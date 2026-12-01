@@ -18,23 +18,23 @@ describe('buildSnippets', () => {
     });
 
     test('builds tool snippets across badge variants', () => {
-        expect(buildSnippets('grok-build')).toEqual({
-            markdown: '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](https://ai.dosa.dev/tools/grok-build?ref=badge)',
-            html: '<a href="https://ai.dosa.dev/tools/grok-build?ref=badge" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>',
-            rst: '.. image:: https://ai.dosa.dev/badge/featured.svg\n   :target: https://ai.dosa.dev/tools/grok-build?ref=badge\n   :alt: Featured on ai.dosa.dev',
+        expect(buildSnippets('cursor')).toEqual({
+            markdown: '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/featured.svg)](https://ai.dosa.dev/tools/cursor?ref=badge)',
+            html: '<a href="https://ai.dosa.dev/tools/cursor?ref=badge" target="_blank" rel="noopener"><img src="https://ai.dosa.dev/badge/featured.svg" alt="Featured on ai.dosa.dev" width="212" height="44"></a>',
+            rst: '.. image:: https://ai.dosa.dev/badge/featured.svg\n   :target: https://ai.dosa.dev/tools/cursor?ref=badge\n   :alt: Featured on ai.dosa.dev',
         });
-        expect(buildSnippets('grok-build', 'compact').markdown).toBe(
-            '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/compact.svg)](https://ai.dosa.dev/tools/grok-build?ref=badge)',
+        expect(buildSnippets('cursor', 'compact').markdown).toBe(
+            '[![Featured on ai.dosa.dev](https://ai.dosa.dev/badge/compact.svg)](https://ai.dosa.dev/tools/cursor?ref=badge)',
         );
-        expect(buildSnippets('grok-build', 'light').html).toContain('/badge/featured-light.svg');
+        expect(buildSnippets('cursor', 'light').html).toContain('/badge/featured-light.svg');
     });
 });
 
 describe('resolvePreselectedSlug', () => {
-    const available = ['', 'grok-build', 'devin'];
+    const available = ['', 'cursor', 'devin'];
 
     test('returns the tool slug when it is a select option', () => {
-        expect(resolvePreselectedSlug('?tool=cursor', available)).toBe('grok-build');
+        expect(resolvePreselectedSlug('?tool=cursor', available)).toBe('cursor');
         expect(resolvePreselectedSlug('?foo=1&tool=devin', available)).toBe('devin');
     });
 
@@ -48,37 +48,37 @@ describe('resolvePreselectedSlug', () => {
 describe('buildBadgeShareUrl', () => {
     test('builds root or tool-specific badge URL', () => {
         expect(buildBadgeShareUrl('')).toBe('https://ai.dosa.dev/badge');
-        expect(buildBadgeShareUrl('grok-build')).toBe('https://ai.dosa.dev/badge?tool=grok-build');
+        expect(buildBadgeShareUrl('cursor')).toBe('https://ai.dosa.dev/badge?tool=cursor');
     });
 });
 
 describe('filterToolOptions', () => {
     const options = [
         { value: '', label: 'Directory home (ai.dosa.dev)' },
-        { value: 'grok-build', label: 'Grok Build (X)' },
+        { value: 'cursor', label: 'Cursor (Anysphere)' },
         { value: 'claude-code', label: 'Claude Code (Anthropic)' },
     ];
 
     test('matches by tool name, company, or slug while preserving the default option', () => {
         expect(filterToolOptions(options, '')).toHaveLength(3);
         expect(filterToolOptions(options, 'anthropic').map(o => o.value)).toEqual(['', 'claude-code']);
-        expect(filterToolOptions(options, 'grok-build').map(o => o.value)).toEqual(['', 'grok-build']);
+        expect(filterToolOptions(options, 'cursor').map(o => o.value)).toEqual(['', 'cursor']);
     });
 });
 
 describe('resolveNextSelectedSlug', () => {
     const singleMatch = [
         { value: '', label: 'Directory home (ai.dosa.dev)' },
-        { value: 'grok-build', label: 'Grok Build (X)' },
+        { value: 'cursor', label: 'Cursor (Anysphere)' },
     ];
     const multiMatch = [
         { value: '', label: 'Directory home (ai.dosa.dev)' },
-        { value: 'grok-build', label: 'Grok Build (X)' },
+        { value: 'cursor', label: 'Cursor (Anysphere)' },
         { value: 'claude-code', label: 'Claude Code (Anthropic)' },
     ];
 
     test('auto-selects a single tool match even when starting from the default directory option', () => {
-        expect(resolveNextSelectedSlug('', singleMatch)).toBe('grok-build');
+        expect(resolveNextSelectedSlug('', singleMatch)).toBe('cursor');
     });
 
     test('keeps an explicit tool selection when still present in filtered results', () => {

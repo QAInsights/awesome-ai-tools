@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
 import { initializeDirectoryShare } from './directory-share.js';
 
-function setup(clipboard, directoryShare = 'tool_share', shareSlug = 'grok-build') {
+function setup(clipboard, directoryShare = 'tool_share', shareSlug = 'cursor') {
     const track = mock();
     const status = { textContent: '' };
     const field = {
@@ -14,7 +14,7 @@ function setup(clipboard, directoryShare = 'tool_share', shareSlug = 'grok-build
     let mdClick;
     const mdButton = {
         hidden: true,
-        dataset: { shareCopyMd: `[Grok Build](https://ai.dosa.dev/tools/${shareSlug}?ref=${directoryShare})` },
+        dataset: { shareCopyMd: `[Cursor](https://ai.dosa.dev/tools/${shareSlug}?ref=${directoryShare})` },
         addEventListener: (type, handler) => { mdClick = handler; },
     };
     const panel = {
@@ -35,9 +35,9 @@ test('copies the tagged link and measures the successful copy', async () => {
     const { button, click, status, track } = setup({ writeText });
     expect(button.hidden).toBe(false);
     await click();
-    expect(writeText).toHaveBeenCalledWith('https://ai.dosa.dev/tools/grok-build?ref=tool_share');
+    expect(writeText).toHaveBeenCalledWith('https://ai.dosa.dev/tools/cursor?ref=tool_share');
     expect(status.textContent).toBe('Link copied.');
-    expect(track).toHaveBeenCalledWith('directory_link_copied', { trigger: 'tool_share', subject: 'grok-build' });
+    expect(track).toHaveBeenCalledWith('directory_link_copied', { trigger: 'tool_share', subject: 'cursor' });
 });
 
 test('copies the formatted Markdown link when Copy Markdown is clicked', async () => {
@@ -45,9 +45,9 @@ test('copies the formatted Markdown link when Copy Markdown is clicked', async (
     const { mdButton, mdClick, status, track } = setup({ writeText });
     expect(mdButton.hidden).toBe(false);
     await mdClick();
-    expect(writeText).toHaveBeenCalledWith('[Grok Build](https://ai.dosa.dev/tools/grok-build?ref=tool_share)');
+    expect(writeText).toHaveBeenCalledWith('[Cursor](https://ai.dosa.dev/tools/cursor?ref=tool_share)');
     expect(status.textContent).toBe('Markdown copied.');
-    expect(track).toHaveBeenCalledWith('directory_link_copied', { trigger: 'tool_share', subject: 'grok-build' });
+    expect(track).toHaveBeenCalledWith('directory_link_copied', { trigger: 'tool_share', subject: 'cursor' });
 });
 
 test('selects the link for manual copying when clipboard permission is denied or unavailable', async () => {

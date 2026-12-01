@@ -133,9 +133,9 @@ describe('PUT /api/stacks/[id]/items', () => {
             '{',
             '{"items":{}}',
             '{"items":[{"slug":"unknown-tool","purpose":"Test"}]}',
-            '{"items":[{"slug":"grok-build","purpose":"One"},{"slug":"grok-build","purpose":"Two"}]}',
-            `{"items":[{"slug":"grok-build","purpose":"${'x'.repeat(61)}"}]}`,
-            `{"items":[{"slug":"grok-build","purpose":"Purpose","usageNotes":"${'x'.repeat(501)}"}]}`,
+            '{"items":[{"slug":"cursor","purpose":"One"},{"slug":"cursor","purpose":"Two"}]}',
+            `{"items":[{"slug":"cursor","purpose":"${'x'.repeat(61)}"}]}`,
+            `{"items":[{"slug":"cursor","purpose":"Purpose","usageNotes":"${'x'.repeat(501)}"}]}`,
         ];
 
         for (const body of bodies) {
@@ -196,13 +196,13 @@ describe('PUT /api/stacks/[id]/items', () => {
 
 describe('POST /api/stacks/[id]/items', () => {
     test('rejects cross-origin requests, requires a session, and hides another owner stack', async () => {
-        expect((await POST(context('POST', '{"slug":"grok-build"}', 'https://example.com'))).status).toBe(403);
+        expect((await POST(context('POST', '{"slug":"cursor"}', 'https://example.com'))).status).toBe(403);
 
         activeUser = null;
-        expect((await POST(context('POST', '{"slug":"grok-build"}'))).status).toBe(401);
+        expect((await POST(context('POST', '{"slug":"cursor"}'))).status).toBe(401);
 
         activeUser = { id: 'github:other-user' };
-        expect((await POST(context('POST', '{"slug":"grok-build"}'))).status).toBe(404);
+        expect((await POST(context('POST', '{"slug":"cursor"}'))).status).toBe(404);
     });
 
     test('rejects malformed bodies, unknown slugs, wrong types and over-length text', async () => {
@@ -210,9 +210,9 @@ describe('POST /api/stacks/[id]/items', () => {
             '{',
             '{}',
             '{"slug":"unknown-tool"}',
-            '{"slug":"grok-build","purpose":4}',
-            `{"slug":"grok-build","purpose":"${'x'.repeat(61)}"}`,
-            `{"slug":"grok-build","purpose":"Good","usageNotes":"${'x'.repeat(501)}"}`,
+            '{"slug":"cursor","purpose":4}',
+            `{"slug":"cursor","purpose":"${'x'.repeat(61)}"}`,
+            `{"slug":"cursor","purpose":"Good","usageNotes":"${'x'.repeat(501)}"}`,
         ];
 
         for (const body of bodies) {

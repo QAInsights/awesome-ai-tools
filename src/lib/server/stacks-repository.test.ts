@@ -28,9 +28,9 @@ describe('stacks repository', () => {
         expect(await getPublicStack(db, 'ada', stack.slug)).toEqual({ status: 'not_found' });
 
         const items = validateItems([
-            { slug: 'grok-build', purpose: 'Build features', usageNotes: 'Plan first' },
+            { slug: 'cursor', purpose: 'Build features', usageNotes: 'Plan first' },
             { slug: 'zed', purpose: 'Review code', enabled: false },
-        ], new Set(['grok-build', 'zed']));
+        ], new Set(['cursor', 'zed']));
         if (!items.ok) throw new Error(items.error);
         expect(await replaceItems(db, 'github:ada', stack.id, items.value, 30)).toBe(true);
         expect(await updateStack(db, 'github:ada', stack.id, { isPublic: true }, 40)).toBe(true);
@@ -39,7 +39,7 @@ describe('stacks repository', () => {
         expect(publicStack.status).toBe('found');
         if (publicStack.status === 'found') {
             expect(publicStack.stack.items).toEqual([
-                { slug: 'grok-build', position: 0, purpose: 'Build features', usageNotes: 'Plan first', enabled: true },
+                { slug: 'cursor', position: 0, purpose: 'Build features', usageNotes: 'Plan first', enabled: true },
             ]);
         }
         expect((await getOwnedStack(db, 'github:ada', stack.id))?.items).toHaveLength(2);
@@ -58,7 +58,7 @@ describe('stacks repository', () => {
         const second = await createStack(db, 'github:ada', { title: 'My tools' }, 30);
         expect(second.slug).toBe('my-tools-2');
         await replaceItems(db, 'github:ada', first.id, [
-            { slug: 'grok-build', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
+            { slug: 'cursor', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
         ], 40);
         await updateStack(db, 'github:ada', first.id, { isPublic: true }, 50);
 
@@ -81,7 +81,7 @@ describe('stacks repository', () => {
         await setUsername(db, 'github:ada', 'ada', 10);
         const stack = await createStack(db, 'github:ada', { title: 'My tools' }, 20);
         await replaceItems(db, 'github:ada', stack.id, [
-            { slug: 'grok-build', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
+            { slug: 'cursor', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
         ], 30);
         await updateStack(db, 'github:ada', stack.id, { isPublic: true }, 40);
         await setUsername(db, 'github:ada', 'ada-lovelace', 50);
@@ -112,9 +112,9 @@ describe('stacks repository', () => {
         addTestUser(sqlite, 'github:ada');
         const stack = await createStack(db, 'github:ada', { title: 'My tools' }, 10);
 
-        expect(await appendItem(db, 'github:ada', stack.id, { slug: 'grok-build', purpose: 'Build' }, 20))
+        expect(await appendItem(db, 'github:ada', stack.id, { slug: 'cursor', purpose: 'Build' }, 20))
             .toMatchObject({ status: 'added', item: { position: 0 } });
-        expect(await appendItem(db, 'github:ada', stack.id, { slug: 'grok-build', purpose: 'Build' }, 30))
+        expect(await appendItem(db, 'github:ada', stack.id, { slug: 'cursor', purpose: 'Build' }, 30))
             .toMatchObject({ status: 'exists' });
         expect(await appendItem(db, 'github:grace', stack.id, { slug: 'zed', purpose: 'Review' }, 40))
             .toEqual({ status: 'not_found' });
@@ -156,7 +156,7 @@ describe('stacks repository', () => {
         const graceEmptyStack = await createStack(db, 'github:grace', { title: 'Public but empty' }, 45);
 
         await replaceItems(db, 'github:ada', publicStack.id, [
-            { slug: 'grok-build', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
+            { slug: 'cursor', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
         ], 50);
         await replaceItems(db, 'github:ada', emptyStack.id, [
             { slug: 'zed', purpose: 'Review', usageNotes: null, enabled: false, position: 0 },
@@ -181,7 +181,7 @@ describe('stacks repository', () => {
         addTestUser(sqlite, 'github:ada');
         const stack = await createStack(db, 'github:ada', { title: 'My tools' }, 10);
         await replaceItems(db, 'github:ada', stack.id, [
-            { slug: 'grok-build', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
+            { slug: 'cursor', purpose: 'Build', usageNotes: null, enabled: true, position: 0 },
         ]);
 
         sqlite.query('DELETE FROM users WHERE id = ?').run('github:ada');

@@ -81,8 +81,8 @@ describe('pageAdTopics', () => {
     });
 
     test('falls back to comma-separated meta keywords', () => {
-        expect(adKeywords(pageAdTopics(undefined, 'Grok Build vs Windsurf, AI coding tools comparison'))).toBe(
-            'grok-build-vs-windsurf|ai-coding-tools-comparison',
+        expect(adKeywords(pageAdTopics(undefined, 'Cursor vs Windsurf, AI coding tools comparison'))).toBe(
+            'cursor-vs-windsurf|ai-coding-tools-comparison',
         );
         expect(pageAdTopics([], 'a, b')).toEqual(['a', ' b']);
     });

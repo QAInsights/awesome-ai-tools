@@ -45,13 +45,13 @@ describe('follows repository', () => {
     test('lists follows newest first using database column names', async () => {
         const { db, calls } = makeDatabase({
             results: [
-                { tool_slug: 'grok-build', created_at: 20 },
+                { tool_slug: 'cursor', created_at: 20 },
                 { tool_slug: 'claude-code', created_at: 10 },
             ],
         });
 
         expect(await listFollows(db, 'google:123')).toEqual([
-            { slug: 'grok-build', createdAt: 20 },
+            { slug: 'cursor', createdAt: 20 },
             { slug: 'claude-code', createdAt: 10 },
         ]);
         expect(calls[0]?.sql).toContain('ORDER BY created_at DESC');
@@ -60,30 +60,30 @@ describe('follows repository', () => {
 
     test('returns the persisted timestamp when adding a follow', async () => {
         const { db, calls } = makeDatabase({
-            results: [{ tool_slug: 'grok-build', created_at: 30 }],
+            results: [{ tool_slug: 'cursor', created_at: 30 }],
             meta: { changes: 1 },
         });
 
-        expect(await addFollow(db, 'github:456', 'grok-build', 30)).toEqual({
-            follow: { slug: 'grok-build', createdAt: 30 },
+        expect(await addFollow(db, 'github:456', 'cursor', 30)).toEqual({
+            follow: { slug: 'cursor', createdAt: 30 },
             created: true,
         });
         expect(calls[0]?.sql).toContain('RETURNING tool_slug, created_at');
-        expect(calls[0]?.values).toEqual(['github:456', 'grok-build', 30]);
+        expect(calls[0]?.values).toEqual(['github:456', 'cursor', 30]);
     });
 
     test('returns the original timestamp when the follow already exists', async () => {
         const { db, calls } = makeDatabase(
             { results: [], meta: { changes: 0 } },
-            { tool_slug: 'grok-build', created_at: 10 },
+            { tool_slug: 'cursor', created_at: 10 },
         );
 
-        expect(await addFollow(db, 'github:456', 'grok-build', 30)).toEqual({
-            follow: { slug: 'grok-build', createdAt: 10 },
+        expect(await addFollow(db, 'github:456', 'cursor', 30)).toEqual({
+            follow: { slug: 'cursor', createdAt: 10 },
             created: false,
         });
         expect(calls[1]?.sql).toContain('WHERE user_id = ? AND tool_slug = ?');
-        expect(calls[1]?.values).toEqual(['github:456', 'grok-build']);
+        expect(calls[1]?.values).toEqual(['github:456', 'cursor']);
     });
 
     test('writes the follow and favorite in one batch', async () => {
@@ -91,13 +91,13 @@ describe('follows repository', () => {
             {},
             undefined,
             [
-                { results: [{ tool_slug: 'grok-build', created_at: 30 }] },
+                { results: [{ tool_slug: 'cursor', created_at: 30 }] },
                 { meta: { changes: 1 } },
             ],
         );
 
-        expect(await followWithFavorite(db, 'github:456', 'grok-build', 30)).toEqual({
-            follow: { slug: 'grok-build', createdAt: 30 },
+        expect(await followWithFavorite(db, 'github:456', 'cursor', 30)).toEqual({
+            follow: { slug: 'cursor', createdAt: 30 },
             created: true,
         });
         expect(batches[0]).toHaveLength(2);
@@ -113,7 +113,7 @@ describe('follows repository', () => {
             new Error('batch failed'),
         );
 
-        await expect(followWithFavorite(db, 'github:456', 'grok-build', 30)).rejects.toThrow('batch failed');
+        await expect(followWithFavorite(db, 'github:456', 'cursor', 30)).rejects.toThrow('batch failed');
         expect(batches).toHaveLength(1);
         expect(getRunCalls()).toBe(0);
     });
@@ -121,8 +121,8 @@ describe('follows repository', () => {
     test('removes only the current user follow', async () => {
         const { db, calls } = makeDatabase({ meta: { changes: 1 } });
 
-        expect(await removeFollow(db, 'github:456', 'grok-build')).toBe(true);
+        expect(await removeFollow(db, 'github:456', 'cursor')).toBe(true);
         expect(calls[0]?.sql).toContain('user_id = ?');
-        expect(calls[0]?.values).toEqual(['github:456', 'grok-build']);
+        expect(calls[0]?.values).toEqual(['github:456', 'cursor']);
     });
 });

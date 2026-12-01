@@ -25,11 +25,11 @@ function createMemoryStorage() {
 
 describe('js/cost-calculator client controller', () => {
   test('parses the selected calculator view and merges it without losing cost parameters', () => {
-    const costSearch = '?team=10&seats=grok-build%3APremium&preset=daily';
+    const costSearch = '?team=10&seats=cursor%3ABusiness&preset=daily';
     expect(parseCalculatorViewFromUrl(costSearch)).toBe('cost');
     expect(parseCalculatorViewFromUrl(`${costSearch}&view=efficiency`)).toBe('efficiency');
     expect(mergeCalculatorViewSearch(costSearch, 'efficiency')).toBe(
-      '?team=10&seats=grok-build%3APremium&preset=daily&view=efficiency',
+      '?team=10&seats=cursor%3ABusiness&preset=daily&view=efficiency',
     );
     expect(mergeCalculatorViewSearch(`${costSearch}&view=efficiency`, 'cost')).toBe(costSearch);
   });
@@ -148,7 +148,7 @@ describe('js/cost-calculator client controller', () => {
       teamSize: 10_000,
       billingCycle: 'annual',
       preset: 'custom',
-      selectedSeats: [{ slug: 'grok-build', planName: 'Business' }],
+      selectedSeats: [{ slug: 'cursor', planName: 'Business' }],
       selectedModels: [{ id: 'anthropic/claude-sonnet-4-6' }],
       usage: {
         inputMillionsPerDevDay: 1.5,
@@ -162,7 +162,7 @@ describe('js/cost-calculator client controller', () => {
     expect(parsed.teamSize).toBe(10_000);
     expect(parsed.billingCycle).toBe('annual');
     expect(parsed.preset).toBe('custom');
-    expect(parsed.selectedSeats).toEqual([{ slug: 'grok-build', planName: 'Business' }]);
+    expect(parsed.selectedSeats).toEqual([{ slug: 'cursor', planName: 'Business' }]);
     expect(parsed.selectedModels).toEqual([{ id: 'anthropic/claude-sonnet-4-6' }]);
     expect(parsed.usage.inputMillionsPerDevDay).toBe(1.5);
     expect(parsed.usage.outputMillionsPerDevDay).toBe(0.3);
@@ -175,21 +175,21 @@ describe('js/cost-calculator client controller', () => {
       {
         teamSize: 12,
         billingCycle: 'annual',
-        seatMonthlyTotal: 360,
+        seatMonthlyTotal: 480,
         apiMonthlyTotal: 220,
-        monthlyTotal: 580,
-        annualTotal: 6960,
-        perDevMonthly: 48.33,
+        monthlyTotal: 700,
+        annualTotal: 8400,
+        perDevMonthly: 58.33,
         lineItems: [
           {
             kind: 'seat',
-            id: 'grok-build:Premium',
-            name: 'Grok Build',
-            subtitle: 'Premium ($30/month)',
+            id: 'cursor:Business',
+            name: 'Cursor',
+            subtitle: 'Business ($40/user/mo)',
             category: 'AI IDEs',
-            perDevMonthly: 30,
-            teamMonthly: 360,
-            teamAnnual: 4320,
+            perDevMonthly: 40,
+            teamMonthly: 480,
+            teamAnnual: 5760,
           },
         ],
         alternatives: [],
@@ -197,7 +197,7 @@ describe('js/cost-calculator client controller', () => {
       parsed.usage,
     );
     expect(summary).toContain('AI Coding Cost Estimate (12 devs)');
-    expect(summary).toContain('$580/mo');
+    expect(summary).toContain('$700/mo');
   });
 });
 

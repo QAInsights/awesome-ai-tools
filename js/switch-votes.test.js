@@ -7,7 +7,7 @@ const response = body => new Response(JSON.stringify(body), { headers: { 'Conten
 test('loads without Turnstile, then sets, changes and undoes with fresh tokens and analytics', async () => {
     const calls = [], events = [];
     let tokens = 0;
-    const controller = createSwitchVotes({ tool: 'grok-build', sourcePath: '/tools/grok-build/alternatives',
+    const controller = createSwitchVotes({ tool: 'cursor', sourcePath: '/tools/cursor/alternatives',
         getToken: async () => `token-${++tokens}`, track: (...args) => events.push(args),
         request: async (url, options) => { calls.push({ url, options }); return response(data(options.method ? JSON.parse(options.body).target : null)); },
     });
@@ -17,12 +17,12 @@ test('loads without Turnstile, then sets, changes and undoes with fresh tokens a
     for (const pick of ['cline', 'zed', 'zed']) expect(await controller.vote(pick)).toBe(true);
     expect(tokens).toBe(3);
     expect(calls.slice(1).map(call => JSON.parse(call.options.body))).toEqual([
-        { tool: 'grok-build', target: 'cline', token: 'token-1' }, { tool: 'grok-build', target: 'zed', token: 'token-2' }, { tool: 'grok-build', target: null, token: 'token-3' },
+        { tool: 'cursor', target: 'cline', token: 'token-1' }, { tool: 'cursor', target: 'zed', token: 'token-2' }, { tool: 'cursor', target: null, token: 'token-3' },
     ]);
     expect(events.map(([event, fields]) => [event, fields.subject, fields.target, fields.action, fields.source_path])).toEqual([
-        ['switch_vote', 'grok-build', 'cline', 'set', '/tools/grok-build/alternatives'],
-        ['switch_vote', 'grok-build', 'zed', 'change', '/tools/grok-build/alternatives'],
-        ['switch_vote', 'grok-build', 'zed', 'undo', '/tools/grok-build/alternatives'],
+        ['switch_vote', 'cursor', 'cline', 'set', '/tools/cursor/alternatives'],
+        ['switch_vote', 'cursor', 'zed', 'change', '/tools/cursor/alternatives'],
+        ['switch_vote', 'cursor', 'zed', 'undo', '/tools/cursor/alternatives'],
     ]);
     expect(controller.state.data.mine).toBeNull();
 });
@@ -30,7 +30,7 @@ test('loads without Turnstile, then sets, changes and undoes with fresh tokens a
 test('releases busy state on challenge and API failures, preserves the pick, and prevents concurrent votes', async () => {
     let finish, calls = 0;
     const events = [];
-    const controller = createSwitchVotes({ tool: 'grok-build', track: (...args) => events.push(args),
+    const controller = createSwitchVotes({ tool: 'cursor', track: (...args) => events.push(args),
         getToken: () => new Promise(resolve => { finish = resolve; }),
         request: async () => ++calls === 1 ? response(data('cline')) : new Response('', { status: 429 }),
     });
@@ -43,7 +43,7 @@ test('releases busy state on challenge and API failures, preserves the pick, and
     expect(controller.state.data.mine).toBe('cline');
     expect(controller.state.error).toContain('wait a minute');
     expect(events).toHaveLength(0);
-    const failedChallenge = createSwitchVotes({ tool: 'grok-build', request: async () => response(data()), getToken: async () => { throw new Error('unsupported browser'); } });
+    const failedChallenge = createSwitchVotes({ tool: 'cursor', request: async () => response(data()), getToken: async () => { throw new Error('unsupported browser'); } });
     await failedChallenge.load();
     expect(await failedChallenge.vote('cline')).toBe(false);
     expect(failedChallenge.state.error).toBe('unsupported browser');
@@ -52,7 +52,7 @@ test('releases busy state on challenge and API failures, preserves the pick, and
 
 test('failed or malformed initial responses allow retry without enabling premature voting', async () => {
     let calls = 0;
-    const controller = createSwitchVotes({ tool: 'grok-build', request: async () => response(++calls === 1 ? {} : data()) });
+    const controller = createSwitchVotes({ tool: 'cursor', request: async () => response(++calls === 1 ? {} : data()) });
     await controller.load();
     expect(controller.state.loaded).toBe(false);
     expect(controller.state.error).toContain('Invalid');
@@ -74,7 +74,7 @@ function element(dataset = {}) {
 
 test('sign-in and sign-out refetch identity-specific picks and render the correct undo control', async () => {
     const selectors = Object.fromEntries(['results', 'total', 'status', 'retry', 'share'].map(key => [`[data-switch-${key}]`, element()]));
-    const widget = element({ switchVotes: 'grok-build' });
+    const widget = element({ switchVotes: 'cursor' });
     widget.querySelector = selector => selectors[selector];
     widget.ownerDocument = { createElement: () => element() };
     const buttons = ['cline', 'zed'].map(slug => element({ switchTarget: slug, switchName: slug }));
@@ -106,7 +106,7 @@ test('sign-in and sign-out refetch identity-specific picks and render the correc
 
 test('auth changes supersede pending reads and prevent pending challenges from voting as another identity', async () => {
     let authChanged, finishRead, finishToken, reads = 0, posts = 0;
-    const controller = createSwitchVotes({ tool: 'grok-build',
+    const controller = createSwitchVotes({ tool: 'cursor',
         authManager: { onAuthChange: callback => { authChanged = callback; } },
         getToken: () => new Promise(resolve => { finishToken = resolve; }),
         request: (_url, options) => {
@@ -133,7 +133,7 @@ test('auth changes supersede pending reads and prevent pending challenges from v
 test('session restoration does not refetch or cancel a vote waiting on Turnstile', async () => {
     let authChanged, finishToken, gets = 0;
     const posts = [];
-    const controller = createSwitchVotes({ tool: 'grok-build', track() {},
+    const controller = createSwitchVotes({ tool: 'cursor', track() {},
         authManager: { onAuthChange: callback => { authChanged = callback; } },
         getToken: () => new Promise(resolve => { finishToken = resolve; }),
         request: async (_url, options) => {
@@ -148,13 +148,13 @@ test('session restoration does not refetch or cancel a vote waiting on Turnstile
     expect(controller.state.busy).toBe(true);
     finishToken('token');
     expect(await pending).toBe(true);
-    expect(posts).toEqual([{ tool: 'grok-build', target: 'cline', token: 'token' }]);
+    expect(posts).toEqual([{ tool: 'cursor', target: 'cline', token: 'token' }]);
     expect(controller.state.error).toBe('');
 });
 
 test('renders empty and voted states, top-five bars, button selection and share visibility', async () => {
     const selectors = Object.fromEntries(['results', 'total', 'status', 'retry', 'share'].map(key => [`[data-switch-${key}]`, element()]));
-    const widget = element({ switchVotes: 'grok-build' });
+    const widget = element({ switchVotes: 'cursor' });
     widget.querySelector = selector => selectors[selector];
     widget.ownerDocument = { createElement: () => element() };
     const buttons = ['cline', 'zed', 'third', 'fourth', 'fifth', 'sixth'].map(slug => element({ switchTarget: slug, switchName: slug.toUpperCase() }));
@@ -179,7 +179,7 @@ test('renders empty and voted states, top-five bars, button selection and share 
 function switchDom(options = {}) {
     const selectors = Object.fromEntries(['results', 'total', 'status', 'retry', 'share', 'undo', 'other', 'other-vote'].map(key => [`[data-switch-${key}]`, element()]));
     selectors['[data-switch-other]'].options = [{ value: '' }, { value: 'zed' }];
-    const widget = element({ switchVotes: 'grok-build' });
+    const widget = element({ switchVotes: 'cursor' });
     widget.querySelector = selector => selectors[selector];
     widget.ownerDocument = { createElement: () => element() };
     const buttons = [
@@ -349,7 +349,7 @@ test('prefetch stays off-screen until proximity or vote-control intent, and fail
 test('records token/request timing and whether the single-use token was prefetched', async () => {
     const events = [], times = [10, 12, 13, 513, 600, 625, 626, 726];
     let tokens = 0;
-    const controller = createSwitchVotes({ tool: 'grok-build', now: () => times.shift(),
+    const controller = createSwitchVotes({ tool: 'cursor', now: () => times.shift(),
         getToken: async () => ({ token: 'token', prefetched: ++tokens === 1 }), track: (_event, fields) => events.push(fields),
         request: async (_url, options) => response(data(options.method ? JSON.parse(options.body).target : null)),
     });
@@ -369,7 +369,7 @@ test('honest security errors do not replace other 403, 429 or server-error messa
         [429, {}, 'Too many votes. Please wait a minute and retry.'],
         [503, {}, 'Community picks are unavailable. Please retry.'],
     ]) {
-        const controller = createSwitchVotes({ tool: 'grok-build', getToken: async () => 'token',
+        const controller = createSwitchVotes({ tool: 'cursor', getToken: async () => 'token',
             request: async (_url, options) => options.method ? new Response(typeof body === 'string' ? body : JSON.stringify(body), { status }) : response(data('cline')),
         });
         await controller.load();
@@ -382,7 +382,7 @@ test('honest security errors do not replace other 403, 429 or server-error messa
 
 test('a response from an old voter cannot overwrite the refreshed identity or roll it back', async () => {
     let authChanged, finishPost, failPost;
-    const controller = createSwitchVotes({ tool: 'grok-build', getToken: async () => 'token',
+    const controller = createSwitchVotes({ tool: 'cursor', getToken: async () => 'token',
         authManager: { onAuthChange: callback => { authChanged = callback; } },
         request: async (_url, options) => options.method ? new Promise((resolve, reject) => { finishPost = resolve; failPost = reject; }) : response(data('zed')),
     });

@@ -29,7 +29,7 @@ function mockTool(slug: string, overrides: Partial<NonNullable<Tool['enriched']>
 
 describe('selectPricingTools', () => {
     test('ranks compared tools first, then commercial tiers, then detailed free/OSS tools', () => {
-        const compared = mockTool('grok-build');
+        const compared = mockTool('cursor');
         const commercial = mockTool('paid-tool', { pricing: 'paid' });
         const detailedOss = mockTool('oss-detailed', {
             pricing: 'open-source',
@@ -50,7 +50,7 @@ describe('selectPricingTools', () => {
             10,
         );
 
-        expect(selected.map(t => t.slug)).toEqual(['grok-build', 'paid-tool', 'oss-detailed']);
+        expect(selected.map(t => t.slug)).toEqual(['cursor', 'paid-tool', 'oss-detailed']);
     });
 
     test('excludes discontinued and winding-down tools', () => {

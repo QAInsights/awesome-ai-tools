@@ -23,15 +23,15 @@ describe('favorites store', () => {
         const store = createFavoritesStore({
             request: async () => jsonResponse({ favorites: [
                 { slug: 'claude-code', createdAt: 10 },
-                { slug: 'grok-build', createdAt: 20 },
+                { slug: 'cursor', createdAt: 20 },
             ] }),
         });
 
         const result = await store.load();
 
         expect(result.authenticated).toBe(true);
-        expect(store.slugs()).toEqual(['grok-build', 'claude-code']);
-        expect(store.has('grok-build')).toBe(true);
+        expect(store.slugs()).toEqual(['cursor', 'claude-code']);
+        expect(store.has('cursor')).toBe(true);
     });
 
     test('treats an unauthorized load as signed out', async () => {
@@ -52,17 +52,17 @@ describe('favorites store', () => {
                 calls.push([url, options?.method, options?.headers?.['Content-Type'], options?.body]);
                 return options?.method === 'DELETE'
                     ? new Response(null, { status: 204 })
-                    : jsonResponse({ favorite: { slug: 'grok-build', createdAt: 30 } }, 201);
+                    : jsonResponse({ favorite: { slug: 'cursor', createdAt: 30 } }, 201);
             },
         });
 
-        await store.toggle('grok-build');
-        expect(store.has('grok-build')).toBe(true);
-        await store.toggle('grok-build');
-        expect(store.has('grok-build')).toBe(false);
+        await store.toggle('cursor');
+        expect(store.has('cursor')).toBe(true);
+        await store.toggle('cursor');
+        expect(store.has('cursor')).toBe(false);
         expect(calls).toEqual([
-            ['/api/favorites/grok-build', 'PUT', 'application/json', '{}'],
-            ['/api/favorites/grok-build', 'DELETE', 'application/json', '{}'],
+            ['/api/favorites/cursor', 'PUT', 'application/json', '{}'],
+            ['/api/favorites/cursor', 'DELETE', 'application/json', '{}'],
         ]);
     });
 
@@ -71,8 +71,8 @@ describe('favorites store', () => {
             request: async () => jsonResponse({ error: 'Unavailable' }, 503),
         });
 
-        await expect(store.toggle('grok-build')).rejects.toThrow('Unable to update favorite');
-        expect(store.has('grok-build')).toBe(false);
+        await expect(store.toggle('cursor')).rejects.toThrow('Unable to update favorite');
+        expect(store.has('cursor')).toBe(false);
     });
 
     test('ignores a load that completes after the store is cleared', async () => {
@@ -81,7 +81,7 @@ describe('favorites store', () => {
 
         const load = store.load();
         store.clear();
-        response.resolve(jsonResponse({ favorites: [{ slug: 'grok-build', createdAt: 20 }] }));
+        response.resolve(jsonResponse({ favorites: [{ slug: 'cursor', createdAt: 20 }] }));
 
         expect((await load).stale).toBe(true);
         expect(store.slugs()).toEqual([]);
@@ -110,7 +110,7 @@ describe('favorites store', () => {
         const secondLoad = store.load();
         second.resolve(jsonResponse({ favorites: [{ slug: 'claude-code', createdAt: 30 }] }));
         await secondLoad;
-        first.resolve(jsonResponse({ favorites: [{ slug: 'grok-build', createdAt: 20 }] }));
+        first.resolve(jsonResponse({ favorites: [{ slug: 'cursor', createdAt: 20 }] }));
 
         expect((await firstLoad).stale).toBe(true);
         expect(store.slugs()).toEqual(['claude-code']);
@@ -122,17 +122,17 @@ describe('favorites store', () => {
         const store = createFavoritesStore({
             request: (url, options) => {
                 if (options?.method === 'PUT') {
-                    return jsonResponse({ favorite: { slug: 'grok-build', createdAt: 20 } }, 201);
+                    return jsonResponse({ favorite: { slug: 'cursor', createdAt: 20 } }, 201);
                 }
                 if (options?.method === 'DELETE') return removalResponse.promise;
                 return loadResponse.promise;
             },
         });
-        await store.toggle('grok-build');
+        await store.toggle('cursor');
 
-        const removal = store.toggle('grok-build');
+        const removal = store.toggle('cursor');
         const load = store.load();
-        loadResponse.resolve(jsonResponse({ favorites: [{ slug: 'grok-build', createdAt: 20 }] }));
+        loadResponse.resolve(jsonResponse({ favorites: [{ slug: 'cursor', createdAt: 20 }] }));
         expect((await load).stale).toBe(true);
         removalResponse.resolve(new Response(null, { status: 204 }));
         await removal;
@@ -144,9 +144,9 @@ describe('favorites store', () => {
         const response = deferred();
         const store = createFavoritesStore({ request: () => response.promise });
 
-        const toggle = store.toggle('grok-build');
+        const toggle = store.toggle('cursor');
         store.clear();
-        response.resolve(jsonResponse({ favorite: { slug: 'grok-build', createdAt: 30 } }, 201));
+        response.resolve(jsonResponse({ favorite: { slug: 'cursor', createdAt: 30 } }, 201));
 
         await toggle;
         expect(store.slugs()).toEqual([]);

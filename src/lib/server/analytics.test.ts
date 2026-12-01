@@ -37,7 +37,7 @@ describe('analytics event schema', () => {
             anonId: 'anon-1',
             userId: 'github:42',
             trigger: 'sidebar',
-            subject: 'grok-build',
+            subject: 'cursor',
             route: '/tools/:slug',
             provider: 'github',
             referrerHost: 'example.com',
@@ -51,7 +51,7 @@ describe('analytics event schema', () => {
 
         expect(point.indexes).toEqual(['signin_completed']);
         expect(point.blobs.slice(0, 11)).toEqual([
-            'signin_completed', 'anon-1', 'github:42', 'sidebar', 'grok-build',
+            'signin_completed', 'anon-1', 'github:42', 'sidebar', 'cursor',
             '/tools/:slug', 'github', 'example.com', 'auth', 'desktop', 'US',
         ]);
         expect(point.blobs[11]).toBe('version-123');
@@ -86,7 +86,7 @@ describe('analytics event schema', () => {
             expect(() => track(EVENTS.FAVORITE_ADDED, {
                 userId: 'github:42',
                 trigger: 'favorite_heart',
-                subject: 'grok-build',
+                subject: 'cursor',
             })).not.toThrow();
             await Promise.all(waitUntilPromises);
 

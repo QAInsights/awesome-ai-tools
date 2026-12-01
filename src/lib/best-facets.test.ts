@@ -32,8 +32,8 @@ describe('facetScore', () => {
         expect(facetScore(picks, tool('gem', {}))).toBe(4);
         expect(facetScore(picks, tool('other', {}))).toBe(0);
 
-        const companion: BestFacet = { ...FACET, include: { patterns: ['Cursor'], excludeSlugs: ['grok-build'] } };
-        expect(facetScore(companion, tool('grok-build', { name: 'Grok Build', description: 'Formerly Cursor IDE' }))).toBe(0);
+        const companion: BestFacet = { ...FACET, include: { patterns: ['Cursor'], excludeSlugs: ['cursor'] } };
+        expect(facetScore(companion, tool('cursor', { name: 'Cursor', description: 'Cursor IDE' }))).toBe(0);
         expect(facetScore(companion, tool('cursor-helper', { description: 'Works with Cursor' }))).toBeGreaterThan(0);
     });
 });
@@ -117,7 +117,7 @@ describe('best-of pages', () => {
             expect(decisions.get(`/best/${page.facet.slug}`)).toEqual({ indexable: true, reasons: [] });
         }
         const bySlug = new Map(getBestPages().map(p => [p.facet.slug, new Set(p.tools.map(t => t.slug))]));
-        expect(bySlug.get('cursor-companion-tools')?.has('grok-build')).toBe(false);
+        expect(bySlug.get('cursor-companion-tools')?.has('cursor')).toBe(false);
         expect(bySlug.get('claude-code-tools-and-extensions')?.has('claude-code')).toBe(false);
         expect(bySlug.get('ai-coding-tools-for-cpp')?.has('ob-1')).toBe(false);
         expect(bySlug.get('voice-ai-coding-tools')?.has('rork')).toBe(false);

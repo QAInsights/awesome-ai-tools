@@ -160,9 +160,9 @@ describe('stack-matcher engine', () => {
     const rec = recommendStack(
       { editor: 'browser', budget: 'free', privacy: 'local', workflow: 'greenfield' },
       ctx,
-      { primary: 'grok-build' },
+      { primary: 'cursor' },
     );
-    expect(rec.slots[0].selected.slug).not.toBe('grok-build');
+    expect(rec.slots[0].selected.slug).not.toBe('cursor');
     expect(rec.slots[0].selected.overridden).toBe(false);
     expect(rec.overrides.primary).toBeUndefined();
   });

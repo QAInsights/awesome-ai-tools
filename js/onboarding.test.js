@@ -76,11 +76,11 @@ describe('resolveSurface', () => {
 
     test('float only on the directory and tool pages', () => {
         expect(resolveSurface({ pathname: '/' })).toBe('float');
-        expect(resolveSurface({ pathname: '/tools/grok-build/' })).toBe('float');
-        expect(resolveSurface({ pathname: '/tools/grok-build/alternatives' })).toBe('float');
+        expect(resolveSurface({ pathname: '/tools/cursor/' })).toBe('float');
+        expect(resolveSurface({ pathname: '/tools/cursor/alternatives' })).toBe('float');
         expect(resolveSurface({ pathname: '/blog' })).toBeNull();
         expect(resolveSurface({ pathname: '/badge' })).toBeNull();
-        expect(resolveSurface({ pathname: '/compare/grok-build-vs-zed' })).toBeNull();
+        expect(resolveSurface({ pathname: '/compare/cursor-vs-zed' })).toBeNull();
     });
 });
 
@@ -445,7 +445,7 @@ describe('initOnboarding DOM mounting', () => {
 
     test('renders the float on allow-listed paths and removes it on dismiss', async () => {
         const { doc, sessionSubscribers } = harness({
-            pathname: '/tools/grok-build',
+            pathname: '/tools/cursor',
             withInlineRoot: false,
             readState: state({ favoritesCount: 3 }),
         });
@@ -481,7 +481,7 @@ describe('initOnboarding DOM mounting', () => {
         expect(doc.inlineRoot?.classes.has('hidden')).toBe(false);
 
         // Simulate the shared favorites store emitting a fresh snapshot
-        favoriteListener([{ slug: 'grok-build' }, { slug: 'zed' }, { slug: 'trae' }]);
+        favoriteListener([{ slug: 'cursor' }, { slug: 'zed' }, { slug: 'trae' }]);
         expect(doc.inlineRoot?.classes.has('hidden')).toBe(false);
         const text = textOf(doc.inlineRoot?.children[0]);
         expect(text).toContain('1 of 3 done');

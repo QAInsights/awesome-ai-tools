@@ -49,13 +49,10 @@ describe('alternatives pages', () => {
     });
 
     test('SEO targets "best X alternative" and "X alternatives" within length limits', () => {
-        const alts = [
-            makeTool('grok-build', { name: 'Grok Build' }),
-            ...['cline', 'aider', 'zed', 'void'].map(s => makeTool(s)),
-        ];
+        const alts = ['cursor', 'cline', 'aider', 'zed', 'void'].map(s => makeTool(s));
         const { title, description } = buildAlternativesSeo(makeTool('opencode', { name: 'OpenCode' }), alts, 2026);
         expect(title).toBe('Best OpenCode Alternatives (2026): 5 Tools Compared');
-        expect(description).toStartWith('Looking for the best OpenCode alternative? Compare Grok Build, Cline, Aider and 2 more');
+        expect(description).toStartWith('Looking for the best OpenCode alternative? Compare Cursor, Cline, Aider and 2 more');
         expect(description.length).toBeLessThanOrEqual(155);
 
         const long = buildAlternativesSeo(makeTool('x', { name: 'A Very Long Product Name For Testing Titles' }), alts, 2026);
@@ -81,6 +78,6 @@ describe('alternatives pages', () => {
         ];
         expect(blogPostsLinkingTo(posts, 'aider').map(p => p.id)).toEqual(['guide', 'recent', 'news']);
         expect(blogPostsLinkingTo(posts, 'aider', 1).map(p => p.id)).toEqual(['guide']);
-        expect(blogPostsLinkingTo(posts, 'grok-build')).toEqual([]);
+        expect(blogPostsLinkingTo(posts, 'cursor')).toEqual([]);
     });
 });
