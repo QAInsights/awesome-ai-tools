@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         exportBtn.addEventListener('click', async () => {
             const params = new URLSearchParams(window.location.search);
             const toolsParam = params.get('tools');
-            const slugs = (toolsParam ? toolsParam.split(',') : []).filter(Boolean).map(resolveRenamedSlug);
+            const slugs = [...new Set((toolsParam ? toolsParam.split(',') : []).filter(Boolean).map(resolveRenamedSlug))];
             if (!slugs.length) {
                 alert('Select at least one tool to compare before exporting.');
                 return;
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
 
-    const slugs = toolsParam.split(',').filter(Boolean).map(resolveRenamedSlug);
+    const slugs = [...new Set(toolsParam.split(',').filter(Boolean).map(resolveRenamedSlug))];
     if (slugs.length === 0) {
         // Empty ?tools= param - leave the server-rendered empty state in place.
         return;
