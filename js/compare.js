@@ -16,11 +16,27 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
+
+export function compareZapId(tool, zapIds) {
+    return zapIds?.[tool.slug] ?? `${tool.company.toLowerCase().replace(/[^a-z0-9]/g, '')}-${tool.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+}
+
+function readCompareZapIds() {
+    try {
+        const parsed = JSON.parse(globalThis.document?.getElementById('compareZapIds')?.textContent ?? '');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
 let getVoteCount = () => 0;
 let isAuthenticated = () => false;
 let html2canvasModule = null;
 
-document.addEventListener('DOMContentLoaded', async () => {
+globalThis.document?.addEventListener('DOMContentLoaded', async () => {
+    const zapIds = readCompareZapIds();
+
     // Share / Export buttons work regardless of ?tools= selection
     const shareBtn = document.getElementById('shareCompareBtn');
     const shareBtnText = document.getElementById('shareBtnText');
@@ -225,7 +241,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const featuresHtml = tool.keyFeatures ? `<ul class="list-disc pl-5 text-[#a3a3a3] text-sm flex flex-col gap-1">${tool.keyFeatures.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>` : '<p class="text-[#a3a3a3] text-sm">N/A</p>';
 
-        const toolId = `${tool.company.toLowerCase().replace(/[^a-z0-9]/g, '')}-${tool.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+        const toolId = compareZapId(tool, zapIds);
         const initialVoteCount = getVoteCount(toolId);
 
         const zapButtonHtml = createZapButtonHtml(toolId, tool.name, initialVoteCount);

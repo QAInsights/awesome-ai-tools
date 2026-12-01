@@ -10,8 +10,12 @@
  */
 import DashboardLayout from '../layouts/DashboardLayout.astro';
 import { getResolvedComparisons } from '../lib/compare';
+import slugsJson from '../../data/slugs.json';
+import { zapToolId } from '../lib/trending';
 
 const comparisons = getResolvedComparisons();
+const compareZapIds = Object.fromEntries(slugsJson.map(tool => [tool.slug, zapToolId(tool.company, tool.name)]));
+const compareZapIdsJson = JSON.stringify(compareZapIds).replace(/</g, '\\u003c');
 
 // Group pairs, preserving data-file order
 const groups = new Map<string, typeof comparisons>();
@@ -116,6 +120,7 @@ const jsonLd = JSON.stringify({
         </div>
     </div>
 
+    <script type="application/json" id="compareZapIds" set:html={compareZapIdsJson} />
     <!-- Compare page needs its own bundle (separate from app.js) -->
     <script type="module" src="/dist/compare.js"></script>
 </DashboardLayout>
