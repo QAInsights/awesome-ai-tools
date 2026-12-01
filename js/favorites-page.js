@@ -18,7 +18,6 @@ import {
     subscribeFollows,
     syncFollows,
 } from './follows.js';
-import { resolveRenamedSlug } from './renamed-slugs.js';
 
 const defaultFavoritesApi = {
     getFavoriteRecords,
@@ -103,12 +102,8 @@ export async function initializeFavoritesPage({
         [loading, signedOut, errorState, empty, grid].forEach(element => element?.classList.add('hidden'));
     }
 
-    function importableGuestSlugs() {
-        return guestStore.slugs().filter(slug => tools.has(resolveRenamedSlug(slug)));
-    }
-
     function guestSlugs() {
-        return [...new Set(importableGuestSlugs().map(resolveRenamedSlug))];
+        return guestStore.slugs().filter(slug => tools.has(slug));
     }
 
     function updateImportPrompt() {
@@ -128,8 +123,7 @@ export async function initializeFavoritesPage({
     confirmImport?.addEventListener('click', async () => {
         const expectedUserId = authManager.getCurrentUser()?.id;
         if (!expectedUserId || expectedUserId !== userId || !importReady || importDismissed || importing) return;
-        const storedSlugs = importableGuestSlugs();
-        const slugs = [...new Set(storedSlugs.map(resolveRenamedSlug))];
+        const slugs = guestSlugs();
         if (!slugs.length) return;
         const revision = accountRevision;
         const isCurrent = () => revision === accountRevision && authManager.getCurrentUser()?.id === expectedUserId;
@@ -142,7 +136,7 @@ export async function initializeFavoritesPage({
             if (!isCurrent()) return;
             if (!result.authenticated || result.stale) throw new Error('Unable to import favorites');
             try {
-                guestStore.removeImported(storedSlugs);
+                guestStore.removeImported(slugs);
                 setImportStatus('Browser favorites synced to your account.');
             } catch {
                 importDismissed = true;

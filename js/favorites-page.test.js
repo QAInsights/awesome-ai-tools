@@ -140,7 +140,7 @@ describe('favorites page bootstrap', () => {
 
     function guestScenario() {
         let user = null;
-        let localSlugs = ['cursor', 'grok-build', 'removed-tool'];
+        let localSlugs = ['grok-build', 'removed-tool'];
         let serverRecords = [];
         const imports = [];
         const listeners = [];
@@ -196,7 +196,7 @@ describe('favorites page bootstrap', () => {
         expect(scenario.imports).toEqual([]);
         elements.guestFavoritesImportDismiss.click();
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(true);
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'grok-build', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['grok-build', 'removed-tool']);
 
         await scenario.changeUser(null);
         await scenario.changeUser('github:1');
@@ -220,13 +220,13 @@ describe('favorites page bootstrap', () => {
         await failed;
         expect(elements.guestFavoritesImportStatus.textContent).toContain('Try again');
         expect(elements.guestFavoritesImportConfirm.disabled).toBe(false);
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'grok-build', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['grok-build', 'removed-tool']);
 
         const retry = elements.guestFavoritesImportConfirm.click();
         await scenario.changeUser('github:2');
         finishImport({ authenticated: true, stale: false });
         await retry;
         expect(elements.guestFavoritesImportStatus.textContent).toBe('');
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'grok-build', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['grok-build', 'removed-tool']);
     });
 });
