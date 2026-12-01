@@ -12729,7 +12729,7 @@
     "company": "arronKler",
     "pricing": "free",
     "pricingDetail": "Pairfob is free and open-source (Apache-2.0). There are no paid plans, account requirements, or capacity limits for using the official relay instance.",
-    "description": "Pairfob is a tool that allows developers to control AI coding agents running on their macOS or Linux computers from a phone, tablet, or another device. It attaches directly to live Herdr sessions to enable terminal control, chat interaction, and prompt approvals without requiring remote desktop software or account logins.",
+    "description": "Pairfob is an open-source, browser-first phone remote for local Claude Code, Codex, Grok, Gemini, Cursor, OpenCode and terminal sessions on macOS and Linux. You pair with one QR scan, with no VPN, Tailscale or account, and the one-line install sets up the Herdr multi-session runtime it builds on.",
     "keyFeatures": [
       "End-to-end encrypted peer-to-peer connection",
       "Live terminal, chat, and diff review interfaces",
@@ -12739,7 +12739,7 @@
     ],
     "bestFor": "Developers who need to interact with local AI coding agents like Claude Code, Codex, or Grok while away from their macOS or Linux workstations.",
     "notIdealFor": "Users who use Windows as their host machine, require a general-purpose remote desktop/VNC solution, or need to manage computers that cannot remain awake and online.",
-    "recentUpdates": "Recent updates in version 1.4.9 include daemon self-update capabilities, a quieter heartbeat protocol to save resources, and improved terminal pane screen persistence during reconnections.",
+    "recentUpdates": "Pairfob v1.4.19 (December 1, 2026) fixed terminal scrolling, restored QR pairing in browsers with strict CSP and stopped replaced daemons from fighting over the relay identity.",
     "verdict": "Pairfob is an efficient, secure, and account-free utility for developers who want to maintain flow with their AI agents without being tethered to a physical desk.",
     "tags": [
       "Developer Productivity",
@@ -12748,7 +12748,7 @@
       "Remote Access",
       "Open Source"
     ],
-    "lastUpdated": "2026-11-25"
+    "lastUpdated": "2026-12-01"
   },
   {
     "slug": "aident-loadout",
@@ -14711,6 +14711,114 @@
       "Claude Code",
       "Pull Requests",
       "Productivity",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "5dive",
+    "name": "5dive",
+    "company": "5dive",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT. Self-hosted on your own Linux server (install script, apt package or Docker Compose); the agents use your own Claude Code, Codex or other subscriptions and API keys.",
+    "description": "5dive is an open-source CLI that runs Claude Code, Codex, Grok, OpenClaw and other agent CLIs as one always-on team on your own Linux server. Each agent is its own Linux user with permissions you choose, and the team shares a task board, hands work to each other and checks each other's results.",
+    "keyFeatures": [
+      "Always-on agents on your own Linux server, each as a separate Linux user with chosen permissions",
+      "Shared task board with hand-offs and cross-checking between agents",
+      "Message agents from your phone, for example over Telegram",
+      "Plugins, skills and hooks for Claude Code and Codex agents",
+      "Per-task token counts and gates on high-stakes steps"
+    ],
+    "bestFor": "Developers who want a self-hosted, always-on team of CLI coding agents they can steer from a phone.",
+    "notIdealFor": "Developers who want a desktop GUI or a fully hosted service; 5dive needs a Linux server you run.",
+    "recentUpdates": "5dive v0.148.0 (November 30, 2026) brought Codex agents to parity with Claude ones: plugin hooks and skills, per-task token counts, autonomy modes and fresh-start worker seats.",
+    "verdict": "An actively developed, self-hosted way to run several coding agents as a persistent team; worth trying if you already have a spare Linux box.",
+    "tags": [
+      "Coding Agents",
+      "Self-Hosted",
+      "CLI",
+      "Multi-Agent",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "hol-guard",
+    "name": "HOL Guard",
+    "company": "HOL (Hashgraph Online)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Install locally with `pipx install hol-guard` (Python 3.10 or newer); optional cloud services are opt-in during setup.",
+    "description": "HOL Guard is an open-source, local-first security layer for AI agents. It reviews shell commands, file access, package installs and MCP tool calls before they run and blocks secret exposure, destructive operations, prompt injection and risky tools, plugins, skills and MCP servers.",
+    "keyFeatures": [
+      "Runtime review of agent shell commands, file access, package installs and MCP tool calls",
+      "Detects secret exposure, destructive operations, prompt injection and supply-chain risks",
+      "First-run wizard that discovers supported agents and installs integrations",
+      "Local dashboard and plugin scanner for tools, plugins, skills and MCP servers",
+      "Optional Cigar codebase map that adds a short note before each prompt to save tokens"
+    ],
+    "bestFor": "Developers and teams running coding agents on their own machines who want a local guardrail in front of risky actions.",
+    "notIdealFor": "Teams looking for a hosted, centrally managed agent security platform only.",
+    "recentUpdates": "HOL Guard ships frequent releases and verified extension builds; the latest extension distribution was published on December 1, 2026.",
+    "verdict": "A widely adopted open-source guardrail for local agents; an easy add for anyone letting coding agents run commands unattended.",
+    "tags": [
+      "Security",
+      "Coding Agents",
+      "MCP",
+      "Firewall",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "clickhouse-loom",
+    "name": "ClickHouse Loom",
+    "company": "ClickHouse",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Self-hosted with Docker (release `install.sh`) or tried in a GitHub codespace.",
+    "description": "ClickHouse Loom is a self-hosted shared long-term memory, document search and code index for AI agents, built on ClickHouse. Memories point at the files and symbols they are about and surface when an agent edits them, and indexed repositories expose definitions, callers and change impact.",
+    "keyFeatures": [
+      "Code index with definitions, callers and change impact for indexed repositories",
+      "Shared agent memory linked to files and symbols",
+      "Document search for agents",
+      "MCP server, HTTP API, Python and TypeScript SDKs, plus Claude Code and Codex plugins",
+      "Self-hosted on ClickHouse with Docker"
+    ],
+    "bestFor": "Teams that want shared, code-aware memory and code intelligence for their coding agents on their own infrastructure.",
+    "notIdealFor": "Individuals who want a zero-setup hosted memory service.",
+    "recentUpdates": "ClickHouse Loom v1.3.0 (November 20, 2026) shipped SDK, recall-key and build fixes plus more resilient image downloads.",
+    "verdict": "A solid, officially backed option for agent memory and code intelligence; best if you are comfortable self-hosting ClickHouse.",
+    "tags": [
+      "MCP",
+      "Agent Memory",
+      "Code Intelligence",
+      "ClickHouse",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "alook",
+    "name": "Alook",
+    "company": "Alook",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Start with `npx @alook/app onboard` (Node.js 22.12 or newer); agents run on each owner's machine with their own subscriptions.",
+    "description": "Alook is an open-source workspace where teams collaborate with their existing local coding agents, such as Claude Code, Codex and Cursor. Agents keep running on their owners' machines while teammates discuss code, review findings and share artifacts in the same rooms.",
+    "keyFeatures": [
+      "Shared rooms where teammates and their local agents work together",
+      "Supports Claude Code, Codex, Cursor and other local agents",
+      "Agents stay on their owners' machines",
+      "Review findings and shared artifacts in the conversation",
+      "Desktop, web and mobile apps"
+    ],
+    "bestFor": "Teams that want to share and discuss the work of their local coding agents in one place.",
+    "notIdealFor": "Solo developers who do not need team collaboration around agents.",
+    "recentUpdates": "Alook v0.1.79 (December 1, 2026) fixed iOS entitlements, mobile share images and thread reply layout; releases land almost daily.",
+    "verdict": "A fast-growing open-source take on multiplayer agent work; promising for teams, still early in version numbering.",
+    "tags": [
+      "Collaboration",
+      "Coding Agents",
+      "Team",
+      "Multi-Agent",
       "Open Source"
     ],
     "lastUpdated": "2026-12-01"
