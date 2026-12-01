@@ -164,15 +164,17 @@ const hrefForDate = (date: string) => (timelineDates.has(date) ? `#day-${date}` 
         <p class="m-0 text-[13px] text-ink-secondary leading-relaxed">
             Submit your project to be reviewed and featured in the next Fresh Drops release.
         </p>
-        <a
-            href="https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mx-auto flex w-fit min-h-9 items-center justify-center gap-2 rounded-full bg-gold px-4 font-mono text-[12px] font-semibold text-page hover:opacity-90 transition-all active:scale-[0.98] no-underline"
-        >
-            <span>+ Submit your tool for free</span>
-            <span aria-hidden="true">&rarr;</span>
-        </a>
+        <div class="pt-2">
+            <a
+                href="https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mx-auto flex w-fit min-h-9 items-center justify-center gap-2 rounded-full bg-gold px-4 font-mono text-[12px] font-semibold text-page hover:opacity-90 transition-all active:scale-[0.98] no-underline"
+            >
+                <span>+ Submit your tool for free</span>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
     </section>
 </aside>
 
