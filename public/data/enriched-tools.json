@@ -1,31 +1,5 @@
 [
   {
-    "slug": "cursor",
-    "name": "Cursor",
-    "company": "Anysphere",
-    "pricing": "freemium",
-    "pricingDetail": "Free ($0/month), Plus ($8/month), Premium ($30/month), Super ($100/month), Ultra ($200/month), Teams ($30, $100, or $200 per seat/month), Enterprise (Custom). Third-party models are not included: Free and Plus do not offer them, Premium and above bill them at API list price from prepaid credit, and Teams adds the Cursor Token Rate on most of them.",
-    "description": "Cursor is an AI-native code editor forked from VS Code that integrates agentic capabilities for codebase understanding, feature planning, and automated bug fixing. It supports a range of frontier models and features collaborative tools like PR review bots, multi-file editing, and cloud-based agents.",
-    "keyFeatures": [
-      "Agentic code generation and multi-file editing",
-      "Cursor-native models including Grok 4.7 and Composer 2.5",
-      "Plan Mode for complex, multi-step development tasks",
-      "Security Review and Rollout monitoring bots for PRs",
-      "Cloud Agents with environment support for up to 300 repositories"
-    ],
-    "bestFor": "Developers who prefer an integrated AI-first coding experience using Grok and Composer models, or enterprises needing centralized administration, security controls, and collaborative development tools.",
-    "notIdealFor": "Developers who rely heavily on models like Claude or GPT as their primary interface, as these now incur extra costs at API list prices, or users with strict data privacy policies that restrict sharing code-related data with model developers.",
-    "recentUpdates": "On November 13, 2026, Cursor published an update regarding a November supply-chain incident involving tampered extension builds. On November 10, 2026, the team announced multiplayer capabilities for Cursor Projects.",
-    "verdict": "Cursor is a highly capable AI editor that has transitioned into a powerful front end for the broader X/SpaceX AI ecosystem. While it remains excellent software for those aligned with its current model offerings, its recent changes to third-party model pricing and data-use policies make it a tool that requires careful assessment based on individual or organizational cost and privacy requirements.",
-    "tags": [
-      "AI IDE",
-      "Code Editor",
-      "Agentic AI",
-      "Coding Assistant"
-    ],
-    "lastUpdated": "2026-11-25"
-  },
-  {
     "slug": "devin",
     "name": "Devin",
     "company": "Cognition",
@@ -2015,7 +1989,7 @@
     ],
     "lastUpdated": "2026-11-01",
     "status": "discontinued",
-    "successor": "cursor"
+    "successor": "grok-build"
   },
   {
     "slug": "augment-code",
@@ -3716,27 +3690,29 @@
     "name": "Grok Build",
     "company": "SpaceXSI",
     "pricing": "freemium",
-    "pricingDetail": "Included in all tiers of The X Subscription, though usage is subject to a shared weekly pool that varies by plan. API usage via XAI_API_KEY is billed per token at standard rates outside of subscription pools.",
-    "description": "Grok Build is a terminal-native coding agent that automates software development workflows, including planning, multi-file editing, and code review. Powered by the Grok 4.7 model, it supports parallel subagent execution, MCP server integration, and persistent memory to handle complex engineering tasks directly from the command line.",
+    "pricingDetail": "Free ($0/month): limited chat and limited Grok Build agent requests; Plus ($8/month): Grok Build included, Grok API access and a shared usage pool; Premium ($30/month): 4x Plus usage, Grok Bot, latest models, code and app hosting, AI code review, cloud agents and automations; Super ($100/month): 15x Plus usage; Ultra ($200/month): 50x Plus usage. Third-party models in Grok Build are billed separately on Premium and above. One subscription covers Grok Chat, Grok Build, Grok Bot and X benefits.",
+    "description": "Grok Build is a desktop coding app formerly known as Cursor, renamed on 30 November 2026 after SpaceX's August acquisition. Its rebuilt Agents Window manages dozens or hundreds of parallel agents; multiplayer Projects, Apps, the Agents SDK and local or cloud computer use extend the desktop and web experience. The Grok Build TUI companion runs third-party models and adds workflows for parallel agent tasks, dynamic memory, agent messaging and mobile remote control.",
     "keyFeatures": [
-      "Plan mode for architecting complex tasks with interactive approval",
-      "Parallel subagent execution for research and coding",
-      "MCP (Model Context Protocol) support for connecting external tools",
-      "Reusable skill definitions via slash commands",
-      "Headless operation for CI/CD and automated scripting"
+      "Desktop app with a rewritten Agents Window for managing dozens or hundreds of agents in parallel",
+      "Multiplayer Projects with shared spaces and context",
+      "Apps for deploying hosted applications shareable by URL",
+      "Agents SDK, local or cloud computer use, and remote SSH agents",
+      "Grok Build TUI companion supports Anthropic, Google and open models",
+      "CLI workflows for parallel tasks, verification, summaries, dynamic memory and agent-to-agent messaging"
     ],
-    "bestFor": "Developers performing scoped coding tasks, automation, or bug fixes who want a cost-effective, terminal-based AI agent.",
-    "notIdealFor": "Handling sensitive proprietary codebases without careful verification of current data-retention terms, or large-scale, complex multi-file refactors requiring maximum reasoning capabilities.",
-    "recentUpdates": "Version 1.0.92 (Nov 19, 2026) added image support in headless output, improved local file path handling, and refined inspect commands for hooks; version 1.0.91 (Nov 19, 2026) introduced system prompt overrides and improved session navigation.",
-    "verdict": "Grok Build is a powerful and highly compatible coding agent that provides significant value if you are already paying for an X Subscription, though its non-transparent usage pools and past privacy concerns merit caution.",
+    "bestFor": "Developers and engineering teams who want a desktop IDE and TUI companion for coordinating parallel coding agents, shared Projects and hosted Apps.",
+    "notIdealFor": "Users who need third-party model usage included in the subscription, since those models are billed separately on Premium and above.",
+    "recentUpdates": "2026-11-30: Cursor became Grok Build, with a rewritten Agents Window and a desktop app joined by the TUI companion. Before the rename, Cursor announced multiplayer Projects on 2026-11-10. Before the rename, Cursor published an update on 2026-11-13 about a November supply-chain incident involving tampered extension builds. Version 1.0.92 (Nov 19, 2026) added image support in headless output, improved local file path handling and refined inspect commands for hooks; version 1.0.91 (Nov 19, 2026) introduced system prompt overrides and improved session navigation.",
+    "verdict": "Grok Build combines the former Cursor desktop app with a TUI companion, a rewritten Agents Window, multiplayer Projects, Apps and an Agents SDK. A single subscription covers Grok Chat, Grok Build and Grok Bot, with plan-specific usage pools; third-party models are billed separately on Premium and above.",
     "tags": [
-      "AI Agent",
-      "Terminal",
+      "AI IDE",
       "CLI",
+      "Terminal",
+      "AI Agent",
       "Coding Assistant",
       "MCP"
     ],
-    "lastUpdated": "2026-11-25"
+    "lastUpdated": "2026-11-30"
   },
   {
     "slug": "bitfun",

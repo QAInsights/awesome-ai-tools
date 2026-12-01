@@ -14,15 +14,15 @@ import type { StackAccount } from './stack-public-view';
 
 const tools: Tool[] = [
     {
-        slug: 'cursor',
-        name: 'Cursor',
-        company: 'Anysphere',
+        slug: 'grok-build',
+        name: 'Grok Build',
+        company: 'X',
         category: 'AI IDEs',
         categoryClean: 'AI IDEs',
         categoryShort: 'AI IDEs',
         notes: '',
-        url: 'https://cursor.com',
-        enriched: { slug: 'cursor', name: 'Cursor', pricing: 'freemium' },
+        url: 'https://x.ai/build',
+        enriched: { slug: 'grok-build', name: 'Grok Build', pricing: 'freemium' },
     },
     {
         slug: 'zed',
@@ -59,7 +59,7 @@ function stack(overrides: Partial<OwnedStack> = {}): OwnedStack {
         itemCount: 3,
         enabledItemCount: 2,
         items: [
-            { slug: 'cursor', position: 0, purpose: 'Build', usageNotes: 'Plan first', enabled: true },
+            { slug: 'grok-build', position: 0, purpose: 'Build', usageNotes: 'Plan first', enabled: true },
             { slug: 'zed', position: 1, purpose: 'Review', usageNotes: null, enabled: false },
             { slug: 'removed-tool', position: 2, purpose: 'Legacy', usageNotes: null, enabled: true },
         ],
@@ -71,7 +71,7 @@ describe('public stack page data', () => {
     test('keeps only enabled catalog tools and excludes removed slugs', () => {
         const visible = getVisibleStackItems(stack().items, slug => tools.find(tool => tool.slug === slug));
 
-        expect(visible.map(({ item, tool }) => [item.slug, tool.slug])).toEqual([['cursor', 'cursor']]);
+        expect(visible.map(({ item, tool }) => [item.slug, tool.slug])).toEqual([['grok-build', 'grok-build']]);
     });
 
     test('shapes stack facts, JSON-LD, and indexability', () => {
@@ -101,8 +101,8 @@ describe('public stack page data', () => {
         expect(graph[1].itemListElement).toEqual([{
             '@type': 'ListItem',
             position: 1,
-            name: 'Cursor',
-            url: 'https://ai.dosa.dev/tools/cursor',
+            name: 'Grok Build',
+            url: 'https://ai.dosa.dev/tools/grok-build',
         }]);
         expect(graph[2]['@type']).toBe('BreadcrumbList');
     });

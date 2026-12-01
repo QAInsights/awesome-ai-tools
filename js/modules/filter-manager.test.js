@@ -52,7 +52,7 @@ describe('isSearchShortcutEvent', () => {
 
 describe('filter status', () => {
     test('formats query and category summaries', () => {
-        expect(formatFilterStatus('cursor', 'AI IDEs', 4)).toBe('“cursor” · AI IDEs · 4 tools');
+        expect(formatFilterStatus('grok-build', 'AI IDEs', 4)).toBe('“grok-build” · AI IDEs · 4 tools');
         expect(formatFilterStatus('', 'AI IDEs', 4)).toBe('AI IDEs · 4 tools');
         expect(formatFilterStatus('', null, 12)).toBe('');
     });
@@ -142,7 +142,7 @@ describe('filter manager search shortcut', () => {
 
         try {
             const fm = initFilterManager({
-                toolsData: [{ name: 'Cursor', url: 'https://cursor.com', category: 'AI IDEs' }],
+                toolsData: [{ name: 'Grok Build', url: 'https://x.ai/build', category: 'AI IDEs' }],
                 categories: new Set(['AI IDEs']),
             });
             fm.renderFilters();

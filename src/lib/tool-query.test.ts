@@ -14,9 +14,9 @@ describe('tool-query', () => {
     });
 
     test('ranks exact slug/name matches first for search queries', () => {
-        const res = queryCatalogTools(tools, { q: 'cursor', limit: 5 });
+        const res = queryCatalogTools(tools, { q: 'grok-build', limit: 5 });
         expect(res.total).toBeGreaterThan(0);
-        expect(res.tools[0]?.slug).toBe('cursor');
+        expect(res.tools[0]?.slug).toBe('grok-build');
     });
 
     test('filters by category and pricing', () => {

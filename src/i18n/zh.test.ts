@@ -91,7 +91,7 @@ describe('zh dictionary', () => {
     test('t() interpolates and falls back to English', () => {
         expect(t('en', 'td.visitSite', 'Visit site')).toBe('Visit site');
         expect(t('zh', 'td.visitSite', 'Visit site')).toBe('访问官网');
-        expect(t('zh', 'td.try', 'Try {name}', { name: 'Cursor' })).toBe('试用 Cursor');
+        expect(t('zh', 'td.try', 'Try {name}', { name: 'Grok Build' })).toBe('试用 Grok Build');
         expect(t('zh', 'missing.key', 'Fallback')).toBe('Fallback');
     });
 });

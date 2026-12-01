@@ -44,9 +44,9 @@ afterAll(() => {
 
 describe('server PostHog capture', () => {
     test('preserves sign-in page and session without replacing other server routes', () => {
-        const fields = { $pathname: '/tools/cursor', $current_url: 'https://ai.dosa.dev/tools/cursor', $session_id: 'session-123', trigger: 'one_tap', route: '/api/auth/session' };
+        const fields = { $pathname: '/tools/grok-build', $current_url: 'https://ai.dosa.dev/tools/grok-build', $session_id: 'session-123', trigger: 'one_tap', route: '/api/auth/session' };
         expect(buildPostHogEvent(EVENTS.SIGNIN_COMPLETED, fields).properties).toMatchObject(fields);
-        expect(buildPostHogEvent(EVENTS.FOLLOW_ADDED, { route: '/tools/cursor' }).properties.route).toBe('/tools/cursor');
+        expect(buildPostHogEvent(EVENTS.FOLLOW_ADDED, { route: '/tools/grok-build' }).properties.route).toBe('/tools/grok-build');
     });
     test('builds a capture payload with normalized properties and the user id', () => {
         const payload = buildPostHogEvent(EVENTS.SIGNIN_COMPLETED, {
@@ -100,7 +100,7 @@ describe('server PostHog capture', () => {
 
     test('mirrors server-only events but does not mirror client events', async () => {
         track(EVENTS.SIGNIN_COMPLETED, { userId: 'github:42', provider: 'github', trigger: 'sidebar' });
-        track(EVENTS.ZAP_CAST, { subject: 'cursor', trigger: 'zap_btn' });
+        track(EVENTS.ZAP_CAST, { subject: 'grok-build', trigger: 'zap_btn' });
         await Promise.all(waitUntilPromises);
 
         expect(dataPoints).toHaveLength(2);

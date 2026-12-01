@@ -26,7 +26,7 @@ import {
 } from './trending';
 
 const tools = [
-    { slug: 'cursor', name: 'Cursor', company: 'Anysphere' },
+    { slug: 'grok-build', name: 'Grok Build', company: 'X' },
     { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic' },
     { slug: 'aider', name: 'Aider', company: 'Aider' },
 ];
@@ -87,49 +87,49 @@ describe('weekly signals query', () => {
 describe('aggregateSignals', () => {
     test('counts each signed-in user once per tool and maps zap ids to slugs', () => {
         const { signals, guard } = aggregateSignals([
-            { event: 'zap_cast', subject: 'anysphere-cursor', user_id: 'github:1', anon_id: 'a1' },
-            { event: 'zap_cast', subject: 'anysphere-cursor', user_id: 'github:1', anon_id: 'a2' },
-            { event: 'zap_cast', subject: 'anysphere-cursor', user_id: 'google:2', anon_id: '' },
+            { event: 'zap_cast', subject: 'x-grokbuild', user_id: 'github:1', anon_id: 'a1' },
+            { event: 'zap_cast', subject: 'x-grokbuild', user_id: 'github:1', anon_id: 'a2' },
+            { event: 'zap_cast', subject: 'x-grokbuild', user_id: 'google:2', anon_id: '' },
             { event: 'zap_cast', subject: 'unknown-tool', user_id: 'github:1', anon_id: '' },
-            { event: 'favorite_added', subject: 'cursor', user_id: 'github:1', anon_id: '' },
+            { event: 'favorite_added', subject: 'grok-build', user_id: 'github:1', anon_id: '' },
             { event: 'follow_added', subject: 'claude-code', user_id: 'github:1', anon_id: '' },
-            { event: 'outbound_click', subject: 'cursor', user_id: '', anon_id: 'a1' },
-            { event: 'outbound_click', subject: 'cursor', user_id: '', anon_id: 'a1' },
-            { event: 'outbound_click', subject: 'cursor', user_id: 'github:1', anon_id: 'a1' },
-            { event: 'outbound_click', subject: 'cursor', user_id: '', anon_id: '' },
-            { event: 'signin_completed', subject: 'cursor', user_id: 'github:1', anon_id: '' },
+            { event: 'outbound_click', subject: 'grok-build', user_id: '', anon_id: 'a1' },
+            { event: 'outbound_click', subject: 'grok-build', user_id: '', anon_id: 'a1' },
+            { event: 'outbound_click', subject: 'grok-build', user_id: 'github:1', anon_id: 'a1' },
+            { event: 'outbound_click', subject: 'grok-build', user_id: '', anon_id: '' },
+            { event: 'signin_completed', subject: 'grok-build', user_id: 'github:1', anon_id: '' },
         ], tools);
 
-        expect(signals.get('cursor')).toEqual({ zaps: 2, favorites: 1, follows: 0, outboundClicks: 2, views: 0 });
+        expect(signals.get('grok-build')).toEqual({ zaps: 2, favorites: 1, follows: 0, outboundClicks: 2, views: 0 });
         expect(signals.get('claude-code')).toEqual({ zaps: 0, favorites: 0, follows: 1, outboundClicks: 0, views: 0 });
         expect(guard).toEqual({ ungatedZapsDropped: 0, burstActorsDropped: 0 });
     });
 
     test('drops zaps that bypassed the sign-in gate', () => {
         const { signals, guard } = aggregateSignals([
-            { event: 'zap_cast', subject: 'anysphere-cursor', user_id: '', anon_id: 'bot-1' },
-            { event: 'zap_cast', subject: 'anysphere-cursor', user_id: '', anon_id: 'bot-2' },
+            { event: 'zap_cast', subject: 'x-grokbuild', user_id: '', anon_id: 'bot-1' },
+            { event: 'zap_cast', subject: 'x-grokbuild', user_id: '', anon_id: 'bot-2' },
         ], tools);
-        expect(signals.get('cursor')).toBeUndefined();
+        expect(signals.get('grok-build')).toBeUndefined();
         expect(guard.ungatedZapsDropped).toBe(2);
     });
 
     test('ignores anonymous favorites and follows', () => {
         const { signals } = aggregateSignals([
-            { event: 'favorite_added', subject: 'cursor', user_id: '', anon_id: 'a1' },
-            { event: 'follow_added', subject: 'cursor', user_id: '', anon_id: 'a1' },
+            { event: 'favorite_added', subject: 'grok-build', user_id: '', anon_id: 'a1' },
+            { event: 'follow_added', subject: 'grok-build', user_id: '', anon_id: 'a1' },
         ], tools);
         expect(signals.size).toBe(0);
     });
 
     test('nets favorites and follows against removals in the same week', () => {
         const { signals } = aggregateSignals([
-            { event: 'favorite_added', subject: 'cursor', user_id: 'github:1' },
-            { event: 'favorite_removed', subject: 'cursor', user_id: 'github:1' },
-            { event: 'favorite_removed', subject: 'cursor', user_id: 'github:2' },
+            { event: 'favorite_added', subject: 'grok-build', user_id: 'github:1' },
+            { event: 'favorite_removed', subject: 'grok-build', user_id: 'github:1' },
+            { event: 'favorite_removed', subject: 'grok-build', user_id: 'github:2' },
             { event: 'follow_added', subject: 'aider', user_id: 'github:3' },
         ], tools);
-        expect(signals.get('cursor')?.favorites).toBe(-1);
+        expect(signals.get('grok-build')?.favorites).toBe(-1);
         expect(signals.get('aider')?.follows).toBe(1);
     });
 
@@ -149,9 +149,9 @@ describe('aggregateSignals', () => {
         const { signals } = aggregateSignals([
             {},
             { event: 42, subject: null, user_id: undefined },
-            { event: 'favorite_added', subject: ' cursor ', user_id: ' github:1 ' },
+            { event: 'favorite_added', subject: ' grok-build ', user_id: ' github:1 ' },
         ], tools);
-        expect(signals.get('cursor')?.favorites).toBe(1);
+        expect(signals.get('grok-build')?.favorites).toBe(1);
     });
 });
 
@@ -159,19 +159,19 @@ describe('tool page views', () => {
     const slugs = new Set(tools.map(tool => tool.slug));
 
     test('maps tool, pricing and alternatives paths to their slug', () => {
-        expect(toolSlugFromPath('/tools/cursor', slugs)).toBe('cursor');
-        expect(toolSlugFromPath('/tools/cursor/', slugs)).toBe('cursor');
+        expect(toolSlugFromPath('/tools/grok-build', slugs)).toBe('grok-build');
+        expect(toolSlugFromPath('/tools/grok-build/', slugs)).toBe('grok-build');
         expect(toolSlugFromPath('/tools/Claude-Code/pricing', slugs)).toBe('claude-code');
         expect(toolSlugFromPath('/tools/aider/alternatives/?ref=x', slugs)).toBe('aider');
     });
 
     test('maps zh-prefixed tool paths to their slug', () => {
-        expect(toolSlugFromPath('/zh/tools/cursor', slugs)).toBe('cursor');
-        expect(toolSlugFromPath('/zh/tools/cursor/pricing', slugs)).toBe('cursor');
+        expect(toolSlugFromPath('/zh/tools/grok-build', slugs)).toBe('grok-build');
+        expect(toolSlugFromPath('/zh/tools/grok-build/pricing', slugs)).toBe('grok-build');
     });
 
     test('ignores non-tool pages, unknown slugs and malformed paths', () => {
-        for (const path of ['/', '/compare/cursor-vs-aider', '/tools/token-counter', '/tools/cursor/reviews', '/tools/', '/xtools/cursor', 42, null]) {
+        for (const path of ['/', '/compare/grok-build-vs-aider', '/tools/token-counter', '/tools/grok-build/reviews', '/tools/', '/xtools/grok-build', 42, null]) {
             expect(toolSlugFromPath(path, slugs)).toBeNull();
         }
     });
@@ -199,24 +199,24 @@ describe('tool page views', () => {
 
     test('sums views per tool across paths and windows', () => {
         const views = aggregateToolViews([
-            { count: 10, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/cursor' } },
-            { count: 4, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/cursor/pricing' } },
-            { count: 3, dimensions: { requestHost: 'AI.DOSA.DEV', requestPath: '/tools/cursor/' } },
+            { count: 10, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/grok-build' } },
+            { count: 4, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/grok-build/pricing' } },
+            { count: 3, dimensions: { requestHost: 'AI.DOSA.DEV', requestPath: '/tools/grok-build/' } },
             { count: 6, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/aider' } },
             { count: 50, dimensions: { requestHost: 'preview.workers.dev', requestPath: '/tools/aider' } },
             { count: 99, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/' } },
             { count: 'oops', dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/claude-code' } },
             { count: 5, dimensions: { requestHost: 'ai.dosa.dev', requestPath: '/tools/ghost' } },
         ], tools, 'ai.dosa.dev');
-        expect([...views.entries()]).toEqual([['cursor', 17], ['aider', 6]]);
+        expect([...views.entries()]).toEqual([['grok-build', 17], ['aider', 6]]);
     });
 
     test('merges views into engagement signals without mutating them', () => {
-        const signals = new Map([['cursor', { zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }]]);
-        const merged = withViews(signals, new Map([['cursor', 16], ['aider', 9]]));
-        expect(merged.get('cursor')).toEqual({ zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 16 });
+        const signals = new Map([['grok-build', { zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }]]);
+        const merged = withViews(signals, new Map([['grok-build', 16], ['aider', 9]]));
+        expect(merged.get('grok-build')).toEqual({ zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 16 });
         expect(merged.get('aider')).toEqual({ zaps: 0, favorites: 0, follows: 0, outboundClicks: 0, views: 9 });
-        expect(signals.get('cursor')!.views).toBe(0);
+        expect(signals.get('grok-build')!.views).toBe(0);
         expect(withViews(signals, new Map())).toEqual(signals);
     });
 });
@@ -228,13 +228,13 @@ describe('GitHub stars', () => {
         expect(githubRepoFromUrl('https://github.com/owner/repo/tree/main')).toBe('owner/repo');
         expect(githubRepoFromUrl('https://github.com/features/copilot')).toBeNull();
         expect(githubRepoFromUrl('https://github.com/owner')).toBeNull();
-        expect(githubRepoFromUrl('https://cursor.com')).toBeNull();
+        expect(githubRepoFromUrl('https://x.ai/build')).toBeNull();
     });
 
     test('computes growth only when both captures exist', () => {
-        const growth = computeStarGrowth({ aider: 1200, cursor: 50 }, { aider: 1000 });
+        const growth = computeStarGrowth({ aider: 1200, 'grok-build': 50 }, { aider: 1000 });
         expect(growth.get('aider')).toBe(200);
-        expect(growth.get('cursor')).toBeNull();
+        expect(growth.get('grok-build')).toBeNull();
     });
 });
 
@@ -252,10 +252,10 @@ describe('scoring', () => {
 
     test('keeps only tools with a positive score', () => {
         const scores = scoreAll(
-            new Map([['cursor', { zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }], ['aider', { zaps: 0, favorites: -1, follows: 0, outboundClicks: 0, views: 0 }]]),
+            new Map([['grok-build', { zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }], ['aider', { zaps: 0, favorites: -1, follows: 0, outboundClicks: 0, views: 0 }]]),
             new Map([['claude-code', 25], ['aider', null]]),
         );
-        expect([...scores.entries()]).toEqual([['cursor', 3], ['claude-code', 10]]);
+        expect([...scores.entries()]).toEqual([['grok-build', 3], ['claude-code', 10]]);
     });
 });
 
@@ -271,12 +271,12 @@ describe('buildSnapshot', () => {
         const snapshot = buildSnapshot({
             ...base,
             signals: new Map([
-                ['cursor', { zaps: 4, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }],
+                ['grok-build', { zaps: 4, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }],
                 ['claude-code', { zaps: 2, favorites: 1, follows: 0, outboundClicks: 0, views: 0 }],
                 ['aider', { zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 0 }],
             ]),
             starGrowth: new Map([['aider', 100]]),
-            previousScores: new Map([['cursor', 12], ['aider', 1]]),
+            previousScores: new Map([['grok-build', 12], ['aider', 1]]),
             newSlugs: ['aider', 'aider', 'removed-tool'],
         });
 
@@ -285,7 +285,7 @@ describe('buildSnapshot', () => {
         expect(snapshot.end).toBe('2026-10-05T00:00:00.000Z');
         expect(snapshot.entries.map(e => [e.slug, e.rank, e.score])).toEqual([
             ['aider', 1, 23],
-            ['cursor', 2, 12],
+            ['grok-build', 2, 12],
             ['claude-code', 3, 10],
         ]);
         expect(snapshot.entries[0]).toMatchObject({ name: 'Aider', company: 'Aider', zaps: 1, starGrowth: 100 });
@@ -300,13 +300,13 @@ describe('buildSnapshot', () => {
     test('ranks a week from page views alone when there is no engagement', () => {
         const snapshot = buildSnapshot({
             ...base,
-            signals: withViews(new Map(), new Map([['cursor', 81], ['aider', 16], ['claude-code', 0]])),
+            signals: withViews(new Map(), new Map([['grok-build', 81], ['aider', 16], ['claude-code', 0]])),
             starGrowth: new Map(),
             previousScores: new Map(),
             newSlugs: [],
         });
         expect(snapshot.entries.map(e => [e.slug, e.rank, e.score, e.views])).toEqual([
-            ['cursor', 1, 9, 81],
+            ['grok-build', 1, 9, 81],
             ['aider', 2, 4, 16],
         ]);
     });
@@ -326,7 +326,7 @@ describe('buildSnapshot', () => {
 
 describe('snapshot archive helpers', () => {
     test('diffs newly added slugs', () => {
-        expect(diffNewSlugs([{ slug: 'cursor' }], [{ slug: 'cursor' }, { slug: 'aider' }])).toEqual(['aider']);
+        expect(diffNewSlugs([{ slug: 'grok-build' }], [{ slug: 'grok-build' }, { slug: 'aider' }])).toEqual(['aider']);
     });
 
     test('upserts a week and keeps newest first', () => {

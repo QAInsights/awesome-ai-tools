@@ -23,15 +23,15 @@ describe('follows store', () => {
         const store = createFollowsStore({
             request: async () => jsonResponse({ follows: [
                 { slug: 'claude-code', createdAt: 10 },
-                { slug: 'cursor', createdAt: 20 },
+                { slug: 'grok-build', createdAt: 20 },
             ] }),
         });
 
         const result = await store.load();
 
         expect(result.authenticated).toBe(true);
-        expect(store.slugs()).toEqual(['cursor', 'claude-code']);
-        expect(store.has('cursor')).toBe(true);
+        expect(store.slugs()).toEqual(['grok-build', 'claude-code']);
+        expect(store.has('grok-build')).toBe(true);
     });
 
     test('treats an unauthorized load as signed out', async () => {
@@ -52,17 +52,17 @@ describe('follows store', () => {
                 calls.push([url, options?.method, options?.headers?.['Content-Type'], options?.body]);
                 return options?.method === 'DELETE'
                     ? new Response(null, { status: 204 })
-                    : jsonResponse({ follow: { slug: 'cursor', createdAt: 30 } }, 201);
+                    : jsonResponse({ follow: { slug: 'grok-build', createdAt: 30 } }, 201);
             },
         });
 
-        await store.toggle('cursor');
-        expect(store.has('cursor')).toBe(true);
-        await store.toggle('cursor');
-        expect(store.has('cursor')).toBe(false);
+        await store.toggle('grok-build');
+        expect(store.has('grok-build')).toBe(true);
+        await store.toggle('grok-build');
+        expect(store.has('grok-build')).toBe(false);
         expect(calls).toEqual([
-            ['/api/follows/cursor', 'PUT', 'application/json', '{}'],
-            ['/api/follows/cursor', 'DELETE', 'application/json', '{}'],
+            ['/api/follows/grok-build', 'PUT', 'application/json', '{}'],
+            ['/api/follows/grok-build', 'DELETE', 'application/json', '{}'],
         ]);
     });
 
@@ -71,8 +71,8 @@ describe('follows store', () => {
             request: async () => jsonResponse({ error: 'Unavailable' }, 503),
         });
 
-        await expect(store.toggle('cursor')).rejects.toThrow('Unable to update follow');
-        expect(store.has('cursor')).toBe(false);
+        await expect(store.toggle('grok-build')).rejects.toThrow('Unable to update follow');
+        expect(store.has('grok-build')).toBe(false);
     });
 
     test('ignores a load that completes after the store is cleared', async () => {
@@ -81,7 +81,7 @@ describe('follows store', () => {
 
         const load = store.load();
         store.clear();
-        response.resolve(jsonResponse({ follows: [{ slug: 'cursor', createdAt: 20 }] }));
+        response.resolve(jsonResponse({ follows: [{ slug: 'grok-build', createdAt: 20 }] }));
 
         expect((await load).stale).toBe(true);
         expect(store.slugs()).toEqual([]);
@@ -110,7 +110,7 @@ describe('follows store', () => {
         const secondLoad = store.load();
         second.resolve(jsonResponse({ follows: [{ slug: 'claude-code', createdAt: 30 }] }));
         await secondLoad;
-        first.resolve(jsonResponse({ follows: [{ slug: 'cursor', createdAt: 20 }] }));
+        first.resolve(jsonResponse({ follows: [{ slug: 'grok-build', createdAt: 20 }] }));
 
         expect((await firstLoad).stale).toBe(true);
         expect(store.slugs()).toEqual(['claude-code']);
@@ -122,17 +122,17 @@ describe('follows store', () => {
         const store = createFollowsStore({
             request: (url, options) => {
                 if (options?.method === 'PUT') {
-                    return jsonResponse({ follow: { slug: 'cursor', createdAt: 20 } }, 201);
+                    return jsonResponse({ follow: { slug: 'grok-build', createdAt: 20 } }, 201);
                 }
                 if (options?.method === 'DELETE') return removalResponse.promise;
                 return loadResponse.promise;
             },
         });
-        await store.toggle('cursor');
+        await store.toggle('grok-build');
 
-        const removal = store.toggle('cursor');
+        const removal = store.toggle('grok-build');
         const load = store.load();
-        loadResponse.resolve(jsonResponse({ follows: [{ slug: 'cursor', createdAt: 20 }] }));
+        loadResponse.resolve(jsonResponse({ follows: [{ slug: 'grok-build', createdAt: 20 }] }));
         expect((await load).stale).toBe(true);
         removalResponse.resolve(new Response(null, { status: 204 }));
         await removal;
@@ -144,9 +144,9 @@ describe('follows store', () => {
         const response = deferred();
         const store = createFollowsStore({ request: () => response.promise });
 
-        const toggle = store.toggle('cursor');
+        const toggle = store.toggle('grok-build');
         store.clear();
-        response.resolve(jsonResponse({ follow: { slug: 'cursor', createdAt: 30 } }, 201));
+        response.resolve(jsonResponse({ follow: { slug: 'grok-build', createdAt: 30 } }, 201));
 
         await toggle;
         expect(store.slugs()).toEqual([]);

@@ -18,7 +18,7 @@ const tool: Tool = {
         bestFor: 'Terminal-centric developers who want deep codebase context and multi-file refactoring.',
     },
 };
-const alternatives = ['Cursor', 'Cline', 'OpenCode', 'Roo Code', 'Kilo Code', 'Claude Code'].map((name, index) => ({
+const alternatives = ['Grok Build', 'Cline', 'OpenCode', 'Roo Code', 'Kilo Code', 'Claude Code'].map((name, index) => ({
     ...tool,
     slug: `alternative-${index}`,
     name,

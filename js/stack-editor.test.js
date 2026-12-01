@@ -10,7 +10,7 @@ function createEditor(stack, username = 'test-user') {
     const elements = {
         'stack-tools-data': {
             textContent: JSON.stringify([
-                { slug: 'cursor', name: xss, company: 'Vendor', category: 'AI IDEs' },
+                { slug: 'grok-build', name: xss, company: 'Vendor', category: 'AI IDEs' },
                 { slug: 'zed', name: 'Zed', company: 'Zed', category: 'Editors' },
             ]),
         },
@@ -75,7 +75,7 @@ function fixtureStack(overrides = {}) {
         description: '',
         isPublic: false,
         items: [
-            { slug: 'cursor', position: 0, purpose: xss, usageNotes: xss, enabled: true },
+            { slug: 'grok-build', position: 0, purpose: xss, usageNotes: xss, enabled: true },
             { slug: 'zed', position: 1, purpose: 'Review', usageNotes: null, enabled: true },
         ],
         ...overrides,

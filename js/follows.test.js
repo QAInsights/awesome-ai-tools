@@ -20,7 +20,7 @@ describe('follows UI', () => {
         const classes = new Set();
         const attributes = new Map();
         const button = {
-            dataset: { toolSlug: 'cursor', toolName: 'Cursor' },
+            dataset: { toolSlug: 'grok-build', toolName: 'Grok Build' },
             classList: {
                 toggle: (token, force) => force ? classes.add(token) : classes.delete(token),
             },
@@ -32,7 +32,7 @@ describe('follows UI', () => {
             addEventListener: () => {},
             querySelectorAll: () => [button],
         };
-        global.fetch = async () => jsonResponse([{ slug: 'cursor', createdAt: 20 }]);
+        global.fetch = async () => jsonResponse([{ slug: 'grok-build', createdAt: 20 }]);
         const follows = await import(`./follows.js?test=${++moduleId}`);
         follows.initFollows({ isAuthenticated: () => authenticated });
         await follows.loadFollows();
@@ -50,8 +50,8 @@ describe('follows UI', () => {
         const labelEl = { textContent: '' };
         const button = {
             dataset: {
-                toolSlug: 'cursor',
-                toolName: 'Cursor',
+                toolSlug: 'grok-build',
+                toolName: 'Grok Build',
                 followDefault: 'Notify me of price changes',
                 followActive: 'Price alerts active',
             },
@@ -64,7 +64,7 @@ describe('follows UI', () => {
             addEventListener: () => {},
             querySelectorAll: () => [button],
         };
-        global.fetch = async () => jsonResponse([{ slug: 'cursor', createdAt: 20 }]);
+        global.fetch = async () => jsonResponse([{ slug: 'grok-build', createdAt: 20 }]);
         const follows = await import(`./follows.js?test=${++moduleId}`);
         follows.initFollows({ isAuthenticated: () => authenticated });
         await follows.loadFollows();

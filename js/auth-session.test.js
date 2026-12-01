@@ -18,14 +18,14 @@ describe('auth session configuration', () => {
     });
 
     test('returns readers to tool and category pages after auth', () => {
-        expect(resolveAuthReturnPath('/tools/cursor')).toBe('/tools/cursor');
+        expect(resolveAuthReturnPath('/tools/grok-build')).toBe('/tools/grok-build');
         expect(resolveAuthReturnPath('/category/ai-ides/')).toBe('/category/ai-ides');
     });
 
     test('rejects external, encoded, nested, and noncanonical return paths', () => {
         for (const path of [
-            'https://evil.example', '//evil.example', '/\\evil.example', '/tools/../cursor',
-            '/tools/cursor/pricing', '/tools/%2F%2Fevil.example', '/tools/cursor?auth_error=x',
+            'https://evil.example', '//evil.example', '/\\evil.example', '/tools/../grok-build',
+            '/tools/grok-build/pricing', '/tools/%2F%2Fevil.example', '/tools/grok-build?auth_error=x',
             '/category/ai-ides#fragment', '/category/ai-ides\n', `/tools/${'a'.repeat(129)}`, null,
         ]) expect(resolveAuthReturnPath(path)).toBe('/');
     });

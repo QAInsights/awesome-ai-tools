@@ -38,13 +38,13 @@ describe('tool icon route', () => {
             });
         }) as unknown as typeof fetch;
 
-        const response = await requestIcon('cursor');
+        const response = await requestIcon('grok-build');
 
         expect(response.status).toBe(200);
         expect(response.headers.get('content-type')).toBe('image/png');
         expect(response.headers.get('cache-control')).toBe('public, max-age=86400, s-maxage=604800');
         expect(await response.text()).toBe('icon bytes');
-        expect(requestedUrl).toBe('https://www.google.com/s2/favicons?domain=cursor.com&sz=128');
+        expect(requestedUrl).toBe('https://www.google.com/s2/favicons?domain=x.ai&sz=128');
         expect(redirectMode).toBe('follow');
     });
 
@@ -53,7 +53,7 @@ describe('tool icon route', () => {
             headers: { 'Content-Type': 'text/html' },
         })) as unknown as typeof fetch;
 
-        const response = await requestIcon('cursor');
+        const response = await requestIcon('grok-build');
 
         expect(response.status).toBe(404);
         expect(response.headers.get('cache-control')).toBe('public, max-age=3600');
@@ -65,7 +65,7 @@ describe('tool icon route', () => {
             headers: { 'Content-Type': 'image/png' },
         })) as unknown as typeof fetch;
 
-        const response = await requestIcon('cursor');
+        const response = await requestIcon('grok-build');
 
         expect(response.status).toBe(404);
         expect(response.headers.get('cache-control')).toBe('no-store');
@@ -76,7 +76,7 @@ describe('tool icon route', () => {
             throw new Error('network failure');
         }) as unknown as typeof fetch;
 
-        const response = await requestIcon('cursor');
+        const response = await requestIcon('grok-build');
 
         expect(response.status).toBe(404);
         expect(response.headers.get('cache-control')).toBe('no-store');

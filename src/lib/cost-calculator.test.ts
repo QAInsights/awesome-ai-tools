@@ -12,15 +12,15 @@ import { FALLBACK_MODEL_PRICING } from './models-pricing';
 
 const SAMPLE_TOOLS: ToolSeedLike[] = [
   {
-    slug: 'cursor',
-    name: 'Cursor',
-    company: 'Anysphere',
+    slug: 'grok-build',
+    name: 'Grok Build',
+    company: 'X',
     category: 'AI-Native IDEs & Editors',
     categoryShort: 'AI IDEs',
-    url: 'https://cursor.com',
+    url: 'https://x.ai/build',
     enriched: {
       pricing: 'freemium',
-      pricingDetail: 'Hobby (Free), Pro ($20/mo), Business ($40/user/mo).',
+      pricingDetail: 'Free ($0/month): limited chat; Plus ($8/month): Grok Build included; Premium ($30/month): 4x Plus usage; Super ($100/month): 15x Plus usage; Ultra ($200/month): 50x Plus usage.',
     },
   },
   {
@@ -79,7 +79,7 @@ describe('cost-calculator engine', () => {
       const current = calculateStackCost({ ...params, selectedSeats: [{ slug: 'windsurf', planName: 'Pro' }] });
       expect(current.seatMonthlyTotal).toBe(15);
       expect(current.lineItems.some(item => item.id === 'windsurf:Pro')).toBe(true);
-      const savings = calculateStackCost({ ...params, selectedSeats: [{ slug: 'cursor', planName: 'Business' }] });
+      const savings = calculateStackCost({ ...params, selectedSeats: [{ slug: 'grok-build', planName: 'Premium' }] });
       expect(savings.alternatives).toEqual([]);
       expect(calculateStackCost({ ...params, selectedSeats: [] }).alternatives).toEqual([]);
     }
@@ -97,10 +97,15 @@ describe('cost-calculator engine', () => {
     const catalog = buildCalculatorToolCatalog(SAMPLE_TOOLS);
     expect(catalog.length).toBe(4);
 
-    const cursor = catalog.find(t => t.slug === 'cursor');
-    expect(cursor).toBeDefined();
-    expect(cursor?.plans.map(p => `${p.name}:${p.monthlyAmount}`)).toEqual(['Pro:20', 'Business:40']);
-    expect(cursor?.entryMonthly).toBe(20);
+    const grokBuild = catalog.find(t => t.slug === 'grok-build');
+    expect(grokBuild).toBeDefined();
+    expect(grokBuild?.plans.map(p => `${p.name}:${p.monthlyAmount}`)).toEqual([
+      'Plus:8',
+      'Premium:30',
+      'Super:100',
+      'Ultra:200',
+    ]);
+    expect(grokBuild?.entryMonthly).toBe(8);
 
     const voidTool = catalog.find(t => t.slug === 'void');
     expect(voidTool?.openSource).toBe(true);
@@ -135,7 +140,7 @@ describe('cost-calculator engine', () => {
       catalog,
       models: FALLBACK_MODEL_PRICING,
       selectedSeats: [
-        { slug: 'cursor', planName: 'Business' },
+        { slug: 'grok-build', planName: 'Premium' },
         { slug: 'github-copilot', planName: 'Business' },
       ],
       selectedModels: [{ id: 'claude-opus-5-5', share: 1 }],
@@ -144,8 +149,8 @@ describe('cost-calculator engine', () => {
       usage: WORKLOAD_PRESETS.daily,
     });
 
-    // Seats: Cursor Business ($40 * 10 = $400) + Copilot Business ($19 * 10 = $190) = $590/mo
-    expect(breakdown.seatMonthlyTotal).toBe(590);
+    // Seats: Grok Build Premium ($30 * 10 = $300) + Copilot Business ($19 * 10 = $190) = $490/mo
+    expect(breakdown.seatMonthlyTotal).toBe(490);
     expect(breakdown.apiMonthlyTotal).toBeGreaterThan(0);
     expect(breakdown.monthlyTotal).toBeCloseTo(breakdown.seatMonthlyTotal + breakdown.apiMonthlyTotal, 2);
     expect(breakdown.annualTotal).toBeCloseTo(breakdown.monthlyTotal * 12, 2);
@@ -170,7 +175,7 @@ describe('cost-calculator engine', () => {
       catalog,
       models: FALLBACK_MODEL_PRICING,
       selectedSeats: [
-        { slug: 'cursor', planName: 'Business' },
+        { slug: 'grok-build', planName: 'Premium' },
         { slug: 'github-copilot', planName: 'Business' },
       ],
       selectedModels: [{ id: 'claude-opus-5-5', share: 1 }],
@@ -181,7 +186,7 @@ describe('cost-calculator engine', () => {
     });
     expect(discounted.discountPercent).toBe(20);
     expect(discounted.listMonthlyTotal).toBeCloseTo(breakdown.monthlyTotal, 2);
-    expect(discounted.seatMonthlyTotal).toBe(472); // $590 * 0.8
+    expect(discounted.seatMonthlyTotal).toBe(392); // $490 * 0.8
     expect(discounted.monthlyTotal).toBeCloseTo(breakdown.monthlyTotal * 0.8, 1);
     expect(discounted.discountMonthlySavings).toBeCloseTo(breakdown.monthlyTotal * 0.2, 1);
     expect(discounted.unresolvedModelIds).toEqual([]);

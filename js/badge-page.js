@@ -14,7 +14,8 @@ export function buildSnippets(slug, variantId = 'featured') {
 }
 
 export function resolvePreselectedSlug(search, availableSlugs) {
-    const slug = new URLSearchParams(search).get('tool') ?? '';
+    const requestedSlug = new URLSearchParams(search).get('tool') ?? '';
+    const slug = requestedSlug === 'cursor' ? 'grok-build' : requestedSlug;
     return slug && availableSlugs.includes(slug) ? slug : '';
 }
 

@@ -140,7 +140,7 @@ export const workflowGuides: WorkflowGuide[] = [
     {
         slug: 'refactor-legacy-code',
         title: 'How to refactor legacy code with AI',
-        description: 'Compare Claude Code, Cursor and Aider for small, test-backed legacy code refactors.',
+        description: 'Compare Claude Code, Grok Build and Aider for small, test-backed legacy code refactors.',
         intro: 'Refactor to make the next change easier without changing what the system does today. Start with one boundary you can test rather than asking an agent to “clean up” a whole subsystem.',
         steps: [
             'Identify callers and record current behavior with characterization tests, including surprising cases clients may rely on.',
@@ -155,9 +155,9 @@ export const workflowGuides: WorkflowGuide[] = [
                 tryIt: 'Inspect callers first with no edits. Approve one extraction only after the agent identifies the contract and how to verify it.',
             },
             {
-                slug: 'cursor',
-                bestFor: 'Interactive multi-file edits when you want to inspect and adjust the diff in an editor.',
-                tradeoff: 'Requires adopting a separate editor and deciding which repository context the agent may see.',
+                slug: 'grok-build',
+                bestFor: 'Interactive multi-file edits in the Grok Build desktop app or terminal companion.',
+                tradeoff: 'Third-party models in Grok Build are billed separately on Premium and above.',
                 tryIt: 'Open the old implementation and its tests side by side. Accept only the edits that preserve the public interface.',
             },
             {

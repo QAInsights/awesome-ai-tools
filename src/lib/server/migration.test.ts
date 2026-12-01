@@ -13,6 +13,9 @@ const migration8 = new URL('../../../migrations/0008_onboarding.sql', import.met
 const migration9 = new URL('../../../migrations/0009_tool_stacks.sql', import.meta.url);
 const migration10 = new URL('../../../migrations/0010_zaps.sql', import.meta.url);
 const migration11 = new URL('../../../migrations/0011_email_otp.sql', import.meta.url);
+const migration12 = new URL('../../../migrations/0012_tool_email_daily_counts.sql', import.meta.url);
+const migration13 = new URL('../../../migrations/0013_switch_votes.sql', import.meta.url);
+const migration14 = new URL('../../../migrations/0014_merge_cursor_into_grok_build.sql', import.meta.url);
 
 function applyMigration(db: Database, migration: URL) {
     const statements = readFileSync(migration, 'utf8')
@@ -108,7 +111,7 @@ describe('accounts and favorites migrations', () => {
         );
         db.run(
             'INSERT INTO favorites (user_id, tool_slug, created_at) VALUES (?, ?, ?)',
-            ['legacy-user', 'cursor', 2],
+            ['legacy-user', 'grok-build', 2],
         );
         applyMigration(db, migration2);
         applyMigration(db, migration3);
@@ -143,7 +146,7 @@ describe('accounts and favorites migrations', () => {
 
         expect(() => db.run(
             'INSERT INTO favorites (user_id, tool_slug, created_at) VALUES (?, ?, ?)',
-            ['github:42', 'cursor', 3],
+            ['github:42', 'grok-build', 3],
         )).toThrow();
         db.run('DELETE FROM users WHERE id = ?', ['github:42']);
         expect(db.query('SELECT COUNT(*) AS count FROM sessions').get()).toEqual({ count: 0 });
@@ -301,12 +304,12 @@ describe('accounts and favorites migrations', () => {
         expect(() => db.run('UPDATE stacks SET is_public = 2 WHERE id = ?', ['stack-id'])).toThrow();
         expect(() => db.run(
             'INSERT INTO stack_items (stack_id, tool_slug, position, purpose, enabled) VALUES (?, ?, ?, ?, ?)',
-            ['stack-id', 'cursor', 0, 'Code', 2],
+            ['stack-id', 'grok-build', 0, 'Code', 2],
         )).toThrow();
 
         db.run(
             'INSERT INTO stack_items (stack_id, tool_slug, position, purpose) VALUES (?, ?, ?, ?)',
-            ['stack-id', 'cursor', 0, 'Code'],
+            ['stack-id', 'grok-build', 0, 'Code'],
         );
         db.run('DELETE FROM users WHERE id = ?', ['github:42']);
         expect(db.query('SELECT COUNT(*) AS count FROM stacks').get()).toEqual({ count: 0 });
@@ -343,7 +346,7 @@ describe('accounts and favorites migrations', () => {
         );
         db.run(
             'INSERT INTO favorites (user_id, tool_slug, created_at) VALUES (?, ?, ?)',
-            ['google:42', 'cursor', 101],
+            ['google:42', 'grok-build', 101],
         );
         db.run(
             'INSERT INTO follows (user_id, tool_slug, created_at) VALUES (?, ?, ?)',
@@ -356,7 +359,7 @@ describe('accounts and favorites migrations', () => {
         `, ['google:42', 1, 'unsubscribe-42', 103, 104, 1]);
         db.run(
             'INSERT INTO email_log (user_id, kind, tool_slugs, message_id, sent_at) VALUES (?, ?, ?, ?, ?)',
-            ['google:42', 'digest', 'cursor', 'message-42', 105],
+            ['google:42', 'digest', 'grok-build', 'message-42', 105],
         );
         db.run(
             'INSERT INTO user_onboarding (user_id, badge_completed_at, dismissed_at, completed_at, updated_at) VALUES (?, ?, ?, ?, ?)',
@@ -376,13 +379,13 @@ describe('accounts and favorites migrations', () => {
         );
         db.run(
             'INSERT INTO stack_items (stack_id, tool_slug, position, purpose, usage_notes, enabled) VALUES (?, ?, ?, ?, ?, ?)',
-            ['stack-42', 'cursor', 1, 'Build', 'Use for implementation', 1],
+            ['stack-42', 'grok-build', 1, 'Build', 'Use for implementation', 1],
         );
         db.run(
             'INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)',
-            ['cursor', 'google:42', 113, 'd1'],
+            ['grok-build', 'google:42', 113, 'd1'],
         );
-        db.run('INSERT INTO zap_legacy_counts (tool_id, count) VALUES (?, ?)', ['cursor', 7]);
+        db.run('INSERT INTO zap_legacy_counts (tool_id, count) VALUES (?, ?)', ['grok-build', 7]);
 
         const tables = [
             'users',
@@ -460,6 +463,120 @@ describe('accounts and favorites migrations', () => {
             expect(db.query(`SELECT COUNT(*) AS count FROM ${table}`).get()).toEqual({ count: 0 });
         }
         expect(db.query('PRAGMA foreign_key_check').all()).toEqual([]);
+        db.close();
+    });
+
+    test('merges Cursor user data into Grok Build and deduplicates conflicts', () => {
+        const db = new Database(':memory:');
+        for (const migration of [
+            migration1,
+            migration2,
+            migration3,
+            migration4,
+            migration5,
+            migration6,
+            migration7,
+            migration8,
+            migration9,
+            migration10,
+            migration11,
+            migration12,
+            migration13,
+        ]) {
+            applyMigration(db, migration);
+        }
+
+        const users: Array<[string, string, string]> = [
+            ['github:1', '1', 'Ada'],
+            ['github:2', '2', 'Grace'],
+        ];
+        for (const [id, providerUserId, displayName] of users) {
+            db.run(
+                'INSERT INTO users (id, provider, provider_user_id, display_name, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [id, 'github', providerUserId, displayName, 1, 1, 1],
+            );
+        }
+        db.run(
+            'INSERT INTO stacks (id, user_id, slug, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+            ['stack-conflict', 'github:1', 'conflict', 'Conflict', 1, 1],
+        );
+        db.run(
+            'INSERT INTO stacks (id, user_id, slug, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+            ['stack-move', 'github:1', 'move', 'Move', 1, 1],
+        );
+
+        db.run('INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)', ['anysphere-cursor', 'github:1', 10, 'd1']);
+        db.run('INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)', ['x-grokbuild', 'github:1', 20, 'd1']);
+        db.run('INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)', ['anysphere-cursor', 'github:2', 30, 'd1']);
+        db.run('INSERT INTO zap_legacy_counts (tool_id, count) VALUES (?, ?)', ['anysphere-cursor', 7]);
+        db.run('INSERT INTO zap_legacy_counts (tool_id, count) VALUES (?, ?)', ['x-grokbuild', 11]);
+
+        for (const table of ['favorites', 'follows']) {
+            db.run(`INSERT INTO ${table} (user_id, tool_slug, created_at) VALUES (?, ?, ?)`, ['github:1', 'cursor', 10]);
+            db.run(`INSERT INTO ${table} (user_id, tool_slug, created_at) VALUES (?, ?, ?)`, ['github:1', 'grok-build', 20]);
+            db.run(`INSERT INTO ${table} (user_id, tool_slug, created_at) VALUES (?, ?, ?)`, ['github:2', 'cursor', 30]);
+        }
+
+        db.run(
+            'INSERT INTO stack_items (stack_id, tool_slug, position, purpose) VALUES (?, ?, ?, ?)',
+            ['stack-conflict', 'grok-build', 0, 'Existing'],
+        );
+        db.run(
+            'INSERT INTO stack_items (stack_id, tool_slug, position, purpose) VALUES (?, ?, ?, ?)',
+            ['stack-conflict', 'cursor', 1, 'Duplicate'],
+        );
+        db.run(
+            'INSERT INTO stack_items (stack_id, tool_slug, position, purpose) VALUES (?, ?, ?, ?)',
+            ['stack-move', 'cursor', 0, 'Moved'],
+        );
+
+        const switchVotes: Array<[string, string, string, number, number]> = [
+            ['grok-build', 'voter-conflict', 'zed', 10, 11],
+            ['cursor', 'voter-conflict', 'trae', 20, 21],
+            ['cursor', 'voter-move', 'zed', 30, 31],
+            ['devin', 'voter-target', 'cursor', 40, 41],
+            ['grok-build', 'voter-self-target', 'cursor', 50, 51],
+            ['cursor', 'voter-self-source', 'grok-build', 60, 61],
+        ];
+        for (const row of switchVotes) {
+            db.run(
+                'INSERT INTO switch_votes (source_tool, voter_key, target_tool, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+                row,
+            );
+        }
+
+        applyMigration(db, migration14);
+
+        expect(db.query('SELECT tool_id, voter_id, created_at, source FROM zap_votes ORDER BY voter_id').all()).toEqual([
+            { tool_id: 'x-grokbuild', voter_id: 'github:1', created_at: 20, source: 'd1' },
+            { tool_id: 'x-grokbuild', voter_id: 'github:2', created_at: 30, source: 'd1' },
+        ]);
+        expect(db.query('SELECT tool_id, count FROM zap_legacy_counts').all()).toEqual([
+            { tool_id: 'x-grokbuild', count: 18 },
+        ]);
+        for (const table of ['favorites', 'follows']) {
+            expect(db.query(`SELECT user_id, tool_slug, created_at FROM ${table} ORDER BY user_id`).all()).toEqual([
+                { user_id: 'github:1', tool_slug: 'grok-build', created_at: 20 },
+                { user_id: 'github:2', tool_slug: 'grok-build', created_at: 30 },
+            ]);
+        }
+        expect(db.query('SELECT stack_id, tool_slug, position, purpose FROM stack_items ORDER BY stack_id').all()).toEqual([
+            { stack_id: 'stack-conflict', tool_slug: 'grok-build', position: 0, purpose: 'Existing' },
+            { stack_id: 'stack-move', tool_slug: 'grok-build', position: 0, purpose: 'Moved' },
+        ]);
+        expect(db.query('SELECT source_tool, voter_key, target_tool, created_at, updated_at FROM switch_votes ORDER BY source_tool, voter_key').all()).toEqual([
+            { source_tool: 'devin', voter_key: 'voter-target', target_tool: 'grok-build', created_at: 40, updated_at: 41 },
+            { source_tool: 'grok-build', voter_key: 'voter-conflict', target_tool: 'zed', created_at: 10, updated_at: 11 },
+            { source_tool: 'grok-build', voter_key: 'voter-move', target_tool: 'zed', created_at: 30, updated_at: 31 },
+        ]);
+        expect(db.query("SELECT COUNT(*) AS count FROM zap_votes WHERE tool_id = 'anysphere-cursor'").get()).toEqual({ count: 0 });
+        expect(db.query("SELECT COUNT(*) AS count FROM zap_legacy_counts WHERE tool_id = 'anysphere-cursor'").get()).toEqual({ count: 0 });
+        for (const table of ['favorites', 'follows']) {
+            expect(db.query(`SELECT COUNT(*) AS count FROM ${table} WHERE tool_slug = 'cursor'`).get()).toEqual({ count: 0 });
+        }
+        expect(db.query("SELECT COUNT(*) AS count FROM stack_items WHERE tool_slug = 'cursor'").get()).toEqual({ count: 0 });
+        expect(db.query("SELECT COUNT(*) AS count FROM switch_votes WHERE source_tool = 'cursor' OR target_tool = 'cursor'").get()).toEqual({ count: 0 });
+        expect(db.query('SELECT COUNT(*) AS count FROM switch_votes WHERE source_tool = target_tool').get()).toEqual({ count: 0 });
         db.close();
     });
 });

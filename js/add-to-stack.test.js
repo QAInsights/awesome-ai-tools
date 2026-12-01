@@ -21,7 +21,7 @@ function createSurface() {
     wrapper.append = child => { wrapper.children.push(child); };
     const button = makeElement();
     button.dataset = {
-        toolSlug: 'cursor',
+        toolSlug: 'grok-build',
         toolCategory: 'AI IDEs',
     };
     button.closest = () => wrapper;

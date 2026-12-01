@@ -30,7 +30,7 @@ describe('favorites UI', () => {
         const listeners = new Map();
         const data = new Map();
         const button = {
-            dataset: { toolSlug: 'cursor', toolName: 'Cursor' },
+            dataset: { toolSlug: 'grok-build', toolName: 'Grok Build' },
             classList: { toggle() {} },
             querySelector: () => null,
             setAttribute: (name, value) => attrs.set(name, value),
@@ -48,10 +48,10 @@ describe('favorites UI', () => {
         const favorites = await import(`./favorites.js?test=${++moduleId}`);
         favorites.initFavorites();
         const event = { target: { closest: () => button }, preventDefault() {}, stopPropagation() {} };
-        expect(attrs.get('aria-label')).toBe('Save Cursor to favorites');
+        expect(attrs.get('aria-label')).toBe('Save Grok Build to favorites');
         await listeners.get('click')(event);
         expect(attrs.get('aria-pressed')).toBe('true');
-        expect(data.get(GUEST_FAVORITES_KEY)).toBe('["cursor"]');
+        expect(data.get(GUEST_FAVORITES_KEY)).toBe('["grok-build"]');
         expect(favorites.getFavoriteRecords()).toEqual([]);
         await listeners.get('click')(event);
         expect(attrs.get('aria-pressed')).toBe('false');
@@ -63,7 +63,7 @@ describe('favorites UI', () => {
         const classes = new Set();
         const attributes = new Map();
         const button = {
-            dataset: { toolSlug: 'cursor', toolName: 'Cursor' },
+            dataset: { toolSlug: 'grok-build', toolName: 'Grok Build' },
             classList: {
                 toggle: (token, force) => force ? classes.add(token) : classes.delete(token),
             },
@@ -76,7 +76,7 @@ describe('favorites UI', () => {
             querySelectorAll: () => [button],
         };
         global.fetch = async () => new Response(JSON.stringify({
-            favorites: [{ slug: 'cursor', createdAt: 20 }],
+            favorites: [{ slug: 'grok-build', createdAt: 20 }],
         }), {
             headers: { 'Content-Type': 'application/json' },
         });
@@ -108,7 +108,7 @@ describe('favorites UI', () => {
         const secondSync = favorites.syncFavorites({ id: 'google:2' });
         second.resolve(jsonResponse([{ slug: 'claude-code', createdAt: 30 }]));
         await secondSync;
-        first.resolve(jsonResponse([{ slug: 'cursor', createdAt: 20 }]));
+        first.resolve(jsonResponse([{ slug: 'grok-build', createdAt: 20 }]));
 
         expect((await firstSync).stale).toBe(true);
         expect(favorites.getFavoriteRecords()).toEqual([{ slug: 'claude-code', createdAt: 30 }]);

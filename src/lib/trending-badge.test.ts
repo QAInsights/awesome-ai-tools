@@ -10,12 +10,12 @@ describe('trending-badge', () => {
         const svg = renderTrendingBadgeSvg({
             week: '2026-w40',
             rank: 1,
-            toolName: 'Cursor',
+            toolName: 'Grok Build',
         });
         expect(svg).toStartWith('<svg xmlns="http://www.w3.org/2000/svg"');
         expect(svg).toContain('#1 on ai.dosa.dev');
         expect(svg).toContain('TRENDING · WEEK 40, 2026');
-        expect(svg).toContain('Cursor — #1 Trending on ai.dosa.dev (Week 40, 2026)');
+        expect(svg).toContain(`Grok Build ${String.fromCodePoint(0x2014)} #1 Trending on ai.dosa.dev (Week 40, 2026)`);
     });
 
     test('builds markdown snippet and X share url', () => {

@@ -94,8 +94,8 @@ function addPrefs(db: SqliteDatabase, userId: string, token: string, emailEnable
 }
 
 const tool: DigestToolSource = {
-    slug: 'cursor',
-    name: 'Cursor',
+    slug: 'grok-build',
+    name: 'Grok Build',
     description: 'An AI editor',
     recentUpdates: 'A new release',
     lastUpdated: '2026-09-01',
@@ -134,7 +134,7 @@ describe('digest service', () => {
     test('sends a digest for a followed tool that changed', async () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a', email: 'ada@example.com' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
         addPrefs(sqlite, 'github:user-a', 'unsubscribe-a');
         const mail = sender();
 
@@ -150,7 +150,7 @@ describe('digest service', () => {
         expect(mail.calls[0]?.subject).toMatch(/^Updates for 1 tools/);
         expect(mail.calls[0]?.unsubscribeUrl).toBe('https://ai.dosa.dev/unsubscribe?token=unsubscribe-a');
         expect(sqlite.query('SELECT tool_slugs, message_id FROM email_log').get()).toEqual({
-            tool_slugs: '["cursor@2026-09-01"]',
+            tool_slugs: '["grok-build@2026-09-01"]',
             message_id: 'message-1',
         });
         expect(sqlite.query('SELECT last_digest_sent_at FROM notification_prefs').get()).toEqual({
@@ -163,7 +163,7 @@ describe('digest service', () => {
         const { db, sqlite } = makeDatabase();
         const sentAt = Date.parse('2026-08-01');
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-07-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-07-01'));
         addPrefs(sqlite, 'github:user-a', 'token-a', 1, sentAt);
         const mail = sender({ messageId: null, dryRun: true });
 
@@ -186,7 +186,7 @@ describe('digest service', () => {
     test('skips a tool last updated before the follow was created', async () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-09-02'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-09-02'));
         const mail = sender();
 
         const summary = await runDigest({
@@ -205,7 +205,7 @@ describe('digest service', () => {
     test('excludes users with disabled email preferences', async () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
         addPrefs(sqlite, 'github:user-a', 'unsubscribe-a', 0);
 
         const summary = await runDigest({
@@ -223,8 +223,8 @@ describe('digest service', () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:unverified', emailVerified: 0 });
         addUser(sqlite, { id: 'github:missing-email', email: null });
-        addFollow(sqlite, 'github:unverified', 'cursor', Date.parse('2026-08-01'));
-        addFollow(sqlite, 'github:missing-email', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:unverified', 'grok-build', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:missing-email', 'grok-build', Date.parse('2026-08-01'));
 
         const summary = await runDigest({
             db,
@@ -240,7 +240,7 @@ describe('digest service', () => {
     test('deduplicates a same-day rerun using the latest digest log', async () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
         addPrefs(sqlite, 'github:user-a', 'unsubscribe-a');
         const mail = sender();
         const options = {
@@ -264,8 +264,8 @@ describe('digest service', () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a', createdAt: 1 });
         addUser(sqlite, { id: 'github:user-b', createdAt: 2 });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
-        addFollow(sqlite, 'github:user-b', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-b', 'grok-build', Date.parse('2026-08-01'));
         addPrefs(sqlite, 'github:user-a', 'token-a');
         addPrefs(sqlite, 'github:user-b', 'token-b');
         const calls: OutboundEmail[] = [];
@@ -291,7 +291,7 @@ describe('digest service', () => {
     test('creates missing preferences lazily before sending', async () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
         const mail = sender();
 
         await runDigest({
@@ -316,7 +316,7 @@ describe('digest service', () => {
         const { db, sqlite } = makeDatabase();
         const now = Date.parse('2026-09-10');
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
         addPrefs(sqlite, 'github:user-a', 'token-a', 1, now - 5 * 86_400_000);
         const mail = sender();
 
@@ -338,7 +338,7 @@ describe('digest service', () => {
         const { db, sqlite } = makeDatabase();
         const now = Date.parse('2026-09-15');
         addUser(sqlite, { id: 'github:user-a' });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
         addPrefs(sqlite, 'github:user-a', 'token-a', 1, Date.parse('2026-09-01'));
         const mail = sender();
 
@@ -359,8 +359,8 @@ describe('digest service', () => {
         const { db, sqlite } = makeDatabase();
         addUser(sqlite, { id: 'github:user-a', createdAt: 1 });
         addUser(sqlite, { id: 'github:user-b', createdAt: 2 });
-        addFollow(sqlite, 'github:user-a', 'cursor', Date.parse('2026-08-01'));
-        addFollow(sqlite, 'github:user-b', 'cursor', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-a', 'grok-build', Date.parse('2026-08-01'));
+        addFollow(sqlite, 'github:user-b', 'grok-build', Date.parse('2026-08-01'));
         const mail = sender();
 
         const summary = await runDigest({

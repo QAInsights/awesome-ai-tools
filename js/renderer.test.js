@@ -186,7 +186,7 @@ describe('renderer', () => {
         ({ initRenderer, refreshVotingButtons, setVotingContext } = await import(`./renderer.js?test=${Date.now()}`));
         initRenderer(grid);
 
-        const row = makeCompareRow('cursor', 'Cursor');
+        const row = makeCompareRow('grok-build', 'Grok Build');
         grid._state.rows = [row];
         // Click lands on the compare checkbox control itself
         const target = row._control;
@@ -196,14 +196,14 @@ describe('renderer', () => {
             preventDefault: () => {}
         });
 
-        expect(getSelected()).toEqual(['cursor']);
+        expect(getSelected()).toEqual(['grok-build']);
         expect(row.classList.contains('compare-row-selected')).toBe(true);
         expect(row._control.classList.contains('active')).toBe(true);
         expect(row._checkbox.checked).toBe(true);
         expect(bar.style.translate).toBe('0 0');
         expect(bar.dataset.visible).toBe('true');
         expect(countText.textContent).toBe('1 of 3 selected');
-        expect(thumbnails.innerHTML).toContain('Cursor');
+        expect(thumbnails.innerHTML).toContain('Grok Build');
         expect(compareBtn.disabled).toBe(true);
     });
 
@@ -212,7 +212,7 @@ describe('renderer', () => {
         initRenderer(grid);
         bar.offsetHeight = 132;
 
-        const row = makeCompareRow('cursor', 'Cursor');
+        const row = makeCompareRow('grok-build', 'Grok Build');
         grid._state.rows = [row];
         grid._trigger('click', {
             target: row._control,
@@ -234,7 +234,7 @@ describe('renderer', () => {
         ({ initRenderer, refreshVotingButtons, setVotingContext } = await import(`./renderer.js?test=${Date.now()}`));
         initRenderer(grid);
 
-        const row = makeCompareRow('cursor', 'Cursor');
+        const row = makeCompareRow('grok-build', 'Grok Build');
         grid._state.rows = [row];
         const target = makeEl('span');
         target.closest = (selector) => {
@@ -247,7 +247,7 @@ describe('renderer', () => {
             preventDefault: () => {}
         });
 
-        expect(window.location.href).toBe('/tools/cursor');
+        expect(window.location.href).toBe('/tools/grok-build');
         expect(getSelected()).toEqual([]);
         expect(row.classList.contains('compare-row-selected')).toBe(false);
         expect(bar.style.translate).not.toBe('0 0');
@@ -257,7 +257,7 @@ describe('renderer', () => {
         ({ initRenderer, refreshVotingButtons, setVotingContext } = await import(`./renderer.js?test=${Date.now()}`));
         initRenderer(grid);
 
-        const row = makeCompareRow('cursor', 'Cursor');
+        const row = makeCompareRow('grok-build', 'Grok Build');
         grid._state.rows = [row];
         const link = makeEl('a');
         link.closest = (selector) => {
@@ -279,21 +279,21 @@ describe('renderer', () => {
         ({ initRenderer, refreshVotingButtons, setVotingContext } = await import(`./renderer.js?test=${Date.now()}`));
         initRenderer(grid);
 
-        const cursorRow = makeCompareRow('cursor', 'Cursor', true);
+        const grokBuildRow = makeCompareRow('grok-build', 'Grok Build', true);
         const windsurfRow = makeCompareRow('windsurf', 'Windsurf', true);
-        grid._state.rows = [cursorRow, windsurfRow];
+        grid._state.rows = [grokBuildRow, windsurfRow];
 
-        toggleTool('cursor');
+        toggleTool('grok-build');
         toggleTool('windsurf');
 
         clearBtn._trigger('click');
 
         expect(getSelected()).toEqual([]);
-        expect(cursorRow.classList.contains('compare-row-selected')).toBe(false);
+        expect(grokBuildRow.classList.contains('compare-row-selected')).toBe(false);
         expect(windsurfRow.classList.contains('compare-row-selected')).toBe(false);
-        expect(cursorRow._control.classList.contains('active')).toBe(false);
+        expect(grokBuildRow._control.classList.contains('active')).toBe(false);
         expect(windsurfRow._control.classList.contains('active')).toBe(false);
-        expect(cursorRow._checkbox.checked).toBe(false);
+        expect(grokBuildRow._checkbox.checked).toBe(false);
         expect(windsurfRow._checkbox.checked).toBe(false);
         expect(bar.style.translate).toBe('0 100%');
         expect(bar.dataset.visible).toBe('false');
@@ -304,12 +304,12 @@ describe('renderer', () => {
         ({ initRenderer, refreshVotingButtons, setVotingContext } = await import(`./renderer.js?test=${Date.now()}`));
         initRenderer(grid);
 
-        toggleTool('cursor');
+        toggleTool('grok-build');
         toggleTool('windsurf');
 
         compareBtn._trigger('click');
 
-        expect(window.location.href).toBe('/compare?tools=cursor,windsurf');
+        expect(window.location.href).toBe('/compare?tools=grok-build,windsurf');
     });
 
     test('refreshVotingButtons re-renders vote buttons with live auth context', async () => {
@@ -318,8 +318,8 @@ describe('renderer', () => {
 
         const voteButton = {
             dataset: {
-                toolId: 'anysphere-cursor',
-                toolName: 'Cursor'
+                toolId: 'x-grokbuild',
+                toolName: 'Grok Build'
             },
             outerHTML: ''
         };
@@ -334,7 +334,7 @@ describe('renderer', () => {
 
         expect(voteButton.outerHTML).toContain('Zap this tool!');
         expect(voteButton.outerHTML).toContain('42');
-        expect(voteButton.outerHTML).toContain('data-tool-id="anysphere-cursor"');
+        expect(voteButton.outerHTML).toContain('data-tool-id="x-grokbuild"');
     });
 
     test('refreshVotingButtons falls back to signed-out state when auth is false', async () => {

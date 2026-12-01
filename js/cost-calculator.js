@@ -202,7 +202,7 @@ export function parseCalculatorStateFromUrl(search) {
           })
           .filter(s => Boolean(s.slug))
     : [
-        { slug: 'cursor', planName: 'Pro' },
+        { slug: 'grok-build', planName: 'Premium' },
         { slug: 'github-copilot', planName: 'Pro' },
       ];
 

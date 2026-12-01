@@ -15,7 +15,7 @@ describe('analytics event catalog', () => {
         expect(normalizeClientEvent({ event: EVENTS.VISIT, token_ms: 1, request_ms: 2, token_prefetched: true })).not.toHaveProperty('token_ms');
     });
     test('allowlists switch votes and normalizes source, destination and action', () => {
-        for (const action of ['set', 'change', 'undo']) expect(normalizeClientEvent({ event: EVENTS.SWITCH_VOTE, subject: 'cursor', target: 'cline', action })).toMatchObject({ subject: 'cursor', target: 'cline', action });
+        for (const action of ['set', 'change', 'undo']) expect(normalizeClientEvent({ event: EVENTS.SWITCH_VOTE, subject: 'grok-build', target: 'cline', action })).toMatchObject({ subject: 'grok-build', target: 'cline', action });
         expect(normalizeClientEvent({ event: EVENTS.SWITCH_VOTE, subject: 'invalid@text', target: 'https://example.com', action: 'delete' })).toMatchObject({ subject: '', target: '', action: '' });
         expect(normalizeClientEvent({ event: EVENTS.VISIT, trigger: 'switch_share' })?.trigger).toBe('switch_share');
     });
@@ -33,12 +33,12 @@ describe('analytics event catalog', () => {
         expect(normalizeClientEvent({
             event: EVENTS.GATE_BLOCKED,
             trigger: 'zap_btn',
-            subject: 'cursor',
+            subject: 'grok-build',
             provider: 'github',
         })).toMatchObject({
             event: 'gate_blocked',
             trigger: 'zap_btn',
-            subject: 'cursor',
+            subject: 'grok-build',
             provider: 'github',
         });
         expect(normalizeClientEvent({ event: EVENTS.SIGNIN_COMPLETED })).toBeNull();
@@ -56,7 +56,7 @@ describe('analytics event catalog', () => {
     });
 
     test('guest favorites metrics do not capture tool slugs', () => {
-        expect(normalizeClientEvent({ event: EVENTS.GUEST_FAVORITE_ADDED, subject: 'cursor' }))
+        expect(normalizeClientEvent({ event: EVENTS.GUEST_FAVORITE_ADDED, subject: 'grok-build' }))
             .toMatchObject({ event: 'guest_favorite_added', subject: '' });
         expect(normalizeClientEvent({ event: EVENTS.GUEST_FAVORITES_IMPORTED })).toBeNull();
     });
@@ -76,7 +76,7 @@ describe('analytics event catalog', () => {
         expect(normalizeClientEvent({
             event: EVENTS.ONBOARDING_DISMISSED,
             trigger: 'modal',
-            subject: 'cursor',
+            subject: 'grok-build',
         })).toMatchObject({ event: 'onboarding_dismissed', trigger: '', subject: '' });
 
         expect(normalizeClientEvent({
@@ -93,7 +93,7 @@ describe('analytics event catalog', () => {
     });
 
     test('accepts ad-close prompt events keyed by ad style', () => {
-        expect(normalizeClientEvent({ event: EVENTS.AD_CLOSED, trigger: 'stickybox', subject: 'cursor' }))
+        expect(normalizeClientEvent({ event: EVENTS.AD_CLOSED, trigger: 'stickybox', subject: 'grok-build' }))
             .toMatchObject({ event: 'ad_closed', trigger: 'stickybox', subject: '' });
         expect(normalizeClientEvent({ event: EVENTS.AD_PROMPT_SHOWN, trigger: 'fixedfooter' })?.trigger).toBe('fixedfooter');
         expect(normalizeClientEvent({ event: EVENTS.AD_PROMPT_DISMISSED, trigger: 'banner' })?.trigger).toBe('');
@@ -108,8 +108,8 @@ describe('analytics event catalog', () => {
     });
 
     test('records directory link copies and visits without accepting URLs as subjects', () => {
-        expect(normalizeClientEvent({ event: EVENTS.DIRECTORY_LINK_COPIED, trigger: 'tool_share', subject: 'cursor' }))
-            .toMatchObject({ event: 'directory_link_copied', trigger: 'tool_share', subject: 'cursor' });
+        expect(normalizeClientEvent({ event: EVENTS.DIRECTORY_LINK_COPIED, trigger: 'tool_share', subject: 'grok-build' }))
+            .toMatchObject({ event: 'directory_link_copied', trigger: 'tool_share', subject: 'grok-build' });
         expect(normalizeClientEvent({ event: EVENTS.DIRECTORY_LINK_COPIED, trigger: 'other', subject: 'https://x.com/' }))
             .toMatchObject({ trigger: '', subject: '' });
         expect(normalizeClientEvent({ event: EVENTS.VISIT, trigger: 'category_share' })?.trigger).toBe('category_share');

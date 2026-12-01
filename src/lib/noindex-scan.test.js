@@ -20,7 +20,7 @@ describe('hasNoindexMeta', () => {
 describe('paths', () => {
     test('maps built files to site paths', () => {
         expect(htmlFileToPath('index.html')).toBe('/');
-        expect(htmlFileToPath(join('tools', 'cursor', 'index.html'))).toBe('/tools/cursor');
+        expect(htmlFileToPath(join('tools', 'grok-build', 'index.html'))).toBe('/tools/grok-build');
         expect(htmlFileToPath('404.html')).toBe('/404');
         expect(normalizePath('/compare/a-vs-b/')).toBe('/compare/a-vs-b');
         expect(normalizePath('/')).toBe('/');

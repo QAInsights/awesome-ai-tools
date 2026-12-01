@@ -45,25 +45,25 @@ describe('content policy', () => {
 
     test('normalizes tool names and companies into brand tokens', () => {
         const tokens = brandTokens([
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere (a division of SpaceX)' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'SpaceXSI' },
             { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic' },
             { slug: 'v0', name: 'v0', company: 'Vercel' },
         ]);
 
-        for (const token of ['cursor', 'anysphere', 'claude-code', 'anthropic', 'vercel']) {
+        for (const token of ['grok-build', 'spacexsi', 'claude-code', 'anthropic', 'vercel']) {
             expect(tokens.has(token)).toBe(true);
         }
         expect(tokens.has('v0')).toBe(false);
-        expect(tokens.has('anysphere-a-division-of-spacex')).toBe(false);
+        expect(tokens.has('anysphere')).toBe(false);
     });
 
     test('matches only exact brand names with a staff affix', () => {
-        const brands = new Set(['cursor', 'anthropic', 'claude-code']);
+        const brands = new Set(['grok-build', 'anthropic', 'claude-code']);
 
-        for (const username of ['cursor', 'anthropic', 'cursor-official', 'team-anthropic', 'claude-code-support']) {
+        for (const username of ['grok-build', 'anthropic', 'grok-build-official', 'team-anthropic', 'claude-code-support']) {
             expect(impersonatesBrand(username, brands)).toBe(true);
         }
-        for (const username of ['cursor-fan-42', 'cursorfan', 'my-claude-code-notes', 'ada']) {
+        for (const username of ['grok-build-fan-42', 'grokbuildfan', 'my-claude-code-notes', 'ada']) {
             expect(impersonatesBrand(username, brands)).toBe(false);
         }
     });
@@ -71,34 +71,34 @@ describe('content policy', () => {
     test('reports offensive usernames before brand impersonation', () => {
         expect(checkUsernamePolicy('fuck-official', new Set(['fuck'])))
             .toEqual({ ok: false, reason: 'offensive' });
-        expect(checkUsernamePolicy('cursor-official', new Set(['cursor'])))
+        expect(checkUsernamePolicy('grok-build-official', new Set(['grok-build'])))
             .toEqual({ ok: false, reason: 'impersonation' });
-        expect(checkUsernamePolicy('ada-lovelace', new Set(['cursor']))).toEqual({ ok: true });
+        expect(checkUsernamePolicy('ada-lovelace', new Set(['grok-build']))).toEqual({ ok: true });
     });
 
     test('finds public-text violations in field order and skips disabled items', () => {
         expect(findPublicTextViolation(
             { title: 'sh1t title', description: 'fuuuck description' },
-            [{ slug: 'cursor', purpose: 'b1tch purpose', usageNotes: 'n1gger notes' }],
+            [{ slug: 'grok-build', purpose: 'b1tch purpose', usageNotes: 'n1gger notes' }],
         )).toEqual({ field: 'title' });
         expect(findPublicTextViolation(
             { title: 'Good title', description: 'fuuuck description' },
-            [{ slug: 'cursor', purpose: 'b1tch purpose', usageNotes: 'n1gger notes' }],
+            [{ slug: 'grok-build', purpose: 'b1tch purpose', usageNotes: 'n1gger notes' }],
         )).toEqual({ field: 'description' });
         expect(findPublicTextViolation(
             null,
             [
-                { slug: 'cursor', purpose: 'b1tch purpose', usageNotes: 'n1gger notes' },
+                { slug: 'grok-build', purpose: 'b1tch purpose', usageNotes: 'n1gger notes' },
                 { slug: 'claude-code', purpose: 'fuuuck purpose', usageNotes: null },
             ],
-        )).toEqual({ field: 'purpose', toolSlug: 'cursor' });
+        )).toEqual({ field: 'purpose', toolSlug: 'grok-build' });
         expect(findPublicTextViolation(
             null,
-            [{ slug: 'cursor', purpose: 'Good purpose', usageNotes: 'n1gger notes' }],
-        )).toEqual({ field: 'usageNotes', toolSlug: 'cursor' });
+            [{ slug: 'grok-build', purpose: 'Good purpose', usageNotes: 'n1gger notes' }],
+        )).toEqual({ field: 'usageNotes', toolSlug: 'grok-build' });
         expect(findPublicTextViolation(
             null,
-            [{ slug: 'cursor', purpose: 'sh1t purpose', usageNotes: 'n1gger notes', enabled: false }],
+            [{ slug: 'grok-build', purpose: 'sh1t purpose', usageNotes: 'n1gger notes', enabled: false }],
         )).toBeNull();
         expect(findPublicTextViolation(null, [])).toBeNull();
     });
@@ -108,9 +108,9 @@ describe('content policy', () => {
             .toBe("This stack title isn't allowed on public stacks.");
         expect(publicTextViolationMessage({ field: 'description' }))
             .toBe("This description isn't allowed on public stacks.");
-        expect(publicTextViolationMessage({ field: 'purpose', toolSlug: 'cursor' }))
-            .toBe("The purpose for cursor isn't allowed on public stacks.");
-        expect(publicTextViolationMessage({ field: 'usageNotes', toolSlug: 'cursor' }))
-            .toBe("The usage notes for cursor aren't allowed on public stacks.");
+        expect(publicTextViolationMessage({ field: 'purpose', toolSlug: 'grok-build' }))
+            .toBe("The purpose for grok-build isn't allowed on public stacks.");
+        expect(publicTextViolationMessage({ field: 'usageNotes', toolSlug: 'grok-build' }))
+            .toBe("The usage notes for grok-build aren't allowed on public stacks.");
     });
 });

@@ -3,12 +3,13 @@ import { matchNewsTools } from './news-tools';
 
 const tool = (name: string, slug = name.toLowerCase().replace(/ /g, '-')) => ({ name, slug });
 const slugs = (body: string, catalog: ReturnType<typeof tool>[], override?: string[]) => matchNewsTools(body, catalog, override).map(tool => tool.slug);
+const grokBuild = tool('Grok Build', 'grok-build');
 
 describe('news tool matching', () => {
     test('matches distinctive single-word brands case-sensitively at word boundaries', () => {
-        expect(slugs('Supercursor is not Cursor. Try Cline, then cursor and CLINE.', [tool('Cline'), tool('Cursor')])).toEqual(['cursor', 'cline']);
-        expect(slugs('cursor and CLINE', [tool('Cline'), tool('Cursor')])).toEqual([]);
-        expect(slugs('éCursor Cursorish _Cursor Cursor2', [tool('Cursor')])).toEqual([]);
+        expect(slugs('Supercursor is not Cursor. Try Cline, then cursor and CLINE.', [tool('Cline'), grokBuild])).toEqual(['grok-build', 'cline']);
+        expect(slugs('cursor and CLINE', [tool('Cline'), grokBuild])).toEqual([]);
+        expect(slugs('éCursor Cursorish _Cursor Cursor2', [grokBuild])).toEqual([]);
     });
 
     test('does not link the unrelated Fern and Rune in the October 31 brief', () => {
@@ -45,7 +46,7 @@ describe('news tool matching', () => {
     });
 
     test('escapes punctuation and ignores URLs and code', () => {
-        expect(slugs('`Cursor` https://example.com/cline [Bolt.new](https://example.com/cursor) vs BoltXnew', [tool('Cursor'), tool('Cline'), tool('Bolt.new')])).toEqual(['bolt.new']);
+        expect(slugs('`Cursor` https://example.com/cline [Bolt.new](https://example.com/cursor) vs BoltXnew', [grokBuild, tool('Cline'), tool('Bolt.new')])).toEqual(['bolt.new']);
     });
 
     test('deduplicates tools and caps results at six', () => {
@@ -54,14 +55,14 @@ describe('news tool matching', () => {
     });
 
     test('explicit slugs replace matching, ignore invalid slugs and preserve order', () => {
-        const catalog = [tool('Cursor'), tool('Cline'), tool('Continue')];
+        const catalog = [grokBuild, tool('Cline'), tool('Continue')];
         expect(slugs('Cursor', catalog, ['missing', 'continue', 'cline', 'cline'])).toEqual(['continue', 'cline']);
         expect(slugs('Cursor', catalog, [])).toEqual([]);
         expect(slugs('Cursor', catalog, ['missing'])).toEqual([]);
     });
 
     test('handles empty content and catalog', () => {
-        expect(slugs('', [tool('Cursor')])).toEqual([]);
+        expect(slugs('', [grokBuild])).toEqual([]);
         expect(slugs('Cursor', [])).toEqual([]);
     });
 });

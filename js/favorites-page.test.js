@@ -33,9 +33,9 @@ describe('favorites page bootstrap', () => {
         elements = {
             'favorites-tools-data': {
                 textContent: JSON.stringify([{
-                    slug: 'cursor',
-                    name: 'Cursor',
-                    company: 'Anysphere',
+                    slug: 'grok-build',
+                    name: 'Grok Build',
+                    company: 'X',
                     category: 'AI IDEs',
                     description: 'AI code editor',
                 }]),
@@ -85,7 +85,7 @@ describe('favorites page bootstrap', () => {
             },
         };
         const favoritesApi = {
-            getFavoriteRecords: () => [{ slug: 'cursor', createdAt: 10 }],
+            getFavoriteRecords: () => [{ slug: 'grok-build', createdAt: 10 }],
             initFavorites: options => {
                 favoriteOptions = options;
             },
@@ -94,7 +94,7 @@ describe('favorites page bootstrap', () => {
             },
             syncFavorites: async () => {
                 storeListener?.();
-                return { authenticated: true, favorites: [{ slug: 'cursor', createdAt: 10 }], stale: false };
+                return { authenticated: true, favorites: [{ slug: 'grok-build', createdAt: 10 }], stale: false };
             },
             refreshFavoriteButtons: () => {},
             subscribeFavorites: listener => {
@@ -125,16 +125,16 @@ describe('favorites page bootstrap', () => {
         expect(actionWrapper).toContain('class="favorite-btn detail favorited"');
         expect(actionWrapper).toContain('class="follow-btn detail"');
 
-        followOptions.onToggle(true, 'cursor');
+        followOptions.onToggle(true, 'grok-build');
         expect(loadFavoritesCalls).toBe(1);
 
-        favoriteOptions.onToggle(false, 'cursor');
+        favoriteOptions.onToggle(false, 'grok-build');
         expect(loadFollowsCalls).toBe(1);
     });
 
     function guestScenario() {
         let user = null;
-        let localSlugs = ['cursor', 'removed-tool'];
+        let localSlugs = ['grok-build', 'removed-tool'];
         let serverRecords = [];
         const imports = [];
         const listeners = [];
@@ -154,7 +154,7 @@ describe('favorites page bootstrap', () => {
             initFavorites: () => {},
             importGuestFavorites: async (slugs, id) => {
                 imports.push({ slugs, id });
-                serverRecords = [{ slug: 'cursor', createdAt: 10 }];
+                serverRecords = [{ slug: 'grok-build', createdAt: 10 }];
                 return result();
             },
             syncFavorites: async () => result(),
@@ -179,22 +179,22 @@ describe('favorites page bootstrap', () => {
         const scenario = guestScenario();
         const { initializeFavoritesPage } = await import('./favorites-page.js?test=guest-consent');
         await initializeFavoritesPage(scenario.options);
-        expect(elements.favoritesGrid.innerHTML).toContain('Cursor');
+        expect(elements.favoritesGrid.innerHTML).toContain('Grok Build');
         expect(elements.favoritesGrid.innerHTML).not.toContain('follow-btn');
         expect(elements.favoritesSignedOut.classList.contains('hidden')).toBe(false);
 
         await scenario.changeUser('github:1');
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(false);
-        expect(elements.guestFavoritesImportList.innerHTML).toBe('<li>Cursor</li>');
+        expect(elements.guestFavoritesImportList.innerHTML).toBe('<li>Grok Build</li>');
         expect(scenario.imports).toEqual([]);
         elements.guestFavoritesImportDismiss.click();
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(true);
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['grok-build', 'removed-tool']);
 
         await scenario.changeUser(null);
         await scenario.changeUser('github:1');
         await elements.guestFavoritesImportConfirm.click();
-        expect(scenario.imports).toEqual([{ slugs: ['cursor'], id: 'github:1' }]);
+        expect(scenario.imports).toEqual([{ slugs: ['grok-build'], id: 'github:1' }]);
         expect(scenario.guestStore.slugs()).toEqual(['removed-tool']);
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(true);
         expect(elements.guestFavoritesImportStatus.textContent).toBe('Browser favorites synced to your account.');
@@ -213,13 +213,13 @@ describe('favorites page bootstrap', () => {
         await failed;
         expect(elements.guestFavoritesImportStatus.textContent).toContain('Try again');
         expect(elements.guestFavoritesImportConfirm.disabled).toBe(false);
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['grok-build', 'removed-tool']);
 
         const retry = elements.guestFavoritesImportConfirm.click();
         await scenario.changeUser('github:2');
         finishImport({ authenticated: true, stale: false });
         await retry;
         expect(elements.guestFavoritesImportStatus.textContent).toBe('');
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['grok-build', 'removed-tool']);
     });
 });

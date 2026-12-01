@@ -3,13 +3,13 @@ import { attachToolUrls, formatOutreachReport, selectOutreachTargets } from './m
 
 describe('maker-outreach CLI helpers', () => {
     const slugs = [
-        { slug: 'cursor', name: 'Cursor', url: 'https://cursor.com', addedAt: '2026-06-01' },
+        { slug: 'grok-build', name: 'Grok Build', url: 'https://x.ai/build', addedAt: '2026-06-01' },
         { slug: 'pax', name: 'Pax', url: 'https://github.com/example/pax', addedAt: '2026-11-27' },
         { slug: 'velaterm', name: 'VelaTerm', url: 'https://github.com/example/velaterm', addedAt: '2026-11-25' },
     ];
 
     test('selects a single tool by slug or name', () => {
-        expect(selectOutreachTargets(slugs, ['cursor']).map(t => t.slug)).toEqual(['cursor']);
+        expect(selectOutreachTargets(slugs, ['grok-build']).map(t => t.slug)).toEqual(['grok-build']);
         expect(selectOutreachTargets(slugs, ['VelaTerm']).map(t => t.slug)).toEqual(['velaterm']);
         expect(selectOutreachTargets(slugs, ['missing'])).toEqual([]);
     });
@@ -29,15 +29,15 @@ describe('maker-outreach CLI helpers', () => {
     });
 
     test('joins tool URLs from README.md onto slug catalog entries that omit url', () => {
-        const catalogWithoutUrls = [{ slug: 'cursor', name: 'Cursor', addedAt: '2026-06-01' }];
+        const catalogWithoutUrls = [{ slug: 'grok-build', name: 'Grok Build', addedAt: '2026-06-01' }];
         const readme = [
             '## AI-Native IDEs & Editors',
             '| Tool | Company / Creator | Description | Pricing |',
             '| --- | --- | --- | --- |',
-            '| [Cursor](https://cursor.com) | Anysphere | AI code editor | Freemium |',
+            '| [Grok Build](https://x.ai/build) | X | AI coding app | Freemium |',
         ].join('\n');
         const enriched = attachToolUrls(catalogWithoutUrls, readme);
-        expect(enriched[0].url).toBe('https://cursor.com');
-        expect(formatOutreachReport(enriched)).toContain('Homepage/Repo: https://cursor.com');
+        expect(enriched[0].url).toBe('https://x.ai/build');
+        expect(formatOutreachReport(enriched)).toContain('Homepage/Repo: https://x.ai/build');
     });
 });

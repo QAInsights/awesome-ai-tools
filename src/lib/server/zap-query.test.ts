@@ -23,19 +23,19 @@ describe('zap queries', () => {
     test('computes a deduplicated dashboard from zap rows', () => {
         const now = Date.parse('2026-08-20T12:00:00Z');
         const tools = [
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere', category: 'AI IDEs' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' },
             { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic', category: 'CLI Agents' },
             { slug: 'old-tool', name: 'Old Tool', company: 'Acme', category: 'AI IDEs' },
         ];
         const dashboard = buildZapDashboard([
-            { tool_id: 'anysphere-cursor', timestamp: '2026-08-19T10:00:00Z' },
-            { tool_id: 'anysphere-cursor', timestamp: '2026-08-20T11:00:00Z' },
+            { tool_id: 'x-grokbuild', timestamp: '2026-08-19T10:00:00Z' },
+            { tool_id: 'x-grokbuild', timestamp: '2026-08-20T11:00:00Z' },
             { tool_id: 'anthropic-claudecode', timestamp: '2026-07-01T11:00:00Z' },
             { tool_id: 'unknown-tool', timestamp: '2026-08-20T09:00:00Z' },
         ], tools, now);
 
         expect(dashboard.tools).toEqual([
-            { toolId: 'anysphere-cursor', ...tools[0]!, zappedAt: '2026-08-20T11:00:00Z' },
+            { toolId: 'x-grokbuild', ...tools[0]!, zappedAt: '2026-08-20T11:00:00Z' },
             { toolId: 'anthropic-claudecode', ...tools[1]!, zappedAt: '2026-07-01T11:00:00Z' },
         ]);
         expect(dashboard.total).toBe(2);
@@ -47,12 +47,12 @@ describe('zap queries', () => {
     test('buckets known zap activity by week from oldest to newest', () => {
         const now = Date.parse('2026-08-20T12:00:00Z');
         const tools = [
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere', category: 'AI IDEs' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' },
         ];
         const dashboard = buildZapDashboard([
-            { tool_id: 'anysphere-cursor', timestamp: '2026-08-20T12:00:00Z' },
-            { tool_id: 'anysphere-cursor', timestamp: '2026-08-12T12:00:00Z' },
-            { tool_id: 'anysphere-cursor', timestamp: '2026-05-12T12:00:00Z' },
+            { tool_id: 'x-grokbuild', timestamp: '2026-08-20T12:00:00Z' },
+            { tool_id: 'x-grokbuild', timestamp: '2026-08-12T12:00:00Z' },
+            { tool_id: 'x-grokbuild', timestamp: '2026-05-12T12:00:00Z' },
             { tool_id: 'unknown-tool', timestamp: '2026-08-20T11:00:00Z' },
         ], tools, now);
 
@@ -70,12 +70,12 @@ describe('zap queries', () => {
 
     test('maps, sorts, filters, and limits trending tools', () => {
         const tools = [
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere', category: 'AI IDEs' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' },
             { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic', category: 'CLI Agents' },
             { slug: 'aider', name: 'Aider', company: 'Aider', category: 'CLI Agents' },
         ];
         const trending = buildTrending([
-            { tool_id: 'anysphere-cursor', n: '12' },
+            { tool_id: 'x-grokbuild', n: '12' },
             { tool_id: 'anthropic-claudecode', n: 12 },
             { tool_id: 'aider-aider', n: '0' },
             { tool_id: 'unknown-tool', n: 99 },
@@ -84,11 +84,11 @@ describe('zap queries', () => {
 
         expect(trending).toEqual([
             { toolId: 'anthropic-claudecode', ...tools[1]!, count: 12 },
-            { toolId: 'anysphere-cursor', ...tools[0]!, count: 12 },
+            { toolId: 'x-grokbuild', ...tools[0]!, count: 12 },
         ]);
     });
 
     test('uses the canonical vote ID formula', () => {
-        expect(zapToolId('Anysphere', 'Cursor')).toBe('anysphere-cursor');
+        expect(zapToolId('X', 'Grok Build')).toBe('x-grokbuild');
     });
 });

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { buildToolNewsIndex, getNewsMentionsForTool, latestFreshnessDate, type NewsPostLike } from './tool-news';
 
 const CATALOG = [
-    { slug: 'cursor', name: 'Cursor' },
+    { slug: 'grok-build', name: 'Grok Build' },
     { slug: 'claude-code', name: 'Claude Code' },
     { slug: 'deepseek', name: 'DeepSeek' },
     { slug: 'amp', name: 'Amp' },
@@ -39,7 +39,7 @@ const POSTS: NewsPostLike[] = [
 describe('tool-news', () => {
     test('indexes only published today-in-ai posts newest-first and honors frontmatter overrides', () => {
         const index = buildToolNewsIndex(POSTS, CATALOG);
-        expect(index.get('cursor')?.map(m => m.id)).toEqual([
+        expect(index.get('grok-build')?.map(m => m.id)).toEqual([
             'today-in-ai-2026-11-29',
             'today-in-ai-2026-11-20',
         ]);
@@ -48,15 +48,15 @@ describe('tool-news', () => {
     });
 
     test('getNewsMentionsForTool respects limit and returns empty array for unmentioned tools', () => {
-        expect(getNewsMentionsForTool('cursor', POSTS, CATALOG, 1)).toHaveLength(1);
-        expect(getNewsMentionsForTool('cursor', POSTS, CATALOG, 1)[0]?.href).toBe('/blog/today-in-ai-2026-11-29');
+        expect(getNewsMentionsForTool('grok-build', POSTS, CATALOG, 1)).toHaveLength(1);
+        expect(getNewsMentionsForTool('grok-build', POSTS, CATALOG, 1)[0]?.href).toBe('/blog/today-in-ai-2026-11-29');
         expect(getNewsMentionsForTool('unknown-tool', POSTS, CATALOG)).toEqual([]);
     });
 
     test('credits all matched tools beyond the 6-card display cap and invalidates cache on same-ID edits', () => {
         const manyCatalog = [
             { slug: 'aider', name: 'Aider' },
-            { slug: 'cursor', name: 'Cursor' },
+            { slug: 'grok-build', name: 'Grok Build' },
             { slug: 'claude', name: 'Claude' },
             { slug: 'cline', name: 'Cline' },
             { slug: 'deepseek', name: 'DeepSeek' },
@@ -79,7 +79,7 @@ describe('tool-news', () => {
     });
 
     test('latestFreshnessDate picks the newer of enrichment lastUpdated and newest news mention', () => {
-        const mentions = getNewsMentionsForTool('cursor', POSTS, CATALOG);
+        const mentions = getNewsMentionsForTool('grok-build', POSTS, CATALOG);
         expect(latestFreshnessDate('2026-10-15', mentions)).toBe('2026-11-29');
         expect(latestFreshnessDate('2026-12-05', mentions)).toBe('2026-12-05');
         expect(latestFreshnessDate(undefined, [])).toBeUndefined();

@@ -27,8 +27,8 @@ const CATALOG_SLUGS = new Set(
 
 // Snapshot of engine output against the real catalog.
 const PERSONA_EXPECTATIONS = {
-  'agentic-pro': ['Cursor', 'Claude Code', 'CodeRabbit'],
-  'indie-shipper': ['Cursor', 'Aider', 'Kodus'],
+  'agentic-pro': ['Grok Build', 'Claude Code', 'CodeRabbit'],
+  'indie-shipper': ['Grok Build', 'Aider', 'Kodus'],
   'local-private': ['Cline', 'Aider', 'Kodus'],
   'terminal-native': ['Claude Code', 'OpenCode', 'CodeRabbit'],
 };
@@ -160,9 +160,9 @@ describe('stack-matcher engine', () => {
     const rec = recommendStack(
       { editor: 'browser', budget: 'free', privacy: 'local', workflow: 'greenfield' },
       ctx,
-      { primary: 'cursor' },
+      { primary: 'grok-build' },
     );
-    expect(rec.slots[0].selected.slug).not.toBe('cursor');
+    expect(rec.slots[0].selected.slug).not.toBe('grok-build');
     expect(rec.slots[0].selected.overridden).toBe(false);
     expect(rec.overrides.primary).toBeUndefined();
   });

@@ -4,11 +4,11 @@ import { categoryPageMarkdown, toolPageMarkdown } from './tool-markdown';
 
 describe('tool-markdown', () => {
     test('renders tool detail markdown with pricing, features, and links', () => {
-        const cursor = getToolBySlug('cursor');
-        expect(cursor).toBeDefined();
-        const md = toolPageMarkdown(cursor!);
-        expect(md).toContain('# Cursor — AI Coding Tool Review & Pricing');
-        expect(md).toContain('Source: https://ai.dosa.dev/tools/cursor');
+        const grokBuild = getToolBySlug('grok-build');
+        expect(grokBuild).toBeDefined();
+        const md = toolPageMarkdown(grokBuild!);
+        expect(md).toContain(`# Grok Build ${String.fromCodePoint(0x2014)} AI Coding Tool Review & Pricing`);
+        expect(md).toContain('Source: https://ai.dosa.dev/tools/grok-build');
         expect(md).toContain('## At a glance');
         expect(md).toContain('## Top alternatives');
     });
@@ -18,7 +18,7 @@ describe('tool-markdown', () => {
         expect(cont).toBeDefined();
         const md = toolPageMarkdown(cont!);
         expect(md).toContain('- **Status**: discontinued');
-        expect(md).toContain('- **Successor**: [Cursor](https://ai.dosa.dev/tools/cursor)');
+        expect(md).toContain('- **Successor**: [Grok Build](https://ai.dosa.dev/tools/grok-build)');
     });
 
     test('renders category markdown table and ranked tool list', () => {

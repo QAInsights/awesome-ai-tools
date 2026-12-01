@@ -133,9 +133,9 @@ describe('PUT /api/stacks/[id]/items', () => {
             '{',
             '{"items":{}}',
             '{"items":[{"slug":"unknown-tool","purpose":"Test"}]}',
-            '{"items":[{"slug":"cursor","purpose":"One"},{"slug":"cursor","purpose":"Two"}]}',
-            `{"items":[{"slug":"cursor","purpose":"${'x'.repeat(61)}"}]}`,
-            `{"items":[{"slug":"cursor","purpose":"Purpose","usageNotes":"${'x'.repeat(501)}"}]}`,
+            '{"items":[{"slug":"grok-build","purpose":"One"},{"slug":"grok-build","purpose":"Two"}]}',
+            `{"items":[{"slug":"grok-build","purpose":"${'x'.repeat(61)}"}]}`,
+            `{"items":[{"slug":"grok-build","purpose":"Purpose","usageNotes":"${'x'.repeat(501)}"}]}`,
         ];
 
         for (const body of bodies) {
@@ -146,13 +146,13 @@ describe('PUT /api/stacks/[id]/items', () => {
     test('replaces the ordered list and returns the owner stack with its public URL', async () => {
         const response = await PUT(context(
             'PUT',
-            '{"items":[{"slug":"cursor","purpose":"Code editing"},{"slug":"zed","purpose":"Review","enabled":false}]}',
+            '{"items":[{"slug":"grok-build","purpose":"Code editing"},{"slug":"zed","purpose":"Review","enabled":false}]}',
         ));
 
         expect(response.status).toBe(200);
         expect(response.headers.get('Cache-Control')).toBe('private, no-store');
         expect(replacedItems).toEqual([
-            { slug: 'cursor', purpose: 'Code editing', usageNotes: null, enabled: true, position: 0 },
+            { slug: 'grok-build', purpose: 'Code editing', usageNotes: null, enabled: true, position: 0 },
             { slug: 'zed', purpose: 'Review', usageNotes: null, enabled: false, position: 1 },
         ]);
         expect(await response.json()).toEqual({
@@ -177,13 +177,13 @@ describe('PUT /api/stacks/[id]/items', () => {
     });
 
     test('rejects offensive purposes on public stacks but permits the same private edit', async () => {
-        const body = '{"items":[{"slug":"cursor","purpose":"sh1t purpose"}]}';
+        const body = '{"items":[{"slug":"grok-build","purpose":"sh1t purpose"}]}';
         ownedStack = { ...initialStack(), isPublic: true };
         const publicResponse = await PUT(context('PUT', body));
 
         expect(publicResponse.status).toBe(422);
         expect(await publicResponse.json()).toEqual({
-            error: "The purpose for cursor isn't allowed on public stacks.",
+            error: "The purpose for grok-build isn't allowed on public stacks.",
         });
         expect(replaceItemsCalls).toBe(0);
 
@@ -196,13 +196,13 @@ describe('PUT /api/stacks/[id]/items', () => {
 
 describe('POST /api/stacks/[id]/items', () => {
     test('rejects cross-origin requests, requires a session, and hides another owner stack', async () => {
-        expect((await POST(context('POST', '{"slug":"cursor"}', 'https://example.com'))).status).toBe(403);
+        expect((await POST(context('POST', '{"slug":"grok-build"}', 'https://example.com'))).status).toBe(403);
 
         activeUser = null;
-        expect((await POST(context('POST', '{"slug":"cursor"}'))).status).toBe(401);
+        expect((await POST(context('POST', '{"slug":"grok-build"}'))).status).toBe(401);
 
         activeUser = { id: 'github:other-user' };
-        expect((await POST(context('POST', '{"slug":"cursor"}'))).status).toBe(404);
+        expect((await POST(context('POST', '{"slug":"grok-build"}'))).status).toBe(404);
     });
 
     test('rejects malformed bodies, unknown slugs, wrong types and over-length text', async () => {
@@ -210,9 +210,9 @@ describe('POST /api/stacks/[id]/items', () => {
             '{',
             '{}',
             '{"slug":"unknown-tool"}',
-            '{"slug":"cursor","purpose":4}',
-            `{"slug":"cursor","purpose":"${'x'.repeat(61)}"}`,
-            `{"slug":"cursor","purpose":"Good","usageNotes":"${'x'.repeat(501)}"}`,
+            '{"slug":"grok-build","purpose":4}',
+            `{"slug":"grok-build","purpose":"${'x'.repeat(61)}"}`,
+            `{"slug":"grok-build","purpose":"Good","usageNotes":"${'x'.repeat(501)}"}`,
         ];
 
         for (const body of bodies) {
@@ -221,14 +221,14 @@ describe('POST /api/stacks/[id]/items', () => {
     });
 
     test('appends an item with the catalog category as its default purpose', async () => {
-        const response = await POST(context('POST', '{"slug":"cursor"}'));
-        const tool = getToolBySlug('cursor');
+        const response = await POST(context('POST', '{"slug":"grok-build"}'));
+        const tool = getToolBySlug('grok-build');
 
         expect(response.status).toBe(200);
         expect(await response.json()).toEqual({
             status: 'added',
             item: {
-                slug: 'cursor',
+                slug: 'grok-build',
                 position: 0,
                 purpose: tool?.categoryShort,
                 usageNotes: null,
@@ -251,24 +251,24 @@ describe('POST /api/stacks/[id]/items', () => {
         ownedStack = { ...initialStack(), isPublic: true };
         const response = await POST(context(
             'POST',
-            '{"slug":"cursor","purpose":"Code editing","usageNotes":"sh1t notes"}',
+            '{"slug":"grok-build","purpose":"Code editing","usageNotes":"sh1t notes"}',
         ));
 
         expect(response.status).toBe(422);
         expect(await response.json()).toEqual({
-            error: "The usage notes for cursor aren't allowed on public stacks.",
+            error: "The usage notes for grok-build aren't allowed on public stacks.",
         });
         expect(appendItemCalls).toBe(0);
     });
 
     test('returns a conflict when the item already exists or the stack is full', async () => {
         appendStatus = 'exists';
-        const existsResponse = await POST(context('POST', '{"slug":"cursor"}'));
+        const existsResponse = await POST(context('POST', '{"slug":"grok-build"}'));
         expect(existsResponse.status).toBe(409);
         expect(await existsResponse.json()).toEqual({ error: 'item_exists' });
 
         appendStatus = 'limit';
-        const limitResponse = await POST(context('POST', '{"slug":"cursor"}'));
+        const limitResponse = await POST(context('POST', '{"slug":"grok-build"}'));
         expect(limitResponse.status).toBe(409);
         expect(await limitResponse.json()).toEqual({ error: 'item_limit' });
     });
