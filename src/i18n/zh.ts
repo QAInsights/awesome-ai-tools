@@ -45,6 +45,8 @@ const zh: Record<string, string> = {
     'nav.new.desc': '按天查看新收录的工具',
     'nav.trending': '本周热门',
     'nav.trending.desc': '当前最受关注的工具',
+    'nav.ship-100': 'Ship 100 排名',
+    'nav.ship-100.desc': 'AI 编码工具排名',
     'nav.best': '最佳 AI 工具',
     'nav.best.desc': '按场景精选的榜单',
     'nav.compare': '对比',
