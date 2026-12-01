@@ -78,10 +78,10 @@ describe('switch guides data', () => {
 });
 
 describe('cost delta', () => {
-    test('cursor to claude-code yields finite numbers and a non-empty summary', () => {
-        const cursor = getToolBySlug('cursor')!;
+    test('Grok Build to claude-code yields finite numbers and a non-empty summary', () => {
+        const grokBuild = getToolBySlug('grok-build')!;
         const claude = getToolBySlug('claude-code')!;
-        const delta = computeCostDelta(cursor, claude);
+        const delta = computeCostDelta(grokBuild, claude);
         expect(Number.isFinite(delta.fromMonthlyPerSeat)).toBe(true);
         expect(Number.isFinite(delta.toMonthlyPerSeat)).toBe(true);
         expect(Number.isFinite(delta.monthlyDeltaPerSeat)).toBe(true);
@@ -92,7 +92,7 @@ describe('cost delta', () => {
 
     test('BYOK, unlisted and same-price kinds follow the parsed pricing data', () => {
         const bySlug = new Map(getResolvedSwitchGuides().map(g => [g.slug, g]));
-        expect(bySlug.get('cursor-to-cline')?.costDelta.kind).toBe('byok');
+        expect(bySlug.get('grok-build-to-cline')?.costDelta.kind).toBe('byok');
         expect(bySlug.get('github-copilot-to-cline')?.costDelta.kind).toBe('byok');
         expect(bySlug.get('claude-code-to-aider')?.costDelta.kind).toBe('byok');
 
@@ -102,13 +102,13 @@ describe('cost delta', () => {
         expect(opencode?.summary).toContain('optional $10/mo plan');
         expect(opencode?.calculatorHref).toBe('/tools/cost-calculator?team=10&seats=none&preset=daily');
 
-        const codex = bySlug.get('cursor-to-codex-cli')?.costDelta;
+        const codex = bySlug.get('grok-build-to-codex-cli')?.costDelta;
         expect(codex?.kind).toBe('unlisted');
         expect(codex?.summary).toContain('no fixed per-seat price');
         expect(codex?.summary).toMatch(/Included in ChatGPT\b/);
-        expect(codex?.calculatorHref).toMatch(/^\/tools\/cost-calculator\?team=10&seats=cursor:/);
+        expect(codex?.calculatorHref).toMatch(/^\/tools\/cost-calculator\?team=10&seats=grok-build:/);
 
-        expect(bySlug.get('cursor-to-antigravity')?.costDelta.kind).toBe('unlisted');
+        expect(bySlug.get('grok-build-to-antigravity')?.costDelta.kind).toBe('unlisted');
         expect(bySlug.get('github-copilot-to-supermaven')?.costDelta.kind).toBe('unlisted');
         expect(bySlug.get('devin-to-claude-code')?.costDelta.kind).toBe('same');
     });
@@ -169,22 +169,22 @@ describe('migration steps and FAQs', () => {
 });
 
 describe('markdown mirror', () => {
-    test('cursor-to-claude-code contains the H1 and the converter URL', () => {
-        const g = getResolvedSwitchGuides().find(x => x.slug === 'cursor-to-claude-code')!;
+    test('grok-build-to-claude-code contains the H1 and the converter URL', () => {
+        const g = getResolvedSwitchGuides().find(x => x.slug === 'grok-build-to-claude-code')!;
         const md = switchGuideMarkdown(g);
-        expect(md).toContain('# Switch from Cursor to Claude Code');
+        expect(md).toContain('# Switch from Grok Build to Claude Code');
         expect(md).toContain('https://ai.dosa.dev/tools/rules-converter?from=cursor-mdc&to=claude-md');
-        expect(md).toContain('https://ai.dosa.dev/switch/claude-code-to-cursor');
+        expect(md).toContain('https://ai.dosa.dev/switch/claude-code-to-grok-build');
     });
 });
 
 describe('direction and lookups', () => {
     test('getSwitchGuidesBetween finds both directions of a pair', () => {
-        const between = getSwitchGuidesBetween('cursor', 'devin');
+        const between = getSwitchGuidesBetween('grok-build', 'devin');
         expect(between.length).toBe(2);
-        const guide = between.find(g => g.from === 'cursor')!;
+        const guide = between.find(g => g.from === 'grok-build')!;
         const reverse = getReverseGuide(guide);
-        expect(reverse?.slug).toBe('devin-to-cursor');
+        expect(reverse?.slug).toBe('devin-to-grok-build');
     });
 });
 

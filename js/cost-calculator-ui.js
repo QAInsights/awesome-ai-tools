@@ -13,7 +13,7 @@ import {
 import { initToolEmail } from './tool-email.js';
 
 const POPULAR_TOOL_SLUGS = [
-  'cursor', 'github-copilot', 'claude-code', 'windsurf', 'devin',
+  'grok-build', 'github-copilot', 'claude-code', 'windsurf', 'devin',
   'zed', 'supermaven', 'jetbrains-ai-assistant', 'augment-code',
 ];
 
@@ -22,12 +22,12 @@ const esc = str =>
 
 export function initCostCalculatorUI(catalog) {
   const paidCatalog = catalog.filter(t => Array.isArray(t.plans) && t.plans.length > 0);
-  const state = parseCalculatorStateFromUrl(window.location.search);
+  const state = parseCalculatorStateFromUrl(window.location.search, catalog);
   // Discount starts at list price unless a shared or emailed link carries one.
 
   state.selectedSeats = state.selectedSeats.filter(s => paidCatalog.some(t => t.slug === s.slug));
   if (!state.seatsExplicit && state.selectedSeats.length === 0 && paidCatalog.length > 0) {
-    const fallbackTool = paidCatalog.find(t => t.slug === 'cursor') ?? paidCatalog[0];
+    const fallbackTool = paidCatalog.find(t => t.slug === 'grok-build') ?? paidCatalog[0];
     state.selectedSeats = [{ slug: fallbackTool.slug, planName: fallbackTool.plans[0]?.name }];
   }
 

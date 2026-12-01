@@ -105,6 +105,14 @@ describe('aggregateSignals', () => {
         expect(guard).toEqual({ ungatedZapsDropped: 0, burstActorsDropped: 0 });
     });
 
+    test('counts legacy Cursor zap IDs toward Grok Build', () => {
+        const { signals } = aggregateSignals([
+            { event: 'zap_cast', subject: 'anysphere-cursor', user_id: 'github:1' },
+        ], [{ slug: 'grok-build', name: 'Grok Build', company: 'X' }]);
+
+        expect(signals.get('grok-build')).toEqual({ zaps: 1, favorites: 0, follows: 0, outboundClicks: 0, views: 0 });
+    });
+
     test('drops zaps that bypassed the sign-in gate', () => {
         const { signals, guard } = aggregateSignals([
             { event: 'zap_cast', subject: 'anysphere-cursor', user_id: '', anon_id: 'bot-1' },

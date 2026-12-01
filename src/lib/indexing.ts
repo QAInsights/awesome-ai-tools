@@ -83,7 +83,7 @@ export const INDEXING_RULES: Record<GeneratedPageType, IndexingRule> = {
 
 export interface IndexCandidate {
     type: GeneratedPageType;
-    /** Site path without trailing slash, e.g. "/compare/cursor-vs-devin". */
+    /** Site path without trailing slash, e.g. "/compare/grok-build-vs-devin". */
     path: string;
     /** Tools the page is about; each must pass the rule's subjectFields. */
     subjects: Tool[];

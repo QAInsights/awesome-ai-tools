@@ -10,11 +10,11 @@ describe('stack-matcher catalog', () => {
     expect(Object.keys(catalog).length).toBeGreaterThan(100);
   });
 
-  test('cursor is present with real seat plans', () => {
-    const cursor = catalog['cursor']!;
-    expect(cursor).toBeDefined();
-    expect(cursor.plans.length).toBeGreaterThan(0);
-    expect(cursor.plans.every(p => p.monthlyAmount >= 1)).toBe(true);
+  test('Grok Build is present with real seat plans', () => {
+    const grokBuild = catalog['grok-build']!;
+    expect(grokBuild).toBeDefined();
+    expect(grokBuild.plans.length).toBeGreaterThan(0);
+    expect(grokBuild.plans.every(p => p.monthlyAmount >= 1)).toBe(true);
   });
 
   test('non-curated Code Review tools become candidates', () => {

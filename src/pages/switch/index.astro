@@ -20,7 +20,7 @@ const decisions = getIndexingDecisions();
 const guides = getResolvedSwitchGuides();
 const indexable = guides.filter(g => decisions.get(`/switch/${g.slug}`)?.indexable);
 const pageUrl = 'https://ai.dosa.dev/switch';
-const description = `${guides.length} migration playbooks for moving between Copilot, Cursor, Claude Code, Devin and BYOK tools: rules file mapping, seat cost delta and a 1-week pilot checklist.`;
+const description = `${guides.length} migration playbooks for moving between Copilot, Grok Build, Claude Code, Devin and BYOK tools: rules file mapping, seat cost delta and a 1-week pilot checklist.`;
 const faqs = buildSwitchHubFaqs(guides);
 const lastUpdated = guides.map(g => g.lastUpdated).filter((d): d is string => Boolean(d) && !isNaN(new Date(d!).getTime())).sort((a, b) => new Date(a).getTime() - new Date(b).getTime()).at(-1) ?? null;
 const lastUpdatedLabel = formatDate(lastUpdated);
@@ -96,7 +96,7 @@ const jsonLd = JSON.stringify({
 <BaseLayout
     title={`Switch Guides 2026: ${guides.length} Migration Playbooks for AI Coding Tools | ai.dosa.dev`}
     description={description}
-    keywords="switch AI coding tools, AI coding tool migration, migrate Cursor to Claude Code, Copilot to Cursor migration, AI IDE migration guide, AI coding tool pilot checklist"
+    keywords="switch AI coding tools, AI coding tool migration, migrate Cursor to Claude Code, migrate Grok Build to Claude Code, Copilot to Cursor migration, Copilot to Grok Build migration, AI IDE migration guide, AI coding tool pilot checklist"
     canonical={pageUrl}
     jsonLd={jsonLd}
 >
@@ -132,7 +132,7 @@ const jsonLd = JSON.stringify({
                 </header>
 
                 <div>
-                    <input id="swSearch" class="sw-search" type="search" placeholder="Filter guides, e.g. cursor" aria-label="Filter migration guides" />
+                    <input id="swSearch" class="sw-search" type="search" placeholder="Filter guides, e.g. Grok Build" aria-label="Filter migration guides" />
                 </div>
 
                 <div class="fo-track">

@@ -30,7 +30,7 @@ describe('favorites UI', () => {
         const listeners = new Map();
         const data = new Map();
         const button = {
-            dataset: { toolSlug: 'cursor', toolName: 'Cursor' },
+            dataset: { toolSlug: 'grok-build', toolName: 'Grok Build' },
             classList: { toggle() {} },
             querySelector: () => null,
             setAttribute: (name, value) => attrs.set(name, value),
@@ -48,10 +48,10 @@ describe('favorites UI', () => {
         const favorites = await import(`./favorites.js?test=${++moduleId}`);
         favorites.initFavorites();
         const event = { target: { closest: () => button }, preventDefault() {}, stopPropagation() {} };
-        expect(attrs.get('aria-label')).toBe('Save Cursor to favorites');
+        expect(attrs.get('aria-label')).toBe('Save Grok Build to favorites');
         await listeners.get('click')(event);
         expect(attrs.get('aria-pressed')).toBe('true');
-        expect(data.get(GUEST_FAVORITES_KEY)).toBe('["cursor"]');
+        expect(data.get(GUEST_FAVORITES_KEY)).toBe('["grok-build"]');
         expect(favorites.getFavoriteRecords()).toEqual([]);
         await listeners.get('click')(event);
         expect(attrs.get('aria-pressed')).toBe('false');

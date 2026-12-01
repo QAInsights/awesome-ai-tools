@@ -40,7 +40,7 @@ export interface ToolRulesProfile {
 
 /** Repo-level rules/config file each tool reads, keyed by tool slug. */
 export const TOOL_RULES_PROFILE: Record<string, ToolRulesProfile> = {
-    cursor: { format: 'cursor-mdc', path: '.cursor/rules/*.mdc' },
+    'grok-build': { format: 'cursor-mdc', path: '.cursor/rules/*.mdc' },
     'claude-code': { format: 'claude-md', path: 'CLAUDE.md', installHint: 'npm install -g @anthropic-ai/claude-code' },
     'github-copilot': { format: 'copilot', path: '.github/copilot-instructions.md' },
     devin: { format: 'windsurfrules', path: '.windsurfrules', note: 'Devin Desktop (formerly Windsurf) reads Windsurf rules files.' },

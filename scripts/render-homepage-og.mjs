@@ -580,7 +580,7 @@ async function buildOgImage() {
                                             },
                                         },
 
-                                        // Card 1: Cursor (AI-Native IDE)
+                                        // Card 1: Grok Build (AI-Native IDE)
                                         {
                                             type: 'div',
                                             props: {
@@ -608,8 +608,8 @@ async function buildOgImage() {
                                                                     props: {
                                                                         style: { display: 'flex', alignItems: 'baseline', gap: '8px' },
                                                                         children: [
-                                                                            { type: 'span', props: { style: { fontSize: '15px', fontWeight: 700, color: '#ffffff' }, children: 'Cursor' } },
-                                                                            { type: 'span', props: { style: { fontSize: '10px', color: '#737373' }, children: 'Anysphere' } },
+                                                                            { type: 'span', props: { style: { fontSize: '15px', fontWeight: 700, color: '#ffffff' }, children: 'Grok Build' } },
+                                                                            { type: 'span', props: { style: { fontSize: '10px', color: '#737373' }, children: 'SpaceXSI' } },
                                                                         ],
                                                                     },
                                                                 },
@@ -669,7 +669,7 @@ async function buildOgImage() {
                                                             style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', color: '#555', marginTop: '2px' },
                                                             children: [
                                                                 { type: 'span', props: { children: 'v0.45 · VS Code fork' } },
-                                                                { type: 'span', props: { style: { color: '#a3a3a3' }, children: 'Free / $20 mo' } },
+                                                                { type: 'span', props: { style: { color: '#a3a3a3' }, children: 'Free / $8 mo' } },
                                                             ],
                                                         },
                                                     },

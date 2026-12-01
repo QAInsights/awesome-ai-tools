@@ -130,11 +130,11 @@ describe('GET/PUT /api/account/username', () => {
     });
 
     test('suggests an available variant of an impersonating GitHub login', async () => {
-        activeUser = { ...testUser, githubUsername: 'cursor' };
+        activeUser = { ...testUser, githubUsername: 'grok-build' };
         const response = await getUsername(context('GET', '/api/account/username'));
 
         expect(response.status).toBe(200);
-        expect(await response.json()).toEqual({ username: 'test-user', suggestion: 'cursor-dev' });
+        expect(await response.json()).toEqual({ username: 'test-user', suggestion: 'grok-build-dev' });
     });
 
     test('rejects a bad Origin before mutation', async () => {
@@ -200,7 +200,7 @@ describe('GET/PUT /api/account/username', () => {
     });
 
     test('rejects offensive and impersonating usernames without writing', async () => {
-        for (const value of ['cursor-official', 'f-u-c-k']) {
+        for (const value of ['grok-build-official', 'f-u-c-k']) {
             const response = await putUsername(context(
                 'PUT',
                 '/api/account/username',

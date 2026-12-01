@@ -17,6 +17,7 @@ import {
   FALLBACK_MODEL_PRICING,
   MODELS_CACHE_TTL_MS,
 } from '../src/lib/models-pricing';
+import { resolveRenamedSlug } from './renamed-slugs.js';
 
 export {
   MAX_TEAM_SIZE,
@@ -173,7 +174,7 @@ export function teamSizeToSlider(rawDevs) {
  *
  * @param {string} search
  */
-export function parseCalculatorStateFromUrl(search) {
+export function parseCalculatorStateFromUrl(search, catalog = []) {
   const params = new URLSearchParams(search || '');
   const teamRaw = Number(params.get('team'));
   const teamSize = Number.isFinite(teamRaw) && teamRaw >= 1 ? Math.min(MAX_TEAM_SIZE, Math.round(teamRaw)) : 5;
@@ -197,12 +198,22 @@ export function parseCalculatorStateFromUrl(search) {
           .map(s => s.trim())
           .filter(Boolean)
           .map(token => {
-            const [slug, planName] = token.split(':');
-            return { slug: slug.trim(), planName: planName ? planName.trim() : undefined };
+            const [requestedSlug, planName] = token.split(':');
+            const sourceSlug = requestedSlug.trim();
+            const slug = resolveRenamedSlug(sourceSlug);
+            const selectedPlanName = planName ? planName.trim() : undefined;
+            const availablePlans = catalog.find(tool => tool.slug === slug)?.plans;
+            return {
+              slug,
+              planName:
+                slug !== sourceSlug && selectedPlanName && !availablePlans?.some(plan => plan.name === selectedPlanName)
+                  ? undefined
+                  : selectedPlanName,
+            };
           })
           .filter(s => Boolean(s.slug))
     : [
-        { slug: 'cursor', planName: 'Pro' },
+        { slug: 'grok-build', planName: 'Premium' },
         { slug: 'github-copilot', planName: 'Pro' },
       ];
 

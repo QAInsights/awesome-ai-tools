@@ -1,4 +1,5 @@
 import { completeBadgeStep } from './onboarding.js';
+import { resolveRenamedSlug } from './renamed-slugs.js';
 import {
     buildBadgeShareUrl,
     buildBadgeSnippets,
@@ -14,7 +15,9 @@ export function buildSnippets(slug, variantId = 'featured') {
 }
 
 export function resolvePreselectedSlug(search, availableSlugs) {
-    const slug = new URLSearchParams(search).get('tool') ?? '';
+    const requestedSlug = new URLSearchParams(search).get('tool') ?? '';
+    const resolvedSlug = resolveRenamedSlug(requestedSlug);
+    const slug = availableSlugs.includes(resolvedSlug) ? resolvedSlug : requestedSlug;
     return slug && availableSlugs.includes(slug) ? slug : '';
 }
 

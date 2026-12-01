@@ -1,4 +1,5 @@
 import { isFavoriteSlug, MAX_GUEST_FAVORITES } from '../src/lib/favorite-slugs.js';
+import { resolveRenamedSlug } from './renamed-slugs.js';
 
 export const GUEST_FAVORITES_KEY = 'dosa:guest-favorites:v1';
 
@@ -7,7 +8,7 @@ function readSlugs(storage) {
     try {
         const parsed = JSON.parse(raw ?? '[]');
         return Array.isArray(parsed)
-            ? [...new Set(parsed.filter(isFavoriteSlug))].slice(0, MAX_GUEST_FAVORITES)
+            ? [...new Set(parsed.filter(isFavoriteSlug).map(resolveRenamedSlug))].slice(0, MAX_GUEST_FAVORITES)
             : [];
     } catch {
         return [];

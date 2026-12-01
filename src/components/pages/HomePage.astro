@@ -97,7 +97,7 @@ const toolsJson = JSON.stringify(tools.map(({ enriched: _e, ...seed }) => seed))
 <BaseLayout
     title={lang === 'zh' ? t(lang, 'home.metaTitle', `Awesome AI Coding Tools - ${tools.length}+ Curated AI IDEs, Agents & Assistants | ai.dosa.dev`, { n: tools.length }) : `Awesome AI Coding Tools - ${tools.length}+ Curated AI IDEs, Agents & Assistants | ai.dosa.dev`}
     description={lang === 'zh' ? t(lang, 'home.metaDesc', `${tools.length}+ manually curated AI coding tools across 12 categories: AI IDEs, CLI agents, autonomous agents, code review, and more. Compare features, pricing, and verdicts. Hosted by dosa.dev.`, { n: tools.length, cats: categoryCount }) : `${tools.length}+ manually curated AI coding tools across 12 categories: AI IDEs, CLI agents, autonomous agents, code review, and more. Compare features, pricing, and verdicts. Hosted by dosa.dev.`}
-    keywords={t(lang, 'home.keywords', 'AI tools, AI coding tools, best AI IDE, AI coding assistant, terminal AI agent, autonomous coding agent, AI code review, vibe coding tools, Cursor alternatives, curated list, dosa.dev')}
+    keywords={t(lang, 'home.keywords', 'AI tools, AI coding tools, best AI IDE, AI coding assistant, terminal AI agent, autonomous coding agent, AI code review, vibe coding tools, Grok Build alternatives, Cursor alternatives, curated list, dosa.dev')}
     canonical={localizedCanonical(lang, '/')}
     lang={lang}
     i18nPath="/"

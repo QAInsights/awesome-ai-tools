@@ -8,7 +8,7 @@
 export const QUIZ_DIMENSIONS = [
   {
     id: 'editor', step: '01', label: 'Primary Environment', options: [
-      { id: 'vscode', label: 'GUI Editor', hint: 'VS Code, Cursor, Devin, Zed' },
+      { id: 'vscode', label: 'GUI Editor', hint: 'VS Code, Grok Build, Devin, Zed' },
       { id: 'terminal', label: 'Terminal / CLI-First', hint: 'Neovim, tmux, CLI agents' },
       { id: 'jetbrains', label: 'JetBrains IDEs', hint: 'IntelliJ, PyCharm, WebStorm' },
       { id: 'browser', label: 'Browser / Prompt-to-App', hint: 'v0, Lovable, Bolt, Replit' },
@@ -58,7 +58,7 @@ export const ANY_ENV = ['vscode', 'terminal', 'jetbrains', 'browser'];
 
 export const CURATED_PROFILES = [
   // ── Primary-capable: GUI editors & VS Code forks ─────────────────────────
-  { slug: 'cursor', slots: ['primary'], env: ['vscode'], privacy: ['cloud', 'byok'], workflows: ['fullstack', 'agentic', 'greenfield'], base: 9, rules: 'cursor-mdc', why: 'Composer agent, Tab autocomplete, and a mature .mdc rules system in a VS Code fork.' },
+  { slug: 'grok-build', slots: ['primary'], env: ['vscode'], privacy: ['cloud', 'byok'], workflows: ['fullstack', 'agentic', 'greenfield'], base: 9, rules: 'cursor-mdc', why: 'Desktop Agents Window for parallel work, with multiplayer Projects, Apps and computer use.' },
   { slug: 'devin', slots: ['primary'], env: ['vscode'], privacy: ['cloud'], workflows: ['fullstack', 'agentic'], base: 7, rules: 'windsurfrules', why: 'Devin (formerly Windsurf) Cascade pairs agentic flows with a familiar VS Code editor.' },
   { slug: 'zed', slots: ['primary'], env: ['vscode'], privacy: ['cloud', 'byok', 'local'], workflows: ['fullstack', 'greenfield'], base: 7, rules: 'agents-md', why: 'Fast open-source editor with an agent panel plus BYOK or local model support.' },
   { slug: 'trae', slots: ['primary'], env: ['vscode'], privacy: ['cloud', 'byok'], workflows: ['fullstack', 'greenfield'], base: 5, rules: 'agents-md', why: 'Low-cost AI IDE with a Builder agent mode and a usable free tier.' },
@@ -71,7 +71,7 @@ export const CURATED_PROFILES = [
   { slug: 'cline', slots: ['primary', 'companion'], env: ['vscode', 'jetbrains'], privacy: ['byok', 'local', 'cloud'], workflows: ['agentic', 'fullstack'], base: 8, nativeTo: ['byok'], rules: 'clinerules', why: 'Open-source BYOK agent with explicit approval for every edit and command.' },
   { slug: 'kilo-code', slots: ['primary', 'companion'], env: ['vscode', 'jetbrains'], privacy: ['byok', 'local', 'cloud'], workflows: ['agentic'], base: 6, nativeTo: ['byok'], rules: null, why: 'Open-source agentic extension merging Cline and Roo features with BYOK.' },
   { slug: 'amazon-q-developer', slots: ['primary'], env: ['vscode', 'jetbrains'], privacy: ['cloud'], workflows: ['fullstack', 'review'], base: 5, rules: null, why: 'AWS-integrated assistant with chat, agents, and security scanning.' },
-  { slug: 'void', slots: ['primary'], env: ['vscode'], privacy: ['local', 'byok'], workflows: ['fullstack'], base: 4, nativeTo: ['local'], rules: null, why: 'Open-source Cursor alternative that keeps data local or on your own keys.' },
+  { slug: 'void', slots: ['primary'], env: ['vscode'], privacy: ['local', 'byok'], workflows: ['fullstack'], base: 4, nativeTo: ['local'], rules: null, why: 'Open-source alternative that keeps data local or on your own keys.' },
   { slug: 'v0', slots: ['primary'], env: ['browser'], privacy: ['cloud'], workflows: ['greenfield'], base: 8, rules: null, why: 'Prompt-to-UI generation for React and Next.js with deploy hooks to Vercel.' },
   { slug: 'lovable', slots: ['primary'], env: ['browser'], privacy: ['cloud'], workflows: ['greenfield', 'fullstack'], base: 8, rules: null, why: 'Prompt-to-app builder that scaffolds full-stack apps with Supabase backends.' },
   { slug: 'boltnew', slots: ['primary'], env: ['browser'], privacy: ['cloud'], workflows: ['greenfield'], base: 7, rules: null, why: 'Browser prompt-to-app environment with in-browser installs and deploys.' },

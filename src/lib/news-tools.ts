@@ -10,6 +10,7 @@ const ALIASES: Record<string, string> = {
     'VS Code': 'visual-studio-code',
     'Warp terminal': 'warp',
     'Goose agent': 'goose',
+    Cursor: 'grok-build',
 };
 
 const DISTINCTIVE_BRANDS = new Set([

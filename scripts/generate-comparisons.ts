@@ -21,7 +21,7 @@ import { coFavoriteCounts, generateCandidates, parseGscPagesCsv, serializeCompar
 
 const PRIORITY_PAIRS: [string, string][] = [
     // AI-Native IDEs
-    ['cursor', 'void'], ['cursor', 'pearai'], ['trae', 'zed'], ['trae', 'antigravity'],
+    ['grok-build', 'void'], ['grok-build', 'pearai'], ['trae', 'zed'], ['trae', 'antigravity'],
     ['zed', 'antigravity'], ['zed', 'void'], ['devin', 'antigravity'], ['devin', 'void'],
     // IDE Extensions
     ['cline', 'augment-code'], ['cline', 'cody'], ['cline', 'junie'],
@@ -55,7 +55,7 @@ const PRIORITY_PAIRS: [string, string][] = [
     ['promptfoo', 'momentic'], ['agent-qa', 'momentic'], ['agentdiff', 'reticle'],
 ];
 const PRIORITY_TOOLS = [
-    'cursor', 'devin', 'trae', 'zed', 'antigravity', 'void', 'pearai', 'openchamber',
+    'grok-build', 'devin', 'trae', 'zed', 'antigravity', 'void', 'pearai', 'openchamber',
     'github-copilot', 'cline', 'kilo-code', 'augment-code', 'cody', 'junie',
     'claude-code', 'codex-cli', 'aider', 'gemini-cli', 'opencode', 'amp', 'goose', 'qwen-cli',
     'openhands', 'swe-agent', 'boltnew', 'v0', 'lovable', 'replit', 'dyad',

@@ -23,7 +23,7 @@ describe('zap queries', () => {
     test('computes a deduplicated dashboard from zap rows', () => {
         const now = Date.parse('2026-08-20T12:00:00Z');
         const tools = [
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere', category: 'AI IDEs' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' },
             { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic', category: 'CLI Agents' },
             { slug: 'old-tool', name: 'Old Tool', company: 'Acme', category: 'AI IDEs' },
         ];
@@ -35,7 +35,7 @@ describe('zap queries', () => {
         ], tools, now);
 
         expect(dashboard.tools).toEqual([
-            { toolId: 'anysphere-cursor', ...tools[0]!, zappedAt: '2026-08-20T11:00:00Z' },
+            { toolId: 'x-grokbuild', ...tools[0]!, zappedAt: '2026-08-20T11:00:00Z' },
             { toolId: 'anthropic-claudecode', ...tools[1]!, zappedAt: '2026-07-01T11:00:00Z' },
         ]);
         expect(dashboard.total).toBe(2);
@@ -44,10 +44,25 @@ describe('zap queries', () => {
         expect(dashboard.weekly).toHaveLength(12);
     });
 
+    test('merges Cursor and Grok Build zaps into one dashboard entry', () => {
+        const now = Date.parse('2026-08-20T12:00:00Z');
+        const grokBuild = { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' };
+        const dashboard = buildZapDashboard([
+            { tool_id: 'anysphere-cursor', timestamp: '2026-08-20T10:00:00Z' },
+            { tool_id: 'x-grokbuild', timestamp: '2026-08-20T11:00:00Z' },
+        ], [grokBuild], now);
+
+        expect(dashboard.tools).toEqual([
+            { toolId: 'x-grokbuild', ...grokBuild, zappedAt: '2026-08-20T11:00:00Z' },
+        ]);
+        expect(dashboard.total).toBe(1);
+        expect(dashboard.weekly[11]).toBe(2);
+    });
+
     test('buckets known zap activity by week from oldest to newest', () => {
         const now = Date.parse('2026-08-20T12:00:00Z');
         const tools = [
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere', category: 'AI IDEs' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' },
         ];
         const dashboard = buildZapDashboard([
             { tool_id: 'anysphere-cursor', timestamp: '2026-08-20T12:00:00Z' },
@@ -70,7 +85,7 @@ describe('zap queries', () => {
 
     test('maps, sorts, filters, and limits trending tools', () => {
         const tools = [
-            { slug: 'cursor', name: 'Cursor', company: 'Anysphere', category: 'AI IDEs' },
+            { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' },
             { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic', category: 'CLI Agents' },
             { slug: 'aider', name: 'Aider', company: 'Aider', category: 'CLI Agents' },
         ];
@@ -84,7 +99,19 @@ describe('zap queries', () => {
 
         expect(trending).toEqual([
             { toolId: 'anthropic-claudecode', ...tools[1]!, count: 12 },
-            { toolId: 'anysphere-cursor', ...tools[0]!, count: 12 },
+            { toolId: 'x-grokbuild', ...tools[0]!, count: 12 },
+        ]);
+    });
+
+    test('sums trending counts for legacy and canonical zap IDs', () => {
+        const grokBuild = { slug: 'grok-build', name: 'Grok Build', company: 'X', category: 'AI IDEs' };
+        const trending = buildTrending([
+            { tool_id: 'anysphere-cursor', n: 3 },
+            { tool_id: 'x-grokbuild', n: 2 },
+        ], [grokBuild]);
+
+        expect(trending).toEqual([
+            { toolId: 'x-grokbuild', ...grokBuild, count: 5 },
         ]);
     });
 

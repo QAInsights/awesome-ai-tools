@@ -27,8 +27,8 @@ const CATALOG_SLUGS = new Set(
 
 // Snapshot of engine output against the real catalog.
 const PERSONA_EXPECTATIONS = {
-  'agentic-pro': ['Cursor', 'Claude Code', 'CodeRabbit'],
-  'indie-shipper': ['Cursor', 'Aider', 'Kodus'],
+  'agentic-pro': ['Grok Build', 'Claude Code', 'CodeRabbit'],
+  'indie-shipper': ['Grok Build', 'Aider', 'Kodus'],
   'local-private': ['Cline', 'Aider', 'Kodus'],
   'terminal-native': ['Claude Code', 'OpenCode', 'CodeRabbit'],
 };
