@@ -1,6 +1,6 @@
 import { getAnalyticsDataset } from './runtime-env';
 import { runAnalyticsSql } from './analytics-query';
-import { zapToolId } from '../trending';
+import { canonicalZapId, zapToolId } from '../trending';
 
 export { zapToolId };
 
@@ -72,16 +72,17 @@ export function buildZapDashboard(
 
     for (const row of rows) {
         if (!row?.tool_id || !row?.timestamp) continue;
+        const toolId = canonicalZapId(row.tool_id);
         const timestamp = Date.parse(row.timestamp);
         if (!Number.isFinite(timestamp)) continue;
         const ageWeeks = Math.floor((now - timestamp) / WEEK_MS);
         const weeklyIndex = 11 - ageWeeks;
-        if (toolsById.has(row.tool_id) && timestamp <= now && weeklyIndex >= 0 && weeklyIndex < weekly.length) {
+        if (toolsById.has(toolId) && timestamp <= now && weeklyIndex >= 0 && weeklyIndex < weekly.length) {
             weekly[weeklyIndex] = (weekly[weeklyIndex] ?? 0) + 1;
         }
-        const previous = latestByToolId.get(row.tool_id);
+        const previous = latestByToolId.get(toolId);
         if (!previous || timestamp > Date.parse(previous.timestamp)) {
-            latestByToolId.set(row.tool_id, row);
+            latestByToolId.set(toolId, row);
         }
     }
 
@@ -126,15 +127,19 @@ export function buildTrendingQuery(dataset: 'aat_events' | 'aat_events_staging')
 
 export function buildTrending(rows: TrendingRow[], tools: ToolLike[], limit = 5): TrendingTool[] {
     const toolsById = new Map(tools.map(tool => [zapToolId(tool.company, tool.name), tool]));
+    const countsById = new Map<string, number>();
 
-    return rows
-        .map(row => {
-            const tool = toolsById.get(row.tool_id);
-            const count = Number(row.n);
-            if (!tool || !Number.isFinite(count) || count <= 0) return null;
-            return { toolId: row.tool_id, ...tool, count };
-        })
-        .filter((tool): tool is TrendingTool => tool !== null)
+    for (const row of rows) {
+        const toolId = canonicalZapId(row.tool_id);
+        const count = Number(row.n);
+        if (!toolsById.has(toolId) || !Number.isFinite(count) || count <= 0) continue;
+        countsById.set(toolId, (countsById.get(toolId) ?? 0) + count);
+    }
+
+    return Array.from(countsById, ([toolId, count]) => {
+        const tool = toolsById.get(toolId)!;
+        return { toolId, ...tool, count };
+    })
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
         .slice(0, Math.max(0, limit));
 }

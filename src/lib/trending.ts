@@ -147,6 +147,14 @@ export function zapToolId(company: string, name: string): string {
     return `${normalize(company)}-${normalize(name)}`;
 }
 
+export const LEGACY_ZAP_IDS: Readonly<Record<string, string>> = Object.freeze({
+    'anysphere-cursor': 'x-grokbuild',
+});
+
+export function canonicalZapId(id: string): string {
+    return LEGACY_ZAP_IDS[id] ?? id;
+}
+
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 function emptySignals(): ToolSignals {
@@ -164,7 +172,7 @@ type Signal = 'zap' | 'favorite' | 'follow' | 'outbound';
  */
 export function aggregateSignals(rows: SignalRow[], tools: TrendingToolRef[]): { signals: Map<string, ToolSignals>; guard: GuardStats } {
     const slugs = new Set(tools.map(tool => tool.slug));
-    const slugByZapId = new Map(tools.map(tool => [zapToolId(tool.company, tool.name), tool.slug]));
+    const slugByZapId = new Map(tools.map(tool => [canonicalZapId(zapToolId(tool.company, tool.name)), tool.slug]));
     const guard: GuardStats = { ungatedZapsDropped: 0, burstActorsDropped: 0 };
 
     // signal -> actor -> slug -> net direction (+1 added, -1 removed, 0 both)
@@ -186,7 +194,7 @@ export function aggregateSignals(rows: SignalRow[], tools: TrendingToolRef[]): {
         const userId = text(row.user_id);
         const anonId = text(row.anon_id);
         if (event === 'zap_cast') {
-            const slug = slugByZapId.get(subject);
+            const slug = slugByZapId.get(canonicalZapId(subject));
             if (!slug) continue;
             if (!userId) {
                 guard.ungatedZapsDropped++;
