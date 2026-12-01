@@ -16,6 +16,7 @@ const migration11 = new URL('../../../migrations/0011_email_otp.sql', import.met
 const migration12 = new URL('../../../migrations/0012_tool_email_daily_counts.sql', import.meta.url);
 const migration13 = new URL('../../../migrations/0013_switch_votes.sql', import.meta.url);
 const migration14 = new URL('../../../migrations/0014_merge_cursor_into_grok_build.sql', import.meta.url);
+const migration15 = new URL('../../../migrations/0015_reconcile_stale_zap_ids.sql', import.meta.url);
 
 function applyMigration(db: Database, migration: URL) {
     const statements = readFileSync(migration, 'utf8')
@@ -609,6 +610,55 @@ describe('accounts and favorites migrations', () => {
         expect(db.query("SELECT COUNT(*) AS count FROM stack_items WHERE tool_slug = 'cursor'").get()).toEqual({ count: 0 });
         expect(db.query("SELECT COUNT(*) AS count FROM switch_votes WHERE source_tool = 'cursor' OR target_tool = 'cursor'").get()).toEqual({ count: 0 });
         expect(db.query('SELECT COUNT(*) AS count FROM switch_votes WHERE source_tool = target_tool').get()).toEqual({ count: 0 });
+        db.close();
+    });
+
+    test('reconciles stale zap IDs, deduplicates voters, and sums legacy counts', () => {
+        const db = new Database(':memory:');
+        for (const migration of [
+            migration1,
+            migration2,
+            migration3,
+            migration4,
+            migration5,
+            migration6,
+            migration7,
+            migration8,
+            migration9,
+            migration10,
+            migration11,
+            migration12,
+            migration13,
+            migration14,
+        ]) {
+            applyMigration(db, migration);
+        }
+
+        db.run(
+            'INSERT INTO users (id, provider, provider_user_id, display_name, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            ['github:42', 'github', '42', 'Ada', 1, 1, 1],
+        );
+        db.run(
+            'INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)',
+            ['microsoftgithub-githubcopilot', 'github:42', 10, 'd1'],
+        );
+        db.run(
+            'INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)',
+            ['github-githubcopilot', 'github:42', 20, 'd1'],
+        );
+        db.run('INSERT INTO zap_legacy_counts (tool_id, count) VALUES (?, ?)', ['microsoftgithub-githubcopilot', 7]);
+        db.run('INSERT INTO zap_legacy_counts (tool_id, count) VALUES (?, ?)', ['github-githubcopilot', 11]);
+
+        applyMigration(db, migration15);
+
+        expect(db.query('SELECT tool_id, voter_id, created_at, source FROM zap_votes').all()).toEqual([
+            { tool_id: 'github-githubcopilot', voter_id: 'github:42', created_at: 20, source: 'd1' },
+        ]);
+        expect(db.query('SELECT tool_id, count FROM zap_legacy_counts').all()).toEqual([
+            { tool_id: 'github-githubcopilot', count: 18 },
+        ]);
+        expect(db.query("SELECT COUNT(*) AS count FROM zap_votes WHERE tool_id = 'microsoftgithub-githubcopilot'").get()).toEqual({ count: 0 });
+        expect(db.query("SELECT COUNT(*) AS count FROM zap_legacy_counts WHERE tool_id = 'microsoftgithub-githubcopilot'").get()).toEqual({ count: 0 });
         db.close();
     });
 });

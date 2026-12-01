@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import slugsJson from '../../data/slugs.json';
 import {
+    LEGACY_ZAP_IDS,
     MAX_TOOLS_PER_ACTOR,
     aggregateSignals,
     aggregateToolViews,
@@ -23,6 +25,7 @@ import {
     weekRange,
     withViews,
     type TrendingSnapshot,
+    zapToolId,
 } from './trending';
 
 const tools = [
@@ -30,6 +33,16 @@ const tools = [
     { slug: 'claude-code', name: 'Claude Code', company: 'Anthropic' },
     { slug: 'aider', name: 'Aider', company: 'Aider' },
 ];
+
+describe('legacy zap IDs', () => {
+    test('each legacy target matches a current catalog zap ID', () => {
+        const currentZapIds = new Set(slugsJson.map(tool => zapToolId(tool.company, tool.name)));
+
+        for (const target of Object.values(LEGACY_ZAP_IDS)) {
+            expect(currentZapIds.has(target)).toBe(true);
+        }
+    });
+});
 
 describe('ISO weeks', () => {
     test('computes ISO week ids across year boundaries', () => {

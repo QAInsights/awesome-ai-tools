@@ -149,6 +149,16 @@ export function zapToolId(company: string, name: string): string {
 
 export const LEGACY_ZAP_IDS: Readonly<Record<string, string>> = Object.freeze({
     'anysphere-cursor': 'x-grokbuild',
+    'ibm-ibmbob': 'ibm-bob',
+    'emergentai-emergentsh': 'emergent-emergentsh',
+    'jetbrains-jetbrainsjunie': 'jetbrains-junie',
+    'microsoftgithub-githubcopilot': 'github-githubcopilot',
+    'openai-openaicodexcli': 'openai-codexcli',
+    'opensource-cline': 'cline-cline',
+    'playcode-playcodeai': 'playcode-playcode',
+    'sourcegraph-sourcegraphcody': 'sourcegraph-cody',
+    'superset-superset': 'paradev-superset',
+    'sweep-sweepai': 'sweep-sweep',
 });
 
 export function canonicalZapId(id: string): string {
