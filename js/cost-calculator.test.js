@@ -60,6 +60,18 @@ describe('js/cost-calculator client controller', () => {
     expect(custom.usage.cacheHitRatio).toBe(0.5);
   });
 
+  test('resolves renamed calculator seats and drops plans unavailable on the new tool', () => {
+    const catalog = [{
+      slug: 'grok-build',
+      plans: [{ name: 'Plus' }, { name: 'Premium' }],
+    }];
+    const legacyPlan = parseCalculatorStateFromUrl('?seats=cursor%3APro', catalog);
+    expect(legacyPlan.selectedSeats).toEqual([{ slug: 'grok-build', planName: undefined }]);
+
+    const matchingPlan = parseCalculatorStateFromUrl('?seats=cursor%3APremium', catalog);
+    expect(matchingPlan.selectedSeats).toEqual([{ slug: 'grok-build', planName: 'Premium' }]);
+  });
+
   test('loads models from /api/v1/models.json, caches in localStorage, and serves client-cache within 6h TTL', async () => {
     const storage = createMemoryStorage();
     let fetchCalls = 0;
@@ -148,7 +160,7 @@ describe('js/cost-calculator client controller', () => {
       teamSize: 10_000,
       billingCycle: 'annual',
       preset: 'custom',
-      selectedSeats: [{ slug: 'cursor', planName: 'Business' }],
+      selectedSeats: [{ slug: 'github-copilot', planName: 'Pro' }],
       selectedModels: [{ id: 'anthropic/claude-sonnet-4-6' }],
       usage: {
         inputMillionsPerDevDay: 1.5,
@@ -162,7 +174,7 @@ describe('js/cost-calculator client controller', () => {
     expect(parsed.teamSize).toBe(10_000);
     expect(parsed.billingCycle).toBe('annual');
     expect(parsed.preset).toBe('custom');
-    expect(parsed.selectedSeats).toEqual([{ slug: 'cursor', planName: 'Business' }]);
+    expect(parsed.selectedSeats).toEqual([{ slug: 'github-copilot', planName: 'Pro' }]);
     expect(parsed.selectedModels).toEqual([{ id: 'anthropic/claude-sonnet-4-6' }]);
     expect(parsed.usage.inputMillionsPerDevDay).toBe(1.5);
     expect(parsed.usage.outputMillionsPerDevDay).toBe(0.3);

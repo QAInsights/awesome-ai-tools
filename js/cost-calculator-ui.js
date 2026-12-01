@@ -22,7 +22,7 @@ const esc = str =>
 
 export function initCostCalculatorUI(catalog) {
   const paidCatalog = catalog.filter(t => Array.isArray(t.plans) && t.plans.length > 0);
-  const state = parseCalculatorStateFromUrl(window.location.search);
+  const state = parseCalculatorStateFromUrl(window.location.search, catalog);
   // Discount starts at list price unless a shared or emailed link carries one.
 
   state.selectedSeats = state.selectedSeats.filter(s => paidCatalog.some(t => t.slug === s.slug));

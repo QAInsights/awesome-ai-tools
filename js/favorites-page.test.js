@@ -38,6 +38,12 @@ describe('favorites page bootstrap', () => {
                     company: 'Anysphere',
                     category: 'AI IDEs',
                     description: 'AI code editor',
+                }, {
+                    slug: 'grok-build',
+                    name: 'Grok Build',
+                    company: 'SpaceXSI',
+                    category: 'AI IDEs',
+                    description: 'AI coding app',
                 }]),
             },
             favoritesLoading: makeElement(),
@@ -134,7 +140,7 @@ describe('favorites page bootstrap', () => {
 
     function guestScenario() {
         let user = null;
-        let localSlugs = ['cursor', 'removed-tool'];
+        let localSlugs = ['cursor', 'grok-build', 'removed-tool'];
         let serverRecords = [];
         const imports = [];
         const listeners = [];
@@ -154,7 +160,7 @@ describe('favorites page bootstrap', () => {
             initFavorites: () => {},
             importGuestFavorites: async (slugs, id) => {
                 imports.push({ slugs, id });
-                serverRecords = [{ slug: 'cursor', createdAt: 10 }];
+                serverRecords = [{ slug: 'grok-build', createdAt: 10 }];
                 return result();
             },
             syncFavorites: async () => result(),
@@ -179,22 +185,23 @@ describe('favorites page bootstrap', () => {
         const scenario = guestScenario();
         const { initializeFavoritesPage } = await import('./favorites-page.js?test=guest-consent');
         await initializeFavoritesPage(scenario.options);
-        expect(elements.favoritesGrid.innerHTML).toContain('Cursor');
+        expect(elements.favoritesGrid.innerHTML).toContain('Grok Build');
+        expect(elements.favoritesGrid.innerHTML).not.toContain('data-tool-slug="cursor"');
         expect(elements.favoritesGrid.innerHTML).not.toContain('follow-btn');
         expect(elements.favoritesSignedOut.classList.contains('hidden')).toBe(false);
 
         await scenario.changeUser('github:1');
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(false);
-        expect(elements.guestFavoritesImportList.innerHTML).toBe('<li>Cursor</li>');
+        expect(elements.guestFavoritesImportList.innerHTML).toBe('<li>Grok Build</li>');
         expect(scenario.imports).toEqual([]);
         elements.guestFavoritesImportDismiss.click();
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(true);
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'grok-build', 'removed-tool']);
 
         await scenario.changeUser(null);
         await scenario.changeUser('github:1');
         await elements.guestFavoritesImportConfirm.click();
-        expect(scenario.imports).toEqual([{ slugs: ['cursor'], id: 'github:1' }]);
+        expect(scenario.imports).toEqual([{ slugs: ['grok-build'], id: 'github:1' }]);
         expect(scenario.guestStore.slugs()).toEqual(['removed-tool']);
         expect(elements.guestFavoritesImport.classList.contains('hidden')).toBe(true);
         expect(elements.guestFavoritesImportStatus.textContent).toBe('Browser favorites synced to your account.');
@@ -213,13 +220,13 @@ describe('favorites page bootstrap', () => {
         await failed;
         expect(elements.guestFavoritesImportStatus.textContent).toContain('Try again');
         expect(elements.guestFavoritesImportConfirm.disabled).toBe(false);
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'grok-build', 'removed-tool']);
 
         const retry = elements.guestFavoritesImportConfirm.click();
         await scenario.changeUser('github:2');
         finishImport({ authenticated: true, stale: false });
         await retry;
         expect(elements.guestFavoritesImportStatus.textContent).toBe('');
-        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'removed-tool']);
+        expect(scenario.guestStore.slugs()).toEqual(['cursor', 'grok-build', 'removed-tool']);
     });
 });
