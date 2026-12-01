@@ -504,6 +504,10 @@ describe('accounts and favorites migrations', () => {
             'INSERT INTO stacks (id, user_id, slug, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
             ['stack-move', 'github:1', 'move', 'Move', 1, 1],
         );
+        db.run(
+            'INSERT INTO stacks (id, user_id, slug, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+            ['stack-disabled-cursor', 'github:1', 'disabled-cursor', 'Disabled Cursor', 1, 1],
+        );
 
         db.run('INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)', ['anysphere-cursor', 'github:1', 10, 'd1']);
         db.run('INSERT INTO zap_votes (tool_id, voter_id, created_at, source) VALUES (?, ?, ?, ?)', ['x-grokbuild', 'github:1', 20, 'd1']);
@@ -528,6 +532,14 @@ describe('accounts and favorites migrations', () => {
         db.run(
             'INSERT INTO stack_items (stack_id, tool_slug, position, purpose) VALUES (?, ?, ?, ?)',
             ['stack-move', 'cursor', 0, 'Moved'],
+        );
+        db.run(
+            'INSERT INTO stack_items (stack_id, tool_slug, position, purpose, usage_notes) VALUES (?, ?, ?, ?, ?)',
+            ['stack-disabled-cursor', 'grok-build', 0, 'Grok Build', null],
+        );
+        db.run(
+            'INSERT INTO stack_items (stack_id, tool_slug, position, purpose, usage_notes, enabled) VALUES (?, ?, ?, ?, ?, ?)',
+            ['stack-disabled-cursor', 'cursor', 1, 'Disabled Cursor', 'Private notes', 0],
         );
 
         const switchVotes: Array<[string, string, string, number, number]> = [
@@ -564,8 +576,10 @@ describe('accounts and favorites migrations', () => {
         }
         expect(db.query('SELECT stack_id, tool_slug, position, purpose, usage_notes FROM stack_items ORDER BY stack_id').all()).toEqual([
             { stack_id: 'stack-conflict', tool_slug: 'grok-build', position: 0, purpose: 'Existing', usage_notes: 'Cursor notes' },
+            { stack_id: 'stack-disabled-cursor', tool_slug: 'grok-build', position: 0, purpose: 'Grok Build', usage_notes: null },
             { stack_id: 'stack-move', tool_slug: 'grok-build', position: 0, purpose: 'Moved', usage_notes: null },
         ]);
+        expect(db.query("SELECT usage_notes FROM stack_items WHERE stack_id = 'stack-disabled-cursor' AND tool_slug = 'grok-build' AND enabled = 1").get()).toEqual({ usage_notes: null });
         expect(db.query('SELECT source_tool, voter_key, target_tool, created_at, updated_at FROM switch_votes ORDER BY source_tool, voter_key').all()).toEqual([
             { source_tool: 'devin', voter_key: 'voter-target', target_tool: 'grok-build', created_at: 40, updated_at: 41 },
             { source_tool: 'grok-build', voter_key: 'voter-conflict', target_tool: 'zed', created_at: 10, updated_at: 11 },

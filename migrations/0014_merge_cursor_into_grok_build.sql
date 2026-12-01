@@ -15,7 +15,7 @@ DELETE FROM favorites WHERE tool_slug = 'cursor';
 UPDATE OR IGNORE follows SET tool_slug = 'grok-build' WHERE tool_slug = 'cursor';
 DELETE FROM follows WHERE tool_slug = 'cursor';
 
-UPDATE stack_items SET usage_notes = (SELECT c.usage_notes FROM stack_items c WHERE c.stack_id = stack_items.stack_id AND c.tool_slug = 'cursor') WHERE tool_slug = 'grok-build' AND usage_notes IS NULL AND EXISTS (SELECT 1 FROM stack_items c WHERE c.stack_id = stack_items.stack_id AND c.tool_slug = 'cursor' AND c.usage_notes IS NOT NULL);
+UPDATE stack_items SET usage_notes = (SELECT c.usage_notes FROM stack_items c WHERE c.stack_id = stack_items.stack_id AND c.tool_slug = 'cursor' AND c.enabled = 1) WHERE tool_slug = 'grok-build' AND usage_notes IS NULL AND EXISTS (SELECT 1 FROM stack_items c WHERE c.stack_id = stack_items.stack_id AND c.tool_slug = 'cursor' AND c.enabled = 1 AND c.usage_notes IS NOT NULL);
 UPDATE OR IGNORE stack_items SET tool_slug = 'grok-build' WHERE tool_slug = 'cursor';
 DELETE FROM stack_items WHERE tool_slug = 'cursor';
 
