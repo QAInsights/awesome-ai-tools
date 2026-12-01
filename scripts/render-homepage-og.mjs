@@ -669,7 +669,7 @@ async function buildOgImage() {
                                                             style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', color: '#555', marginTop: '2px' },
                                                             children: [
                                                                 { type: 'span', props: { children: 'v0.45 · VS Code fork' } },
-                                                                { type: 'span', props: { style: { color: '#a3a3a3' }, children: 'Free / $20 mo' } },
+                                                                { type: 'span', props: { style: { color: '#a3a3a3' }, children: 'Free / $8 mo' } },
                                                             ],
                                                         },
                                                     },
