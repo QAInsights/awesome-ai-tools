@@ -21,7 +21,7 @@ const company = tool.enriched?.company ?? tool.company;
 const description = tool.enriched?.description || tool.notes || '';
 const pricing = tool.enriched?.pricing?.trim() || '';
 const tags = (tool.enriched?.tags ?? []).slice(0, 2);
-const iconUrl = `/api/tool-icon/${tool.slug}`;
+const iconUrl = `/api/tool-icon/${tool.slug}?v=${encodeURIComponent(tool.url ?? '')}`;
 const monogram = name.trim().slice(0, 2).toUpperCase();
 const categoryHref = `/category/${getCategorySlug(tool.categoryShort)}`;
 const externalHref = /^https?:\/\//i.test(tool.url ?? '') ? addOutboundUtmParams(tool.url) : null;
