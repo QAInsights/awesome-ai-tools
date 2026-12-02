@@ -1,5 +1,5 @@
 const staticRoutes = new Set([
-    '/', '/advertise', '/blog', '/compare', '/favorites', '/help', '/news', '/settings', '/zap',
+    '/', '/advertise', '/blog', '/compare', '/favorites', '/help', '/news', '/settings', '/stacks/explore', '/zap',
     '/tools/cost-calculator', '/tools/token-counter', '/tools/hallucination-scorer',
     '/tools/model-comparator', '/tools/context-visualizer', '/tools/pii-scanner',
     '/api/events', '/api/favorites', '/api/notifications/prefs', '/api/admin/digest/run', '/api/auth/session', '/api/auth/github', '/api/auth/dev',
@@ -9,6 +9,7 @@ const staticRoutes = new Set([
 export function normalizeRoute(pathname: string): string {
     const normalized = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
     if (staticRoutes.has(normalized)) return normalized;
+    if (/^\/stacks\/explore\/[^/]+\/?$/.test(pathname)) return '/stacks/explore/:slug';
     if (/^\/tools\/[^/]+\/alternatives\/?$/.test(pathname)) return '/tools/:slug/alternatives';
     if (/^\/tools\/[^/]+\/?$/.test(pathname)) return '/tools/:slug';
     if (/^\/category\/[^/]+\/?$/.test(pathname)) return '/category/:slug';

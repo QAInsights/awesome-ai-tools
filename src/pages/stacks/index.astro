@@ -17,7 +17,12 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
                     <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">My tool stacks</h1>
                     <p class="text-[#a3a3a3] text-[15px] mt-2">Keep the tools you use together, with notes on how they fit your work.</p>
                 </div>
-                <span id="stackCount" class="hidden font-mono text-[12px] text-[#c9aa6e] border border-[#3a3225] bg-[#211c16] rounded-full px-3 py-1.5"></span>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <a href="/stacks/explore" class="inline-flex items-center gap-1.5 rounded-full border border-[#303030] bg-white/[0.02] px-3.5 py-1.5 text-[13px] text-[#d4d4d4] hover:text-white hover:border-[#555] transition-colors">
+                        Explore curated stacks <span aria-hidden="true">→</span>
+                    </a>
+                    <span id="stackCount" class="hidden font-mono text-[12px] text-[#c9aa6e] border border-[#3a3225] bg-[#211c16] rounded-full px-3 py-1.5"></span>
+                </div>
             </div>
         </header>
 

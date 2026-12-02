@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import FolioStyles from '../../../components/folio/FolioStyles.astro';
+import FolioTitle from '../../../components/folio/FolioTitle.astro';
+import FolioScroll from '../../../components/folio/FolioScroll.astro';
+import StackBootstrapExport from '../../../components/StackBootstrapExport.astro';
+import { getCuratedStacks, type ResolvedCuratedStack } from '../../../lib/curated-stacks';
+import { entryLabel } from '../../../lib/folio';
+import { hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
+
+export function getStaticPaths() {
+    return getCuratedStacks().map(stack => ({
+        params: { slug: stack.slug },
+        props: { stack },
+    }));
+}
+
+interface Props {
+    stack: ResolvedCuratedStack;
+}
+
+const { stack } = Astro.props;
+const allStacks = getCuratedStacks();
+const relatedStacks = allStacks.filter(candidate => candidate.slug !== stack.slug).slice(0, 4);
+
+const pageTitle = `${stack.title} — Curated Developer AI Stack & Bootstrap CLI | ai.dosa.dev`;
+const pageDescription = `${stack.tagline} Includes ${stack.items.length} verified AI tools and a one-click Bash & PowerShell Bootstrap CLI install script.`;
+
+const facts = [
+    { key: 'Tools', value: String(stack.items.length) },
+    { key: 'Free / OSS', value: `${stack.freeCount} of ${stack.items.length}` },
+    { key: 'Categories', value: String(stack.categoryCount) },
+    { key: 'Best for', value: stack.persona },
+];
+
+const jsonLd = [
+    {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: stack.title,
+        description: stack.description,
+        url: stack.url,
+        numberOfItems: stack.items.length,
+        itemListElement: stack.items.map(({ tool, purpose }, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: tool.enriched?.name ?? tool.name,
+            description: purpose,
+            url: `https://ai.dosa.dev/tools/${tool.slug}`,
+        })),
+    },
+    {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ai.dosa.dev/' },
+            { '@type': 'ListItem', position: 2, name: 'Explore Stacks', item: 'https://ai.dosa.dev/stacks/explore' },
+            { '@type': 'ListItem', position: 3, name: stack.title, item: stack.url },
+        ],
+    },
+];
+---
+
+<BaseLayout
+    title={pageTitle}
+    description={pageDescription}
+    canonical={stack.url}
+    jsonLd={jsonLd}
+    ogType="article"
+>
+    <div class="flex h-[100dvh] overflow-hidden">
+        <main class="flex-1 flex flex-col h-full bg-black min-w-0 relative overflow-y-auto">
+            <SiteHeader variant="page" title={stack.title} activeNav="stacks-explore" />
+            <article class="fo">
+                <header class="fo-hero">
+                    <div>
+                        <div class="fo-top fo-fade" style="--d:.1s">
+                            <nav aria-label="Breadcrumb" class="fo-crumbs">
+                                <a href="/">Home</a><span>/</span><a href="/stacks/explore">Explore Stacks</a><span>/</span><span class="here">{stack.title}</span>
+                            </nav>
+                            <span class="fo-status"><span>{stack.persona}</span></span>
+                        </div>
+                        <div class="fo-rule"></div>
+                    </div>
+
+                    <div>
+                        <FolioTitle parts={[{ text: stack.title }]} size={stack.title.length > 36 ? 'sm' : 'md'} />
+                        <div class="fo-intro">
+                            <div class="fo-leadbox fo-fade" style="--d:.55s">
+                                <p class="fo-lead">{stack.description}</p>
+                                <p class="fo-note">Curated by ai.dosa.dev · {stack.tags.join(' · ')}</p>
+                            </div>
+                            <div class="fo-price fo-fade" style="--d:.7s">
+                                <small>Tools</small>
+                                <b>{stack.items.length}</b>
+                                <span>verified active catalog picks</span>
+                            </div>
+                            <div class="fo-cta fo-fade" style="--d:.85s">
+                                <a class="fo-btn" href="#bootstrap-cli">Bootstrap CLI <i aria-hidden="true">↓</i></a>
+                                <a class="fo-link" href="/stacks">Build your own stack</a>
+                            </div>
+                        </div>
+
+                        <div class="fo-facts">
+                            {facts.map((fact, index) => (
+                                <div class="fo-fact fo-fade" style={`--d:${0.9 + index * 0.08}s`}>
+                                    <span class="fo-k">{fact.key}</span>
+                                    <b>{fact.value}</b>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </header>
+
+                <section class="fo-sec" id="the-stack" aria-labelledby="stack-heading">
+                    <h2 class="fo-label" id="stack-heading"><em>01</em>The stack</h2>
+                    <div class="fo-body">
+                        {stack.items.map(({ tool, purpose, notes }, index) => {
+                            const name = tool.enriched?.name ?? tool.name;
+                            const company = tool.enriched?.company ?? tool.company;
+                            return (
+                                <div class="fo-rank">
+                                    <span class="no">{String(index + 1).padStart(2, '0')}</span>
+                                    <div>
+                                        <h3><a href={`/tools/${tool.slug}`}>{name}</a><span class="co">{company}</span></h3>
+                                        <p><span class="fo-tag">{purpose}</span></p>
+                                        <p class="fo-note fo-usage">{notes}</p>
+                                        <div class="links">
+                                            <a href={`/tools/${tool.slug}`}>Details →</a>
+                                            {hasPricingPage(tool.slug) && <a href={`/tools/${tool.slug}/pricing`}>Pricing →</a>}
+                                            {hasAlternativesPage(tool.slug) && <a href={`/tools/${tool.slug}/alternatives`}>Alternatives →</a>}
+                                        </div>
+                                    </div>
+                                    <span class="pr">{entryLabel(tool)}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+
+                <StackBootstrapExport
+                    bash={stack.bootstrapBash}
+                    pwsh={stack.bootstrapPwsh}
+                    share={stack.share}
+                    slug={stack.slug}
+                    sectionNum="02"
+                />
+
+                <section class="fo-sec" id="more-stacks" aria-labelledby="more-stacks-heading">
+                    <h2 class="fo-label" id="more-stacks-heading"><em>03</em>More curated stacks</h2>
+                    <div class="fo-body">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {relatedStacks.map(other => (
+                                <a
+                                    href={`/stacks/explore/${other.slug}`}
+                                    class="block rounded-xl border border-[#222] bg-white/[0.02] hover:border-[#444] p-4 transition-colors"
+                                >
+                                    <span class="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#c9aa6e] mb-1">
+                                        {other.persona}
+                                    </span>
+                                    <span class="block text-[15px] font-semibold text-white">{other.title}</span>
+                                    <span class="block text-[13px] text-[#9b958a] mt-1">{other.tagline}</span>
+                                </a>
+                            ))}
+                        </div>
+                        <div class="fo-more mt-5">
+                            <a href="/stacks/explore">Browse all {allStacks.length} curated stacks →</a>
+                        </div>
+                    </div>
+                </section>
+            </article>
+        </main>
+    </div>
+    <FolioStyles />
+    <FolioScroll />
+    <script src="/dist/app.js" type="module" defer></script>
+</BaseLayout>

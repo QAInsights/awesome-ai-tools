@@ -164,7 +164,8 @@ export default defineConfig({
         sitemap({
             customSitemaps: ['https://ai.dosa.dev/sitemap-stacks.xml'],
             // User-only and SSR noindex pages — keep them out of the sitemap too
-            filter: (page) => !page.includes('/settings') && !page.includes('/favorites') && !page.includes('/zap') && !page.includes('/admin') && !page.includes('/stacks') && !page.includes('/unsubscribe')
+            // Keep /stacks/explore and /stacks/explore/* indexable while excluding /stacks and /stacks/edit
+            filter: (page) => !page.includes('/settings') && !page.includes('/favorites') && !page.includes('/zap') && !page.includes('/admin') && !(page.includes('/stacks') && !page.includes('/stacks/explore')) && !page.includes('/unsubscribe')
                 && !noindexedPaths.has(normalizePath(new URL(page).pathname)),
             serialize(item) {
                 // Match Cloudflare's html_handling: "drop-trailing-slash" and canonical URLs
@@ -195,6 +196,9 @@ export default defineConfig({
                 } else if (/\/best\/[^/]+\/?$/.test(url)) {
                     item.priority = 0.8;
                     item.changefreq = 'monthly';
+                } else if (/\/stacks\/explore(\/[^/]+)?\/?$/.test(url)) {
+                    item.priority = 0.8;
+                    item.changefreq = 'weekly';
                 } else if (url === 'https://ai.dosa.dev/') {
                     item.priority = 1.0;
                     item.changefreq = 'daily';

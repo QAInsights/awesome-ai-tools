@@ -1,0 +1,116 @@
+[
+  {
+    "slug": "indie-hacker-stack",
+    "title": "Indie Hacker Stack",
+    "persona": "Indie & Solo",
+    "tagline": "Ship full-stack MVPs fast with lean seat costs and automated PR reviews.",
+    "description": "Built for solo founders and indie hackers optimizing for shipping velocity per dollar. Combines an AI-native IDE, terminal agent, rapid UI scaffolding, and automated PR reviews.",
+    "tags": ["indie", "full-stack", "mvp", "solo"],
+    "items": [
+      { "slug": "antigravity", "purpose": "Primary AI-Native IDE", "notes": "Agentic multi-file editing, terminal execution, and browser verification in one editor." },
+      { "slug": "claude-code", "purpose": "Terminal Coding Agent", "notes": "Fast refactors, git workflows, and test-driven loops directly from your repo shell." },
+      { "slug": "v0", "purpose": "UI & Component Prototyping", "notes": "Generate production React + Tailwind layouts in minutes before wiring backend routes." },
+      { "slug": "coderabbit", "purpose": "Automated PR Reviewer", "notes": "Catches edge cases, security bugs, and regressions on every pull request when shipping solo." }
+    ]
+  },
+  {
+    "slug": "enterprise-java-stack",
+    "title": "Enterprise Java & JVM Stack",
+    "persona": "Enterprise",
+    "tagline": "IntelliJ-first AI workflows with enterprise security scanning and compliance controls.",
+    "description": "Designed for Java, Kotlin, and Spring Boot teams working in large multi-module Maven or Gradle codebases that require SOC 2/SSO governance and automated SAST security checks.",
+    "tags": ["enterprise", "java", "jetbrains", "security"],
+    "items": [
+      { "slug": "jetbrains-ides", "purpose": "Core JVM IDE Platform", "notes": "Deep IntelliJ IDEA indexing, Spring inspections, and built-in JetBrains AI features." },
+      { "slug": "junie", "purpose": "JetBrains Native Coding Agent", "notes": "Runs multi-step refactors and Gradle/Maven test loops using JetBrains project models." },
+      { "slug": "github-copilot", "purpose": "Organization-Wide Assistant", "notes": "Enterprise SSO, audit logs, IP indemnity, and inline completion across JetBrains and VS Code." },
+      { "slug": "snyk-code", "purpose": "Real-Time SAST Security", "notes": "Flags OWASP vulnerabilities and dependency risks inside the IDE before code hits CI." }
+    ]
+  },
+  {
+    "slug": "local-privacy-stack",
+    "title": "100% Local Privacy Stack",
+    "persona": "Local & Privacy",
+    "tagline": "Zero cloud telemetry, local Ollama/llama.cpp inference, and air-gapped workflows.",
+    "description": "For regulated teams and privacy-first engineers whose source code cannot leave local hardware. Every tool runs locally or connects directly to self-hosted models with zero vendor lock-in.",
+    "tags": ["local", "privacy", "open-source", "ollama"],
+    "items": [
+      { "slug": "void", "purpose": "Open-Source Local AI IDE", "notes": "VS Code fork that talks directly to Ollama, LM Studio, or vLLM with zero telemetry." },
+      { "slug": "aider", "purpose": "Local Git-Native CLI Agent", "notes": "Pairs cleanly with local coding models over OpenAI-compatible endpoints and commits clean diffs." },
+      { "slug": "cline", "purpose": "Explicit-Approval IDE Agent", "notes": "Human-in-the-loop file and terminal approvals with full local model and BYOK support." },
+      { "slug": "open-yak", "purpose": "Local-First Autonomous Agent", "notes": "Runs background coding tasks locally without sending repositories to third-party clouds." }
+    ]
+  },
+  {
+    "slug": "terminal-power-user-stack",
+    "title": "Terminal Power-User Stack",
+    "persona": "Terminal & CLI",
+    "tagline": "Keyboard-first CLI agents, parallel git worktrees, and persistent tmux sessions.",
+    "description": "Tailored for engineers who live in the terminal. Run multiple CLI agents in parallel across isolated git worktrees inside an AI-native terminal with persistent session multiplexing.",
+    "tags": ["terminal", "cli", "tmux", "multi-agent"],
+    "items": [
+      { "slug": "claude-code", "purpose": "Primary CLI Coding Agent", "notes": "Deep codebase reasoning, subagents, and shell automation straight from the terminal." },
+      { "slug": "opencode", "purpose": "Open-Source Multi-Model CLI", "notes": "Fast TUI agent supporting 75+ providers and local models when you want provider flexibility." },
+      { "slug": "codex-cli", "purpose": "Sandboxed CLI Agent", "notes": "OpenAI's open-source terminal agent with built-in sandboxing for automated patch generation." },
+      { "slug": "warp", "purpose": "AI-Native Terminal", "notes": "Modern GPU-accelerated terminal with block outputs, command search, and agentic workflows." },
+      { "slug": "workmux", "purpose": "Git Worktree + tmux Orchestrator", "notes": "Spins up isolated git worktrees and tmux windows so parallel agents never collide." }
+    ]
+  },
+  {
+    "slug": "open-source-byok-stack",
+    "title": "Open-Source BYOK Stack",
+    "persona": "Open Source",
+    "tagline": "Zero seat markups — pay raw API rates with open-source editors, agents, and review bots.",
+    "description": "Avoid overlapping $20–$40/month tool subscriptions. Every tool in this stack is open source and supports Bring-Your-Own-Key (BYOK) so you pay only for actual token usage.",
+    "tags": ["open-source", "byok", "free", "cost-efficient"],
+    "items": [
+      { "slug": "zed", "purpose": "High-Speed Open-Source Editor", "notes": "Rust-native editor with built-in agent panel and direct Anthropic/OpenAI/Ollama API keys." },
+      { "slug": "cline", "purpose": "BYOK VS Code Agent", "notes": "Open-source autonomous editing with transparent token cost tracking per task." },
+      { "slug": "aider", "purpose": "Open-Source CLI Pair Programmer", "notes": "Battle-tested git-aware terminal coding with prompt caching and model routing." },
+      { "slug": "opencode", "purpose": "Provider-Agnostic TUI Agent", "notes": "Switch between Claude, GPT, Gemini, and DeepSeek keys on the fly." },
+      { "slug": "gito", "purpose": "Open-Source AI PR Reviewer", "notes": "Self-hosted code review bot powered by your own LLM API key in CI." }
+    ]
+  },
+  {
+    "slug": "full-stack-vibe-coding-stack",
+    "title": "Full-Stack App Builder Stack",
+    "persona": "App Builders",
+    "tagline": "Go from plain-language product spec to live deployed web app in an afternoon.",
+    "description": "Ideal for product builders, designers, and founders validating ideas quickly. Combines browser-based full-stack builders with instant previews, auth, databases, and one-click deploys.",
+    "tags": ["vibe-coding", "no-code", "browser", "prototyping"],
+    "items": [
+      { "slug": "lovable", "purpose": "Full-Stack Prompt-to-App Builder", "notes": "Generates React frontends wired to Supabase auth and Postgres with GitHub two-way sync." },
+      { "slug": "boltnew", "purpose": "In-Browser WebContainer IDE", "notes": "Installs npm packages, runs dev servers, and deploys full-stack apps straight from the browser." },
+      { "slug": "v0", "purpose": "Precision UI & Design System Builder", "notes": "Iterates quickly on shadcn/ui and Next.js interfaces with clean Tailwind output." },
+      { "slug": "replit", "purpose": "Cloud Workspace & Instant Hosting", "notes": "Zero-setup cloud dev environment with Replit Agent and built-in database/deployment." }
+    ]
+  },
+  {
+    "slug": "autonomous-ci-qa-stack",
+    "title": "Autonomous Agent & QA Stack",
+    "persona": "Autonomous & QA",
+    "tagline": "Delegate backlog tickets, verify flows in real browsers, and evaluate prompts in CI.",
+    "description": "Built for engineering teams scaling throughput with asynchronous coding agents backed by automated end-to-end QA, LLM evaluations, and PR security reviews.",
+    "tags": ["autonomous", "qa", "testing", "ci-cd"],
+    "items": [
+      { "slug": "openhands", "purpose": "Autonomous Issue-to-PR Agent", "notes": "Open-source software engineering agent that plans, edits, tests, and opens PRs in sandboxes." },
+      { "slug": "coderabbit", "purpose": "Continuous PR Code Review", "notes": "Reviews every human and agent-opened PR with line-by-line bug and maintainability checks." },
+      { "slug": "momentic", "purpose": "AI End-to-End Browser QA", "notes": "Runs resilient visual and functional E2E tests against staging previews on every push." },
+      { "slug": "promptfoo", "purpose": "LLM Eval & Red-Teaming CLI", "notes": "Tests prompts, agent outputs, and guardrails automatically inside GitHub Actions." }
+    ]
+  },
+  {
+    "slug": "personal-ai-agent-stack",
+    "title": "Self-Hosted Personal AI Agent Stack",
+    "persona": "Personal Agents",
+    "tagline": "Always-on personal agents with persistent codebase memory and unified LLM routing.",
+    "description": "Run persistent personal engineering agents on your own workstation or VPS with shared memory graphs and a self-hosted LLM gateway for fallback and budget control.",
+    "tags": ["personal-agent", "self-hosted", "memory", "mcp"],
+    "items": [
+      { "slug": "openclaw", "purpose": "Always-On Personal AI Agent", "notes": "Open-source self-hosted agent connecting local tools, repos, and messaging channels." },
+      { "slug": "hermes-agent", "purpose": "Autonomous Research & Task Agent", "notes": "Handles long-running background automation and multi-step tool execution." },
+      { "slug": "codebase-memory-mcp", "purpose": "Persistent Codebase Memory", "notes": "Gives your agents AST-backed semantic memory across sessions via MCP." },
+      { "slug": "bifrost", "purpose": "Self-Hosted AI Gateway", "notes": "Routes requests across Anthropic, OpenAI, Google, and local models with spend limits." }
+    ]
+  }
+]

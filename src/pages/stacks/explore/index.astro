@@ -1,0 +1,211 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import { getCuratedStacks } from '../../../lib/curated-stacks';
+
+const stacks = getCuratedStacks();
+const personas = Array.from(new Set(stacks.map(stack => stack.persona)));
+const totalToolSlots = stacks.reduce((sum, stack) => sum + stack.items.length, 0);
+
+const pageTitle = 'Explore Developer AI Stacks (2026) — Curated Toolkits & Bootstrap CLI | ai.dosa.dev';
+const pageDescription = `Browse ${stacks.length} curated developer AI stacks — Indie Hacker, Enterprise Java, 100% Local Privacy, Terminal Power User, and more — each with a one-click Bash & PowerShell Bootstrap CLI export.`;
+const canonical = 'https://ai.dosa.dev/stacks/explore';
+
+const jsonLd = [
+    {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Explore Developer AI Stacks',
+        description: pageDescription,
+        url: canonical,
+        mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: stacks.length,
+            itemListElement: stacks.map((stack, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                name: stack.title,
+                url: stack.url,
+            })),
+        },
+    },
+    {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ai.dosa.dev/' },
+            { '@type': 'ListItem', position: 2, name: 'Explore Stacks', item: canonical },
+        ],
+    },
+];
+---
+
+<DashboardLayout
+    title={pageTitle}
+    description={pageDescription}
+    canonical={canonical}
+    activeNav="stacks-explore"
+    jsonLd={jsonLd}
+>
+    <div class="max-w-[1160px] mx-auto w-full flex flex-col grow shrink-0 px-5 md:px-8 py-8 md:py-10">
+        <header class="mb-8 border-b border-[#1c1c1c] pb-7">
+            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#c9aa6e] mb-2.5">
+                Public Developer AI Stacks
+            </p>
+            <div class="flex items-end justify-between gap-5 flex-wrap">
+                <div class="max-w-2xl">
+                    <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-white">
+                        Explore curated AI coding stacks
+                    </h1>
+                    <p class="text-[#a3a3a3] text-[15px] leading-relaxed mt-3">
+                        Battle-tested combinations of AI IDEs, terminal agents, local runtimes, and review tools. Every stack includes a one-click Bash &amp; PowerShell Bootstrap CLI script so you can set up your machine or share your stack on X, LinkedIn, and GitHub.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <a
+                        href="/stacks"
+                        class="inline-flex items-center gap-2 py-2.5 px-4 bg-white text-black text-sm font-semibold rounded-full hover:bg-gray-200 transition-colors"
+                    >
+                        Build your own stack <span aria-hidden="true">→</span>
+                    </a>
+                    <a
+                        href="/tools/stack-matcher"
+                        class="inline-flex items-center gap-2 py-2.5 px-4 border border-[#2c2c2c] bg-white/[0.02] text-[#d4d4d4] text-sm rounded-full hover:text-white hover:border-[#555] transition-colors"
+                    >
+                        Take Stack Matcher quiz
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6 mt-6 text-[12px] font-mono text-[#8a8378] flex-wrap">
+                <span><b class="text-white">{stacks.length}</b> curated stacks</span>
+                <span><b class="text-white">{totalToolSlots}</b> verified tool picks</span>
+                <span><b class="text-white">Bash + PowerShell</b> one-click bootstrap</span>
+            </div>
+        </header>
+
+        <div class="flex items-center gap-2 flex-wrap mb-6" role="group" aria-label="Filter stacks by persona" data-persona-filters>
+            <button
+                type="button"
+                data-persona-filter="all"
+                aria-pressed="true"
+                class="rounded-full border border-[#c9aa6e]/50 bg-[#c9aa6e]/15 text-[#f0dfbd] px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer"
+            >
+                All stacks ({stacks.length})
+            </button>
+            {personas.map(persona => (
+                <button
+                    type="button"
+                    data-persona-filter={persona}
+                    aria-pressed="false"
+                    class="rounded-full border border-[#262626] bg-white/[0.02] text-[#9b958a] hover:text-white hover:border-[#444] px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer"
+                >
+                    {persona}
+                </button>
+            ))}
+        </div>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Curated developer AI stacks" data-stacks-grid>
+            {stacks.map(stack => (
+                <article
+                    data-stack-card
+                    data-persona={stack.persona}
+                    class="group flex flex-col justify-between rounded-2xl border border-[#1f1f1f] bg-white/[0.02] hover:border-[#3a3225] hover:bg-white/[0.03] transition-colors p-5 md:p-6"
+                >
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c9aa6e] border border-[#3a3225] bg-[#211c16] rounded-full px-2.5 py-0.5">
+                                {stack.persona}
+                            </span>
+                            <span class="font-mono text-[11px] text-[#7c776e]">
+                                {stack.items.length} tools · {stack.freeCount} free/OSS
+                            </span>
+                        </div>
+
+                        <h2 class="text-xl font-semibold text-white tracking-tight">
+                            <a href={`/stacks/explore/${stack.slug}`} class="hover:text-[#f0dfbd] transition-colors">
+                                {stack.title}
+                            </a>
+                        </h2>
+                        <p class="text-[14px] text-[#a3a3a3] leading-relaxed mt-2">
+                            {stack.tagline}
+                        </p>
+
+                        <ul class="mt-4 flex flex-wrap gap-1.5 list-none p-0 m-0">
+                            {stack.items.map(({ tool, purpose }) => (
+                                <li>
+                                    <a
+                                        href={`/tools/${tool.slug}`}
+                                        title={`${tool.enriched?.name ?? tool.name} — ${purpose}`}
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-[#252525] bg-black/40 px-2.5 py-1 text-[12px] text-[#d4d4d4] hover:border-[#555] hover:text-white transition-colors"
+                                    >
+                                        <span>{tool.enriched?.name ?? tool.name}</span>
+                                        <span class="text-[10px] text-[#737373] font-mono">{purpose}</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-[#1c1c1c] flex items-center justify-between gap-3 flex-wrap">
+                        <a
+                            href={`/stacks/explore/${stack.slug}`}
+                            class="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#e6d5b2] hover:text-white transition-colors"
+                        >
+                            View stack &amp; Bootstrap CLI <span aria-hidden="true">→</span>
+                        </a>
+                        <a
+                            href={`/stacks/explore/${stack.slug}#bootstrap-cli`}
+                            class="font-mono text-[11px] text-[#8a8378] hover:text-white transition-colors"
+                        >
+                            Copy install script
+                        </a>
+                    </div>
+                </article>
+            ))}
+        </section>
+
+        <section class="mt-10 rounded-2xl border border-[#222] bg-white/[0.02] p-6 md:p-7 flex items-center justify-between gap-5 flex-wrap">
+            <div class="max-w-xl">
+                <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8a8378] mb-1.5">Share your setup</p>
+                <h2 class="text-lg md:text-xl font-semibold text-white">Publish your own developer AI stack</h2>
+                <p class="text-[14px] text-[#a3a3a3] mt-1.5">
+                    Pick the tools you ship with, explain how each fits your workflow, and get a public <code class="text-[#d4d4d4]">/u/you/stack</code> URL with an automatic GitHub README card and Bootstrap CLI script.
+                </p>
+            </div>
+            <a
+                href="/stacks"
+                class="inline-flex items-center gap-2 py-2.5 px-5 bg-white text-black text-sm font-semibold rounded-full hover:bg-gray-200 transition-colors shrink-0"
+            >
+                Create your stack <span aria-hidden="true">→</span>
+            </a>
+        </section>
+    </div>
+
+    <script is:inline>
+    (() => {
+        const container = document.querySelector('[data-persona-filters]');
+        const cards = document.querySelectorAll('[data-stack-card]');
+        if (!container || !cards.length) return;
+
+        const ACTIVE = ['border-[#c9aa6e]/50', 'bg-[#c9aa6e]/15', 'text-[#f0dfbd]'];
+        const INACTIVE = ['border-[#262626]', 'bg-white/[0.02]', 'text-[#9b958a]'];
+        const buttons = container.querySelectorAll('[data-persona-filter]');
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const selected = btn.dataset.personaFilter || 'all';
+                buttons.forEach((b) => {
+                    const isOn = b === btn;
+                    b.setAttribute('aria-pressed', String(isOn));
+                    ACTIVE.forEach((c) => b.classList.toggle(c, isOn));
+                    INACTIVE.forEach((c) => b.classList.toggle(c, !isOn));
+                });
+                cards.forEach((card) => {
+                    const show = selected === 'all' || card.dataset.persona === selected;
+                    card.classList.toggle('hidden', !show);
+                });
+            });
+        });
+    })();
+    </script>
+</DashboardLayout>
