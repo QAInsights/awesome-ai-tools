@@ -5,6 +5,7 @@ import FolioStyles from '../../../components/folio/FolioStyles.astro';
 import FolioTitle from '../../../components/folio/FolioTitle.astro';
 import FolioScroll from '../../../components/folio/FolioScroll.astro';
 import StackDuo from '../../../components/StackDuo.astro';
+import StackBootstrapExport from '../../../components/StackBootstrapExport.astro';
 import { formatDate, getToolBySlug } from '../../../lib/tools';
 import { entryLabel } from '../../../lib/folio';
 import { hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
@@ -15,6 +16,7 @@ import {
     resolveStackPage,
 } from '../../../lib/stack-public-view';
 import { buildStackEmbedSnippets } from '../../../lib/stack-svg';
+import { buildStackBootstrapScript, buildStackShareLinks, countBootstrapCliTools } from '../../../lib/stack-bootstrap';
 import { getCookieSessionUser } from '../../../lib/server/route-auth';
 import {
     getOwnedStack,
@@ -94,6 +96,31 @@ const jsonLd = pageData?.jsonLd;
 const embedSnippets = stack && !isPrivate
     ? buildStackEmbedSnippets(username, stack.slug, stack.title)
     : null;
+const bootstrapTools = visibleItems.map(({ tool }) => ({
+    slug: tool.slug,
+    name: tool.enriched?.name ?? tool.name,
+    url: tool.url,
+}));
+const bootstrapExport = stack && !isPrivate && bootstrapTools.length > 0
+    ? {
+        bash: buildStackBootstrapScript({
+            title: stack.title,
+            url: pageUrl,
+            tools: bootstrapTools,
+            shell: 'bash',
+        }),
+        pwsh: buildStackBootstrapScript({
+            title: stack.title,
+            url: pageUrl,
+            tools: bootstrapTools,
+            shell: 'pwsh',
+        }),
+        cliCount: countBootstrapCliTools(bootstrapTools),
+        share: buildStackShareLinks({ title: stack.title, url: pageUrl }),
+    }
+    : null;
+const embedSectionNum = bootstrapExport ? '03' : '02';
+const buildSectionNum = bootstrapExport && embedSnippets ? '04' : (bootstrapExport || embedSnippets ? '03' : '02');
 ---
 
 <BaseLayout
@@ -197,9 +224,20 @@ const embedSnippets = stack && !isPrivate
                         </div>
                     </section>
 
+                    {bootstrapExport && (
+                        <StackBootstrapExport
+                            bash={bootstrapExport.bash}
+                            pwsh={bootstrapExport.pwsh}
+                            share={bootstrapExport.share}
+                            slug={stack.slug}
+                            cliCount={bootstrapExport.cliCount}
+                            sectionNum="02"
+                        />
+                    )}
+
                     {embedSnippets && (
                         <section class="fo-sec" id="embed-stack" aria-labelledby="embed-heading">
-                            <h2 class="fo-label" id="embed-heading"><em>02</em>GitHub README card</h2>
+                            <h2 class="fo-label" id="embed-heading"><em>{embedSectionNum}</em>GitHub README card</h2>
                             <div class="fo-body">
                                 <p class="fo-text sm">Embed this live stack card in your GitHub profile README or personal site. It updates automatically whenever the stack changes.</p>
                                 <div class="mt-4 mb-4">
@@ -230,10 +268,10 @@ const embedSnippets = stack && !isPrivate
                     )}
 
                     <section class="fo-sec" id="build-your-own" aria-labelledby="build-heading">
-                        <h2 class="fo-label" id="build-heading"><em>{embedSnippets ? '03' : '02'}</em>Build your own</h2>
+                        <h2 class="fo-label" id="build-heading"><em>{buildSectionNum}</em>Build your own</h2>
                         <div class="fo-body">
                             <p class="fo-text sm">Put your own AI workflow together, explain how each tool fits, and share it when it is ready.</p>
-                            <div class="fo-more"><a href="/stacks">Create a tool stack →</a></div>
+                            <div class="fo-more"><a href="/stacks">Create a tool stack →</a> · <a href="/stacks/explore">Explore curated stacks →</a></div>
                         </div>
                     </section>
                 </article>

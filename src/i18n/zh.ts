@@ -53,6 +53,8 @@ const zh: Record<string, string> = {
     'nav.compare.desc': '逐项横向对比',
     'nav.guides': '工作流指南',
     'nav.guides.desc': '按开发任务挑选工具',
+    'nav.stacks-explore': '精选工具栈',
+    'nav.stacks-explore.desc': '精选 AI 开发工具栈与一键安装脚本',
     'nav.switch': '迁移指南',
     'nav.switch.desc': '手把手的换工具教程',
     'nav.blog': '博客',
