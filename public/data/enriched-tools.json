@@ -14822,5 +14822,32 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-01"
+  },
+  {
+    "slug": "gomodel",
+    "name": "GoModel",
+    "company": "ENTERPILOT",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT. Self-host with `docker run -p 8080:8080 enterpilot/gomodel` or the install script (`curl -fsSL https://gomodel.enterpilot.io/install.sh | sh`); you pay only your upstream model providers. The author has mentioned an early enterprise version, but no public price list is published.",
+    "description": "GoModel is a self-hosted AI gateway written in Go that puts 30+ model providers behind one OpenAI-compatible and Anthropic-compatible API. Teams route apps and coding agents such as Claude Code through it to track every request's cost, enforce budgets and rate limits, cache responses and fail over between providers, all from a built-in dashboard.",
+    "keyFeatures": [
+      "One OpenAI-compatible (`/v1`) and Anthropic-compatible (`/v1/messages`) endpoint for 30+ providers, including Ollama and vLLM",
+      "Exact and semantic caching, per-request cost tracking, soft budgets and rate limits per user, team or key",
+      "Virtual models with load balancing, failover, retries and session pinning that keeps provider prompt caches warm",
+      "MCP gateway, guardrails, plugin system and hierarchical model access control",
+      "Documented Claude Code routing guide, Claude Code and Codex MCP proxy setup and a LiteLLM migration command"
+    ],
+    "bestFor": "Teams and platform engineers who want a lightweight, self-hosted gateway to govern spend and access across many LLM providers, including traffic from coding agents like Claude Code.",
+    "notIdealFor": "Solo developers who use a single provider directly, or organisations that need a vendor-hosted gateway with a published commercial support plan.",
+    "recentUpdates": "v0.2.8 (December 1, 2026) added a `--open` CLI flag, CoreWeave Serverless Inference support and virtual models in allowlists, plus Anthropic, Bedrock and Gemini fixes; its second Show HN the same day reached the front page with 60+ points.",
+    "verdict": "A fast-moving, MIT-licensed LiteLLM alternative with frequent releases and real migration interest; worth a trial for anyone who wants cost and access control in front of their agents without a heavy Python proxy.",
+    "tags": [
+      "AI Gateway",
+      "LLM Ops",
+      "Self-hosted",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-02"
   }
 ]
