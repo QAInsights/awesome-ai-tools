@@ -34,32 +34,33 @@ const facts = [
     { key: 'Best for', value: stack.persona },
 ];
 
-const jsonLd = [
-    {
-        '@context': 'https://schema.org',
-        '@type': 'ItemList',
-        name: stack.title,
-        description: stack.description,
-        url: stack.url,
-        numberOfItems: stack.items.length,
-        itemListElement: stack.items.map(({ tool, purpose }, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: tool.enriched?.name ?? tool.name,
-            description: purpose,
-            url: `https://ai.dosa.dev/tools/${tool.slug}`,
-        })),
-    },
-    {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ai.dosa.dev/' },
-            { '@type': 'ListItem', position: 2, name: 'Explore Stacks', item: 'https://ai.dosa.dev/stacks/explore' },
-            { '@type': 'ListItem', position: 3, name: stack.title, item: stack.url },
-        ],
-    },
-];
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'ItemList',
+            name: stack.title,
+            description: stack.description,
+            url: stack.url,
+            numberOfItems: stack.items.length,
+            itemListElement: stack.items.map(({ tool, purpose }, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                name: tool.enriched?.name ?? tool.name,
+                description: purpose,
+                url: `https://ai.dosa.dev/tools/${tool.slug}`,
+            })),
+        },
+        {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ai.dosa.dev/' },
+                { '@type': 'ListItem', position: 2, name: 'Explore Stacks', item: 'https://ai.dosa.dev/stacks/explore' },
+                { '@type': 'ListItem', position: 3, name: stack.title, item: stack.url },
+            ],
+        },
+    ],
+});
 ---
 
 <BaseLayout
@@ -144,6 +145,7 @@ const jsonLd = [
                     pwsh={stack.bootstrapPwsh}
                     share={stack.share}
                     slug={stack.slug}
+                    cliCount={stack.cliCount}
                     sectionNum="02"
                 />
 

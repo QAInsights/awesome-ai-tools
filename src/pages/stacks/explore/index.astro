@@ -10,33 +10,34 @@ const pageTitle = 'Explore Developer AI Stacks (2026) — Curated Toolkits & Boo
 const pageDescription = `Browse ${stacks.length} curated developer AI stacks — Indie Hacker, Enterprise Java, 100% Local Privacy, Terminal Power User, and more — each with a one-click Bash & PowerShell Bootstrap CLI export.`;
 const canonical = 'https://ai.dosa.dev/stacks/explore';
 
-const jsonLd = [
-    {
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: 'Explore Developer AI Stacks',
-        description: pageDescription,
-        url: canonical,
-        mainEntity: {
-            '@type': 'ItemList',
-            numberOfItems: stacks.length,
-            itemListElement: stacks.map((stack, index) => ({
-                '@type': 'ListItem',
-                position: index + 1,
-                name: stack.title,
-                url: stack.url,
-            })),
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'CollectionPage',
+            name: 'Explore Developer AI Stacks',
+            description: pageDescription,
+            url: canonical,
+            mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: stacks.length,
+                itemListElement: stacks.map((stack, index) => ({
+                    '@type': 'ListItem',
+                    position: index + 1,
+                    name: stack.title,
+                    url: stack.url,
+                })),
+            },
         },
-    },
-    {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ai.dosa.dev/' },
-            { '@type': 'ListItem', position: 2, name: 'Explore Stacks', item: canonical },
-        ],
-    },
-];
+        {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ai.dosa.dev/' },
+                { '@type': 'ListItem', position: 2, name: 'Explore Stacks', item: canonical },
+            ],
+        },
+    ],
+});
 ---
 
 <DashboardLayout
@@ -188,7 +189,7 @@ const jsonLd = [
         if (!container || !cards.length) return;
 
         const ACTIVE = ['border-[#c9aa6e]/50', 'bg-[#c9aa6e]/15', 'text-[#f0dfbd]'];
-        const INACTIVE = ['border-[#262626]', 'bg-white/[0.02]', 'text-[#9b958a]'];
+        const INACTIVE = ['border-[#262626]', 'bg-white/[0.02]', 'text-[#9b958a]', 'hover:text-white', 'hover:border-[#444]'];
         const buttons = container.querySelectorAll('[data-persona-filter]');
 
         buttons.forEach((btn) => {

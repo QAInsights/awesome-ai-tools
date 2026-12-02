@@ -16,7 +16,7 @@ import {
     resolveStackPage,
 } from '../../../lib/stack-public-view';
 import { buildStackEmbedSnippets } from '../../../lib/stack-svg';
-import { buildStackBootstrapScript, buildStackShareLinks } from '../../../lib/stack-bootstrap';
+import { buildStackBootstrapScript, buildStackShareLinks, countBootstrapCliTools } from '../../../lib/stack-bootstrap';
 import { getCookieSessionUser } from '../../../lib/server/route-auth';
 import {
     getOwnedStack,
@@ -96,28 +96,26 @@ const jsonLd = pageData?.jsonLd;
 const embedSnippets = stack && !isPrivate
     ? buildStackEmbedSnippets(username, stack.slug, stack.title)
     : null;
-const bootstrapExport = stack && !isPrivate && visibleItems.length > 0
+const bootstrapTools = visibleItems.map(({ tool }) => ({
+    slug: tool.slug,
+    name: tool.enriched?.name ?? tool.name,
+    url: tool.url,
+}));
+const bootstrapExport = stack && !isPrivate && bootstrapTools.length > 0
     ? {
         bash: buildStackBootstrapScript({
             title: stack.title,
             url: pageUrl,
-            tools: visibleItems.map(({ tool }) => ({
-                slug: tool.slug,
-                name: tool.enriched?.name ?? tool.name,
-                url: tool.url,
-            })),
+            tools: bootstrapTools,
             shell: 'bash',
         }),
         pwsh: buildStackBootstrapScript({
             title: stack.title,
             url: pageUrl,
-            tools: visibleItems.map(({ tool }) => ({
-                slug: tool.slug,
-                name: tool.enriched?.name ?? tool.name,
-                url: tool.url,
-            })),
+            tools: bootstrapTools,
             shell: 'pwsh',
         }),
+        cliCount: countBootstrapCliTools(bootstrapTools),
         share: buildStackShareLinks({ title: stack.title, url: pageUrl }),
     }
     : null;
@@ -232,6 +230,7 @@ const buildSectionNum = bootstrapExport && embedSnippets ? '04' : (bootstrapExpo
                             pwsh={bootstrapExport.pwsh}
                             share={bootstrapExport.share}
                             slug={stack.slug}
+                            cliCount={bootstrapExport.cliCount}
                             sectionNum="02"
                         />
                     )}

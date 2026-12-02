@@ -8,36 +8,59 @@ interface Props {
         markdown: string;
     };
     slug: string;
+    cliCount?: number;
     sectionNum?: string;
+    sectionId?: string;
 }
 
-const { bash, pwsh, share, slug, sectionNum = '02' } = Astro.props;
+const {
+    bash,
+    pwsh,
+    share,
+    slug,
+    cliCount = 1,
+    sectionNum = '02',
+    sectionId = 'bootstrap-cli',
+} = Astro.props;
 const safeSlug = slug.replace(/[^a-z0-9-_]/gi, '') || 'ai-stack';
+const headingId = `${sectionId}-heading`;
+const bashTabId = `${sectionId}-${safeSlug}-tab-bash`;
+const pwshTabId = `${sectionId}-${safeSlug}-tab-pwsh`;
+const bashPanelId = `${sectionId}-${safeSlug}-panel-bash`;
+const pwshPanelId = `${sectionId}-${safeSlug}-panel-pwsh`;
 ---
 
-<section class="fo-sec" id="bootstrap-cli" aria-labelledby="bootstrap-heading">
-    <h2 class="fo-label" id="bootstrap-heading"><em>{sectionNum}</em>Bootstrap CLI export</h2>
+<section class="fo-sec" id={sectionId} aria-labelledby={headingId}>
+    <h2 class="fo-label" id={headingId}><em>{sectionNum}</em>Bootstrap CLI export</h2>
     <div class="fo-body" data-bootstrap-root>
         <p class="fo-text sm">
-            Install the CLI tools in this stack in one pass, or share this stack URL on X, LinkedIn, and your GitHub profile README.
+            {cliCount > 0
+                ? 'Install the CLI tools in this stack in one pass, or share this stack URL on X, LinkedIn, and your GitHub profile README.'
+                : 'This stack consists of web and GUI tools — use the setup reference script below for quick vendor links, or share this stack URL on X, LinkedIn, and GitHub.'}
         </p>
 
         <div class="mt-4 border border-[#222] bg-white/[0.02] rounded-xl overflow-hidden">
             <div class="flex items-center justify-between gap-3 flex-wrap px-4 py-3 border-b border-[#1d1d1d] bg-white/[0.015]">
                 <div class="inline-flex items-center gap-1.5" role="tablist" aria-label="Shell format">
                     <button
+                        id={bashTabId}
                         type="button"
                         role="tab"
                         aria-selected="true"
+                        aria-controls={bashPanelId}
+                        tabindex="0"
                         data-shell-tab="bash"
                         class="rounded-full border border-[#c9aa6e]/50 bg-[#c9aa6e]/15 text-[#f0dfbd] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
                     >
                         Bash (macOS / Linux)
                     </button>
                     <button
+                        id={pwshTabId}
                         type="button"
                         role="tab"
                         aria-selected="false"
+                        aria-controls={pwshPanelId}
+                        tabindex="-1"
                         data-shell-tab="pwsh"
                         class="rounded-full border border-[#2a2a2a] bg-transparent text-[#8a8378] hover:text-white hover:border-[#444] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer"
                     >
@@ -64,8 +87,23 @@ const safeSlug = slug.replace(/[^a-z0-9-_]/gi, '') || 'ai-stack';
                 </div>
             </div>
 
-            <pre data-shell-panel="bash" class="m-0 p-4 overflow-x-auto max-h-[340px]"><code class="font-mono text-[12px] leading-relaxed text-[#cfcac0]">{bash}</code></pre>
-            <pre data-shell-panel="pwsh" hidden class="m-0 p-4 overflow-x-auto max-h-[340px]"><code class="font-mono text-[12px] leading-relaxed text-[#cfcac0]">{pwsh}</code></pre>
+            <pre
+                id={bashPanelId}
+                role="tabpanel"
+                aria-labelledby={bashTabId}
+                tabindex="0"
+                data-shell-panel="bash"
+                class="m-0 p-4 overflow-x-auto max-h-[340px]"
+            ><code class="font-mono text-[12px] leading-relaxed text-[#cfcac0]">{bash}</code></pre>
+            <pre
+                id={pwshPanelId}
+                role="tabpanel"
+                aria-labelledby={pwshTabId}
+                tabindex="0"
+                data-shell-panel="pwsh"
+                hidden
+                class="m-0 p-4 overflow-x-auto max-h-[340px]"
+            ><code class="font-mono text-[12px] leading-relaxed text-[#cfcac0]">{pwsh}</code></pre>
         </div>
 
         <div class="mt-4 flex items-center gap-2.5 flex-wrap">
@@ -100,15 +138,24 @@ const safeSlug = slug.replace(/[^a-z0-9-_]/gi, '') || 'ai-stack';
 (() => {
     const roots = document.querySelectorAll('[data-bootstrap-root]');
     const ACTIVE = ['border-[#c9aa6e]/50', 'bg-[#c9aa6e]/15', 'text-[#f0dfbd]'];
-    const INACTIVE = ['border-[#2a2a2a]', 'bg-transparent', 'text-[#8a8378]'];
+    const INACTIVE = ['border-[#2a2a2a]', 'bg-transparent', 'text-[#8a8378]', 'hover:text-white', 'hover:border-[#444]'];
+
+    const flashLabel = (btn, defaultText, nextText) => {
+        if (btn._flashTimer) clearTimeout(btn._flashTimer);
+        btn.textContent = nextText;
+        btn._flashTimer = setTimeout(() => {
+            btn.textContent = defaultText;
+            btn._flashTimer = null;
+        }, 1600);
+    };
 
     for (const root of roots) {
         if (root.dataset.bootstrapInit === '1') continue;
         root.dataset.bootstrapInit = '1';
 
         let activeShell = 'bash';
-        const tabs = root.querySelectorAll('[data-shell-tab]');
-        const panels = root.querySelectorAll('[data-shell-panel]');
+        const tabs = Array.from(root.querySelectorAll('[data-shell-tab]'));
+        const panels = Array.from(root.querySelectorAll('[data-shell-panel]'));
         const copyBtn = root.querySelector('[data-copy-script]');
         const downloadBtn = root.querySelector('[data-download-script]');
         const mdBtn = root.querySelector('[data-copy-markdown]');
@@ -118,31 +165,45 @@ const safeSlug = slug.replace(/[^a-z0-9-_]/gi, '') || 'ai-stack';
             return panel ? panel.textContent || '' : '';
         };
 
-        const setShell = (shell) => {
+        const setShell = (shell, moveFocus = false) => {
             activeShell = shell;
             tabs.forEach((tab) => {
                 const isOn = tab.dataset.shellTab === shell;
                 tab.setAttribute('aria-selected', String(isOn));
+                tab.tabIndex = isOn ? 0 : -1;
                 ACTIVE.forEach((cls) => tab.classList.toggle(cls, isOn));
                 INACTIVE.forEach((cls) => tab.classList.toggle(cls, !isOn));
+                if (isOn && moveFocus) tab.focus();
             });
             panels.forEach((panel) => {
                 panel.hidden = panel.dataset.shellPanel !== shell;
             });
         };
 
-        tabs.forEach((tab) => {
+        tabs.forEach((tab, index) => {
             tab.addEventListener('click', () => setShell(tab.dataset.shellTab || 'bash'));
+            tab.addEventListener('keydown', (event) => {
+                let targetIndex = -1;
+                if (event.key === 'ArrowRight') targetIndex = (index + 1) % tabs.length;
+                else if (event.key === 'ArrowLeft') targetIndex = (index - 1 + tabs.length) % tabs.length;
+                else if (event.key === 'Home') targetIndex = 0;
+                else if (event.key === 'End') targetIndex = tabs.length - 1;
+                if (targetIndex >= 0) {
+                    event.preventDefault();
+                    setShell(tabs[targetIndex].dataset.shellTab || 'bash', true);
+                }
+            });
         });
 
         if (copyBtn) {
+            const defaultLabel = copyBtn.textContent?.trim() || 'Copy script';
             copyBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(getActiveText());
-                    const prev = copyBtn.textContent;
-                    copyBtn.textContent = 'Copied';
-                    setTimeout(() => { copyBtn.textContent = prev; }, 1600);
-                } catch {}
+                    flashLabel(copyBtn, defaultLabel, 'Copied');
+                } catch {
+                    flashLabel(copyBtn, defaultLabel, 'Copy failed');
+                }
             });
         }
 
@@ -163,13 +224,14 @@ const safeSlug = slug.replace(/[^a-z0-9-_]/gi, '') || 'ai-stack';
         }
 
         if (mdBtn) {
+            const defaultLabel = mdBtn.textContent?.trim() || 'Copy GitHub Markdown';
             mdBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(mdBtn.dataset.copyMarkdown || '');
-                    const prev = mdBtn.textContent;
-                    mdBtn.textContent = 'Markdown copied';
-                    setTimeout(() => { mdBtn.textContent = prev; }, 1600);
-                } catch {}
+                    flashLabel(mdBtn, defaultLabel, 'Markdown copied');
+                } catch {
+                    flashLabel(mdBtn, defaultLabel, 'Copy failed');
+                }
             });
         }
     }

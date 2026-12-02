@@ -9,6 +9,9 @@ describe('analytics request context', () => {
         expect(normalizeRoute('/tools/model-comparator')).toBe('/tools/model-comparator');
         expect(normalizeRoute('/tools/context-visualizer')).toBe('/tools/context-visualizer');
         expect(normalizeRoute('/compare/cursor-vs-devin')).toBe('/compare/:pair');
+        expect(normalizeRoute('/stacks/explore')).toBe('/stacks/explore');
+        expect(normalizeRoute('/stacks/explore/')).toBe('/stacks/explore');
+        expect(normalizeRoute('/stacks/explore/indie-hacker-stack')).toBe('/stacks/explore/:slug');
         expect(normalizeRoute('/api/follows/cursor')).toBe('/api/follows/:slug');
     });
 

@@ -1,6 +1,6 @@
 import curatedStacksJson from '../../data/curated-stacks.json';
 import { getToolBySlug, type Tool } from './tools';
-import { buildStackBootstrapScript, buildStackShareLinks } from './stack-bootstrap';
+import { buildStackBootstrapScript, buildStackShareLinks, countBootstrapCliTools } from './stack-bootstrap';
 
 export interface CuratedStackItemSeed {
     slug: string;
@@ -27,6 +27,7 @@ export interface ResolvedCuratedStack extends Omit<CuratedStackSeed, 'items'> {
     items: ResolvedCuratedStackItem[];
     freeCount: number;
     categoryCount: number;
+    cliCount: number;
     bootstrapBash: string;
     bootstrapPwsh: string;
     share: { x: string; linkedin: string; markdown: string };
@@ -52,6 +53,7 @@ export function getCuratedStacks(): ResolvedCuratedStack[] {
         }));
         const freeCount = items.filter(({ tool }) => FREE_PATTERN.test(tool.enriched?.pricing ?? '')).length;
         const categoryCount = new Set(items.map(({ tool }) => tool.categoryShort)).size;
+        const cliCount = countBootstrapCliTools(bootstrapTools);
 
         return {
             slug: seed.slug,
@@ -64,6 +66,7 @@ export function getCuratedStacks(): ResolvedCuratedStack[] {
             items,
             freeCount,
             categoryCount,
+            cliCount,
             bootstrapBash: buildStackBootstrapScript({ title: seed.title, url, tools: bootstrapTools, shell: 'bash' }),
             bootstrapPwsh: buildStackBootstrapScript({ title: seed.title, url, tools: bootstrapTools, shell: 'pwsh' }),
             share: buildStackShareLinks({ title: seed.title, url }),

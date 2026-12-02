@@ -125,6 +125,20 @@ function loadLastmodMap() {
         const latest = maxDate(snapshots.map(s => s?.generatedAt));
         if (latest) map.set('/trending', latest);
     } catch { /* trending optional */ }
+    try {
+        const stacks = JSON.parse(readFileSync(new URL('./data/curated-stacks.json', import.meta.url), 'utf8'));
+        const updatesBySlug = new Map(enriched.map(t => [t.slug, t.lastUpdated]));
+        const allDates = [];
+        for (const stack of stacks) {
+            const latest = maxDate((stack.items ?? []).map(item => updatesBySlug.get(item.slug)));
+            if (latest) {
+                map.set(`/stacks/explore/${stack.slug}`, latest);
+                allDates.push(latest);
+            }
+        }
+        const latestExplore = maxDate(allDates);
+        if (latestExplore) map.set('/stacks/explore', latestExplore);
+    } catch { /* curated stacks optional */ }
     return map;
 }
 const lastmodMap = loadLastmodMap();
@@ -165,8 +179,12 @@ export default defineConfig({
             customSitemaps: ['https://ai.dosa.dev/sitemap-stacks.xml'],
             // User-only and SSR noindex pages — keep them out of the sitemap too
             // Keep /stacks/explore and /stacks/explore/* indexable while excluding /stacks and /stacks/edit
-            filter: (page) => !page.includes('/settings') && !page.includes('/favorites') && !page.includes('/zap') && !page.includes('/admin') && !(page.includes('/stacks') && !page.includes('/stacks/explore')) && !page.includes('/unsubscribe')
-                && !noindexedPaths.has(normalizePath(new URL(page).pathname)),
+            filter: (page) => {
+                const path = normalizePath(new URL(page).pathname);
+                const isPrivateStackPath = path === '/stacks' || (path.startsWith('/stacks/') && path !== '/stacks/explore' && !path.startsWith('/stacks/explore/'));
+                return !page.includes('/settings') && !page.includes('/favorites') && !page.includes('/zap') && !page.includes('/admin') && !isPrivateStackPath && !page.includes('/unsubscribe')
+                    && !noindexedPaths.has(path);
+            },
             serialize(item) {
                 // Match Cloudflare's html_handling: "drop-trailing-slash" and canonical URLs
                 const parsed = new URL(item.url);
