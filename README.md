@@ -330,6 +330,7 @@ AI tools that generate full apps or UIs from natural language, no local setup re
 | **[Lovable](https://lovable.dev)** | Lovable | AI web app builder; production-ready full-stack from prompts |
 | **[Replit](https://replit.com)** | Replit | Cloud IDE + AI builder; deploy from browser; great for beginners |
 | **[PlayCode](https://playcode.io)** | PlayCode | 15+ AI models in-browser; builds complete websites without coding |
+| **[Greta.sh](https://greta.sh)** | Questera | Chat → full-stack app with database, deployed to a live URL; keep editing the running app by conversation |
 | **[Emergent.sh](https://app.emergent.sh/register?ref=catc151141)** | Emergent | Agentic vibe-coding platform for building and deploying full-stack apps from natural language |
 | **[Bitrig](https://bitrig.com/)** | Bitrig | Describe what you want to build, and Bitrig turns it into real Swift code you can ship to the App Store. |
 | **[Floot](https://floot.com/)** | Floot | Floot turns Claude or ChatGPT into a full app builder - backend, database, and hosting included. No git, no terminal, no build credits. |
