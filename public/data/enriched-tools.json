@@ -14849,5 +14849,167 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "varlock",
+    "name": "Varlock",
+    "company": "DMNO (Cloudflare)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT. Install with `npx varlock init`, `brew install dmno-dev/tap/varlock`, the install script or the official Docker image. Secret backends such as 1Password, Doppler or Infisical are billed separately by their vendors. No hosted Varlock plan exists; that work is moving into Cloudflare Secrets Store.",
+    "description": "Varlock is an open-source toolkit for environment variables and secrets built around a committed `.env.schema` file. Decorator comments declare types, required values and sensitivity, so coding agents get full configuration context without ever seeing secret values. Varlock joined Cloudflare on December 2, 2026; it remains MIT-licensed and vendor-neutral, and the announcement lists no shutdown, sign-up freeze, refund or data deletion dates.",
+    "keyFeatures": [
+      "`.env.schema` with `@required`, `@sensitive` and `@type` decorators as a single source of truth",
+      "AI-safe config: agents read the schema, never secret values",
+      "`varlock scan` leak scanning plus git hooks, log redaction and leak prevention",
+      "Plugins that load secrets from 1Password, Bitwarden, Infisical, Doppler, HashiCorp Vault, AWS, Azure and GCP",
+      "Integrations for Next.js, Vite, Astro, Cloudflare Workers, Python, Go, Rust and more"
+    ],
+    "bestFor": "Teams that want typed, validated environment variables and a safe way to let coding agents work with configuration while secrets stay in a vault.",
+    "notIdealFor": "Teams that want a hosted secrets manager with its own dashboard, access controls and audit logs; Varlock is a local toolkit that pairs with one.",
+    "recentUpdates": "Cloudflare announced on December 2, 2026 that Varlock is joining Cloudflare. Varlock stays MIT and vendor-neutral; effort planned for a hosted Varlock moves into Cloudflare Secrets Store, and the team plans to push `.env.schema` and @env-spec as an open standard. Latest release: varlock@1.25.0 (November 13, 2026).",
+    "verdict": "Still a sound choice: it is open source, local and continues under Cloudflare. Pin versions and watch the roadmap if you depend on vendor neutrality.",
+    "tags": [
+      "Secrets",
+      "Environment Variables",
+      "Security",
+      "Open Source",
+      "Acquired"
+    ],
+    "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "dotenvx",
+    "name": "dotenvx",
+    "company": "Dotenvx",
+    "pricing": "freemium",
+    "pricingDetail": "CLI and SDKs are free and open source (BSD-3-Clause) when you manage keys yourself. Optional Armor: Member $5/month with 1 seat (5-day trial, extra seats $15/month), Business $90/month with 10 seats, plus usage priced per 10,000 audit events. See https://dotenvx.com/pricing/.",
+    "description": "dotenvx encrypts `.env` files so the ciphertext can be committed alongside code while the private key stays in `.env.keys`, an OS keychain or a password manager. `dotenvx run` decrypts and injects values at runtime for any language or framework.",
+    "keyFeatures": [
+      "Encrypt and commit `.env` files; keep `.env.keys` out of Git",
+      "`dotenvx run -- <command>` injects decrypted values at runtime",
+      "Leak prevention that blocks plaintext secrets from being committed",
+      "SDKs for Node.js, Python, Ruby, Rust and PHP",
+      "Optional Armor service for managed keys, human approvals and audit history"
+    ],
+    "bestFor": "Developers and small teams who want encrypted `.env` files in Git with no hosted dependency.",
+    "notIdealFor": "Organisations that need central RBAC, rotation and dynamic secrets across many services without adding a paid layer.",
+    "recentUpdates": "v2.38.2 released October 20, 2026. Armor pricing (Member and Business plans) is published on the official pricing page.",
+    "verdict": "The simplest move from plain `.env` files: encrypt in place, keep keys separate, and add Armor only if a team needs managed access.",
+    "tags": [
+      "Secrets",
+      "Environment Variables",
+      "Encryption",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "infisical",
+    "name": "Infisical",
+    "company": "Infisical",
+    "pricing": "freemium",
+    "pricingDetail": "Open source (MIT outside the `ee/` directory) and self-hostable. Cloud Secrets Management: Free for up to 5 identities; Pro $20 per identity per month and Advanced $40 per identity per month billed annually ($23 and $46 billed monthly); Enterprise by quote. See https://infisical.com/pricing.",
+    "description": "Infisical is an open-source security infrastructure platform for secrets, certificates, privileged access and AI agent access. Agent Vault lets agents call APIs through a proxy that attaches the real credential at the network boundary, so a prompt-injected agent has no secret to leak.",
+    "keyFeatures": [
+      "Agent Vault proxy with access bundles, time-bound sessions and encrypted session logs",
+      "Guides for Claude Code, Codex and OpenCode",
+      "CLI secret injection and the Infisical Agent",
+      "Secret scanning with a pre-commit hook",
+      "100+ integrations, Kubernetes operator and self-hosting with Docker"
+    ],
+    "bestFor": "Teams that want an open-source, self-hostable secrets platform with a credential proxy for coding agents.",
+    "notIdealFor": "Solo projects that only need encrypted local `.env` files; the platform adds a server to run or a cloud account to manage.",
+    "recentUpdates": "Active development with frequent releases; the CLI is at v0.45.15 (November 26, 2026). Agent Vault is documented as a product line alongside secrets, certificates and PAM.",
+    "verdict": "The strongest open-source pick here if you want a central vault plus agent credential brokering in one place.",
+    "tags": [
+      "Secrets",
+      "AI Agents",
+      "Security",
+      "Self-hosted",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "doppler",
+    "name": "Doppler",
+    "company": "Doppler",
+    "pricing": "freemium",
+    "pricingDetail": "Developer: free for 3 users, then $8/month per additional user. Team: $21/month per user with a 14-day trial. Enterprise: custom pricing. AI agents and non-human identities are not billed as seats. See https://www.doppler.com/pricing.",
+    "description": "Doppler is a hosted secrets manager with a documented workflow for AI coding agents. A scoped, read-only, expiring service token bound to a config lets `doppler run` inject only the secrets an agent needs at launch, never into `.env` or project files.",
+    "keyFeatures": [
+      "`doppler run` injects secrets into a process at launch",
+      "Scoped, read-only, expiring service tokens per agent",
+      "Official Doppler MCP server with a read-only view of projects and configs",
+      "Config syncs to CI/CD and cloud platforms",
+      "Secret rotation, activity logs and change requests on paid plans"
+    ],
+    "bestFor": "Teams that want a managed secrets service with per-seat pricing that does not charge for agents or machine identities.",
+    "notIdealFor": "Teams that require a fully open-source, self-hosted server; the CLI is open source but the service is hosted (on-prem is Enterprise only).",
+    "recentUpdates": "Doppler publishes a \"Run AI coding agents with Doppler\" guide and lists an official MCP server on its pricing comparison. CLI 3.77.1 released October 22, 2026.",
+    "verdict": "A practical hosted option for agent workflows: short-lived, read-only tokens per agent are the right default.",
+    "tags": [
+      "Secrets",
+      "AI Agents",
+      "MCP",
+      "CLI",
+      "Cloud"
+    ],
+    "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "sops",
+    "name": "SOPS",
+    "company": "CNCF (getsops)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MPL-2.0. Prebuilt binaries are published on GitHub Releases; you pay only for any cloud KMS you choose.",
+    "description": "SOPS is an editor of encrypted files that supports YAML, JSON, ENV, INI and binary formats. It encrypts values with AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, age or PGP so team secrets can be stored in Git without a hosted backend.",
+    "keyFeatures": [
+      "Encrypts YAML, JSON, ENV, INI and binary files",
+      "AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, age and PGP keys",
+      "Keeps file structure readable while values stay encrypted",
+      "Works in Git with no server to run",
+      "CNCF Sandbox project with an active maintainer group"
+    ],
+    "bestFor": "Infrastructure and platform teams that want Git-native encrypted secrets with cloud KMS or age keys.",
+    "notIdealFor": "Teams wanting agent-specific controls, schemas or a dashboard; SOPS is a file encryption tool only.",
+    "recentUpdates": "v3.13.3 released July 23, 2026. Varlock's roadmap cites SOPS-style team vaults as the model for its own planned feature.",
+    "verdict": "Mature and dependable for encrypted config in Git. Pair it with a schema or validation step if agents work in the repo.",
+    "tags": [
+      "Secrets",
+      "Encryption",
+      "GitOps",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "1password-cli",
+    "name": "1Password CLI",
+    "company": "1Password",
+    "pricing": "paid",
+    "pricingDetail": "The CLI is free to install but requires a 1Password account. Business plans: Teams Starter Pack $24.95/month for up to 10 users and Business $8.99 per user per month, both billed yearly. See https://1password.com/pricing.",
+    "description": "1Password CLI (`op`) lets you replace plaintext secrets in `.env` and config files with `op://` secret references and resolve them at runtime with `op run` or `op inject`. The 1Password developer docs also cover Environments, AI agent setups, an Environments MCP server and agent hooks.",
+    "keyFeatures": [
+      "`op://vault/item/field` secret references in `.env` and config files",
+      "`op run` loads secrets into a process; `op inject` fills config templates",
+      "1Password Environments with a locally mounted `.env` file",
+      "Environments MCP server, agent hooks and a Claude Code plugin",
+      "Service accounts and a Credential Broker for CI/CD"
+    ],
+    "bestFor": "Teams already paying for 1Password who want developer and agent secrets in the same vault as their passwords.",
+    "notIdealFor": "Open-source or self-hosted requirements, or teams that do not want a per-user password manager subscription.",
+    "recentUpdates": "The developer docs now include guides for using 1Password with AI agents, agent hooks for Claude Code, Cursor, GitHub Copilot and Windsurf, and the Credential Broker for short-lived CI/CD access.",
+    "verdict": "Sensible if 1Password is already your vault. Varlock's own 1Password plugin also works with it, so you can keep both.",
+    "tags": [
+      "Secrets",
+      "CLI",
+      "AI Agents",
+      "Password Manager",
+      "MCP"
+    ],
+    "lastUpdated": "2026-12-02"
   }
 ]
