@@ -15011,5 +15011,113 @@
       "MCP"
     ],
     "lastUpdated": "2026-12-02"
+  },
+  {
+    "slug": "sandprobe",
+    "name": "Sandprobe",
+    "company": "Summation",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT. No account or API key; install with `curl -fsSL https://sandprobe.sh/install.sh | sh` on macOS or Linux (WSL 2 on Windows).",
+    "description": "Sandprobe checks the sandbox an AI coding agent runs in by running a small read-only probe inside it, as the agent. It reports what a hijacked agent could reach, such as secrets, ways to send data out, host escape paths, root access and changes that survive a reset, and gives a fix for each gap.",
+    "keyFeatures": [
+      "28 read-only checks across secrets, exfiltration, containment, privilege, cloud access and persistence",
+      "A check passes only on a negative proof; quiet failures are reported as unknown, and secret values are never read",
+      "Scored JSON report plus a self-contained HTML report with a fix per finding",
+      "Setup guides for Docker, Docker Sandboxes, Kubernetes, GKE Agent Sandbox, AWS Nitro, E2B, Modal, Vercel, Daytona, Cloudflare, Fly Sprites, exe.dev and Baseten",
+      "Agent-led install prompt for Claude Code or Codex, plus signed releases with GitHub build attestations"
+    ],
+    "bestFor": "Teams running coding agents in containers or cloud sandboxes who want evidence of what the agent can actually reach before giving it real credentials.",
+    "notIdealFor": "Native Windows hosts without WSL 2, or teams looking for a runtime policy engine that blocks actions rather than an audit probe.",
+    "recentUpdates": "v0.3.9 (December 2, 2026) is the latest release after v0.3.8 on November 26; the project launched as a Show HN on December 2, 2026 and now documents more than a dozen sandbox providers.",
+    "verdict": "A focused, honest audit tool for agent sandboxes; still 0.x, but useful as a quick red-team pass on any box you hand to an agent.",
+    "tags": [
+      "Security",
+      "Sandbox",
+      "AI Agents",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-03"
+  },
+  {
+    "slug": "relai-agent-eval-loop",
+    "name": "RELAI Agent Eval Loop",
+    "company": "RELAI",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0, with no account or server. Evals run locally in Harbor with Docker or Podman, and you pay only for the model API keys you use.",
+    "description": "RELAI Agent Eval Loop is an open-source plugin and skill set for Claude Code, Codex and other coding agents that builds evals from your own merged PRs, traces, code and docs. It checks and freezes each eval, scores your agent setup against it, and helps improve prompts, skills, tools or models only when a change beats run-to-run noise.",
+    "keyFeatures": [
+      "Builds evals from merged PRs, starting at the commit before the fix with its tests hidden",
+      "Checks that correct solutions pass and wrong ones fail, then freezes each eval",
+      "Reports Solved, Merge-ready, Codebase fit, Trustworthy and cost per attempt",
+      "`improve` skill that tests setup changes on a branch against the frozen baseline",
+      "Install via Claude Code or Codex plugin marketplaces or `npx skills add relai-ai/agent-eval-loop --skill '*'`"
+    ],
+    "bestFor": "Teams comparing models, instruction files or skills for their coding agents who want measurements on their own repositories instead of public benchmarks.",
+    "notIdealFor": "Developers without Docker or Podman, or anyone who wants a hosted eval dashboard rather than files in their repo.",
+    "recentUpdates": "v0.1.2 shipped on November 25, 2026 and the plugin launched on Product Hunt in December 2026.",
+    "verdict": "One of the more rigorous ways to answer whether a coding-agent setup change actually helped; early, but well designed and fully local.",
+    "tags": [
+      "Evals",
+      "Testing",
+      "Claude Code",
+      "Codex",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-03"
+  },
+  {
+    "slug": "kcap",
+    "name": "kcap",
+    "company": "Kurrent",
+    "pricing": "freemium",
+    "pricingDetail": "Local plan is free for one user on your own machine with your own model API key. Team is $30 per seat per month with a 60-day free trial, and Enterprise is custom priced with SSO and self-hosting. See https://www.kurrent.io/pricing.",
+    "description": "kcap records your coding-agent sessions as they run and makes them searchable for you, your team and the agents themselves. It lets you recap and hand over work between agents, review pull requests with the transcripts that produced them, and turn evaluated mistakes into guidance for future sessions.",
+    "keyFeatures": [
+      "Automatic capture of transcripts, subagent trees, tool calls, token use and git/PR links",
+      "Recap and cross-agent handover across Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI, Kiro, OpenCode, Pi, Antigravity and more",
+      "`kcap review` gives reviewers MCP tools backed by the implementation transcripts",
+      "Evaluations and Insights that inject team lessons into future agent runs",
+      "Desktop app, web dashboard and a multi-machine daemon for remote agents"
+    ],
+    "bestFor": "Teams running several coding agents who want a shared, searchable record of why code changed and an easy way to continue work in another agent.",
+    "notIdealFor": "Users who require an OSI open-source licence; kcap is source available under the Kurrent License v1, and new users currently request an invite.",
+    "recentUpdates": "v1.4.1 (November 9, 2026) is the latest stable release, with v1.4.2 betas shipping through December 2, 2026; the KCAP Desktop App is listed on Product Hunt.",
+    "verdict": "A capable session memory and review layer from the KurrentDB team; the free Local plan makes it easy to try.",
+    "tags": [
+      "Memory",
+      "Observability",
+      "Code Review",
+      "Claude Code",
+      "Codex"
+    ],
+    "lastUpdated": "2026-12-03"
+  },
+  {
+    "slug": "pushary",
+    "name": "Pushary",
+    "company": "Pushary",
+    "pricing": "paid",
+    "pricingDetail": "Agent $9.99/month (5K notifications), Agent Pro $19.99/month (unlimited notifications) and Team $59/month for 5 people, each with a 3-day free trial and yearly billing at two months free. Partner plans for agent products start at $99/month. See https://pushary.com/pricing.",
+    "description": "Pushary sends your coding agents' permission prompts and questions to your phone, Mac or Slack so long tasks do not stall while you are away. Low-risk steps can be auto-approved by policy, risky ones wait for a tap, and every answer is kept in an audit trail for one developer or a whole team.",
+    "keyFeatures": [
+      "One-command setup with `npx -y pushary@latest setup` for Claude Code, Codex, Cursor, Gemini CLI, Hermes and any MCP agent",
+      "Approve, deny or answer from iPhone, Android, the Mac notch app, Slack or the web app, with a phone call if you miss one",
+      "Permission policies that auto-approve, deny or escalate per tool, plus timeout rules",
+      "Decision ledger and shared audit trail with export on the Team plan",
+      "TypeScript, Python, REST and MCP access for agent builders"
+    ],
+    "bestFor": "Developers who hand long tasks to coding agents and want to approve risky steps from their phone instead of coming back to a stalled session.",
+    "notIdealFor": "Teams that need a free or self-hosted approval tool, or that do not want agent prompts routed through a third-party service.",
+    "recentUpdates": "The site now lists Grok Build and Antigravity CLI support, a Team plan with a shared audit trail, and phone-call fallback; Pushary was #2 Product of the Day on Product Hunt.",
+    "verdict": "A polished, low-cost way to keep unattended agents moving with a record of who approved what.",
+    "tags": [
+      "Approvals",
+      "AI Agents",
+      "Mobile",
+      "Claude Code",
+      "Audit"
+    ],
+    "lastUpdated": "2026-12-03"
   }
 ]
