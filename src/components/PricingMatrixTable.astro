@@ -1,0 +1,150 @@
+---
+/**
+ * Server-rendered 2026 AI Coding Tools Pricing & Free-Tier Matrix.
+ *
+ * Rendered at build time from the same catalog that powers the interactive
+ * Cost Calculator so crawlers, answer engines, and visitors without JS get
+ * a scannable side-by-side HTML table of seat prices, free tiers, and BYOK
+ * options on initial load.
+ */
+import type { CalculatorToolItem } from '../lib/cost-calculator';
+
+interface Props {
+  catalog: CalculatorToolItem[];
+}
+
+const { catalog } = Astro.props;
+
+const FEATURED_SLUGS = [
+  'grok-build',
+  'github-copilot',
+  'claude-code',
+  'devin',
+  'codex-cli',
+  'cline',
+  'roo-code',
+  'kilo-code',
+  'aider',
+  'opencode',
+  'zed',
+  'trae',
+  'antigravity',
+  'continue',
+  'augment-code',
+  'jetbrains-ai-assistant',
+  'amazon-q-developer',
+  'tabnine',
+  'supermaven',
+  'sourcegraph-cody',
+  'replit',
+  'v0',
+  'boltnew',
+  'lovable',
+  'coderabbit',
+  'qodo',
+];
+
+const bySlug = new Map(catalog.map((item) => [item.slug, item]));
+const featured = FEATURED_SLUGS.map((slug) => bySlug.get(slug)).filter(
+  (item): item is CalculatorToolItem => Boolean(item),
+);
+const seen = new Set(featured.map((item) => item.slug));
+const extras = catalog
+  .filter((item) => !seen.has(item.slug) && item.plans.length > 0)
+  .slice(0, Math.max(0, 30 - featured.length));
+const rows = [...featured, ...extras];
+
+function formatEntryPrice(tool: CalculatorToolItem): string {
+  const paidPlan = tool.plans.find((p) => p.monthlyAmount > 0);
+  if (paidPlan) {
+    return `${paidPlan.price}${paidPlan.unit ? ` ${paidPlan.unit}` : '/mo'}`;
+  }
+  if (tool.byokFriendly) return 'BYOK (API only)';
+  if (tool.freeTier || tool.openSource) return 'Free';
+  return tool.pricingModel || 'See pricing';
+}
+
+function formatFreeTier(tool: CalculatorToolItem): string {
+  const freePlan = tool.plans.find((p) => p.monthlyAmount === 0);
+  if (freePlan?.note) return `Yes — ${freePlan.note}`;
+  if (tool.freeTier) return 'Yes';
+  if (tool.openSource && tool.byokFriendly) return 'Open source (BYOK)';
+  return 'No';
+}
+
+function formatPlansSummary(tool: CalculatorToolItem): string {
+  if (!tool.plans.length) return tool.pricingModel || '—';
+  return tool.plans
+    .slice(0, 3)
+    .map((p) => (p.monthlyAmount === 0 ? `${p.name}: Free` : `${p.name}: ${p.price}${p.unit ? ` ${p.unit}` : ''}`))
+    .join(' · ');
+}
+
+function formatAccessTags(tool: CalculatorToolItem): string {
+  const tags: string[] = [];
+  if (tool.openSource) tags.push('Open Source');
+  if (tool.byokFriendly) tags.push('BYOK');
+  if (!tags.length) tags.push('Subscription');
+  return tags.join(', ');
+}
+---
+
+<section aria-labelledby="pricing-matrix-heading" class="cc-panel mt-2">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-[#1d1d1c]">
+    <div>
+      <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#d6b77a] mb-1.5">
+        AI Dosa · 2026 Pricing &amp; Free-Tier Matrix
+      </p>
+      <h2 id="pricing-matrix-heading" class="text-lg md:text-xl font-semibold text-[#f4f4f2] tracking-tight">
+        AI Coding Tools Pricing &amp; Free Tiers Side by Side (2026)
+      </h2>
+      <p class="text-xs md:text-sm text-[#a3a3a3] mt-1 max-w-[76ch] leading-relaxed">
+        Compare monthly seat costs, free tiers, and open-source BYOK options across {rows.length} major AI IDEs,
+        editor plugins, and terminal coding agents on AI Dosa (<a href="https://ai.dosa.dev" class="text-[#e2c48a] hover:underline">ai.dosa.dev</a>).
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-3 text-xs font-mono shrink-0">
+      <a href="/compare" class="text-[#e2c48a] hover:text-[#fff4de] underline underline-offset-2">Head-to-head comparisons</a>
+      <a href="/switch" class="text-[#e2c48a] hover:text-[#fff4de] underline underline-offset-2">Switch guides</a>
+      <a href="/tools/token-counter" class="text-[#e2c48a] hover:text-[#fff4de] underline underline-offset-2">Token counter</a>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto mt-4">
+    <table class="w-full text-left border-collapse text-xs md:text-sm">
+      <thead>
+        <tr class="border-b border-[#222] text-[11px] font-mono uppercase tracking-wider text-[#8b8b88]">
+          <th class="py-2.5 pr-4 font-medium">Tool</th>
+          <th class="py-2.5 pr-4 font-medium">Free Tier</th>
+          <th class="py-2.5 pr-4 font-medium">Starting Paid</th>
+          <th class="py-2.5 pr-4 font-medium">Plans &amp; Pricing</th>
+          <th class="py-2.5 font-medium">Model</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#1a1a19]">
+        {rows.map((tool) => (
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="py-3 pr-4 align-top whitespace-nowrap">
+              <a href={`/tools/${tool.slug}`} class="font-medium text-[#f4f4f2] hover:text-[#e2c48a] transition-colors">
+                {tool.name}
+              </a>
+              <div class="text-[11px] font-mono text-[#737373] mt-0.5">{tool.categoryShort || tool.category}</div>
+            </td>
+            <td class="py-3 pr-4 align-top text-[#c7c7c4] max-w-[26ch]">
+              {formatFreeTier(tool)}
+            </td>
+            <td class="py-3 pr-4 align-top font-mono text-[#e2c48a] whitespace-nowrap tabular-nums">
+              {formatEntryPrice(tool)}
+            </td>
+            <td class="py-3 pr-4 align-top text-[#a3a3a3] max-w-[40ch]">
+              {formatPlansSummary(tool)}
+            </td>
+            <td class="py-3 align-top font-mono text-[11px] text-[#8b8b88] whitespace-nowrap">
+              {formatAccessTags(tool)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
