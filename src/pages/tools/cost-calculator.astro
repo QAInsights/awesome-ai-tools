@@ -8,6 +8,7 @@
  */
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import EfficiencyCalculatorPanel from '../../components/EfficiencyCalculatorPanel.astro';
+import PricingMatrixTable from '../../components/PricingMatrixTable.astro';
 import { getAllTools } from '../../lib/tools';
 import { buildCalculatorToolCatalog } from '../../lib/cost-calculator';
 
@@ -49,8 +50,8 @@ const jsonLd = JSON.stringify({
 ---
 
 <DashboardLayout
-  title="Monthly AI Coding Cost Calculator: Seat + LLM Token Estimator | ai.dosa.dev"
-  description="Calculate your team's monthly and annual AI coding stack cost. Combine Grok Build, Copilot, Claude Code, and BYOK LLM API token spend with live models.dev pricing and cheaper alternatives."
+  title="AI Coding Tools Pricing & Cost Calculator (2026): Seat + Free Tier + Token Estimator | AI Dosa"
+  description="Compare 2026 AI coding tool pricing and free tiers side by side, and calculate your team's monthly seat + live LLM token spend on AI Dosa (ai.dosa.dev)."
   canonical="https://ai.dosa.dev/tools/cost-calculator"
   activeNav="cost-calculator"
 >
@@ -337,6 +338,7 @@ const jsonLd = JSON.stringify({
       <section id="efficiencyTabPanel" class="cc-tab-panel" role="tabpanel" aria-labelledby="efficiencyViewTab" tabindex="0" hidden>
         <EfficiencyCalculatorPanel />
       </section>
+      <PricingMatrixTable catalog={catalog} />
     </div>
   </main>
 </DashboardLayout>

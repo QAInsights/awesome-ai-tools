@@ -44,8 +44,8 @@ interface Props {
 
 const {
     title,
-    description = "A curated directory of artificial intelligence-powered coding tools, autonomous agents, and frameworks. Hosted by dosa.dev.",
-    keywords = "AI tools, AI coding, AI IDE, autonomous agents, prompt engineering, curated list, dosa.dev",
+    description = "AI Dosa (ai.dosa.dev) — a curated directory of AI coding tools, autonomous agents, side-by-side comparisons, migration guides, and pricing calculators.",
+    keywords = "AI Dosa, ai.dosa.dev, AI tools, AI coding, AI IDE, autonomous agents, prompt engineering, curated list, dosa.dev",
     canonical,
     ogTitle,
     ogDescription,
@@ -91,8 +91,8 @@ const articleMeta = ogType === 'article'
     : null;
 const extraMeta: { name: string; content: string }[] = [
     { name: 'keywords', content: keywords },
-    { name: 'author', content: authors?.length ? authors.join(', ') : 'dosa.dev' },
-    { name: 'publisher', content: 'dosa.dev' },
+    { name: 'author', content: authors?.length ? authors.join(', ') : 'AI Dosa (ai.dosa.dev)' },
+    { name: 'publisher', content: 'AI Dosa (ai.dosa.dev)' },
 ];
 const extraLinks: { rel: string; href: string; type?: string; title?: string; hreflang?: string }[] = [
     { rel: 'sitemap', type: 'application/xml', title: 'Sitemap', href: '/sitemap-index.xml' },
@@ -140,7 +140,7 @@ const aiSearchTranslations = JSON.stringify({
         },
         optional: {
           description: resolvedOgDesc,
-          siteName: "ai.dosa.dev",
+          siteName: "AI Dosa",
           locale: ogLocale,
         },
         image: {

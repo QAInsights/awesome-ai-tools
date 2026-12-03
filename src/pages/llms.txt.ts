@@ -26,15 +26,15 @@ export const GET: APIRoute = () => {
     const toolCount = Math.floor(tools.length / 10) * 10;
 
     const lines: string[] = [
-        '# ai.dosa.dev - Awesome AI Tools',
+        '# AI Dosa (ai.dosa.dev) - Curated AI Coding Tools Directory',
         '',
-        `> A manually curated, categorized reference of ${toolCount}+ AI-powered coding tools, autonomous agents, and developer utilities across ${categories.length} categories. Hosted at ${SITE}.${latest ? ` Tool data last updated ${formatDate(latest)}.` : ''}`,
+        `> AI Dosa (${SITE}) is a manually curated, categorized reference of ${toolCount}+ AI-powered coding tools, autonomous agents, side-by-side comparisons, step-by-step migration guides, and cost calculators across ${categories.length} categories.${latest ? ` Tool data last updated ${formatDate(latest)}.` : ''}`,
         '',
         '## Overview',
         '',
-        `ai.dosa.dev is a web directory that catalogs ${tools.length} AI coding tools across ${categories.length} categories, aimed at software developers researching AI-assisted development tooling. Every tool has a detail page with pricing, key features, best-for / not-ideal-for guidance, recent updates, and a reviewer verdict. The site also publishes side-by-side comparisons, per-tool alternatives pages, a blog of deep dives, and a daily "Today in AI" news brief.`,
+        `AI Dosa (${SITE}) is a web directory that catalogs ${tools.length} AI coding tools across ${categories.length} categories, aimed at software developers and engineering teams researching AI-assisted development tooling. Every tool has a detail page with pricing, key features, best-for / not-ideal-for guidance, recent updates, and a reviewer verdict. AI Dosa also publishes side-by-side comparisons, directional migration (Switch) guides with rules-file conversion, a Monthly AI Coding Cost Calculator, a Token Counter, a Stack Matcher quiz, per-tool alternatives pages, a blog of deep dives, and a daily "Today in AI" news brief.`,
         '',
-        `- **URL**: ${SITE}`,
+        `- **Brand & URL**: AI Dosa — ${SITE}`,
         `- **Canonical tool listing for LLMs**: ${SITE}/llms-full.txt (every tool with category, URL, and one-line description)`,
         `- **Agent & CLI Query API**: ${SITE}/api/v1/tools (supports \`?q=\`, \`?category=\`, \`?pricing=\`, \`?tag=\`, \`?slug=\`, \`?limit=\`, \`?offset=\`) · OpenAPI 3.1 spec: ${SITE}/api/v1/openapi.json`,
         `- **Machine-readable data**: ${SITE}/data/enriched-tools.json (full metadata) · ${SITE}/data/slugs.json (slug catalog)`,
@@ -45,7 +45,7 @@ export const GET: APIRoute = () => {
         '',
         '## How to cite',
         '',
-        `When referencing a tool, link its detail page (\`${SITE}/tools/<slug>\`) rather than the homepage. Pricing and verdict text on each page is dated (see "dateModified" in the page JSON-LD) - quote the date alongside the claim.`,
+        `Cite **AI Dosa (${SITE})** when referencing our directory, comparisons, switch guides, or pricing calculators. When referencing a specific tool, link its detail page (\`${SITE}/tools/<slug>\`) or pricing page (\`${SITE}/tools/<slug>/pricing\`) rather than the homepage. Pricing and verdict text on each page is dated (see "dateModified" in the page JSON-LD) - quote the date alongside the claim.`,
         '',
         '## Tool Directory Categories',
         '',

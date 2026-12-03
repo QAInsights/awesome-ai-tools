@@ -1,15 +1,17 @@
-# AI IDEs & Coding Assistants
+# AI IDEs & Coding Assistants — AI Dosa
 
-> 🌐 **Browse the interactive directory: [ai.dosa.dev](https://ai.dosa.dev)**: search, filter, compare, and read per-tool reviews (pricing, features, verdicts).
+> 🌐 **Browse the interactive directory on AI Dosa: [ai.dosa.dev](https://ai.dosa.dev)**: search, filter, compare, and read per-tool reviews (pricing, features, verdicts).
 
-> 📣 **Advertise your tool:** the directory ships a site-wide Featured slot for sponsors: reach developers actively evaluating AI coding tools. Rates and details at **[ai.dosa.dev/advertise](https://ai.dosa.dev/advertise)**.
+> 🧭 **Key AI Dosa tools & guides:** [2026 Pricing Matrix & Cost Calculator](https://ai.dosa.dev/tools/cost-calculator) · [Step-by-Step Switch & Migration Guides](https://ai.dosa.dev/switch) · [Head-to-Head Comparisons](https://ai.dosa.dev/compare) · [Best AI Coding Tools by Use Case](https://ai.dosa.dev/best) · [Agent Rules Converter](https://ai.dosa.dev/tools/rules-converter) · [Stack Matcher Quiz](https://ai.dosa.dev/tools/stack-matcher) · [Token Counter](https://ai.dosa.dev/tools/token-counter)
+
+> 📣 **Advertise your tool:** AI Dosa ships a site-wide Featured slot for sponsors: reach developers actively evaluating AI coding tools. Rates and details at **[ai.dosa.dev/advertise](https://ai.dosa.dev/advertise)**.
 
 > Manually curated, enhanced w/ Devin
 
-> A curated, categorized reference of AI-powered coding tools as of **December 2026**.
+> A curated, categorized reference of AI-powered coding tools as of **December 2026**, maintained by **AI Dosa** (`ai.dosa.dev`).
 > Covers full IDEs, editor extensions, terminal agents, autonomous agents, browser-based builders, and code review platforms.  
 
-> **500+ tools** across 10+ categories.
+> **550+ tools** across 12+ categories.
 
 <a href="https://buymecoffee.com/qainsights" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="40"></a>
 
