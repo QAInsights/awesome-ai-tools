@@ -10,8 +10,8 @@ const ROW_LIMIT = 500;
 const PICKS_PATH = 'data/alternatives-picks.json';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const QUERY = `SELECT extract(properties.$session_entry_pathname, '^/tools/([^/]+)/alternatives') AS src,
-       extract(properties.$pathname, '^/tools/([^/]+)') AS dst,
+export const QUERY = `SELECT extract(properties.$session_entry_pathname, '^/tools/([^/]+)/alternatives') AS src,
+       extract(properties.$pathname, '^/tools/([^/]+)/?$') AS dst,
        count(DISTINCT $session_id) AS sessions
 FROM events
 WHERE event='$pageview'

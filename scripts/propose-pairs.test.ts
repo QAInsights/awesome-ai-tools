@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildPicks, parseRows, proposalMarkdown, proposePairs, samePickSignal } from './propose-pairs';
+import { buildPicks, parseRows, proposalMarkdown, proposePairs, QUERY, samePickSignal } from './propose-pairs';
 import type { Tool } from '../src/lib/tools';
 
 const DATE = '2026-12-04';
@@ -23,6 +23,19 @@ function tool(slug: string, enriched: Partial<NonNullable<Tool['enriched']>> = {
 }
 
 describe('PostHog alternatives picks', () => {
+    test('counts only tool detail pages as destinations', () => {
+        const pattern = QUERY.match(/extract\(properties\.\$pathname, '([^']+)'\) AS dst/)?.[1];
+        expect(pattern).toBeDefined();
+        expect(QUERY).toContain("dst != ''");
+        const destination = new RegExp(pattern!);
+        for (const path of ['/tools/alpha', '/tools/alpha/']) {
+            expect(destination.exec(path)?.[1]).toBe('alpha');
+        }
+        for (const path of ['/tools', '/tools/alpha/alternatives', '/tools/alpha/pricing']) {
+            expect(destination.test(path)).toBe(false);
+        }
+    });
+
     test('keeps directional counts and filters self, invalid slugs, and below-threshold rows', () => {
         const snapshot = buildPicks(parseRows([
             ['beta', 'alpha', 8], ['alpha', 'beta', 11], ['alpha', 'gamma', '5'],
