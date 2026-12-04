@@ -95,7 +95,7 @@ describe('filter manager search shortcut', () => {
         }
     });
 
-    test('defers rendering category cards until the scope accordion button is clicked', () => {
+    test('defers rendering category cards until the scope accordion button is clicked', async () => {
         let clickHandler;
         const appended = [];
         const filtersContainer = {
@@ -148,7 +148,7 @@ describe('filter manager search shortcut', () => {
             fm.renderFilters();
             expect(appended.length).toBe(0);
 
-            clickHandler({ stopPropagation() {} });
+            await clickHandler({ stopPropagation() {} });
             expect(appended.length).toBe(1);
             expect(appended[0].children.length).toBe(2);
             expect(appended[0].children[0].innerHTML).toContain('loading="lazy" decoding="async"');

@@ -6,7 +6,7 @@
 import './add-to-stack.js';
 import { initializeStackShare } from './stack-share.js';
 import { initializeNewsSubscribe } from './news-subscribe.js';
-import { initRenderer, renderTools, hydrateGrid, setFavoriteContext, setVotingContext, refreshVotingButtons } from './renderer.js';
+import { initRenderer, hydrateGrid, loadBatch, updateSentinel, setFavoriteContext, setVotingContext, refreshVotingButtons } from './renderer.js';
 import { authAttribution } from './auth-attribution.js';
 import { CollapsedSidebar } from './collapsed-sidebar.js';
 import { initGradientSelection } from './gradient-selection.js';
@@ -14,7 +14,7 @@ import { initFilterManager } from './modules/filter-manager.js';
 import { initGlobalSearch } from './modules/global-search.js';
 import { initUiManager } from './modules/ui-manager.js';
 import { initSortManager } from './modules/sort-manager.js';
-import { sortTools } from './sorting.js';
+import { createCatalogLoader } from './home-catalog.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     initializeStackShare();
@@ -24,9 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const grid = document.getElementById('toolGrid');
     const searchInput = document.getElementById('searchInput');
     
-    let toolsData = [];
-    let categories = new Set();
-    let toolsDataRef = [];
+    let syncContinuation = () => {};
     let collapsedSidebar = new CollapsedSidebar('iconSidebar', {
         onExpand: () => document.getElementById('openSidebarDesktop')?.click(),
         onSearchClick: () => {
@@ -42,21 +40,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. Initialize UI (Sidebar, Version, Year)
     initUiManager();
 
-    // 2. Load Data & Initialize Renderer
+    // 2. Initialize the server-rendered grid
     if (grid) {
+        const catalog = createCatalogLoader();
+        const errorStatus = document.getElementById('catalogError');
+        let retry;
+        async function getTools(onRetry) {
+            retry = onRetry;
+            if (errorStatus) errorStatus.hidden = true;
+            try {
+                return await catalog();
+            } catch {
+                if (errorStatus) errorStatus.hidden = false;
+                return null;
+            }
+        }
+        document.getElementById('catalogRetry')?.addEventListener('click', () => retry?.());
+
         initRenderer(grid);
-        await loadData();
         setVotingContext();
-        toolsDataRef = toolsData;
+        hydrateGrid();
         
         // 3. Initialize Filters & Sort
-        const filterManager = initFilterManager({
-            toolsData,
-            categories,
-            onFilter: (filtered) => {
-                // Future global filter hook
-            }
-        });
+        const filterManager = initFilterManager({ getTools });
         filterManager.renderFilters();
 
         initSortManager({
@@ -67,16 +73,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has('q')) {
             searchInput.value = urlParams.get('q');
-            filterManager.filterAndRender();
-        } else if (grid.hasAttribute('data-ssr')) {
-            // Grid was pre-rendered at build time - hydrate in place instead of
-            // wiping the SSR rows (keeps content visible to no-JS crawlers and
-            // avoids a full re-render flash on load). Pass unsorted data: the
-            // SSR markup is in README order, matching the null default sort.
-            hydrateGrid(toolsData);
-        } else {
-            renderTools(sortTools(toolsData));
+            void filterManager.filterAndRender();
         }
+
+        let signedIn = false;
+        function canContinue() {
+            return signedIn && !urlParams.has('q') && grid.hasAttribute('data-ssr');
+        }
+        async function continueGrid() {
+            if (!canContinue()) return;
+            const tools = await getTools(continueGrid);
+            if (!tools || !canContinue()) return;
+            hydrateGrid(tools);
+            loadBatch();
+        }
+        syncContinuation = user => {
+            if (signedIn === Boolean(user)) return;
+            signedIn = Boolean(user);
+            if (!grid.hasAttribute('data-ssr')) return;
+            if (canContinue()) updateSentinel(continueGrid);
+            else updateSentinel(null, false);
+        };
     }
 
     // 4. Defer auth/voting to improve first interactivity
@@ -100,6 +117,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             collapsedSidebar,
             onStateChange: user => {
                 syncSignedOutOnly(user);
+                syncContinuation(user);
                 syncVotingUi();
                 void syncFavoritesUi(user);
                 void syncFollowsUi(user);
@@ -119,6 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const { auth } = await import('./auth.js');
         syncSignedOutOnly(auth.getCurrentUser());
+        syncContinuation(auth.getCurrentUser());
         favorites.initFavorites({
             isAuthenticated: () => auth.isAuthenticated(),
             onUnauthorized: () => auth.signOut(),
@@ -193,22 +212,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTimeout(() => {
             deferredBootstrap().catch(err => console.warn('[bootstrap] deferred init failed:', err));
         }, 0);
-    }
-
-    async function loadData() {
-        const toolsDataEl = document.getElementById('tools-data');
-        if (toolsDataEl) {
-            const parsed = JSON.parse(toolsDataEl.textContent || '[]');
-            toolsData = parsed.map(({ enriched: _e, ...seed }) => seed);
-        } else {
-            const readmeResponse = await fetch('README.md');
-            if (readmeResponse.ok) {
-                const text = await readmeResponse.text();
-                const { parseMarkdown } = await import('./parser.js');
-                toolsData = parseMarkdown(text);
-            }
-        }
-        categories = new Set(toolsData.map(tool => tool.category));
     }
 
 });

@@ -319,14 +319,18 @@ export function initAuthManager(callbacks) {
 
     function renderSignInButtons() {
         auth.renderDevSignInButton('devSignInBtn');
-        auth.renderSignInButton('googleSignInBtn', {
-            theme: 'filled_black',
-            size: 'large',
-            text: 'signin_with',
-            shape: 'pill',
-            width: 320 // Wider for the modal
-        });
         auth.renderGitHubSignInButton('githubSignInBtn');
+        void auth.ensureGoogleInitialized().then(initialized => {
+            const modal = document.getElementById('signInModal');
+            if (!initialized || !modal || modal.classList.contains('hidden')) return;
+            auth.renderSignInButton('googleSignInBtn', {
+                theme: 'filled_black',
+                size: 'large',
+                text: 'signin_with',
+                shape: 'pill',
+                width: 320 // Wider for the modal
+            });
+        });
     }
 
     function handleAuthStateChange({ user }) {
