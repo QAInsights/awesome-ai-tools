@@ -1,0 +1,58 @@
+name: Weekly Comparison Proposals
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pair-proposals
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Refresh picks and generate proposals
+        env:
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
+        run: |
+          set -euo pipefail
+          previous=()
+          ref=refs/heads/bot/pair-proposals
+          if [ -n "$(git ls-remote origin "$ref")" ]; then
+            git fetch --no-tags --depth=1 origin "$ref"
+            git show FETCH_HEAD:data/alternatives-picks.json > "$RUNNER_TEMP/previous-alternatives-picks.json"
+            previous=(--previous-picks "$RUNNER_TEMP/previous-alternatives-picks.json")
+          fi
+          bun scripts/propose-pairs.ts "${previous[@]}" > "$RUNNER_TEMP/pair-proposals.md"
+
+      - name: Reconcile proposals PR
+        uses: peter-evans/create-pull-request@v6
+        with:
+          base: main
+          branch: bot/pair-proposals
+          add-paths: data/alternatives-picks.json
+          title: 'chore(data): refresh alternatives picks and propose comparisons'
+          commit-message: 'chore(data): refresh alternatives picks'
+          body-path: ${{ runner.temp }}/pair-proposals.md
+          delete-branch: true
