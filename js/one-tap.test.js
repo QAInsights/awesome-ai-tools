@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { initOneTap, shouldOfferOneTap } from './one-tap.js';
 
-function setup({ search = '', pathname = '/', signedIn = false, modalHidden = true } = {}) {
+function setup({ search = '', pathname = '/', signedIn = false, modalHidden = true, googleAvailable = true } = {}) {
     const calls = { bind: 0, prompt: 0 };
     const modal = { classList: { contains: name => name === 'hidden' && modalHidden } };
     return {
@@ -10,8 +10,10 @@ function setup({ search = '', pathname = '/', signedIn = false, modalHidden = tr
             doc: { getElementById: id => (id === 'signInModal' ? modal : null) },
             loc: { pathname, search },
             bind: async () => { calls.bind += 1; },
+            idle: async () => {},
             authManager: {
                 isAuthenticated: () => signedIn,
+                ensureGoogleInitialized: async () => googleAvailable,
                 showOneTap: () => { calls.prompt += 1; return true; },
             },
         },
@@ -54,5 +56,29 @@ describe('initOneTap', () => {
             expect(await initOneTap(options)).toBe(false);
             expect(calls.prompt).toBe(0);
         }
+    });
+
+    test('rechecks eligibility after waiting for idle and for the SDK', async () => {
+        for (const stage of ['idle', 'sdk']) {
+            const { calls, options } = setup();
+            let signedIn = false;
+            let sdkLoads = 0;
+            options.authManager.isAuthenticated = () => signedIn;
+            options.idle = async () => { if (stage === 'idle') signedIn = true; };
+            options.authManager.ensureGoogleInitialized = async () => {
+                sdkLoads++;
+                signedIn = true;
+                return true;
+            };
+            expect(await initOneTap(options)).toBe(false);
+            expect(sdkLoads).toBe(stage === 'idle' ? 0 : 1);
+            expect(calls.prompt).toBe(0);
+        }
+    });
+
+    test('does not prompt when GIS is unavailable', async () => {
+        const { calls, options } = setup({ googleAvailable: false });
+        expect(await initOneTap(options)).toBe(false);
+        expect(calls.prompt).toBe(0);
     });
 });
