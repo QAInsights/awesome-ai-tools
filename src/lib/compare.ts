@@ -7,6 +7,7 @@
  * client-side, so search engines and AI crawlers see the full content.
  */
 
+import alternativesPicksJson from '../../data/alternatives-picks.json';
 import comparisonsJson from '../../data/comparisons.json';
 import { getAlternativesFor, getAllTools, getToolBySlug, type Tool } from './tools';
 import { isRecommendationCandidate } from './tool-availability.js';
@@ -57,6 +58,27 @@ export function getResolvedComparisons(): ResolvedComparison[] {
 /** All curated comparisons that include the given tool slug. */
 export function getComparisonsForTool(toolSlug: string): Comparison[] {
     return getComparisons().filter(c => c.a === toolSlug || c.b === toolSlug);
+}
+
+export function rankAlternatives(alternatives: Tool[], comparedSlugs: ReadonlySet<string>, picks: Tool[] = []): Tool[] {
+    const pickedSlugs = new Set(picks.map(t => t.slug));
+    const rest = alternatives
+        .filter(t => !pickedSlugs.has(t.slug))
+        .sort((a, b) => Number(comparedSlugs.has(b.slug)) - Number(comparedSlugs.has(a.slug)));
+    return [...picks, ...rest];
+}
+
+const alternativePicks: Readonly<Record<string, Readonly<Record<string, number>>>> = alternativesPicksJson.picks;
+
+export function getRankedAlternativesFor(tool: Tool, counts = alternativePicks[tool.slug] ?? {}): Tool[] {
+    const picks = Object.entries(counts)
+        .sort(([, a], [, b]) => b - a)
+        .flatMap(([slug]) => {
+            const pick = getToolBySlug(slug);
+            return pick && pick.slug !== tool.slug && isRecommendationCandidate(pick) ? [pick] : [];
+        });
+    const comparedSlugs = new Set(getComparisonsForTool(tool.slug).map(c => c.a === tool.slug ? c.b : c.a));
+    return rankAlternatives(getAlternativesFor(tool), comparedSlugs, picks);
 }
 
 let _topCompared: Tool[] | null = null;

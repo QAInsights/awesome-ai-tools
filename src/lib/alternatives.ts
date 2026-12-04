@@ -1,5 +1,5 @@
 /**
- * Alternatives page helpers - ranking, "why switch" copy, SEO metadata, and
+ * Alternatives page helpers - switch guidance, SEO metadata, and
  * blog cross-links for /tools/[slug]/alternatives. Copy is derived strictly
  * from enriched data (bestFor / notIdealFor), never invented.
  */
@@ -23,11 +23,6 @@ function stripPeriod(text: string): string {
     return text.replace(/[.\s]+$/, '');
 }
 
-/** Alternatives with a head-to-head compare page first, otherwise input order (enriched-first). */
-export function rankAlternatives(alternatives: Tool[], comparedSlugs: ReadonlySet<string>): Tool[] {
-    return [...alternatives].sort((a, b) => Number(comparedSlugs.has(b.slug)) - Number(comparedSlugs.has(a.slug)));
-}
-
 /** "Why switch" line for one alternative, from its bestFor. Empty when not enriched. */
 export function whySwitch(alt: Tool, max = 160): string {
     const bestFor = alt.enriched?.bestFor?.trim();
@@ -38,6 +33,15 @@ export function whySwitch(alt: Tool, max = 160): string {
 export function switchReason(tool: Tool, max = 200): string {
     const notIdealFor = tool.enriched?.notIdealFor?.trim();
     return notIdealFor ? `${nameOf(tool)} is not ideal for ${lowerFirst(stripPeriod(truncate(notIdealFor, max)))}.` : '';
+}
+
+export function getSwitchGuidance(tool: Tool, topPicks: Tool[]) {
+    const limitation = switchReason(tool);
+    const picks = topPicks.flatMap(pick => {
+        const bestFor = pick.enriched?.bestFor?.trim();
+        return bestFor ? [{ slug: pick.slug, name: nameOf(pick), bestFor }] : [];
+    });
+    return limitation || picks.length ? { limitation, picks } : null;
 }
 
 export function openSourceLabel(tool: Tool): 'Yes' | 'No' {
