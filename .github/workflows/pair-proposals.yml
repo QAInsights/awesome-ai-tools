@@ -31,7 +31,6 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Refresh picks and generate proposals
-        id: proposals
         env:
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
@@ -46,14 +45,8 @@ jobs:
             previous=(--previous-picks "$RUNNER_TEMP/previous-alternatives-picks.json")
           fi
           bun scripts/propose-pairs.ts "${previous[@]}" > "$RUNNER_TEMP/pair-proposals.md"
-          if git diff --quiet -- data/alternatives-picks.json; then
-            echo "No alternatives pick changes"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: Open or update proposals PR
-        if: steps.proposals.outputs.changed == 'true'
+      - name: Reconcile proposals PR
         uses: peter-evans/create-pull-request@v6
         with:
           base: main
