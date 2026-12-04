@@ -34,7 +34,7 @@ export function formatFilterStatus(query, category, shown) {
 }
 
 export function initFilterManager(config) {
-    const { toolsData, categories, onFilter } = config;
+    const { toolsData, categories, onFilter, getTools = async () => toolsData } = config;
     let currentCategory = 'all';
     let currentCategoryLabel = null;
 
@@ -46,12 +46,16 @@ export function initFilterManager(config) {
     const accordionContent = document.getElementById('filterAccordion');
     const activeFilterBadge = document.getElementById('activeFilterBadge');
 
-    function filterAndRender() {
+    let latestFilter = 0;
+    async function filterAndRender() {
+        const request = ++latestFilter;
+        const tools = await getTools(filterAndRender);
+        if (!tools || request !== latestFilter) return;
         const searchQuery = (searchInput?.value || '').trim();
         const searchVal = searchQuery.toLowerCase();
-        const filtered = filterTools(toolsData, currentCategory, searchVal);
+        const filtered = filterTools(tools, currentCategory, searchVal);
         renderTools(filtered);
-        updateResultCount(filtered.length, toolsData.length);
+        updateResultCount(filtered.length, tools.length);
         updateSearchUrl(searchVal);
         
         // Update clear button visibility
@@ -67,7 +71,7 @@ export function initFilterManager(config) {
                 query,
                 category,
                 shown: filtered.length,
-                total: toolsData.length,
+                total: tools.length,
                 label: formatFilterStatus(query, category, filtered.length),
             },
         }));
@@ -99,19 +103,21 @@ export function initFilterManager(config) {
 
     let cardsRendered = false;
 
-    function ensureCategoryCards() {
+    async function ensureCategoryCards() {
         if (cardsRendered || !filtersContainer) return;
+        const tools = await getTools(ensureCategoryCards);
+        if (!tools || cardsRendered) return;
         cardsRendered = true;
         filtersContainer.innerHTML = '';
         filtersContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
 
         const fragment = document.createDocumentFragment();
-        const allCard = createCategoryCard('all', 'All Categories', toolsData.length, toolsData.slice(0, 3));
+        const allCard = createCategoryCard('all', 'All Categories', tools.length, tools.slice(0, 3));
         allCard.classList.add('active');
         fragment.appendChild(allCard);
 
-        categories.forEach(cat => {
-            const categoryTools = toolsData.filter(t => t.category === cat);
+        (categories ?? new Set(tools.map(t => t.category))).forEach(cat => {
+            const categoryTools = tools.filter(t => t.category === cat);
             const card = createCategoryCard(cat, cat, categoryTools.length, categoryTools.slice(0, 3));
             fragment.appendChild(card);
         });

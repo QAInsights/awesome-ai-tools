@@ -72,14 +72,8 @@ function el(doc, tag, className, text) {
 }
 
 function totalTools(doc) {
-    try {
-        const seed = doc.getElementById('tools-data');
-        if (seed) {
-            const parsed = JSON.parse(seed.textContent || '[]');
-            if (Array.isArray(parsed) && parsed.length) return parsed.length;
-        }
-    } catch {}
-    return doc.getElementById('toolGrid')?.querySelectorAll?.('[data-compare-row]')?.length || 0;
+    const grid = doc.getElementById('toolGrid');
+    return Number(grid?.getAttribute('data-tool-count')) || grid?.querySelectorAll?.('[data-compare-row]')?.length || 0;
 }
 
 /** The wall card interleaved after BROWSE_GATE_CARD_ROW rows. */

@@ -53,9 +53,9 @@ export function initRenderer(gridElement) {
  * search/filter/sort goes through renderTools() and rebuilds as before.
  * @param {Array} tools - Full tools list (README order, matching SSR markup)
  */
-export function hydrateGrid(tools) {
+export function hydrateGrid(tools = []) {
     filteredTools = tools;
-    loadedCount = tools.length;
+    loadedCount = grid?.querySelectorAll('[data-compare-row]').length ?? 0;
     refreshFavoriteButtonsFn(grid);
     refreshFollowButtonsFn(grid);
     syncCompareRows();
@@ -328,6 +328,8 @@ export function renderTools(tools, searchVal, clearCallback) {
     filteredTools = tools;
     loadedCount = 0;
     onClearCallback = clearCallback || null;
+    grid.removeAttribute('data-ssr');
+    observer?.disconnect();
     grid.innerHTML = '';
     loadBatch();
 }
@@ -452,8 +454,8 @@ ${createZapButtonHtml(toolId, tool.name, initialVoteCount)}
 /**
  * Update sentinel element for intersection observer
  */
-function updateSentinel() {
-    if (loadedCount < filteredTools.length) {
+export function updateSentinel(onContinue, enabled = true) {
+    if (enabled && (onContinue || loadedCount < filteredTools.length)) {
         let sentinel = document.getElementById('load-sentinel');
         if (sentinel) sentinel.remove();
 
@@ -462,8 +464,9 @@ function updateSentinel() {
         sentinel.style.height = '1px';
         grid.appendChild(sentinel);
 
-        setupObserver(sentinel);
+        setupObserver(sentinel, onContinue);
     } else {
+        observer?.disconnect();
         const sentinel = document.getElementById('load-sentinel');
         if (sentinel) sentinel.remove();
     }
@@ -473,7 +476,7 @@ function updateSentinel() {
  * Setup intersection observer for lazy loading
  * @param {HTMLElement} sentinel - Sentinel element to observe
  */
-function setupObserver(sentinel) {
+function setupObserver(sentinel, onContinue) {
     if (observer) observer.disconnect();
 
     // On mobile, registry has overflow:visible, so use viewport as root
@@ -483,8 +486,13 @@ function setupObserver(sentinel) {
 
     observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            if (entry.isIntersecting && loadedCount < filteredTools.length) {
-                loadBatch();
+            if (entry.isIntersecting && sentinel.isConnected) {
+                if (onContinue) {
+                    observer.disconnect();
+                    onContinue();
+                } else if (loadedCount < filteredTools.length) {
+                    loadBatch();
+                }
             }
         });
     }, {
