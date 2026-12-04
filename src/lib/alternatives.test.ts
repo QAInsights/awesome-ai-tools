@@ -38,7 +38,8 @@ describe('alternatives pages', () => {
         const graphify = getToolBySlug('graphify')!;
         expect(getRankedAlternativesFor(graphify).slice(0, 3).map(t => t.slug)).toEqual(['okf-agent-memory', 'graphicle', 'greptile']);
         const ranked = getRankedAlternativesFor(graphify, { greptile: 5, zed: 20 });
-        expect(ranked.slice(0, 3).map(t => t.slug)).toEqual(['zed', 'greptile', 'graphicle']);
+        expect(ranked.slice(0, 2).map(t => t.slug)).toEqual(['zed', 'greptile']);
+        expect(ranked.slice(2)).toEqual(getRankedAlternativesFor(graphify, {}).filter(t => t.slug !== 'greptile'));
         expect(ranked.filter(t => t.slug === 'greptile')).toHaveLength(1);
     });
 

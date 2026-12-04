@@ -12,6 +12,7 @@ import {
 } from './compare-candidates';
 import { comparisonMarkdown, comparisonQuickAnswer, getComparisons, getResolvedComparisons, getTopComparedTools } from './compare';
 import type { Comparison } from './compare';
+import { robotsFor } from './indexing';
 import { getToolBySlug, type Tool } from './tools';
 
 const CATEGORY = 'Terminal & CLI Agents';
@@ -113,6 +114,25 @@ describe('compare candidates', () => {
         const curatedOnly = getComparisons().filter(c => !c.source);
         const curatedTools = new Set(curatedOnly.flatMap(c => [c.a, c.b]));
         for (const slug of topSlugs) expect(curatedTools.has(slug)).toBe(true);
+    });
+
+    test('the new curated comparisons resolve, pass indexing, and permanently redirect reverse URLs', () => {
+        const comparisons = new Map(getResolvedComparisons().map(c => [c.slug, c]));
+        const redirects = readFileSync('public/_redirects', 'utf-8').split(/\r?\n/);
+        const slugs = [
+            'graphify-vs-okf-agent-memory', 'graphify-vs-greptile', 'agenttrace-vs-rea',
+            'pieces-for-developers-vs-rea', 'openbot-vs-openhands', 't3-code-vs-trae',
+            'devin-vs-orca', 'agenttrace-vs-archify', 'orca-vs-t3-code', 'openchamber-vs-orca',
+        ];
+        for (const slug of slugs) {
+            const comparison = comparisons.get(slug);
+            expect(comparison).toBeDefined();
+            const { a, b } = comparison!;
+            expect(slug).toBe(`${a}-vs-${b}`);
+            expect(a < b).toBe(true);
+            expect(robotsFor(`/compare/${slug}`)).toBeUndefined();
+            expect(redirects).toContain(`/compare/${b}-vs-${a} /compare/${slug} 301`);
+        }
     });
 });
 

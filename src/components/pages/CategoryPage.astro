@@ -13,7 +13,7 @@ import DirectoryShare from '../../components/DirectoryShare.astro';
 import DirectorySignupCta from '../../components/DirectorySignupCta.astro';
 import { formatDate, getCategoriesDetailed, maxLastUpdated, type CategoryInfo, type Tool } from '../../lib/tools';
 import { robotsFor } from '../../lib/indexing';
-import { getAlternativesPageTools, humanizePricing } from '../../lib/compare';
+import { getAlternativesPageTools, getResolvedComparisons, humanizePricing } from '../../lib/compare';
 import { t, localePrefix, zhCategoryName, zhCategoryDesc } from '../../i18n/zh';
 
 interface Props {
@@ -45,6 +45,10 @@ const freeCount = category.tools.filter(t => KNOWN_FREE.has((t.enriched?.pricing
 const alternativesGuides = getAlternativesPageTools()
     .filter(t => t.category === category.tools[0]?.category && !robotsFor(`/tools/${t.slug}/alternatives`))
     .slice(0, 12);
+const categoryToolSlugs = new Set(category.tools.map(t => t.slug));
+const comparisons = getResolvedComparisons().filter(c =>
+    !c.source && categoryToolSlugs.has(c.a) && categoryToolSlugs.has(c.b) && !robotsFor(`/compare/${c.slug}`));
+const comparisonsLabel = t(lang, 'cat.comparisons', 'Head-to-head comparisons');
 
 // Top picks: enriched tools first (they have reviews/verdicts), README order preserved
 const topPicks = category.tools.filter(t => t.enriched).slice(0, 3);
@@ -188,6 +192,19 @@ const jsonLd = JSON.stringify({
                             {alternativesGuides.map(alt => (
                                 <a href={`/tools/${alt.slug}/alternatives`} class="inline-flex items-center gap-2 px-3 py-1.5 border border-[#222] rounded-full bg-white/5 font-mono text-[12px] text-[#a3a3a3] tracking-wide hover:text-white hover:border-[#444] transition-colors">
                                     {t(lang, 'cat.alternatives', `${alt.enriched?.name ?? alt.name} alternatives`, { name: alt.enriched?.name ?? alt.name })}
+                                </a>
+                            ))}
+                        </div>
+                    </nav>
+                )}
+
+                {comparisons.length > 0 && (
+                    <nav aria-label={comparisonsLabel} class="pt-4">
+                        <div class="font-mono text-[11px] uppercase text-[#525252] tracking-[0.2em] mb-4">{comparisonsLabel}</div>
+                        <div class="flex flex-wrap gap-2">
+                            {comparisons.map(c => (
+                                <a href={`/compare/${c.slug}`} class="inline-flex items-center gap-2 px-3 py-1.5 border border-[#222] rounded-full bg-white/5 font-mono text-[12px] text-[#a3a3a3] tracking-wide hover:text-white hover:border-[#444] transition-colors">
+                                    {c.toolA.name} vs {c.toolB.name}
                                 </a>
                             ))}
                         </div>
