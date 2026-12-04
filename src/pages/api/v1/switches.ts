@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { getToolBySlug, getAlternativesFor } from '../../../lib/tools';
-import { hasAlternativesPage } from '../../../lib/compare';
+import { getToolBySlug } from '../../../lib/tools';
+import { getRankedAlternativesFor, hasAlternativesPage } from '../../../lib/compare';
 import { enforceRateLimit } from '../../../lib/server/rate-limit';
 import { isAllowedMutationRequest, jsonError } from '../../../lib/server/request-security';
 import { getSwitchWriteLimiter, getTurnstileSecret, requireDatabase } from '../../../lib/server/runtime-env';
@@ -39,7 +39,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const tool = sourceTool(body?.tool);
     if (!tool) return jsonError('Invalid tool', 400);
     const target = body?.target;
-    if (target !== null && (typeof target !== 'string' || !getAlternativesFor(tool).some(alt => alt.slug === target))) {
+    if (target !== null && (typeof target !== 'string' || !getRankedAlternativesFor(tool).some(alt => alt.slug === target))) {
         return jsonError('Invalid alternative', 400);
     }
     if (typeof body?.token !== 'string' || !body.token) return jsonError('turnstile_failed', 403);
