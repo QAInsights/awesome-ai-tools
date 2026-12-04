@@ -1,0 +1,219 @@
+---
+title: "OpenBot Alternatives: OpenChamber, OpenCode Desktop, OpenHands and Paperclip"
+description: "Compare four OpenBot alternatives for coding sessions, persistent agents and task delegation, with Linux smoke tests and a note on the Codex app."
+pubDate: 2026-12-04
+featured: true
+tags: ["openbot", "openchamber", "opencode-desktop", "codex", "ai-agents", "agent-workspaces", "roundup"]
+---
+
+In this blog post, we will see which OpenBot alternatives I would try, what actually started on my Linux machine, and what I would miss if I moved from persistent AI teammates to ordinary coding sessions. Our [OpenChamber vs Superset vs Orca comparison](/blog/openchamber-vs-superset-vs-orca) covers agent workspaces in more depth. Here the question is whether you need another coding interface or somewhere to run and hand off work between agents.
+
+Facts and install commands were checked on December 4, 2026. I launched OpenBot and OpenChamber, ran the OpenCode Desktop preview's scene-list command, and ran Paperclip's CLI help. OpenHands and the Codex app note are source-based. I did not sign in, run an agent task or test handoffs.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is OpenBot?](#what-is-openbot)
+3. [OpenChamber](#openchamber)
+4. [OpenCode Desktop](#opencode-desktop)
+5. [OpenHands](#openhands)
+6. [Paperclip](#paperclip)
+7. [Side-by-side comparison](#side-by-side-comparison)
+8. [Which one I would pick](#which-one-i-would-pick)
+9. [Honest Pros and Cons](#honest-pros-and-cons)
+10. [FAQ](#faq)
+11. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+12. [Final Words](#final-words)
+13. [Sources](#sources)
+
+## The short answer
+
+**OpenChamber** is where I would start if I already use OpenCode and want a workspace for supervising coding sessions. **OpenCode Desktop** is the more direct option if I want a native OpenCode client and am willing to try a development build. If I actually need agents to work beyond an interactive coding session, I would try **OpenHands** for scheduled or event-driven work and **Paperclip** for assigning issues, defining roles and tracking budgets.
+
+None of those is a one-for-one replacement for OpenBot's desktop teammates. Decide which part you use before picking a substitute.
+
+## What is OpenBot?
+
+The [OpenBot in our catalog](/tools/openbot) is Nightly Labs' app at [openbot.run](https://openbot.run/). It is a local-first desktop workspace for persistent agents, not a model provider. The [project README](https://github.com/nightly-labs/openbot#readme) documents separate workspaces and conversations for agents backed by runtimes such as Codex, Claude Code or OpenCode. It also documents per-agent message queues, file transfers and channel handoffs.
+
+OpenBot is source-available under [PolyForm Noncommercial 1.0.0](https://github.com/nightly-labs/openbot/blob/main/LICENSE). Its [official pricing page](https://openbot.run/pricing) lists personal, noncommercial use as free and offers separate commercial licensing. I would check the license before rolling it out at work.
+
+**What I tested:** I downloaded the [v0.84.0 Linux x86_64 AppImage](https://github.com/nightly-labs/openbot/releases/tag/v0.84.0), extracted it, and waited for its desktop window on a virtual X display with a clean home directory. I did not disable the Electron sandbox or go through onboarding.
+
+```bash
+# Extract the release in a scratch directory instead of installing system-wide.
+chmod +x OpenBot-0.84.0-x86_64.AppImage
+mkdir -p openbot openbot-home
+(cd openbot && ../OpenBot-0.84.0-x86_64.AppImage --appimage-extract > extract.log)
+
+# Launch without inheriting provider credentials; print the window title.
+env -i HOME="$PWD/openbot-home" PATH="$PATH" xvfb-run -a dbus-run-session -- bash -c '
+  ./openbot/squashfs-root/AppRun > openbot-window.log 2>&1 &
+  pid=$!
+  trap "kill $pid 2>/dev/null || true" EXIT
+  timeout 20s xdotool search --sync --onlyvisible --name "^OpenBot" getwindowname %1
+'
+```
+
+```text
+OpenBot
+```
+
+**Tip:** OpenBot's README warns that agents can read and change files and run commands without per-action approval after first-launch consent. For a trial, use a disposable project and leave real credentials and sensitive files out of the environment.
+
+## OpenChamber
+
+[OpenChamber](/tools/openchamber) is the first OpenBot alternative I would try when the job is reviewing a coding session rather than handing work back and forth between long-lived agents.
+
+**Why it fits:** The [official README](https://github.com/openchamber/openchamber#readme) describes an OpenCode-based workspace that can resume the same sessions across desktop, browser and other clients. I like that if I need to stop watching my terminal but still want to check a session later.
+
+**Verified facts:** MIT-licensed. The desktop release bundles its matching OpenCode CLI. It is not a front end for the standalone Claude Code or Codex harness, even if you choose a Claude or OpenAI model inside OpenCode. See our [OpenChamber comparison](/blog/openchamber-vs-superset-vs-orca) for the multi-client and review workflow.
+
+**What I tested:** I extracted the [v2.8.2 Linux amd64 package](https://github.com/openchamber/openchamber/releases/tag/v2.8.2) and used the same window-title check.
+
+```bash
+# Save the downloaded release package as openchamber.deb.
+dpkg-deb -x openchamber.deb chamber
+mkdir -p chamber-home
+env -i HOME="$PWD/chamber-home" PATH="$PATH" xvfb-run -a dbus-run-session -- bash -c '
+  ./chamber/opt/OpenChamber/openchamber > chamber-window.log 2>&1 &
+  pid=$!
+  trap "kill $pid 2>/dev/null || true" EXIT
+  timeout 20s xdotool search --sync --onlyvisible --name "^OpenChamber" getwindowname %1
+'
+```
+
+```text
+OpenChamber - AI Coding Assistant
+```
+
+**Honest limitation:** That shows the desktop window opened. It does not establish that provider login, remote access or session resume works on my setup.
+
+## OpenCode Desktop
+
+[OpenCode Desktop](/tools/opencode-desktop) here means the [Rune-based desktop client](https://github.com/anomalyco/opencode-rune#readme), the repository our catalog entry points to. It is not the [OpenCode CLI](/tools/opencode), and I did not use a CLI test as evidence that the desktop app works.
+
+**Why it fits:** I would try this if I mainly need an OpenCode session and a native split-diff and terminal interface. The question for me is whether I want a different client for OpenCode, not whether I can put three different agent runtimes behind one desktop chat.
+
+**Verified facts:** The Rune repository is MIT-licensed and links to development builds for macOS, Windows and Linux. I am not quoting its performance claims as benchmark results.
+
+**What I tested:** On Ubuntu 22.04, I extracted the published x64 Debian package, version `0.0.0~dev.536`, and ran its built-in scene-list command.
+
+```bash
+# Download the Linux x64 dev DEB and exercise the native binary without a window.
+curl -fsSL https://anoma.ly/release/opencode/desktop-rune/dev/linux-x64-deb -o rune.deb
+dpkg-deb -x rune.deb rune
+dpkg-deb -f rune.deb Package Version
+mkdir -p rune-home
+env -i HOME="$PWD/rune-home" PATH="$PATH" timeout 12s \
+  ./rune/usr/bin/opencode-rune --list-scenes > rune-scenes.log 2>&1
+sed -n '2,4p' rune-scenes.log
+```
+
+```text
+Package: opencode-rune
+Version: 0.0.0~dev.536
+home
+no-server
+session
+```
+
+**Honest limitation:** The command exited successfully, but the loader printed a weak `GLIBC_2.39` version warning on this machine. I did not test GPU rendering, a provider connection or a real session. The download URL tracks the current development build, so check the version you receive.
+
+## OpenHands
+
+[OpenHands](/tools/openhands) is the first tool on the directory's OpenBot alternatives page, and the one I would consider for recurring engineering work rather than just a new desktop client.
+
+**Why it fits:** The [Agent Canvas README](https://github.com/OpenHands/OpenHands#readme) documents scheduled and event-driven automations, local and remote agent backends, and support for the OpenHands agent or [third-party agents through ACP](https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents). I would start with a recurring report or triage task before moving a workflow that needs human review at each handoff.
+
+**Verified facts:** The Agent Canvas repository uses MIT. Its npm quickstart requires Node.js 24 or later and `uv`. Its Docker-backed conversation mode is a separate setup; the direct local quickstart is not that mode.
+
+```bash
+# Official local quickstart; I did not run OpenHands for this article.
+npm install -g @openhands/agent-canvas
+agent-canvas
+```
+
+**Honest limitation:** The local quickstart runs the agent server on the host with filesystem access. I would choose the execution setup before connecting a real repository, not after. The comparison is based on the project's documentation.
+
+## Paperclip
+
+[Paperclip](/tools/paperclip) is the directory alternative I would choose when the thing I need to move is ownership of work: who gets the issue, what blocks it, and what budget the agent can use.
+
+**Why it fits:** The [official repository](https://github.com/paperclipai/paperclip#readme) documents issue assignment, atomic task checkout, agent roles, budgets and scheduled wakeups. That fits a work queue tracked as issues. It is a different workflow from messaging a teammate in OpenBot and sending it a file.
+
+**Verified facts:** MIT-licensed and self-hostable. The [official install guide](https://docs.paperclip.ing/reference/cli/installation/) documents npm installation and setup. The project quickstart calls for Node.js 24.11 or newer.
+
+**What I tested:** With Node.js 24.23.0 active in an isolated home, I ran the pinned CLI package without starting the server or installing an agent.
+
+```bash
+# Launch the npm package and print CLI usage only.
+npx --yes paperclipai@2026.1202.0 --help
+```
+
+```text
+Usage: paperclipai [options] [command]
+```
+
+**Honest limitation:** CLI help is a package smoke test. It tells me nothing about task checkout under load or whether a budget stops the next agent run. Those are the first two things I would test in a real trial.
+
+## Side-by-side comparison
+
+| Tool | What I would use it for | License of the project discussed | What I checked locally |
+| --- | --- | --- | --- |
+| [OpenBot](/tools/openbot) | Persistent teammates with separate queues and channel handoffs | PolyForm Noncommercial 1.0.0 | Opened the desktop window on Linux |
+| [OpenChamber](/tools/openchamber) | Supervising OpenCode sessions from different clients | MIT | Opened the desktop window on Linux |
+| [OpenCode Desktop](/tools/opencode-desktop) | A native OpenCode interface with terminal and diff views | MIT | Development binary listed built-in scenes; GUI not verified |
+| [OpenHands](/tools/openhands) | Scheduled or event-driven engineering tasks with a choice of backends | MIT for Agent Canvas | Source-based |
+| [Paperclip](/tools/paperclip) | Assigning issues, with roles and budgets for agents | MIT | Pinned CLI printed help; server not started |
+
+## Which one I would pick
+
+**For my own OpenCode sessions, I would start with OpenChamber.** I want to reopen one existing workflow and see how easily I can tell what the agent changed. If I only need the native client and am comfortable testing a preview, I would try OpenCode Desktop instead.
+
+**For a recurring job, I would try OpenHands.** I would run a task that produces a report, not one that changes code. I want the trigger, inputs and output to be visible before asking it to do anything less reversible.
+
+**For a queue that already looks like an issue tracker, I would try Paperclip.** I would assign one test issue and check who can claim it, what happens when it is blocked, and whether I can tell which agent used the budget.
+
+## Honest Pros and Cons
+
+**Pros:** A session workspace can make ongoing coding work easier to inspect. A task-oriented system gives you somewhere to record ownership and blockers independently of a chat transcript. Those are different benefits, and you may only need one of them.
+
+**Cons:** Changing harnesses can change model authentication, permissions and tool behavior. A fresh desktop window tells you nothing about what happens to a live queue after restart. Do not assume an alternative imports OpenBot's sessions or handoffs; I did not verify an importer.
+
+**P.S:** If all you need is two agents on separate branches, see [how to run multiple coding agents in parallel](/blog/run-multiple-coding-agents-in-parallel). I would try that before introducing a second task tracker.
+
+## FAQ
+
+### What is the closest OpenBot alternative?
+
+For interactive OpenCode work, I would pick OpenChamber. For work triggered by a schedule or event, I would test OpenHands first. Neither is a promise that OpenBot's per-agent queues and channel handoffs will carry over.
+
+### What is a good OpenChamber alternative if I want OpenCode Desktop?
+
+I would try the Rune-based OpenCode Desktop build if I want a native client and do not need OpenChamber's multi-device workflow. I ran the Rune binary's scene-list command, not a full desktop session. If the requirement is a different agent harness, changing between these two OpenCode interfaces does not solve it.
+
+### Is the Codex app an OpenBot alternative?
+
+It can be if the work is already in Codex. OpenAI's [Codex app announcement](https://openai.com/index/introducing-the-codex-app/) and [worktrees guide](https://learn.chatgpt.com/docs/environments/git-worktrees) describe parallel work in separate worktrees. That is not the same as OpenBot assigning different runtimes to individual teammates. If you want a Codex app alternative so you can use OpenCode instead, I would start with OpenChamber. The official Codex desktop app does not have its own catalog entry; [Codex CLI](/tools/codex-cli) is the terminal tool, not the app.
+
+## How this ties to ai.dosa.dev
+
+The [OpenBot profile](/tools/openbot) records the Nightly Labs product. The [OpenBot alternatives directory](/tools/openbot/alternatives) surfaces category peers, including OpenHands and Paperclip. I added OpenChamber and OpenCode Desktop to this shortlist because a coding interface is often what a reader is looking for, even though those tools sit outside the directory's OpenBot category picks.
+
+## Final Words
+
+Before switching, write down one task you would miss if OpenBot disappeared tomorrow. If it is reviewing an OpenCode session, try OpenChamber. If it is a handoff, test who owns the next step in OpenHands or Paperclip. Run the smallest task that exposes that difference before moving your real work.
+
+Happy Testing! Would you miss the coding interface or the teammate who takes the next task?
+
+## Sources
+
+Checked December 4, 2026. Product and license details come from the official sources below. The command output is from my Linux smoke tests.
+
+- OpenBot: [README and security notes](https://github.com/nightly-labs/openbot#readme), [PolyForm license](https://github.com/nightly-labs/openbot/blob/main/LICENSE), [official pricing](https://openbot.run/pricing), [v0.84.0 release](https://github.com/nightly-labs/openbot/releases/tag/v0.84.0).
+- OpenChamber: [README and setup](https://github.com/openchamber/openchamber#readme), [MIT license](https://github.com/openchamber/openchamber/blob/main/LICENSE), [v2.8.2 release](https://github.com/openchamber/openchamber/releases/tag/v2.8.2).
+- OpenCode Desktop: [Rune README and dev downloads](https://github.com/anomalyco/opencode-rune#readme), [MIT license](https://github.com/anomalyco/opencode-rune/blob/main/LICENSE).
+- OpenHands: [Agent Canvas README and local quickstart](https://github.com/OpenHands/OpenHands#readme), [third-party agent docs](https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents), [MIT license](https://github.com/OpenHands/OpenHands/blob/main/LICENSE).
+- Paperclip: [README and task model](https://github.com/paperclipai/paperclip#readme), [CLI install guide](https://docs.paperclip.ing/reference/cli/installation/), [MIT license](https://github.com/paperclipai/paperclip/blob/master/LICENSE).
+- Codex app: [OpenAI's app announcement](https://openai.com/index/introducing-the-codex-app/), [Git worktrees guide](https://learn.chatgpt.com/docs/environments/git-worktrees).

@@ -1,0 +1,196 @@
+---
+title: "9Router Alternatives: OmniRoute, Bifrost and Otari Compared"
+description: "Compare three self-hosted 9Router alternatives, with local smoke tests for 9Router, OmniRoute and Bifrost, plus tips for switching without breaking your coding client."
+pubDate: 2026-12-04
+featured: true
+tags: ["9router", "omniroute", "api-gateway", "llm-router", "self-hosted", "open-source", "roundup"]
+---
+
+In this blog post, we will see which 9Router alternatives I would try, what happened when I started three gateways on Linux, and what I would check before pointing a coding agent at a new endpoint. Our [earlier guide to API gateways for Claude Code](/blog/claude-code-api-gateways) covers the client side. Here I am deciding which gateway I would run myself.
+
+Facts and install commands were checked on December 4, 2026. I installed and ran 9Router, OmniRoute and Bifrost. Otari is source-based. The local checks used no provider credentials and did not test completions, failover, tool calls or latency.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is 9Router?](#what-is-9router)
+3. [OmniRoute](#omniroute)
+4. [Bifrost](#bifrost)
+5. [Otari](#otari)
+6. [Side-by-side comparison](#side-by-side-comparison)
+7. [Which one I would pick](#which-one-i-would-pick)
+8. [Honest Pros and Cons](#honest-pros-and-cons)
+9. [FAQ](#faq)
+10. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+11. [Final Words](#final-words)
+12. [Sources](#sources)
+
+## The short answer
+
+**OmniRoute is the closest 9Router alternative** if you want a local dashboard and configurable model combos. **Bifrost** is where I would start for a shared application gateway with provider-key load balancing. **Otari** is my shortlist pick when the team needs revocable keys scoped to users, workspaces and models, with budget checks before dispatch.
+
+If your one 9Router combo already works, I would keep it. Switching gets interesting when you can name the routing or access policy you cannot express today.
+
+## What is 9Router?
+
+[9Router](/tools/9router) is an MIT-licensed gateway that gives clients one OpenAI-compatible endpoint. The [project README](https://github.com/decolua/9router#readme) describes a combo as an ordered list of model targets, with a subscription first, a low-cost API model next and a free-tier model last as one example. That is a routing policy you configure, not a promise that the next provider will always be available.
+
+**What I tested:** On Linux with Node.js 22.23.5, I installed the pinned [9Router npm package](https://www.npmjs.com/package/9router/v/0.5.123) in a scratch directory. In a second terminal I queried the model catalog.
+
+```bash
+# In a scratch directory, install and start 9Router on loopback only.
+npm install --no-audit --no-fund 9router@0.5.123
+./node_modules/.bin/9router --host 127.0.0.1 --port 20128 --no-browser --skip-update
+
+# In another terminal, check the catalog without sending a prompt.
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:20128/v1/models
+curl -sS http://127.0.0.1:20128/v1/models | jq -c '{object, models: (.data | length)}'
+```
+
+```text
+HTTP 200
+{"object":"list","models":979}
+```
+
+That was the number of entries returned by my fresh install, not the number of models I could call. I did not connect any providers.
+
+## OmniRoute
+
+[OmniRoute](/tools/omniroute) is the first one I would put next to 9Router. Its [official README](https://github.com/cheaper-inference/OmniRoute#readme) credits 9Router as its starting point, and the local dashboard and combo workflow carry over conceptually.
+
+**Why it fits:** You can use `auto` to rank connected providers or save a named combo with a strategy such as `priority` or `round-robin`. I would begin with `priority` so I can tell which model should answer first and check the result before trying automatic scoring.
+
+**Verified facts:** MIT-licensed, installable via npm, with an OpenAI-compatible endpoint. The documented default port is 20128, the same as 9Router. I used 20129 so both could stay up.
+
+**What I tested:** I installed the pinned [OmniRoute npm package](https://www.npmjs.com/package/omniroute/v/3.8.54), checked the health endpoint and called the model endpoint without a key.
+
+```bash
+# Install locally and bind to loopback on a different port.
+npm install --no-audit --no-fund omniroute@3.8.54
+OMNIROUTE_SERVER_HOST=127.0.0.1 ./node_modules/.bin/omniroute serve --port 20129 --no-open --no-tray
+
+# In another terminal, check health and the unauthenticated model request.
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:20129/api/health
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:20129/v1/models
+```
+
+```text
+HTTP 200
+{"error":{"message":"Authentication required","type":"invalid_api_key","code":"invalid_api_key"}}
+HTTP 401
+```
+
+**Honest limitation:** The 401 means this run rejected the unauthenticated request. I did not test a dashboard-issued key or verify that a 9Router database or login can be carried over. I would start with a fresh config and recreate one combo before switching a client.
+
+## Bifrost
+
+[Bifrost](/tools/bifrost) is where I would look if several apps need one gateway rather than each developer running a router.
+
+**Why it fits:** The [official fallback docs](https://docs.getbifrost.ai/features/retries-and-fallbacks) distinguish retries, fallback targets and load balancing across provider keys. I want those decisions to be explicit when more than one application shares the endpoint.
+
+**Verified facts:** The [Bifrost gateway](https://github.com/maximhq/bifrost#readme) is Apache-2.0. It has a web UI for provider configuration and exposes an OpenAI-compatible API. The official quickstart uses either npm's `npx` command or Docker.
+
+**What I tested:** I ran the pinned npm launcher, which downloaded Bifrost v2.8.0. I checked health and the model endpoint on a fresh instance.
+
+```bash
+# Start the gateway on loopback with a dedicated data directory.
+mkdir -p bifrost-data
+npx -y @maximhq/bifrost@1.6.3 -host 127.0.0.1 -port 18080 -app-dir "$PWD/bifrost-data"
+
+# In another terminal, check health and the unconfigured model list.
+curl -sS http://127.0.0.1:18080/health
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:18080/v1/models
+curl -sS http://127.0.0.1:18080/v1/models | jq -c '{models: (.data | length)}'
+```
+
+```text
+{"components":{"db_pings":"ok"},"status":"ok"}
+HTTP 200
+{"models":0}
+```
+
+**Honest limitation:** The empty list was consistent with my setup: I added no providers. If your reason for moving is to reuse a coding subscription login, check the exact provider and credential type before you swap endpoints. This run did not establish that compatibility.
+
+## Otari
+
+[Otari](/tools/otari) is the one I would put in front of a team that wants to revoke a single user or workspace key without rotating the upstream provider credential.
+
+**Why it fits:** Mozilla.ai's [gateway docs](https://otari.ai/docs/gateway) and [project README](https://github.com/mozilla-ai/otari#readme) describe scoped, revocable keys, budget checks before dispatch and usage records afterward. The project's local routing policies also support failover.
+
+**Verified facts:** Apache-2.0, with OpenAI- and Anthropic-compatible APIs. The README's Docker quickstart uses a persistent data volume and binds the published port to loopback. The OpenAI base URL for that setup is `http://localhost:8000/api/v1`, not just `http://localhost:8000/v1`.
+
+```bash
+# Official quickstart; I did not run it in this comparison.
+docker run -v otari:/data -p 127.0.0.1:8000:8000 mzdotai/otari:latest
+```
+
+**Honest limitation:** I checked the docs, not the runtime. I would verify that a revoked workspace key is denied and that an over-budget request is stopped before it reaches the provider. Those are the reasons to pick Otari, so those are the tests I would run first.
+
+## Side-by-side comparison
+
+| Tool | Why I would try it | Gateway license | What I verified locally |
+| --- | --- | --- | --- |
+| [9Router](/tools/9router) | A local endpoint with ordered model combos | MIT | Model catalog returned HTTP 200 without provider setup |
+| [OmniRoute](/tools/omniroute) | A similar local combo workflow with more choices for selecting the first target | MIT | Health returned HTTP 200; model endpoint returned HTTP 401 without a gateway key |
+| [Bifrost](/tools/bifrost) | A shared gateway with explicit fallback targets and provider-key load balancing | Apache-2.0 | Health was OK; model endpoint returned HTTP 200 and an empty list |
+| [Otari](/tools/otari) | Scoped, revocable keys and budget checks before dispatch | Apache-2.0 | Not run; official docs and README checked |
+
+The licenses describe the gateway code, not the terms of the models you route to. I would check provider terms and billing before adding a fallback account.
+
+## Which one I would pick
+
+**For my own machine, I would try OmniRoute first.** I can keep the existing 9Router setup intact, move one client to the other port and recreate one combo with an explicit order. If that does not improve something I care about, I can switch back without rebuilding my setup.
+
+**For a shared application endpoint, I would start with Bifrost.** I want to configure a primary and one fallback, then make sure the response and logs tell me what happened when the primary is unavailable.
+
+**If revocation and budget enforcement are the buying criteria, I would trial Otari first.** A working chat completion is not enough. I want to see one allowed call, one denied call and a usage record I can attribute to the right workspace.
+
+**Tip:** Before moving a coding agent, test streaming and one real tool call with the same model and client you already use. Then test one controlled fallback. A 200 from `/v1/models` does not answer any of those questions.
+
+## Honest Pros and Cons
+
+**Pros:** One client endpoint lets you change the routing policy without reconfiguring every caller. An explicit fallback list makes it possible to review where a request is allowed to go. With a self-hosted gateway, you choose where to run it.
+
+**Cons:** You also own updates, credential storage and outages. Self-hosting the gateway does not keep your prompts on your machine when it routes them to a remote model. A successful fallback can hide a change in model behavior or send work to a provider you did not mean to use.
+
+**P.S:** For a first trial, bind to loopback. Before sharing the endpoint, verify gateway authentication and review your allowed upstreams. Do not assume a dashboard login protects the inference API.
+
+## FAQ
+
+### What is the most similar tool to 9Router?
+
+OmniRoute. It started as a fork of 9Router and retains the local gateway and combo workflow. I would compare the routing strategy and credential support you actually need, not the total number of catalog entries.
+
+### What are the best OmniRoute alternatives?
+
+I would shortlist 9Router if I mainly wanted ordered model combos, Bifrost for a shared application gateway with provider-key load balancing, and Otari for scoped workspace keys and pre-dispatch budget checks.
+
+### Can I change just the base URL?
+
+I would not assume so. Check the API format, path, gateway credential and model name. Otari's Docker quickstart uses `/api/v1`, for example. For Claude Code, see the [official gateway connection guide](https://code.claude.com/docs/en/llm-gateway-connect.md) before changing authentication.
+
+### Did you test live model responses?
+
+No. I tested local startup and HTTP responses without upstream credentials. These checks do not tell you whether your provider account works, how streaming behaves or how much a fallback request will cost.
+
+## How this ties to ai.dosa.dev
+
+Start with the [9Router tool profile](/tools/9router) for the catalog entry, or open the [9Router alternatives directory](/tools/9router/alternatives) to browse the broader category. This article narrows that list to three gateways I would consider for different jobs.
+
+If you are wiring up Claude Code specifically, the [Claude Code API gateway comparison](/blog/claude-code-api-gateways) explains what changes when you give it a gateway credential instead of using its normal login.
+
+## Final Words
+
+I would keep 9Router running, move one client to OmniRoute and try the same model on both. After that, I would test the one thing that made me look for an alternative in the first place. For a team, that might be fallback visibility in Bifrost or a scoped key in Otari.
+
+Happy Testing! Which would make you switch: more control over the next model, or more control over who can call it?
+
+## Sources
+
+Checked December 4, 2026. The official projects document the features and install paths. The outputs above are from my Linux smoke tests.
+
+- 9Router: [README](https://github.com/decolua/9router#readme), [MIT license](https://github.com/decolua/9router/blob/master/LICENSE), [npm package tested](https://www.npmjs.com/package/9router/v/0.5.123).
+- OmniRoute: [README and project lineage](https://github.com/cheaper-inference/OmniRoute#readme), [MIT license](https://github.com/cheaper-inference/OmniRoute/blob/HEAD/LICENSE), [npm package tested](https://www.npmjs.com/package/omniroute/v/3.8.54).
+- Bifrost: [README and setup](https://github.com/maximhq/bifrost#readme), [fallback docs](https://docs.getbifrost.ai/features/retries-and-fallbacks), [Apache-2.0 license](https://github.com/maximhq/bifrost/blob/dev/LICENSE), [npm launcher tested](https://www.npmjs.com/package/@maximhq/bifrost/v/1.6.3).
+- Otari: [gateway docs](https://otari.ai/docs/gateway), [README and Docker quickstart](https://github.com/mozilla-ai/otari#readme), [Apache-2.0 license](https://github.com/mozilla-ai/otari/blob/main/LICENSE).
+- Claude Code: [official gateway connection guide](https://code.claude.com/docs/en/llm-gateway-connect.md).
