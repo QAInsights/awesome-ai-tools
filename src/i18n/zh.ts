@@ -160,6 +160,7 @@ const zh: Record<string, string> = {
     'cat.faqLabel': '常见问题',
     'cat.altGuides': '替代工具指南',
     'cat.alternatives': '{name} 替代方案',
+    'cat.comparisons': '工具横向对比',
     'cat.browseOther': '浏览其他分类',
     'cat.metaTitle': '{n} 款最佳 {cat} 工具（2026）横向对比 | ai.dosa.dev',
     'cat.metaDesc': '{n} 款精选 {cat} 工具，附定价、核心功能和评测结论。对比 {names} 等工具。',

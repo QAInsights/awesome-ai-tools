@@ -67,6 +67,12 @@ describe('selectPricingTools', () => {
 });
 
 describe('getTopPricingTools (catalog)', () => {
+    test('preserves existing pricing pages when new compared tools move up the ranking', () => {
+        for (const slug of ['bb', 'waku', 'termy', 'paseo', 'openworker', 'monocode']) {
+            expect(hasPricingPage(slug)).toBe(true);
+        }
+    });
+
     test('scales to 200+ indexable pricing pages and rejects real tools below the cutoff', () => {
         const pricingTools = getTopPricingTools();
         const pricingSlugs = new Set(pricingTools.map(t => t.slug));

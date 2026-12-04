@@ -256,19 +256,23 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                                 </tr>
                             </thead>
                             <tbody>
-                                {topFive.map((t, i) => (
-                                    <tr>
-                                        <td class="no">{String(i + 1).padStart(2, '0')}</td>
-                                        <td class="t">
-                                            <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
-                                            <small>{t.enriched?.company ?? t.company}</small>
-                                        </td>
-                                        <td class="pr">{humanizePricing(t.enriched?.pricing) || 'Unlisted'}</td>
-                                        <td class="hm">{openSourceLabel(t)}</td>
-                                        <td class="hm"><a href={`/category/${getCategorySlug(t.categoryShort)}`}>{t.categoryShort}</a></td>
-                                        <td class="hs">{whySwitch(t, 110) || '—'}</td>
-                                    </tr>
-                                ))}
+                                {topFive.map((t, i) => {
+                                    const pairSlug = pairByOtherSlug.get(t.slug);
+                                    return (
+                                        <tr>
+                                            <td class="no">{String(i + 1).padStart(2, '0')}</td>
+                                            <td class="t">
+                                                <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
+                                                <small>{t.enriched?.company ?? t.company}</small>
+                                                {pairSlug && <small><a class="fo-link" href={`/compare/${pairSlug}`}>{displayName} vs {nameOf(t)}</a></small>}
+                                            </td>
+                                            <td class="pr">{humanizePricing(t.enriched?.pricing) || 'Unlisted'}</td>
+                                            <td class="hm">{openSourceLabel(t)}</td>
+                                            <td class="hm"><a href={`/category/${getCategorySlug(t.categoryShort)}`}>{t.categoryShort}</a></td>
+                                            <td class="hs">{whySwitch(t, 110) || '—'}</td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
@@ -281,9 +285,15 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                             {switchGuidance.limitation && <p>{switchGuidance.limitation}</p>}
                             {switchGuidance.picks.length > 0 && (
                                 <ul class="space-y-3">
-                                    {switchGuidance.picks.map(pick => (
-                                        <li><a class="fo-link" href={`/tools/${pick.slug}`}>{pick.name}</a> — <strong class="text-ink">Best for:</strong> {pick.bestFor}</li>
-                                    ))}
+                                    {switchGuidance.picks.map(pick => {
+                                        const pairSlug = pairByOtherSlug.get(pick.slug);
+                                        return (
+                                            <li>
+                                                <a class="fo-link" href={`/tools/${pick.slug}`}>{pick.name}</a> — <strong class="text-ink">Best for:</strong> {pick.bestFor}
+                                                {pairSlug && <a class="fo-link ml-2" href={`/compare/${pairSlug}`}>{displayName} vs {pick.name} →</a>}
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             )}
                         </div>
