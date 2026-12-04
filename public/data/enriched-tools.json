@@ -15119,5 +15119,86 @@
       "Audit"
     ],
     "lastUpdated": "2026-12-03"
+  },
+  {
+    "slug": "caprock",
+    "name": "Caprock",
+    "company": "Dmitriy Solodukha (dspv)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0, with every feature free for individuals and no account. Teams, a self-hosted server installed in your VPC, is $1,000/month or $6,000/year; agent usage is billed by your own Claude, ChatGPT or other subscriptions.",
+    "description": "Caprock is a local-first desktop app for macOS, Windows and Linux that runs Claude Code, Codex, OpenCode, Gemini CLI and other coding agent CLIs side by side in tabs and split panes. It keeps a ledger of every agent session on the machine, including ones it did not start, shows which agent is waiting on you and how close each subscription limit is, and follows each pull request to release with what it cost.",
+    "keyFeatures": [
+      "Runs Claude Code, Codex, OpenCode, Cursor and Hermes Agent, and starts Gemini CLI and Grok Build CLI, in per-project tabs and split panes",
+      "Records every agent session on the machine in a local SQLite file, whether or not Caprock started it",
+      "Shows which agent is waiting on you or stuck and how close each subscription is to its usage limit",
+      "Follows each pull request from agent to release with its cost",
+      "Free iPhone companion app to answer agents from your phone, plus a Claude Code plugin"
+    ],
+    "bestFor": "Developers who keep several coding agents busy at once and want one window that shows who needs them, the limits left and what each PR cost.",
+    "notIdealFor": "Teams that want a hosted cloud agent service, or developers who only run a single agent occasionally.",
+    "recentUpdates": "v0.216.0 shipped on December 4, 2026, continuing near-daily releases since the first release on August 19, 2026; a dev.to guide and the Open Orchestrators directory list it among Claude Code GUIs and multi-agent apps.",
+    "verdict": "A fast-moving, privacy-respecting control room for multi-agent work; the cost-per-PR ledger is the feature that sets it apart.",
+    "tags": [
+      "Agentic IDE",
+      "Multi-Agent",
+      "Desktop App",
+      "Open Source",
+      "Local-First"
+    ],
+    "lastUpdated": "2026-12-04"
+  },
+  {
+    "slug": "terax",
+    "name": "Terax",
+    "company": "crynta",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0, with no account, backend, telemetry or paid tier. AI features use your own provider keys, or run offline through LM Studio.",
+    "description": "Terax is a terminal-first AI-native development workspace: a single ~7 MB Rust and Tauri binary for macOS, Linux and Windows that combines a native PTY terminal, a CodeMirror 6 editor, a file explorer, a live web preview and AI agents. It can be used as a plain terminal or with bring-your-own-key models from OpenAI, Anthropic, Google, Groq, Cerebras, xAI or any OpenAI-compatible endpoint.",
+    "keyFeatures": [
+      "Single ~7 MB binary with about 300 ms cold start on macOS, Linux and Windows",
+      "Native PTY terminal (xterm.js WebGL) with built-in code editor, file explorer and live web preview",
+      "AI composer with inline autocomplete and hunk-by-hunk AI edit diffs",
+      "Bring your own keys for OpenAI, Anthropic, Google, Groq, Cerebras, xAI or OpenAI-compatible APIs",
+      "Fully offline mode through LM Studio, with no account or telemetry"
+    ],
+    "bestFor": "Developers who want a fast, lightweight terminal with an editor and BYOK AI agents built in rather than a full IDE.",
+    "notIdealFor": "Teams that need a debugger UI, deep refactoring tools or a managed AI subscription.",
+    "recentUpdates": "v0.9.0 (October 16, 2026) is the latest GitHub release and the main branch was still being updated in early December 2026; the project has about 9.5k GitHub stars and coverage on LinuxLinks and r/rust.",
+    "verdict": "An impressively small, open terminal workspace that puts AI agents next to your shell without lock-in; still pre-1.0 and mostly built by one developer.",
+    "tags": [
+      "AI Terminal",
+      "Open Source",
+      "BYOK",
+      "Local Models",
+      "Desktop App"
+    ],
+    "lastUpdated": "2026-12-04"
+  },
+  {
+    "slug": "hexby",
+    "name": "Hexby",
+    "company": "Locofy",
+    "pricing": "free",
+    "pricingDetail": "Free during beta with no card and no seat limit. Hexby does not bundle AI usage; tokens and credits are billed through the coding agent you already use (Claude Code, Codex, Cursor, Gemini, Copilot and others). Hexby says it will announce any paid plan before charging.",
+    "description": "Hexby is a desktop design workspace from the Locofy team that turns an existing codebase into a visual canvas. Designers, developers and product teams refine layout, spacing and text, explore design alternatives and review changes with teammates, then the coding agent they already use turns the result into code and pull requests.",
+    "keyFeatures": [
+      "Opens projects from GitHub, GitLab, Bitbucket, Lovable, Bolt or a local folder",
+      "Design mode to change layout, spacing, sizing, colors and text on the canvas and save to code",
+      "Generates design alternatives and shareable explorations for teammates, who review in the browser",
+      "Pinned review comments on the canvas, with branch merge into main from the app",
+      "Works with React, Next.js, Vue, Nuxt, Angular, HTML/CSS and React Native/Expo via Claude Code, Codex, Cursor, Gemini, Copilot and more"
+    ],
+    "bestFor": "Product teams and vibe coders who want to polish the UI of an app their coding agent already built, without leaving the real codebase.",
+    "notIdealFor": "Linux users (desktop app not yet available) or teams that want a standalone design tool with its own AI models.",
+    "recentUpdates": "v0.4.0 (November 27, 2026) added React Native and Expo support, new projects from scratch and canvas review comments; v0.4.2 followed on December 2, and Hexby launched on Product Hunt the same week.",
+    "verdict": "A promising design layer on top of coding agents from an experienced design-to-code team; free beta makes it easy to try.",
+    "tags": [
+      "Design",
+      "Visual Editor",
+      "AI Agents",
+      "Desktop App",
+      "Frontend"
+    ],
+    "lastUpdated": "2026-12-04"
   }
 ]
