@@ -123,6 +123,9 @@ describe('compare candidates', () => {
             'graphify-vs-okf-agent-memory', 'graphify-vs-greptile', 'agenttrace-vs-rea',
             'pieces-for-developers-vs-rea', 'openbot-vs-openhands', 't3-code-vs-trae',
             'devin-vs-orca', 'agenttrace-vs-archify', 'orca-vs-t3-code', 'openchamber-vs-orca',
+            'openbot-vs-swe-agent', 'openhands-vs-rakazo', 'pearai-vs-t3-code',
+            '9router-vs-agenttrace', 'agenttrace-vs-matt-pocock-skills', 'kodus-vs-plannotator',
+            'omnigent-vs-openhands', 'orca-vs-trae', 'orca-vs-zed', 'agenttrace-vs-beads',
         ];
         for (const slug of slugs) {
             const comparison = comparisons.get(slug);
