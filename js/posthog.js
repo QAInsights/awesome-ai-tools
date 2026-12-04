@@ -1,6 +1,7 @@
 const MAX_QUEUE_SIZE = 50;
 const ENABLED_HOSTNAMES = new Set(['ai.dosa.dev', 'www.ai.dosa.dev']);
 const RETRY_DELAYS_MS = [5_000, 15_000];
+const REPLAY_DELAY_MS = 5_000;
 
 function defaultScheduleIdle(callback, windowLike) {
     const idleCallback = windowLike?.requestIdleCallback?.bind(windowLike)
@@ -41,6 +42,7 @@ export function createPostHogClient({
         const pending = queue;
         queue = [];
         for (const { method, args } of pending) invoke(method, args);
+        setTimeoutFn(() => scheduleIdle(() => invoke('startSessionRecording', [])), REPLAY_DELAY_MS);
     }
 
     function enqueue(method, args) {
@@ -80,6 +82,7 @@ export function createPostHogClient({
                 defaults: '2025-05-24',
                 person_profiles: 'identified_only',
                 respect_dnt: true,
+                disable_session_recording: true,
                 session_recording: {
                     maskAllInputs: true,
                     maskTextSelector: '[data-ph-mask]',
