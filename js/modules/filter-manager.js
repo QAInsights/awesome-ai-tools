@@ -128,10 +128,9 @@ export function initFilterManager(config) {
         if (!filtersContainer || !accordionBtn) return;
 
         // Toggle logic
-        accordionBtn.addEventListener('click', (e) => {
+        accordionBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const isHidden = accordionContent.classList.contains('hidden');
-            if (isHidden) ensureCategoryCards();
             
             // Close other popups (managed via app.js or specific events)
             const userMenuPopup = document.getElementById('userMenuPopup');
@@ -139,6 +138,7 @@ export function initFilterManager(config) {
             
             accordionContent.classList.toggle('hidden');
             accordionBtn.classList.toggle('active', isHidden);
+            if (isHidden) await ensureCategoryCards();
         });
 
         // Close on click outside
