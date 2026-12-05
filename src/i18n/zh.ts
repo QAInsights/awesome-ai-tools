@@ -75,6 +75,7 @@ const zh: Record<string, string> = {
     'nav.pii-scanner.desc': '粘贴前检测并脱敏 API 密钥与隐私',
     'nav.hallucination-scorer': '幻觉检测',
     'nav.hallucination-scorer.desc': '评估回答中的虚构内容',
+    'nav.developers': 'API 与开发者',
     'nav.help': '帮助与支持',
     'nav.badge': '精选徽章',
     'nav.advertise': '赞助',
