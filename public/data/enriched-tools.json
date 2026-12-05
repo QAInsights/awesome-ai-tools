@@ -15200,5 +15200,31 @@
       "Frontend"
     ],
     "lastUpdated": "2026-12-04"
+  },
+  {
+    "slug": "mobile-ssh",
+    "name": "Mobile SSH",
+    "company": "Dmitry Kozlov",
+    "pricing": "free",
+    "pricingDetail": "The Android app is free on Google Play; iOS is available through TestFlight beta. Users supply their own remote servers and coding-agent accounts.",
+    "description": "Mobile SSH is an Android and iOS SSH client for working with coding agents on remote servers. It provides terminal sessions and tmux, herdr and Zellij controls. Android also offers a Chat view that reads and answers existing Claude Code and Codex conversations without starting or restarting the agents.",
+    "keyFeatures": [
+      "Up to eight SSH sessions in a resizable grid",
+      "tmux, herdr and Zellij session managers on Android and iOS",
+      "Android Chat view for existing Claude Code and Codex conversations; requires Python 3 on the server",
+      "SFTP file transfers, jump hosts and local port forwarding"
+    ],
+    "bestFor": "Developers who want to access coding-agent sessions on their own SSH-accessible servers from a phone or tablet.",
+    "notIdealFor": "Users who need a desktop client or a production App Store release for iOS; the coding-agent Chat view is Android-only.",
+    "recentUpdates": "The November 15, 2026 Google Play release notes introduce the Claude Code and Codex Chat view, Git toolbar actions and resumable file transfers.",
+    "verdict": "A mobile client for existing remote coding-agent workflows, with terminal access on both platforms and structured Chat on Android. iOS remains a TestFlight beta; the app source is not publicly available.",
+    "tags": [
+      "SSH",
+      "Mobile App",
+      "AI Agents",
+      "Terminal",
+      "Remote Development"
+    ],
+    "lastUpdated": "2026-12-04"
   }
 ]
