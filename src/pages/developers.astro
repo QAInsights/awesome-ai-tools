@@ -1,0 +1,350 @@
+---
+/**
+ * AI Dosa API & Developer Portal (/developers)
+ *
+ * Public API documentation, quickstart guides, authentication & scope
+ * reference, interactive catalog API sandbox, and machine-readable
+ * discovery links for developers and AI agents.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { API_SCOPES } from '../lib/oauth-metadata';
+import { getAllTools, getCategoriesDetailed } from '../lib/tools';
+import { DEFAULT_LIMIT, MAX_LIMIT } from '../lib/tool-query';
+
+const tools = getAllTools();
+const categories = getCategoriesDetailed();
+const scopeEntries = Object.entries(API_SCOPES);
+
+const endpoints = [
+    {
+        method: 'GET',
+        path: '/api/v1/tools',
+        auth: 'Public',
+        scope: 'catalog:read',
+        summary: 'Search and filter curated AI coding tools (`q`, `category`, `pricing`, `tag`, `slug`, `limit`, `offset`).',
+    },
+    {
+        method: 'GET',
+        path: '/api/v1/models.json',
+        auth: 'Public',
+        scope: 'catalog:read',
+        summary: 'Live & cached LLM token pricing and context-window specs.',
+    },
+    {
+        method: 'GET',
+        path: '/api/v1/openapi.json',
+        auth: 'Public',
+        scope: 'catalog:read',
+        summary: 'OpenAPI 3.1 machine-readable specification.',
+    },
+    {
+        method: 'GET',
+        path: '/api/v1/count',
+        auth: 'Public',
+        scope: 'catalog:read',
+        summary: 'Aggregate community Zap vote counts per tool.',
+    },
+    {
+        method: 'POST',
+        path: '/api/v1/vote',
+        auth: 'Session + Turnstile',
+        scope: 'votes:write',
+        summary: 'Cast a Zap upvote for a tool (`{ tool_id, cf_token }`).',
+    },
+    {
+        method: 'GET / POST',
+        path: '/api/stacks',
+        auth: 'Session',
+        scope: 'stacks:read / stacks:write',
+        summary: 'List or create authenticated user AI coding stacks.',
+    },
+    {
+        method: 'PUT / DELETE',
+        path: '/api/favorites/{slug}',
+        auth: 'Session',
+        scope: 'favorites:write',
+        summary: 'Save or remove a tool from authenticated user favorites.',
+    },
+    {
+        method: 'PUT / DELETE',
+        path: '/api/follows/{slug}',
+        auth: 'Session',
+        scope: 'follows:write',
+        summary: 'Follow or unfollow a tool for release and pricing updates.',
+    },
+    {
+        method: 'GET / PATCH',
+        path: '/api/notifications/prefs',
+        auth: 'Session',
+        scope: 'notifications:write',
+        summary: 'Read or update email digest and notification preferences.',
+    },
+];
+
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'AI Dosa API & Developer Portal',
+    description: 'Public REST API documentation, OpenAPI 3.1 contract, RFC 9728/8414 OAuth metadata, quickstart guides, and interactive sandbox for ai.dosa.dev.',
+    url: 'https://ai.dosa.dev/developers',
+    publisher: { '@id': 'https://ai.dosa.dev/#organization' },
+});
+---
+
+<BaseLayout
+    title="AI Dosa API & Developer Portal — REST API, OpenAPI 3.1, Quickstart & Sandbox | ai.dosa.dev"
+    description={`Query ${tools.length}+ curated AI coding tools across ${categories.length} categories via the AI Dosa REST API. Includes OpenAPI 3.1 spec, Markdown content negotiation, RFC 9728/8414 OAuth metadata, quickstart guides, and an interactive sandbox.`}
+    keywords="AI Dosa API, ai.dosa.dev API, AI coding tools API, OpenAPI, developer portal, llms.txt, Markdown content negotiation"
+    canonical="https://ai.dosa.dev/developers"
+    markdownUrl="https://ai.dosa.dev/developers.md"
+    jsonLd={jsonLd}
+>
+    <div class="min-h-screen bg-black text-white flex flex-col">
+        <SiteHeader variant="page" title="API & Developers" activeNav="developers" />
+
+        <main class="max-w-5xl w-full mx-auto px-4 md:px-8 py-10 md:py-14 space-y-12">
+            <!-- Hero -->
+            <header class="space-y-4 border-b border-border pb-8">
+                <p class="font-mono text-xs uppercase tracking-[0.2em] text-gold-soft">
+                    Developer Portal · OpenAPI 3.1 · CORS-Enabled
+                </p>
+                <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-white">
+                    AI Dosa API &amp; Developer Portal
+                </h1>
+                <p class="text-base md:text-lg text-ink-secondary max-w-3xl leading-relaxed">
+                    Programmatic access to <strong class="text-white">{tools.length}+ curated AI coding tools</strong> across {categories.length} categories, live LLM pricing, and Markdown mirrors. The public catalog API requires no API key and returns structured JSON errors.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2 font-mono text-xs">
+                    <a href="/api/v1/openapi.json" class="px-3.5 py-2 rounded-full border border-border bg-white/[0.03] text-gold-soft hover:border-border-strong hover:bg-white/[0.06] transition-colors">
+                        OpenAPI 3.1 Spec →
+                    </a>
+                    <a href="/llms.txt" class="px-3.5 py-2 rounded-full border border-border bg-white/[0.03] text-ink-secondary hover:text-white hover:border-border-strong transition-colors">
+                        llms.txt
+                    </a>
+                    <a href="/.well-known/oauth-protected-resource" class="px-3.5 py-2 rounded-full border border-border bg-white/[0.03] text-ink-secondary hover:text-white hover:border-border-strong transition-colors">
+                        RFC 9728 Metadata
+                    </a>
+                    <a href="/.well-known/oauth-authorization-server" class="px-3.5 py-2 rounded-full border border-border bg-white/[0.03] text-ink-secondary hover:text-white hover:border-border-strong transition-colors">
+                        RFC 8414 OAuth Metadata
+                    </a>
+                    <a href="https://github.com/QAInsights" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full border border-border bg-white/[0.03] text-ink-secondary hover:text-white hover:border-border-strong transition-colors">
+                        GitHub Org (QAInsights) ↗
+                    </a>
+                </div>
+            </header>
+
+            <!-- Quickstart -->
+            <section id="quickstart" class="space-y-4">
+                <h2 class="text-xl md:text-2xl font-semibold text-white">Quickstart</h2>
+                <p class="text-sm text-ink-secondary">
+                    Query the catalog immediately with no API key required, or request any page with <code class="font-mono text-gold-soft">Accept: text/markdown</code> to receive clean Markdown directly.
+                </p>
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
+                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">cURL — Search Catalog</div>
+                        <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>curl -sS "https://ai.dosa.dev/api/v1/tools?q=terminal&amp;pricing=open-source&amp;limit=5"</code></pre>
+                    </div>
+                    <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
+                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">cURL — Markdown Negotiation</div>
+                        <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>curl -sS -H "Accept: text/markdown" "https://ai.dosa.dev/tools/claude-code"</code></pre>
+                    </div>
+                    <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
+                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">JavaScript / TypeScript</div>
+                        <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>{`const res = await fetch('https://ai.dosa.dev/api/v1/tools?category=cli-agents&limit=10');
+const { total, tools } = await res.json();`}</code></pre>
+                    </div>
+                    <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
+                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">Python</div>
+                        <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>{`import requests
+r = requests.get("https://ai.dosa.dev/api/v1/tools", params={"slug": "claude-code"})
+tool = r.json()["tool"]`}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive API Sandbox -->
+            <section id="sandbox" class="space-y-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 class="text-xl md:text-2xl font-semibold text-white">Interactive API Sandbox</h2>
+                    <span class="font-mono text-xs text-ink-muted">Live against /api/v1/tools</span>
+                </div>
+                <form id="apiSandboxForm" class="rounded-2xl border border-border bg-white/[0.02] p-5 space-y-4">
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label class="space-y-1 text-xs">
+                            <span class="font-mono uppercase tracking-wider text-ink-muted">q (search)</span>
+                            <input name="q" type="text" placeholder="e.g. claude, terminal" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none" />
+                        </label>
+                        <label class="space-y-1 text-xs">
+                            <span class="font-mono uppercase tracking-wider text-ink-muted">category</span>
+                            <select name="category" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none">
+                                <option value="">Any category</option>
+                                {categories.map(cat => <option value={cat.slug}>{cat.name}</option>)}
+                            </select>
+                        </label>
+                        <label class="space-y-1 text-xs">
+                            <span class="font-mono uppercase tracking-wider text-ink-muted">pricing</span>
+                            <select name="pricing" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none">
+                                <option value="">Any pricing</option>
+                                <option value="free">free</option>
+                                <option value="open-source">open-source</option>
+                                <option value="freemium">freemium</option>
+                                <option value="paid">paid</option>
+                            </select>
+                        </label>
+                        <label class="space-y-1 text-xs">
+                            <span class="font-mono uppercase tracking-wider text-ink-muted">limit (1–{MAX_LIMIT})</span>
+                            <input name="limit" type="number" min="1" max={MAX_LIMIT} value="3" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none" />
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="submit" id="sandboxSendBtn" class="cursor-pointer rounded-full border border-[#f0d08f] bg-[linear-gradient(180deg,#f1d99f,#d6b77a)] px-5 py-2 text-sm font-semibold text-[#2d1d0b] hover:brightness-105 transition-all">
+                            Send Request
+                        </button>
+                        <code id="sandboxPreviewUrl" class="font-mono text-xs text-ink-secondary break-all">
+                            GET https://ai.dosa.dev/api/v1/tools?limit=3
+                        </code>
+                    </div>
+                    <div class="space-y-1">
+                        <div id="sandboxStatus" class="font-mono text-xs text-ink-muted">Ready — click Send Request to run a live query.</div>
+                        <pre id="sandboxOutput" class="max-h-80 overflow-auto rounded-xl border border-border bg-black p-4 text-xs font-mono text-[#e5e5e5] leading-relaxed">{`{\n  "hint": "Click Send Request to inspect live JSON from /api/v1/tools"\n}`}</pre>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Endpoints -->
+            <section id="endpoints" class="space-y-4">
+                <h2 class="text-xl md:text-2xl font-semibold text-white">Endpoints</h2>
+                <div class="overflow-x-auto rounded-2xl border border-border">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="border-b border-border bg-white/[0.02] font-mono text-xs uppercase text-ink-muted">
+                            <tr>
+                                <th class="px-4 py-3">Method</th>
+                                <th class="px-4 py-3">Path</th>
+                                <th class="px-4 py-3">Auth</th>
+                                <th class="px-4 py-3">Scope</th>
+                                <th class="px-4 py-3">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border text-ink-secondary">
+                            {endpoints.map(ep => (
+                                <tr>
+                                    <td class="px-4 py-3 font-mono text-xs text-gold-soft whitespace-nowrap">{ep.method}</td>
+                                    <td class="px-4 py-3 font-mono text-xs text-white whitespace-nowrap">{ep.path}</td>
+                                    <td class="px-4 py-3 text-xs whitespace-nowrap">{ep.auth}</td>
+                                    <td class="px-4 py-3 font-mono text-xs whitespace-nowrap">{ep.scope}</td>
+                                    <td class="px-4 py-3 text-xs">{ep.summary}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-ink-muted">
+                    Default page size for <code class="font-mono text-white">/api/v1/tools</code> is <code class="font-mono text-white">{DEFAULT_LIMIT}</code> (max <code class="font-mono text-white">{MAX_LIMIT}</code>). Every error response returns JSON with <code class="font-mono text-white">error</code>, <code class="font-mono text-white">code</code>, <code class="font-mono text-white">message</code>, <code class="font-mono text-white">hint</code>, and <code class="font-mono text-white">docs</code>.
+                </p>
+            </section>
+
+            <!-- Authentication, API Keys & Scopes -->
+            <section id="authentication" class="space-y-4">
+                <h2 class="text-xl md:text-2xl font-semibold text-white">Authentication, API Keys &amp; Scopes</h2>
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div class="rounded-2xl border border-border bg-white/[0.02] p-5 space-y-2">
+                        <h3 class="text-base font-semibold text-white">Public Catalog Access (No Key Required)</h3>
+                        <p class="text-sm text-ink-secondary leading-relaxed">
+                            Read-only endpoints (<code class="font-mono text-white">/api/v1/tools</code>, <code class="font-mono text-white">/api/v1/models.json</code>, <code class="font-mono text-white">/api/v1/openapi.json</code>, and all <code class="font-mono text-white">.md</code> mirrors) are open, CORS-enabled, and require no API key.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl border border-border bg-white/[0.02] p-5 space-y-2">
+                        <h3 class="text-base font-semibold text-white">Authenticated Actions &amp; OAuth Metadata</h3>
+                        <p class="text-sm text-ink-secondary leading-relaxed">
+                            User write endpoints authenticate via first-party <code class="font-mono text-white">aat_session</code> cookies (GitHub, Google, or Email OTP). Machine-readable scope and OAuth 2.0 discovery metadata are published at <a href="/.well-known/oauth-protected-resource" class="text-gold-soft underline">/.well-known/oauth-protected-resource</a> and <a href="/.well-known/oauth-authorization-server" class="text-gold-soft underline">/.well-known/oauth-authorization-server</a>.
+                        </p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-2xl border border-border">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="border-b border-border bg-white/[0.02] font-mono text-xs uppercase text-ink-muted">
+                            <tr>
+                                <th class="px-4 py-3">Scope</th>
+                                <th class="px-4 py-3">Permission</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border text-ink-secondary">
+                            {scopeEntries.map(([scope, desc]) => (
+                                <tr>
+                                    <td class="px-4 py-3 font-mono text-xs text-gold-soft whitespace-nowrap">{scope}</td>
+                                    <td class="px-4 py-3 text-xs">{desc}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Structured Error Format -->
+            <section id="errors" class="space-y-3">
+                <h2 class="text-xl md:text-2xl font-semibold text-white">Structured JSON Error Format</h2>
+                <p class="text-sm text-ink-secondary">
+                    All <code class="font-mono text-white">4xx</code> and <code class="font-mono text-white">5xx</code> responses under <code class="font-mono text-white">/api/*</code> and <code class="font-mono text-white">/.well-known/*</code> return structured JSON so agents never have to parse HTML error pages:
+                </p>
+                <pre class="overflow-x-auto rounded-2xl border border-border bg-white/[0.02] p-4 text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>{`{
+  "error": "Tool not found: example-slug",
+  "code": "tool_not_found",
+  "message": "Tool not found: example-slug",
+  "hint": "List available tool slugs via GET /api/v1/tools or search with ?q=<query>.",
+  "docs": "https://ai.dosa.dev/api/v1/openapi.json"
+}`}</code></pre>
+            </section>
+        </main>
+    </div>
+
+    <script is:inline>
+        (() => {
+            const form = document.getElementById('apiSandboxForm');
+            const preview = document.getElementById('sandboxPreviewUrl');
+            const statusEl = document.getElementById('sandboxStatus');
+            const outputEl = document.getElementById('sandboxOutput');
+            const sendBtn = document.getElementById('sandboxSendBtn');
+            if (!form || !preview || !statusEl || !outputEl) return;
+
+            const buildPath = () => {
+                const fd = new FormData(form);
+                const params = new URLSearchParams();
+                for (const [key, val] of fd.entries()) {
+                    const trimmed = String(val).trim();
+                    if (trimmed) params.set(key, trimmed);
+                }
+                const qs = params.toString();
+                return `/api/v1/tools${qs ? `?${qs}` : ''}`;
+            };
+
+            const updatePreview = () => {
+                preview.textContent = `GET https://ai.dosa.dev${buildPath()}`;
+            };
+
+            form.addEventListener('input', updatePreview);
+            form.addEventListener('change', updatePreview);
+            updatePreview();
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const path = buildPath();
+                if (sendBtn) sendBtn.disabled = true;
+                statusEl.textContent = `Requesting ${path}...`;
+                try {
+                    const started = performance.now();
+                    const res = await fetch(path, { headers: { Accept: 'application/json' } });
+                    const elapsed = Math.round(performance.now() - started);
+                    const data = await res.json();
+                    statusEl.textContent = `HTTP ${res.status} ${res.statusText} · ${elapsed} ms · Content-Type: ${res.headers.get('content-type') || 'application/json'}`;
+                    outputEl.textContent = JSON.stringify(data, null, 2);
+                } catch (err) {
+                    statusEl.textContent = 'Request failed';
+                    outputEl.textContent = JSON.stringify({ error: String(err) }, null, 2);
+                } finally {
+                    if (sendBtn) sendBtn.disabled = false;
+                }
+            });
+        })();
+    </script>
+</BaseLayout>

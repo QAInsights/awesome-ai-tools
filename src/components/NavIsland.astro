@@ -73,12 +73,13 @@ const utilities: NavItem[] = [
 ];
 
 const more: NavItem[] = [
+    { key: 'developers', href: '/developers', label: 'API & Developers', icon: 'fileCode' },
     { key: 'help', href: '/help', label: 'Help & Support', icon: 'help' },
     { key: 'badge', href: '/badge', label: 'Featured Badge', icon: 'badge' },
     { key: 'advertise', href: '/advertise', label: 'Advertise', icon: 'megaphone' },
     { key: 'submit', href: 'https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml', label: 'Submit a Tool', icon: 'plus', external: true },
     { key: 'support', href: 'https://buymeacoffee.com/qainsights', label: 'Support the Project', icon: 'coffee', external: true },
-    { key: 'github', href: 'https://github.com/QAInsights/awesome-ai-tools', label: 'GitHub', icon: 'github', external: true },
+    { key: 'github', href: 'https://github.com/QAInsights', label: 'GitHub', icon: 'github', external: true },
 ];
 
 const SECTION_PREFIXES: [string, string][] = [
@@ -101,6 +102,7 @@ const SECTION_PREFIXES: [string, string][] = [
     ['/tools/context-visualizer', 'context-visualizer'],
     ['/tools/pii-scanner', 'pii-scanner'],
     ['/tools/hallucination-scorer', 'hallucination-scorer'],
+    ['/developers', 'developers'],
     ['/help', 'help'],
     ['/badge', 'badge'],
     ['/advertise', 'advertise'],

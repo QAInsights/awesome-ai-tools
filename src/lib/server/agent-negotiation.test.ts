@@ -51,6 +51,7 @@ describe('resolveMarkdownAssetPath', () => {
     test('maps homepage and mirror routes to markdown assets', () => {
         expect(resolveMarkdownAssetPath('/')).toBe('/llms.txt');
         expect(resolveMarkdownAssetPath('/zh')).toBe('/llms.txt');
+        expect(resolveMarkdownAssetPath('/developers')).toBe('/developers.md');
         expect(resolveMarkdownAssetPath('/tools/cursor')).toBe('/tools/cursor.md');
         expect(resolveMarkdownAssetPath('/blog/cursor-deep-dive')).toBe('/blog/cursor-deep-dive.md');
         expect(resolveMarkdownAssetPath('/tools/cursor.md')).toBeNull();

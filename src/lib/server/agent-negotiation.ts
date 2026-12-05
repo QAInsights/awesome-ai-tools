@@ -3,12 +3,15 @@ import { jsonError } from './request-security';
 const SITE = 'https://ai.dosa.dev';
 
 export const AGENT_LINK_HEADER = [
+    '</developers>; rel="help"; type="text/html"',
     '</api/v1/openapi.json>; rel="service-desc"; type="application/openapi+json"',
     '</llms.txt>; rel="describedby"; type="text/markdown"',
     '</.well-known/oauth-protected-resource>; rel="oauth-protected-resource"; type="application/json"',
+    '</.well-known/oauth-authorization-server>; rel="oauth-authorization-server"; type="application/json"',
 ].join(', ');
 
 const MARKDOWN_MIRROR_PATTERNS = [
+    /^\/developers$/,
     /^\/tools\/[^/]+$/,
     /^\/category\/[^/]+$/,
     /^\/compare\/[^/]+$/,
@@ -104,6 +107,7 @@ export function buildMarkdownNotFoundResponse(pathname: string, method = 'GET'):
         '',
         '## Where to go next',
         '',
+        `- [API & Developer Portal](${SITE}/developers) — REST API documentation, quickstart, and interactive sandbox`,
         `- [LLM Site Overview (llms.txt)](${SITE}/llms.txt) — curated summary of all categories, pages, and APIs`,
         `- [Full Tool Listing (llms-full.txt)](${SITE}/llms-full.txt) — every AI coding tool with URL and description`,
         `- [Sitemap](${SITE}/sitemap-index.xml) — complete XML sitemap of indexable pages`,
