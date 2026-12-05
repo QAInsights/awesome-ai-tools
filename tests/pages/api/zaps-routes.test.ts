@@ -129,7 +129,7 @@ describe('POST /api/v1/vote', () => {
         const response = await POST(postContext('{"tool_id":"cursor","cf_token":"bad"}'));
 
         expect(response.status).toBe(403);
-        expect(await response.json()).toEqual({ error: 'turnstile_failed' });
+        expect(await response.json()).toMatchObject({ error: 'turnstile_failed' });
         expect(castCalls).toEqual([]);
     });
 
@@ -149,6 +149,6 @@ describe('POST /api/v1/vote', () => {
         const response = await POST(postContext('{"tool_id":"cursor","cf_token":"ok"}'));
 
         expect(response.status).toBe(400);
-        expect(await response.json()).toEqual({ error: 'already_zapped' });
+        expect(await response.json()).toMatchObject({ error: 'already_zapped' });
     });
 });

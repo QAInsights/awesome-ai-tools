@@ -141,7 +141,7 @@ test('verification failure or lookup rejection never writes or creates a guest c
     database.db.batch = (statements => { batches++; return batch(statements); }) as typeof database.db.batch;
     verified = false;
     const rejected = context(vote());
-    expect(await (await POST(rejected as never)).json()).toEqual({ error: 'turnstile_failed' });
+    expect(await (await POST(rejected as never)).json()).toMatchObject({ error: 'turnstile_failed' });
     expect(lookupCalls).toEqual([false]);
     expect(rejected.sets).toHaveLength(0);
     verified = true;

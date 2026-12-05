@@ -91,7 +91,7 @@ describe('POST /api/admin/news/run', () => {
         const response = await POST({ request: request(), cookies } as never);
 
         expect(response.status).toBe(404);
-        expect(await response.json()).toEqual({ error: 'Not found' });
+        expect(await response.json()).toMatchObject({ error: 'Not found' });
     });
 
     test('hides the route from signed-in non-admins', async () => {

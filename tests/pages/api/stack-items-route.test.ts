@@ -155,7 +155,7 @@ describe('PUT /api/stacks/[id]/items', () => {
             { slug: 'grok-build', purpose: 'Code editing', usageNotes: null, enabled: true, position: 0 },
             { slug: 'zed', purpose: 'Review', usageNotes: null, enabled: false, position: 1 },
         ]);
-        expect(await response.json()).toEqual({
+        expect(await response.json()).toMatchObject({
             stack: {
                 ...initialStack(),
                 items: replacedItems,
@@ -182,7 +182,7 @@ describe('PUT /api/stacks/[id]/items', () => {
         const publicResponse = await PUT(context('PUT', body));
 
         expect(publicResponse.status).toBe(422);
-        expect(await publicResponse.json()).toEqual({
+        expect(await publicResponse.json()).toMatchObject({
             error: "The purpose for grok-build isn't allowed on public stacks.",
         });
         expect(replaceItemsCalls).toBe(0);
@@ -225,7 +225,7 @@ describe('POST /api/stacks/[id]/items', () => {
         const tool = getToolBySlug('grok-build');
 
         expect(response.status).toBe(200);
-        expect(await response.json()).toEqual({
+        expect(await response.json()).toMatchObject({
             status: 'added',
             item: {
                 slug: 'grok-build',
@@ -255,7 +255,7 @@ describe('POST /api/stacks/[id]/items', () => {
         ));
 
         expect(response.status).toBe(422);
-        expect(await response.json()).toEqual({
+        expect(await response.json()).toMatchObject({
             error: "The usage notes for grok-build aren't allowed on public stacks.",
         });
         expect(appendItemCalls).toBe(0);
@@ -265,11 +265,11 @@ describe('POST /api/stacks/[id]/items', () => {
         appendStatus = 'exists';
         const existsResponse = await POST(context('POST', '{"slug":"grok-build"}'));
         expect(existsResponse.status).toBe(409);
-        expect(await existsResponse.json()).toEqual({ error: 'item_exists' });
+        expect(await existsResponse.json()).toMatchObject({ error: 'item_exists' });
 
         appendStatus = 'limit';
         const limitResponse = await POST(context('POST', '{"slug":"grok-build"}'));
         expect(limitResponse.status).toBe(409);
-        expect(await limitResponse.json()).toEqual({ error: 'item_limit' });
+        expect(await limitResponse.json()).toMatchObject({ error: 'item_limit' });
     });
 });

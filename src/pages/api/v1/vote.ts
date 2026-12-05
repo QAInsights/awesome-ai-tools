@@ -48,11 +48,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
             }
         } else {
             const verified = await verifyTurnstile(cfToken, secret, request.headers.get('CF-Connecting-IP'));
-            if (!verified) return jsonNoStore({ error: 'turnstile_failed' }, 403);
+            if (!verified) {
+                return jsonError('turnstile_failed', 403, {
+                    code: 'turnstile_failed',
+                    hint: 'Complete the Cloudflare Turnstile verification challenge and submit the token in cf_token.',
+                    headers: NO_STORE_HEADERS,
+                });
+            }
         }
 
         const result = await castZap(db, toolId, user.id);
-        if (result === 'duplicate') return jsonNoStore({ error: 'already_zapped' }, 400);
+        if (result === 'duplicate') {
+            return jsonError('already_zapped', 400, {
+                code: 'already_zapped',
+                hint: 'Each signed-in account can zap a given tool only once.',
+                headers: NO_STORE_HEADERS,
+            });
+        }
         return jsonNoStore({ tool_id: toolId }, 200);
     } catch (error) {
         console.error('[Zaps] Vote failed:', error instanceof Error ? error.message : String(error));
