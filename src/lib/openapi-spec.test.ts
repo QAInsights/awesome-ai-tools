@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { buildOpenApiSpec } from './openapi-spec';
+import { API_SCOPES } from './oauth-metadata';
 import { DEFAULT_LIMIT, MAX_LIMIT, MAX_OFFSET } from './tool-query';
 
 describe('openapi-spec', () => {
@@ -23,8 +24,17 @@ describe('openapi-spec', () => {
     expect(byName('offset')?.schema).toMatchObject({ default: 0, minimum: 0, maximum: MAX_OFFSET });
   });
 
-  test('response schema references a defined component', () => {
+  test('response schema references defined CatalogTool and ApiError components', () => {
     expect(JSON.stringify(spec)).toContain('#/components/schemas/CatalogTool');
+    expect(JSON.stringify(spec)).toContain('#/components/schemas/ApiError');
     expect(spec.components.schemas.CatalogTool.required).toContain('markdownUrl');
+    expect(spec.components.schemas.ApiError.required).toEqual(['error', 'code', 'message', 'hint', 'docs']);
+  });
+
+  test('declares OAuth2 securitySchemes matching RFC 9728 scopes', () => {
+    const oauth2 = spec.components.securitySchemes.oauth2;
+    expect(oauth2.type).toBe('oauth2');
+    expect(oauth2.flows.authorizationCode.scopes).toEqual(API_SCOPES);
+    expect(spec.paths['/api/v1/tools'].get.security).toEqual([{}, { oauth2: ['catalog:read'] }]);
   });
 });

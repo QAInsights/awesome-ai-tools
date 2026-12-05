@@ -162,7 +162,7 @@ describe('PATCH /api/stacks/[id]', () => {
         const response = await PATCH(context('PATCH', '{"isPublic":true}'));
 
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'username_required' });
+        expect(await response.json()).toMatchObject({ error: 'username_required' });
         expect(events).toHaveLength(0);
     });
 
@@ -174,7 +174,7 @@ describe('PATCH /api/stacks/[id]', () => {
         ));
 
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'username_required' });
+        expect(await response.json()).toMatchObject({ error: 'username_required' });
         expect(updateStackCalls).toBe(0);
     });
 
@@ -185,7 +185,7 @@ describe('PATCH /api/stacks/[id]', () => {
         ));
 
         expect(response.status).toBe(422);
-        expect(await response.json()).toEqual({ error: "This stack title isn't allowed on public stacks." });
+        expect(await response.json()).toMatchObject({ error: "This stack title isn't allowed on public stacks." });
         expect(updateStackCalls).toBe(0);
     });
 
@@ -199,7 +199,7 @@ describe('PATCH /api/stacks/[id]', () => {
         const response = await PATCH(context('PATCH', '{"isPublic":true}'));
 
         expect(response.status).toBe(422);
-        expect(await response.json()).toEqual({
+        expect(await response.json()).toMatchObject({
             error: "The purpose for cursor isn't allowed on public stacks.",
         });
         expect(updateStackCalls).toBe(0);
@@ -229,7 +229,7 @@ describe('PATCH /api/stacks/[id]', () => {
         const response = await PATCH(context('PATCH', '{"title":"sh1t public title"}'));
 
         expect(response.status).toBe(422);
-        expect(await response.json()).toEqual({ error: "This stack title isn't allowed on public stacks." });
+        expect(await response.json()).toMatchObject({ error: "This stack title isn't allowed on public stacks." });
         expect(updateStackCalls).toBe(0);
     });
 
@@ -238,7 +238,7 @@ describe('PATCH /api/stacks/[id]', () => {
         const response = await PATCH(context('PATCH', '{"slug":"taken-name"}'));
 
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'slug_taken' });
+        expect(await response.json()).toMatchObject({ error: 'slug_taken' });
     });
 
     test('updates stack metadata and records only the publish transition', async () => {

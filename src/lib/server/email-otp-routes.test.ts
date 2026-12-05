@@ -223,7 +223,7 @@ describe('email sign-in verify route', () => {
         expect(invalid.status).toBe(400);
         expect(limitCalls).toBe(1);
         expect(limited.status).toBe(429);
-        expect(await responseBody(limited)).toEqual({ error: 'rate_limited' });
+        expect(await responseBody(limited)).toMatchObject({ error: 'rate_limited' });
         expect(authErrors).toContain('rate_limited');
         expect(sqlite.query('SELECT consumed_at FROM email_otps WHERE email = ?').get(email))
             .toEqual({ consumed_at: null });
@@ -241,10 +241,10 @@ describe('email sign-in verify route', () => {
         const tooMany = await verifyEmail(context('/api/auth/email/verify', { email: target, code: '000000' }));
 
         expect(invalid.status).toBe(401);
-        expect(await responseBody(invalid)).toEqual({ error: 'Invalid or expired code' });
+        expect(await responseBody(invalid)).toMatchObject({ error: 'Invalid or expired code' });
         expect(expired.status).toBe(401);
         expect(tooMany.status).toBe(429);
-        expect(await responseBody(tooMany)).toEqual({ error: 'Request a new code' });
+        expect(await responseBody(tooMany)).toMatchObject({ error: 'Request a new code' });
         sqlite.close();
     });
 

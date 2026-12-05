@@ -147,7 +147,7 @@ describe('GET/PUT /api/account/username', () => {
         ));
 
         expect(response.status).toBe(403);
-        expect(await response.json()).toEqual({ error: 'Invalid request origin' });
+        expect(await response.json()).toMatchObject({ error: 'Invalid request origin' });
         expect(limiterKeys).toEqual([]);
         expect(usernameWriteCalls).toBe(0);
     });
@@ -157,7 +157,7 @@ describe('GET/PUT /api/account/username', () => {
         const response = await putUsername(context('PUT', '/api/account/username', '{"username":"new-user"}'));
 
         expect(response.status).toBe(429);
-        expect(await response.json()).toEqual({ error: 'rate_limited' });
+        expect(await response.json()).toMatchObject({ error: 'rate_limited' });
         expect(usernameWriteCalls).toBe(0);
         expect(limiterKeys).toEqual(['github:user-1']);
     });
@@ -180,7 +180,7 @@ describe('GET/PUT /api/account/username', () => {
         const response = await putUsername(context('PUT', '/api/account/username', '{"username":"new-user"}'));
 
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'username_taken' });
+        expect(await response.json()).toMatchObject({ error: 'username_taken' });
     });
 
     test('returns a conflict when the username change limit is reached', async () => {
@@ -188,7 +188,7 @@ describe('GET/PUT /api/account/username', () => {
         const response = await putUsername(context('PUT', '/api/account/username', '{"username":"new-user"}'));
 
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'username_change_limit' });
+        expect(await response.json()).toMatchObject({ error: 'username_change_limit' });
     });
 
     test('sets the username and returns the normalized value', async () => {
@@ -208,7 +208,7 @@ describe('GET/PUT /api/account/username', () => {
             ));
 
             expect(response.status).toBe(422);
-            expect(await response.json()).toEqual({ error: "This username isn't available." });
+            expect(await response.json()).toMatchObject({ error: "This username isn't available." });
         }
         expect(usernameWriteCalls).toBe(0);
     });
@@ -263,7 +263,7 @@ describe('GET/POST /api/stacks', () => {
         const response = await postStack(context('POST', '/api/stacks', '{'));
 
         expect(response.status).toBe(429);
-        expect(await response.json()).toEqual({ error: 'rate_limited' });
+        expect(await response.json()).toMatchObject({ error: 'rate_limited' });
         expect(createStackCalls).toBe(0);
         expect(createdStackArgs).toBeNull();
         expect(limiterKeys).toEqual(['github:user-1']);
@@ -287,7 +287,7 @@ describe('GET/POST /api/stacks', () => {
         const response = await postStack(context('POST', '/api/stacks', '{"title":"New stack"}'));
 
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'stack_limit' });
+        expect(await response.json()).toMatchObject({ error: 'stack_limit' });
     });
 
     test('creates a private stack, returns its URL, and records analytics', async () => {

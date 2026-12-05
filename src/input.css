@@ -506,11 +506,17 @@
 
     .zap-icon {
         @apply w-[16px] h-[16px] mb-0;
-        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        color: rgba(242, 192, 64, 0.85);
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
     }
 
     .zap-btn:hover .zap-icon {
         transform: scale(1.1);
+        color: #F2C040;
+    }
+
+    .zap-btn.zapped .zap-icon {
+        color: #F2C040;
     }
 
     .zap-bolt {
@@ -709,6 +715,47 @@
         }
     }
 
+    /* Compact semantic row classes for SSR ToolRow.astro to keep homepage HTML lean */
+    .tr-row {
+        @apply flex flex-col md:flex-row gap-2 md:gap-0 py-5 md:py-6 border-b border-[#222] text-white transition-all duration-200 items-start md:items-baseline cursor-pointer;
+    }
+    .tr-head {
+        @apply w-full flex justify-between items-start md:contents mb-1 md:mb-0;
+    }
+    .tr-name {
+        @apply w-auto text-[20px] md:text-[18px] font-medium flex items-center gap-3 md:order-1;
+    }
+    .tr-name-wrap {
+        @apply flex items-center gap-2 flex-1 min-w-0;
+    }
+    .tr-arrow {
+        @apply hidden md:inline-block font-mono text-[#737373] text-[16px] opacity-0 -translate-x-2.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-white;
+    }
+    .tr-link {
+        @apply flex-1 min-w-0 text-white no-underline transition-all duration-200 hover:bg-gradient-to-r hover:from-[#a78bfa] hover:via-[#22d3ee] hover:to-[#a78bfa] hover:bg-[length:200%_auto] hover:bg-clip-text hover:text-transparent hover:animate-[shift_3s_linear_infinite];
+    }
+    .tr-ext {
+        @apply shrink-0 text-[#737373] hover:text-white p-1 -m-1 rounded transition-colors duration-200;
+    }
+    .tr-ext-icon {
+        @apply w-3.5 h-3.5 opacity-60 hover:opacity-100 transition-all duration-200 stroke-current;
+    }
+    .tr-zap {
+        @apply shrink-0 flex justify-end md:justify-center md:order-5;
+    }
+    .tr-co {
+        @apply w-full font-mono text-[14px] text-[#a3a3a3] uppercase tracking-wide mb-2 md:mb-0 md:order-2;
+    }
+    .tr-desc {
+        @apply w-full text-[16px] text-[#a3a3a3] leading-relaxed transition-colors group-hover:text-[#e0e0e0] mb-3 md:mb-0 md:order-3;
+    }
+    .tr-cat {
+        @apply w-full md:hidden lg:block text-left lg:text-center mt-1 md:mt-0 md:order-4;
+    }
+    .tr-cat-pill {
+        @apply inline-block px-3 py-1 border border-[#222] rounded-full bg-white/5 font-mono text-[13px] tracking-wide text-[#a3a3a3] hover:text-white hover:border-[#444] transition-colors;
+    }
+
     .compare-row {
         border-radius: 22px;
         padding-inline: 0.9rem;
@@ -836,7 +883,48 @@
     }
 
     @media (max-width: 768px) {
-        .compare-row {
+        /* Compact semantic row classes for SSR ToolRow.astro to keep homepage HTML lean */
+    .tr-row {
+        @apply flex flex-col md:flex-row gap-2 md:gap-0 py-5 md:py-6 border-b border-[#222] text-white transition-all duration-200 items-start md:items-baseline cursor-pointer;
+    }
+    .tr-head {
+        @apply w-full flex justify-between items-start md:contents mb-1 md:mb-0;
+    }
+    .tr-name {
+        @apply w-auto text-[20px] md:text-[18px] font-medium flex items-center gap-3 md:order-1;
+    }
+    .tr-name-wrap {
+        @apply flex items-center gap-2 flex-1 min-w-0;
+    }
+    .tr-arrow {
+        @apply hidden md:inline-block font-mono text-[#737373] text-[16px] opacity-0 -translate-x-2.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-white;
+    }
+    .tr-link {
+        @apply flex-1 min-w-0 text-white no-underline transition-all duration-200 hover:bg-gradient-to-r hover:from-[#a78bfa] hover:via-[#22d3ee] hover:to-[#a78bfa] hover:bg-[length:200%_auto] hover:bg-clip-text hover:text-transparent hover:animate-[shift_3s_linear_infinite];
+    }
+    .tr-ext {
+        @apply shrink-0 text-[#737373] hover:text-white p-1 -m-1 rounded transition-colors duration-200;
+    }
+    .tr-ext-icon {
+        @apply w-3.5 h-3.5 opacity-60 hover:opacity-100 transition-all duration-200 stroke-current;
+    }
+    .tr-zap {
+        @apply shrink-0 flex justify-end md:justify-center md:order-5;
+    }
+    .tr-co {
+        @apply w-full font-mono text-[14px] text-[#a3a3a3] uppercase tracking-wide mb-2 md:mb-0 md:order-2;
+    }
+    .tr-desc {
+        @apply w-full text-[16px] text-[#a3a3a3] leading-relaxed transition-colors group-hover:text-[#e0e0e0] mb-3 md:mb-0 md:order-3;
+    }
+    .tr-cat {
+        @apply w-full md:hidden lg:block text-left lg:text-center mt-1 md:mt-0 md:order-4;
+    }
+    .tr-cat-pill {
+        @apply inline-block px-3 py-1 border border-[#222] rounded-full bg-white/5 font-mono text-[13px] tracking-wide text-[#a3a3a3] hover:text-white hover:border-[#444] transition-colors;
+    }
+
+    .compare-row {
             padding-inline: 0.7rem;
             margin-inline: -0.7rem;
         }

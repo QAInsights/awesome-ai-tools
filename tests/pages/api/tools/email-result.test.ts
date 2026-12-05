@@ -106,7 +106,7 @@ describe('POST /api/tools/email-result', () => {
         emailVerified = 0;
         const response = await post(validBody);
         expect(response.status).toBe(409);
-        expect(await response.json()).toEqual({ error: 'email_unverified' });
+        expect(await response.json()).toMatchObject({ error: 'email_unverified' });
         expect(sent).toHaveLength(0);
     });
 

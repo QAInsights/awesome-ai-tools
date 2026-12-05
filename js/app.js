@@ -201,11 +201,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             const parsed = JSON.parse(toolsDataEl.textContent || '[]');
             toolsData = parsed.map(({ enriched: _e, ...seed }) => seed);
         } else {
-            const readmeResponse = await fetch('README.md');
-            if (readmeResponse.ok) {
-                const text = await readmeResponse.text();
-                const { parseMarkdown } = await import('./parser.js');
-                toolsData = parseMarkdown(text);
+            const toolsSrc = grid?.dataset?.toolsSrc;
+            if (toolsSrc) {
+                const seedResponse = await fetch(toolsSrc);
+                if (seedResponse.ok) {
+                    const parsed = await seedResponse.json();
+                    toolsData = Array.isArray(parsed)
+                        ? parsed.map(({ enriched: _e, ...seed }) => seed)
+                        : [];
+                }
+            }
+            if (!toolsData.length) {
+                const readmeResponse = await fetch('README.md');
+                if (readmeResponse.ok) {
+                    const text = await readmeResponse.text();
+                    const { parseMarkdown } = await import('./parser.js');
+                    toolsData = parseMarkdown(text);
+                }
             }
         }
         categories = new Set(toolsData.map(tool => tool.category));

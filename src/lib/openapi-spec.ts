@@ -6,8 +6,9 @@
  * for coding agents, MCP servers and API clients.
  */
 import { DEFAULT_LIMIT, MAX_LIMIT, MAX_OFFSET } from './tool-query';
+import { API_SCOPES, SITE_ORIGIN } from './oauth-metadata';
 
-const SITE = 'https://ai.dosa.dev';
+const SITE = SITE_ORIGIN;
 
 const stringParam = (name: string, description: string) => ({
   name,
@@ -23,6 +24,27 @@ const intParam = (name: string, description: string, schema: Record<string, unkn
   required: false,
   description,
   schema: { type: 'integer', ...schema },
+});
+
+const apiErrorSchema = {
+  type: 'object',
+  required: ['error', 'code', 'message', 'hint', 'docs'],
+  properties: {
+    error: { type: 'string', description: 'Short error summary (backwards-compatible field).' },
+    code: { type: 'string', description: 'Stable machine-readable error code.' },
+    message: { type: 'string', description: 'Human- and agent-readable error message.' },
+    hint: { type: 'string', description: 'Actionable resolution hint for recovering from the error.' },
+    docs: { type: 'string', format: 'uri', description: 'Link to the API specification or documentation.' },
+  },
+};
+
+const errorResponse = (description: string) => ({
+  description,
+  content: {
+    'application/json': {
+      schema: { $ref: '#/components/schemas/ApiError' },
+    },
+  },
 });
 
 const catalogTool = {
@@ -54,8 +76,8 @@ export function buildOpenApiSpec() {
     openapi: '3.1.0',
     info: {
       title: 'ai.dosa.dev Catalog API',
-      version: '1.0.0',
-      description: 'Read-only, CORS-enabled search over the curated catalog of AI coding tools. No authentication required.',
+      version: '1.1.0',
+      description: 'CORS-enabled API for the AI Dosa curated catalog of AI coding tools. Public catalog read endpoints require no authentication; authenticated write endpoints declare least-privilege OAuth scopes and return structured JSON errors.',
       license: { name: 'Attribution requested - link the tool detail page when citing' },
     },
     servers: [{ url: SITE }],
@@ -64,6 +86,7 @@ export function buildOpenApiSpec() {
         get: {
           operationId: 'searchTools',
           summary: 'Search and filter catalog tools, or fetch one tool by slug',
+          security: [{}, { oauth2: ['catalog:read'] }],
           parameters: [
             stringParam('slug', 'Return exactly one tool ({ tool }) instead of a list. 404 if unknown.'),
             stringParam('q', 'Free-text search over name, slug, company, tags, summary, best-for and key features. Exact slug/name matches rank first.'),
@@ -100,18 +123,124 @@ export function buildOpenApiSpec() {
                 },
               },
             },
-            404: {
-              description: 'Unknown slug.',
-              content: {
-                'application/json': {
-                  schema: { type: 'object', required: ['error'], properties: { error: { type: 'string' } } },
-                },
-              },
-            },
+            404: errorResponse('Unknown slug.'),
+            405: errorResponse('HTTP method not allowed.'),
+          },
+        },
+      },
+      '/api/v1/vote': {
+        post: {
+          operationId: 'castToolVote',
+          summary: 'Submit a Zap upvote for a tool (authenticated)',
+          security: [{ oauth2: ['votes:write'] }, { sessionCookie: [] }],
+          responses: {
+            200: { description: 'Vote recorded.' },
+            400: errorResponse('Invalid tool_id or duplicate vote.'),
+            401: errorResponse('Authentication required.'),
+            403: errorResponse('Invalid origin or Turnstile verification failed.'),
+            429: errorResponse('Rate limit exceeded.'),
+            503: errorResponse('Voting temporarily unavailable.'),
+          },
+        },
+      },
+      '/api/stacks': {
+        get: {
+          operationId: 'listUserStacks',
+          summary: 'List stacks owned by the authenticated user',
+          security: [{ oauth2: ['stacks:read'] }, { sessionCookie: [] }],
+          responses: {
+            200: { description: 'Authenticated user stacks.' },
+            401: errorResponse('Authentication required.'),
+          },
+        },
+        post: {
+          operationId: 'createUserStack',
+          summary: 'Create a new AI tool stack',
+          security: [{ oauth2: ['stacks:write'] }, { sessionCookie: [] }],
+          responses: {
+            201: { description: 'Stack created.' },
+            400: errorResponse('Invalid stack payload.'),
+            401: errorResponse('Authentication required.'),
+            403: errorResponse('Invalid request origin.'),
+            429: errorResponse('Rate limit exceeded.'),
+          },
+        },
+      },
+      '/api/favorites/{slug}': {
+        put: {
+          operationId: 'addFavorite',
+          summary: 'Save a tool to the authenticated user favorites',
+          security: [{ oauth2: ['favorites:write'] }, { sessionCookie: [] }],
+          parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: { description: 'Tool saved to favorites.' },
+            400: errorResponse('Invalid tool slug.'),
+            401: errorResponse('Authentication required.'),
+            403: errorResponse('Invalid request origin.'),
+          },
+        },
+        delete: {
+          operationId: 'removeFavorite',
+          summary: 'Remove a tool from the authenticated user favorites',
+          security: [{ oauth2: ['favorites:write'] }, { sessionCookie: [] }],
+          parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: { description: 'Tool removed from favorites.' },
+            401: errorResponse('Authentication required.'),
+            403: errorResponse('Invalid request origin.'),
+          },
+        },
+      },
+      '/api/follows/{slug}': {
+        put: {
+          operationId: 'followTool',
+          summary: 'Follow a tool for updates',
+          security: [{ oauth2: ['follows:write'] }, { sessionCookie: [] }],
+          parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: {
+            200: { description: 'Tool followed.' },
+            400: errorResponse('Invalid tool slug.'),
+            401: errorResponse('Authentication required.'),
+            403: errorResponse('Invalid request origin.'),
+          },
+        },
+      },
+      '/api/notifications/prefs': {
+        get: {
+          operationId: 'getNotificationPrefs',
+          summary: 'Read notification preferences for the authenticated user',
+          security: [{ oauth2: ['notifications:write'] }, { sessionCookie: [] }],
+          responses: {
+            200: { description: 'Current notification preferences.' },
+            401: errorResponse('Authentication required.'),
           },
         },
       },
     },
-    components: { schemas: { CatalogTool: catalogTool } },
+    components: {
+      securitySchemes: {
+        oauth2: {
+          type: 'oauth2',
+          description: 'Scoped OAuth 2.0 permissions for least-privilege access. Public catalog endpoints also allow unauthenticated requests.',
+          flows: {
+            authorizationCode: {
+              authorizationUrl: `${SITE}/api/auth/github`,
+              tokenUrl: `${SITE}/api/auth/session`,
+              scopes: API_SCOPES,
+            },
+          },
+        },
+        sessionCookie: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: 'aat_session',
+          description: 'First-party session cookie issued after GitHub, Google, or email OTP sign-in.',
+        },
+      },
+      schemas: {
+        CatalogTool: catalogTool,
+        ApiError: apiErrorSchema,
+      },
+    },
   };
 }
