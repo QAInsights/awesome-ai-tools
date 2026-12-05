@@ -1,0 +1,78 @@
+---
+title: "Amazon Opens Ergo Weights as MiniMax M4 Hits the API"
+description: "Amazon ships Ergo, a 1.1T-parameter open-weight coding model, MiniMax puts M4 on the API, and the Second Circuit revives a DMCA suit against OpenAI."
+pubDate: 2026-12-05
+tags: ["news","today-in-ai","open-weights","minimax","amazon","copyright","inference","regulation"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-05 UTC.
+
+Open weights from Amazon, a 1M-context coder from MiniMax, and a copyright appeal that puts OpenAI back on the defensive.
+
+## Amazon releases Ergo, a 1.1T open-weight coding model
+
+**What happened:** Amazon published Ergo, an open-weight mixture-of-experts model with 1.1 trillion parameters that activates 55 billion per step. It runs on Bedrock at $1 per million input tokens and $3 per million output, and Amazon's own DeepSWE run solves 74.2 percent of problems.
+
+**Why it matters:** Teams can now download and tune a frontier-scale coding model on their own hardware instead of renting a closed one, with Bedrock as the hosted fallback.
+
+[Source: Real Python](<https://realpython.com/ai-news-weekly-2026-12-04/>)
+
+## MiniMax M4 lands on the API with a 1M-token context
+
+**What happened:** MiniMax released M4, a natively multimodal model with 2.74T total parameters, 66B active per token and a 1M-token context, priced at $0.80 per million input tokens and $3.10 per million output. It is live on the MiniMax API and Vercel AI Gateway, with weights promised after safety reviews.
+
+**Why it matters:** OpenAI- and Anthropic-compatible endpoints mean an existing agent can be pointed at M4 for long repo-scale runs without a rewrite.
+
+[Source: usethissi](<https://usethissi.beehiiv.com/p/a-1m-context-coding-model-you-can-call-today-from-minimax>)
+
+## Second Circuit revives DMCA suit against OpenAI
+
+**What happened:** A split Second Circuit panel vacated a district court judgment for OpenAI and remanded, finding that Raw Story Media and AlterNet Media plausibly alleged standing over OpenAI's text extraction stripping copyright management information from articles.
+
+**Why it matters:** How training pipelines handle author names and other metadata is now live litigation risk, not a settled preprocessing detail.
+
+[Source: Bloomberg Law](<https://news.bloomberglaw.com/social-justice/openai-win-in-news-outlets-copyright-case-overturned-on-appeal-48>)
+
+## Third Circuit denies rehearing in Thomson Reuters v. Ross
+
+**What happened:** The Third Circuit denied Ross Intelligence's petition for panel rehearing or rehearing en banc on December 2, leaving intact its September 29 ruling that Westlaw headnotes are copyrightable and Ross's use was not fair use. Ross's counsel has said it plans to seek Supreme Court review.
+
+**Why it matters:** The decision binds courts in the Third Circuit and is already being cited as supplemental authority in other AI copyright cases.
+
+[Source: Fox Rothschild](<https://advertisinglaw.foxrothschild.com/2026/12/rehearing-denied-the-third-circuits-landmark-ai-fair-use-ruling-in-thomson-reuters-v-ross-stands-is-the-supreme-court-next/>)
+
+## G7 competition authorities take up AI input markets
+
+**What happened:** Canada's Competition Bureau said it joined G7 counterparts in Paris at the 2026 G7 Competition Authorities and Policymakers' Summit to discuss competition in markets for AI inputs including computing power, data, chips, connectivity, energy, talent and financing.
+
+**Why it matters:** Compute, data and energy access are now on antitrust agendas, which shapes how infrastructure deals get structured.
+
+[Source: MLex](<https://www.mlex.com/mlex/antitrust/articles/2563228/g7-countries-discuss-importance-of-competition-in-ai-related-markets>)
+
+## House Democrats press DOJ on its OpenAI copyright brief
+
+**What happened:** Twelve Democratic members of Congress asked the Justice Department to explain why it intervened on OpenAI's behalf in a copyright dispute with news organizations including The New York Times, alleging the brief was filed without consulting the Copyright Office or the Patent and Trademark Office.
+
+**Why it matters:** The DOJ's fair use position is now contested from inside Congress, so builders should not treat it as settled guidance.
+
+[Source: Platform Economy Insights](<https://platformeconomyinsights.com/house-democrats-question-administration-on-ai-training-and-copyright/>)
+
+## AMD details prefill/decode split for coding agents on MI355X
+
+**What happened:** AMD's ROCm blog published a prefill/decode disaggregation approach for serving coding agents on Instinct MI355X GPUs, benchmarked against InferenceX's AgentX replay of 393 Claude Code sessions and 98, 827 model calls, where the median request carries 142K input tokens.
+
+**Why it matters:** Agent traffic looks nothing like chat traffic, and separating prefill from decode is a concrete lever for cutting time to first token on long sessions.
+
+[Source: AMD](<https://rocm.blogs.amd.com/software-tools-optimization/atomesh-pd-serving/README.html>)
+
+## Sources
+
+- [Real Python](<https://realpython.com/ai-news-weekly-2026-12-04/>)
+- [usethissi](<https://usethissi.beehiiv.com/p/a-1m-context-coding-model-you-can-call-today-from-minimax>)
+- [Bloomberg Law](<https://news.bloomberglaw.com/social-justice/openai-win-in-news-outlets-copyright-case-overturned-on-appeal-48>)
+- [Fox Rothschild](<https://advertisinglaw.foxrothschild.com/2026/12/rehearing-denied-the-third-circuits-landmark-ai-fair-use-ruling-in-thomson-reuters-v-ross-stands-is-the-supreme-court-next/>)
+- [MLex](<https://www.mlex.com/mlex/antitrust/articles/2563228/g7-countries-discuss-importance-of-competition-in-ai-related-markets>)
+- [Platform Economy Insights](<https://platformeconomyinsights.com/house-democrats-question-administration-on-ai-training-and-copyright/>)
+- [AMD](<https://rocm.blogs.amd.com/software-tools-optimization/atomesh-pd-serving/README.html>)
