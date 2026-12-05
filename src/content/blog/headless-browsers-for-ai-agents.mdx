@@ -356,6 +356,10 @@ Yes. agent-browser works through Claude Code's Bash tool, and Obscura, Lightpand
 
 Over CDP, mostly. Obscura's docs say to use Playwright's `connectOverCDP`, not `connect`, and Kitesurf's own example uses `puppeteer.connect` with a WebSocket endpoint. Expect gaps on Chrome-specific features such as extensions and persistent profiles.
 
+### Does a logged-in profile survive a browser restart?
+
+Yes, if the browser saves its profile to disk. A full Chrome run with `--profile` or `--state` keeps cookies and local storage across restarts, which is the main reason logged-in work stays on Chrome rather than the lighter engines. There are two catches: unsent form edits and other in-memory page state are lost when the browser stops, and the website can expire your sign-in session even when the local profile is intact. The same rule applies to hosted Chrome desktops that pause and resume a saved profile. Prepare the sign-in yourself in a live session, then attach your automation over CDP to the same running browser.
+
 ### Are headless browsers for AI agents free?
 
 All six are free to self-host. Lightpanda and Lexmount sell hosted browser hours with free tiers, Obscura has announced a hosted cloud without public pricing, and deploying Kitesurf to Cloudflare needs the Workers Paid plan from $5 a month.
