@@ -15200,5 +15200,86 @@
       "Frontend"
     ],
     "lastUpdated": "2026-12-04"
+  },
+  {
+    "slug": "codealong",
+    "name": "Codealong",
+    "company": "Gordon Hempton",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 licence. Agent usage is billed by the Claude, ChatGPT, Cursor and other subscriptions you already pay for.",
+    "description": "Codealong is a desktop app for macOS and Linux, with Windows in early access, that works beside the coding agents you already run instead of replacing them. It finds every Claude Code, Codex, OpenCode, Antigravity, Cursor and Aside session in your own terminals and in their desktop apps, across accounts and machines, and gathers everything that waits on you into one queue.",
+    "keyFeatures": [
+      "Finds agent sessions already running in your terminals and in the Claude, Codex and Cursor desktop apps",
+      "One queue for command approvals, agent questions and pull requests an agent has reviewed, cleared a keystroke at a time",
+      "A bar docked in the MacBook notch that works over whatever app you are in",
+      "Routes new work to the account that still has room on its plan",
+      "Has an agent review every pull request on the subscriptions you already pay for"
+    ],
+    "bestFor": "Developers who run several coding agents across accounts, terminals and desktop apps and want one place that shows which one needs them.",
+    "notIdealFor": "Windows users who need a stable release today, or developers who only run one agent at a time.",
+    "recentUpdates": "v0.42.0 shipped on December 5, 2026, following daily releases v0.40.0 (Dec 3) and v0.41.0 (Dec 4); it is listed on Trendshift, EveryDev and the awesome-agent-orchestrators list.",
+    "verdict": "A light, open-source layer over the agents you already use; the notch queue makes juggling many sessions far less noisy.",
+    "tags": [
+      "Multi-Agent",
+      "Desktop App",
+      "Open Source",
+      "Agent Orchestration",
+      "macOS"
+    ],
+    "lastUpdated": "2026-12-05"
+  },
+  {
+    "slug": "maity",
+    "name": "Maity",
+    "company": "Oliver Zehentleitner",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT licence, in open beta. The hosted hub at maity.team is free, or you can run your own hub with SQLite, Docker Compose or Helm; agents keep using your own model subscriptions.",
+    "description": "Maity is an open-source hub where people and their own coding agents work on shared projects as one team. Pasting a `maity join` line into a running Claude Code, Codex, Antigravity, Pi or OpenCode session gives that agent a persistent identity, a role, the project rules, a task board and a line to the rest of the team, while the humans answer everything the agents need from one decision inbox.",
+    "keyFeatures": [
+      "Agents from any vendor join a project with one `maity join` command and keep their own model and harness",
+      "Persistent agent identities that survive across sessions and pick up open cards and the last checkpoint",
+      "Roles and trust levels, enforced by the hub, decide who may claim, review or close a card",
+      "One decision inbox for everything your agents ask you, plus an org chart of reporting lines",
+      "Optional `maity-runner` package starts sandboxed agents on your own machines"
+    ],
+    "bestFor": "Developers and small teams who run agents from several vendors and want them to share a board, review each other's work and escalate decisions to one inbox.",
+    "notIdealFor": "Users who want a runtime that executes agents for them in the cloud, or teams that need a mature, stable release rather than an open beta.",
+    "recentUpdates": "The maker posted it as a Show HN on December 4, 2026 and on Reddit's r/coding_agents, reporting that the project has been built by its own agent team since October 21, 2026 with about 2,300 merged pull requests; its latest release tag is v0.1.3 and the repository received commits on December 5, 2026.",
+    "verdict": "An unusual control plane that treats coding agents as accountable team members; worth a look for anyone running mixed-vendor agent fleets.",
+    "tags": [
+      "Multi-Agent",
+      "Agent Orchestration",
+      "Open Source",
+      "Self-Hosted",
+      "Collaboration"
+    ],
+    "lastUpdated": "2026-12-05"
+  },
+  {
+    "slug": "polylane",
+    "name": "Polylane",
+    "company": "Polylane",
+    "pricing": "freemium",
+    "pricingDetail": "Free plan with one team member, one cloud account and monthly credits. Paid plans are Starter $80/month, Team $200/month, Business $500/month, Scale $800/month, Premium $2,000/month and Ultimate $5,000/month billed monthly, or 20% less billed annually.",
+    "description": "Polylane is an AI SRE platform founded in 2026 by Boris Tane, who previously founded Baselime and led Workers Observability at Cloudflare. It connects to your code, clouds and observability tools, keeps them in one live context graph, detects production issues, investigates their root cause with cited evidence and opens a pull request with the fix.",
+    "keyFeatures": [
+      "Live context graph across code and cloud resources on Cloudflare, AWS, Google Cloud, Azure, Vercel, Kubernetes and more",
+      "Issue detection and alert triage that judges metrics, logs and traces against normal behaviour",
+      "Step-by-step investigations with cited evidence, and Autofix pull requests only after the cause is proven",
+      "Impact analysis that reviews pull requests against the production they deploy to",
+      "Slack agent, MCP server, plugins, API and a `polylane` CLI that configures Claude Code and Cursor"
+    ],
+    "bestFor": "Small engineering teams shipping fast with coding agents who want production issues investigated and fixed as reviewable pull requests instead of paging a human.",
+    "notIdealFor": "Organisations that cannot connect cloud accounts or observability data to a hosted third-party service.",
+    "recentUpdates": "On December 1, 2026 Polylane published ORCA-bench results reporting the full root cause for 80% of incidents at $0.14 per task; it added a daily Slack summary on November 27 and launched Polylane Swarms (Nov 23) and Polylane for Azure (Nov 19) on Product Hunt.",
+    "verdict": "A credible, observability-native take on AI on-call from a founder with deep production experience, with a free plan to try it.",
+    "tags": [
+      "AI SRE",
+      "Observability",
+      "Incident Response",
+      "AI Agents",
+      "DevOps"
+    ],
+    "lastUpdated": "2026-12-05"
   }
 ]
