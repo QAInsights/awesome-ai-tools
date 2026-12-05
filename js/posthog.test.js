@@ -11,6 +11,7 @@ function createHarness(overrides = {}) {
         capture(...args) { state.calls.push(['capture', ...args]); },
         identify(...args) { state.calls.push(['identify', ...args]); },
         reset(...args) { state.calls.push(['reset', ...args]); },
+        startSessionRecording(...args) { state.calls.push(['replay', ...args]); },
     };
     const client = createPostHogClient({
         hostname: 'ai.dosa.dev',
@@ -101,9 +102,22 @@ describe('PostHog client', () => {
             defaults: '2025-05-24',
             person_profiles: 'identified_only',
             respect_dnt: true,
+            disable_session_recording: true,
             session_recording: { maskAllInputs: true, maskTextSelector: '[data-ph-mask]' },
             capture_exceptions: true,
         });
+    });
+
+    test('starts replay only in a later idle callback and without overriding project rules', async () => {
+        const harness = createHarness();
+        await loadClient(harness);
+        const { calls, idleCallbacks, timers } = harness.state;
+        expect(calls.map(call => call[0])).toEqual(['init']);
+        expect(timers).toHaveLength(1);
+        timers[0].callback();
+        expect(calls.map(call => call[0])).toEqual(['init']);
+        idleCallbacks.at(-1)();
+        expect(calls.at(-1)).toEqual(['replay']);
     });
 
     test('retries a rejected SDK load and replays queued calls exactly once', async () => {

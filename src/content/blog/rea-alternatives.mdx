@@ -1,0 +1,135 @@
+---
+title: "REA (Reverse Engineer Anything) Alternatives for Coding Agents"
+description: "Looking for an alternative to REA, the Reverse Engineer Anything MCP server and CLI? Compare Chrome DevTools MCP for browser debugging and Mobile MCP for mobile app testing."
+pubDate: 2026-12-04
+featured: true
+tags: ["rea", "reverse-engineering", "mcp", "chrome-devtools", "mobile-testing", "roundup"]
+---
+
+In this blog post, we will see which REA alternatives I would use to debug a web app or check a mobile flow, and when I would keep REA. Here, REA means **Reverse Engineer Anything**, the MCP server and CLI from morluto. The choice depends on whether I need to inspect a file or observe a running app.
+
+Facts and commands were checked on December 4, 2026. I ran REA's version command and tested MCP initialization and tool discovery for both alternatives on Linux. I did not connect a coding agent, run an analysis, open a browser page or attach a mobile device. Feature comparisons are based on the official docs.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is REA?](#what-is-rea)
+3. [Chrome DevTools MCP](#chrome-devtools-mcp)
+4. [Mobile MCP](#mobile-mcp)
+5. [Side-by-side comparison](#side-by-side-comparison)
+6. [Which one I would pick](#which-one-i-would-pick)
+7. [Honest Pros and Cons](#honest-pros-and-cons)
+8. [FAQ](#faq)
+9. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+10. [Final Words](#final-words)
+11. [Sources](#sources)
+
+## The short answer
+
+**Use Chrome DevTools MCP for a browser symptom and Mobile MCP for a native mobile flow.** Both are in the REA alternatives directory, but neither is a decompiler. I would keep REA if my starting point is an application artifact I am authorized to inspect, such as a packaged Electron build from my team.
+
+If you specifically need a native analysis engine or bridge, read the [reverse engineering MCP servers comparison](/blog/reverse-engineering-mcp-servers-for-ai-coding-agents). This post is about when I would choose a narrower runtime tool instead.
+
+## What is REA?
+
+[REA](/tools/rea) is an MIT-licensed MCP server and CLI. The [official README](https://github.com/morluto/rea#readme) describes local analysis of native binaries, JavaScript and Electron apps, .NET assemblies, and web targets. For native code, REA can work with an engine such as Hopper, Ghidra, IDA or Kuna. It does not replace that engine. Static JavaScript analysis does not need a native engine.
+
+**What I tested:** With Node.js 22.23.5 and an isolated home, I ran the pinned npm package without registering it with an agent.
+
+```bash
+# Verify that the REA CLI launches without running setup.
+npx --yes rea-agents@7.0.0 --version
+```
+
+```text
+7.0.0
+```
+
+That confirms the CLI launched. It does not tell me how well REA analyzes any particular app.
+
+## Chrome DevTools MCP
+
+[Chrome DevTools MCP](/tools/chrome-devtools-mcp) gives a coding agent access to a running Chrome instance. The [official documentation](https://developer.chrome.com/docs/devtools/agents) describes browser automation, console debugging and performance analysis. It is Apache-2.0 licensed.
+
+**Why I would pick it:** If our web dashboard stops updating after I change a filter, my first questions are whether the browser logged an error and whether the page sent the expected request. I would start with those browser observations instead of inspecting the compiled app. What Chrome sees still does not tell me how the server implemented the filter.
+
+**What I tested:** I started the pinned server over stdio, sent MCP `initialize` and `tools/list`, and checked for the advertised page and console tools. I did not invoke them.
+
+```bash
+# Launch the stdio server from an MCP client. Use a separate browser profile.
+npx --yes chrome-devtools-mcp@1.15.0 --headless --isolated \
+  --no-usage-statistics --no-performance-crux
+```
+
+```text
+chrome initialize: {"name":"chrome_devtools","title":"Chrome DevTools MCP server","version":"1.15.0"}
+chrome tools/list: list_console_messages, list_pages
+```
+
+**Tip:** Use a test browser profile, not your signed-in daily profile. The [Chrome DevTools MCP README](https://github.com/ChromeDevTools/chrome-devtools-mcp#readme) explains what the server exposes to connected clients and what the opt-out flags control.
+
+## Mobile MCP
+
+[Mobile MCP](/tools/mobile-mcp) from Mobile Next exposes a mobile app's running interface to an agent. Its [official README](https://github.com/mobile-next/mobile-mcp#readme) documents accessibility snapshots and screenshots for supported Android and iOS targets. It is Apache-2.0 licensed.
+
+**Why I would pick it:** If our Android onboarding flow skips a confirmation screen, I want to know which screen actually appears and what controls are present. An emulator running our test build is a better starting point for that question than reading a package. If I need to explain a calculation that never appears on screen, checking the UI alone will not answer it.
+
+**What I tested:** I sent the same MCP initialization and tool discovery requests to Mobile MCP. Both the device listing tool and the screen elements tool were advertised. I did not call them or attach an emulator.
+
+```bash
+# Launch the stdio server from an MCP client without running agent setup.
+npx --yes @mobilenext/mobile-mcp@1.0.21
+```
+
+```text
+mobile initialize: {"name":"mobile-mcp","version":"1.0.21"}
+mobile tools/list: mobile_list_available_devices, mobile_list_elements_on_screen
+```
+
+## Side-by-side comparison
+
+| Tool | Start with it when you have | What it does not answer on its own | What I tested |
+| --- | --- | --- | --- |
+| [REA](/tools/rea) | An application artifact you are authorized to inspect | What a remote server does internally | CLI version |
+| [Chrome DevTools MCP](/tools/chrome-devtools-mcp) | A web issue you can reproduce in Chrome | What happens inside a native binary | MCP startup and tool discovery |
+| [Mobile MCP](/tools/mobile-mcp) | A flow you can run on a supported mobile test target | How the app implements logic behind its screens | MCP startup and tool discovery |
+
+## Which one I would pick
+
+I would start with the tool that can observe the failure directly. For a browser console error, that is Chrome DevTools MCP. For a button missing in our mobile onboarding flow, that is Mobile MCP. If all I have is an old build from our own project, and the question is how that build behaved, I would start with REA.
+
+## Honest Pros and Cons
+
+**Pros:** A narrower tool gives me evidence I can check directly: a console message, a screen state or an accessibility element. That is often enough to decide where to look next without adding a binary analysis engine.
+
+**Cons:** Runtime tests only cover what you actually exercise. The screen that did not appear tells me something useful, but it does not prove why it did not appear. And a successful MCP handshake is not a substitute for trying the tool on the browser or device I care about.
+
+**P.S:** Keep the observations separate from the explanation. “The confirmation button was missing” is evidence. “The permissions check hid it” is a hypothesis until you verify it.
+
+## FAQ
+
+### What is the closest REA alternative for a compiled native app?
+
+Neither of the runtime tools here substitutes for REA's native analysis workflow. If that is what you need, use the [native MCP comparison](/blog/reverse-engineering-mcp-servers-for-ai-coding-agents) to choose by analysis engine.
+
+### Can Chrome DevTools MCP and Mobile MCP replace REA together?
+
+They can cover browser and mobile UI checks without REA. They still do not replace static inspection of a binary or package.
+
+## How this ties to ai.dosa.dev
+
+The [REA tool profile](/tools/rea) identifies the project and its scope. The [REA alternatives directory](/tools/rea/alternatives) lists peers in the broader developer workflow category. I chose two entries there that overlap with REA on observing application behavior, not entries that simply happen to work with coding agents.
+
+## Final Words
+
+Before changing tools, write down what evidence would answer your question. A browser log, a mobile screen and a packaged build are three different starting points. Pick the tool that can give you the evidence you actually need.
+
+Happy Testing!
+
+## Sources
+
+Checked December 4, 2026. Feature and license details come from the projects below. The command outputs are from the Linux smoke tests described above.
+
+- REA: [official README](https://github.com/morluto/rea#readme), [supported targets](https://github.com/morluto/rea/blob/main/docs/reference/supported-targets.md), [MIT license](https://github.com/morluto/rea/blob/main/LICENSE), [npm package metadata](https://registry.npmjs.org/rea-agents/7.0.0).
+- Chrome DevTools MCP: [Chrome developer docs](https://developer.chrome.com/docs/devtools/agents), [official README](https://github.com/ChromeDevTools/chrome-devtools-mcp#readme), [Apache-2.0 license](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/LICENSE), [npm package metadata](https://registry.npmjs.org/chrome-devtools-mcp/1.15.0).
+- Mobile MCP: [official README](https://github.com/mobile-next/mobile-mcp#readme), [Apache-2.0 license](https://github.com/mobile-next/mobile-mcp/blob/main/LICENSE), [npm package metadata](https://registry.npmjs.org/@mobilenext/mobile-mcp/1.0.21).

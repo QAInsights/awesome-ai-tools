@@ -11,8 +11,8 @@
  * (see src/lib/noindex-scan.js), so link equity still flows through them.
  */
 
-import { getAllTools, getAlternativesFor, getCategoriesDetailed, getToolBySlug, type EnrichedTool, type Tool } from './tools';
-import { getAlternativesPageTools, getResolvedComparisons, getTopPricingTools } from './compare';
+import { getAllTools, getCategoriesDetailed, getToolBySlug, type EnrichedTool, type Tool } from './tools';
+import { getAlternativesPageTools, getRankedAlternativesFor, getResolvedComparisons, getTopPricingTools } from './compare';
 import { getTrendingSnapshots } from './trending-data';
 import { getBestPages } from './best';
 import { getResolvedSwitchGuides } from './switch-guides';
@@ -198,7 +198,7 @@ export function getGeneratedPageCandidates(): IndexCandidate[] {
         type: 'alternatives',
         path: `/tools/${tool.slug}/alternatives`,
         subjects: [tool],
-        listed: getAlternativesFor(tool),
+        listed: getRankedAlternativesFor(tool),
         primaryContent: toolContent(tool),
     }));
     const pricing: IndexCandidate[] = getTopPricingTools().map(tool => ({

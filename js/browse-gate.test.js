@@ -104,7 +104,6 @@ function fakeDocument() {
     doc.querySelector = selector => doc.querySelectorAll(selector)[0] ?? null;
     doc.getElementById = id => {
         if (id === 'toolGrid') return doc.grid;
-        if (id === 'tools-data') return doc.toolsDataEl ?? null;
         if (id === 'signInModal') return doc.signInModal ?? null;
         return null;
     };
@@ -153,9 +152,10 @@ function makeGrid(doc, rows = 40) {
     return grid;
 }
 
-function setup({ user = null, storage = memoryStorage(), search = '', rows = 40, lastNudgeAt = '' } = {}) {
+function setup({ user = null, storage = memoryStorage(), search = '', rows = 40, total, lastNudgeAt = '' } = {}) {
     const doc = fakeDocument();
     const grid = makeGrid(doc, rows);
+    if (total !== undefined) grid.setAttribute('data-tool-count', total);
     doc.documentElement.dataset.browseGate = 'locked';
     const events = [];
     const session = fakeSession(user);
@@ -207,6 +207,12 @@ describe('shouldShowGateNudge', () => {
 });
 
 describe('initBrowseGate', () => {
+    test('uses the full server-rendered count with only 30 mounted rows', () => {
+        const { doc } = setup({ rows: 30, total: 561 });
+        const card = doc.querySelector(CARD_SEL);
+        expect(card.children.some(child => child.textContent.includes('561'))).toBe(true);
+    });
+
     test('gates the default view for visitors: class, wall card, no flash attr', async () => {
         const { doc, grid, observed } = setup();
         await flush();

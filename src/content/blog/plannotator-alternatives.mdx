@@ -1,0 +1,189 @@
+---
+title: "Plannotator Alternatives: Plan Review, Diff Feedback and Agent Skills"
+description: "Compare Plannotator with Reflektor, Sphinx and a Markdown review workflow. See what I tested locally and where Matt Pocock Skills, Hallmark and Impeccable fit."
+pubDate: 2026-12-04
+featured: true
+tags: ["plannotator", "plan-review", "code-review", "agent-skills", "open-source", "roundup"]
+---
+
+In this blog post, we will see which Plannotator alternatives I would try before an agent writes code, which ones make more sense after it has a diff, and why the agent skills that show up alongside Plannotator solve a different problem. Our [Plannotator tutorial for Claude Code](/blog/plannotator-tutorial-claude-code) walks through a plan review. Here I am deciding what to keep if I change that workflow.
+
+Facts and install commands were checked on December 4, 2026. I served a sample Markdown plan with Plannotator, installed Reflektor and checked its local setup endpoint, and ran Sphinx's CLI help. I did not run a live agent, submit an approval, publish a report or trigger a Git hook. The skills comparison is source-based.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is Plannotator?](#what-is-plannotator)
+3. [A Markdown plan in Git](#a-markdown-plan-in-git)
+4. [Reflektor](#reflektor)
+5. [Sphinx](#sphinx)
+6. [Where Matt Pocock Skills, Hallmark and Impeccable fit](#where-matt-pocock-skills-hallmark-and-impeccable-fit)
+7. [Side-by-side comparison](#side-by-side-comparison)
+8. [Which one I would pick](#which-one-i-would-pick)
+9. [Honest Pros and Cons](#honest-pros-and-cons)
+10. [FAQ](#faq)
+11. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+12. [Final Words](#final-words)
+13. [Sources](#sources)
+
+## The short answer
+
+**If I need line comments and an approval decision before implementation, I would keep Plannotator.** The closest substitutes I found in its directory category cover different moments. **Reflektor** gives me a browser report I can comment on once there is a branch to review. **Sphinx** asks me to explain the behavior of a change before a Git operation proceeds. If I want to switch and still review the plan before edits, I would put it in Markdown and make the approval step explicit.
+
+Matt Pocock Skills, Hallmark and Impeccable change what the agent does. None is a replacement for the human review step.
+
+## What is Plannotator?
+
+[Plannotator](/tools/plannotator) is a browser-based review surface for coding agents. Its [official README](https://github.com/backnotprop/plannotator#readme) documents integrations that open a proposed plan for annotation and pass the decision or comments back to the agent. It also handles local diffs and standalone documents. The project is dual-licensed under Apache-2.0 or MIT.
+
+**What I tested:** I downloaded the [v0.29.18 Linux x64 release](https://github.com/backnotprop/plannotator/releases/tag/v0.29.18), matched its SHA-256 to the published checksum, and ran the binary from a scratch directory. My `sample-plan.md` proposed adding optional CSV export without changing the existing JSON default.
+
+```bash
+# Run the release binary without installing hooks or opening a browser.
+chmod +x plannotator
+./plannotator --version
+mkdir -p plannotator-home
+env -i HOME="$PWD/plannotator-home" PATH="$PATH" \
+  PLANNOTATOR_BROWSER=none PLANNOTATOR_PORT=19433 \
+  ./plannotator annotate sample-plan.md --gate
+
+# In a second terminal, check that the server loaded the sample and enabled the gate.
+curl -fsS http://127.0.0.1:19433/api/plan | \
+  jq -c '{mode, gate, heading: (.plan | split("\n") | .[0])}'
+```
+
+```text
+plannotator 0.29.18
+Plannotator session ready: http://localhost:19433
+{"mode":"annotate","gate":true,"heading":"# Preserve the existing export contract"}
+```
+
+That confirms the standalone session served my file with the gate enabled. It does not prove that an agent would stop, revise its plan or resume after approval. For the Claude Code integration, use the [dedicated tutorial](/blog/plannotator-tutorial-claude-code).
+
+## A Markdown plan in Git
+
+This is the alternative I would use when I only need to agree on scope before implementation. No new tool is required. Ask the agent for a plan in a file, keep the proposal separate from code changes, and review it like any other text diff.
+
+1. Ask for the proposed behavior, non-goals and one test per behavior you want to preserve.
+2. Quote the sentence you want changed. For the sample above: “Keep JSON as the default, including when no output format is supplied.”
+3. Read the revised plan and explicitly approve that version before asking the agent to implement it.
+
+**Honest limitation:** This is a team agreement, not a hook. It gives me a reviewable artifact, but it does not pause an agent that is already running or return selections automatically.
+
+## Reflektor
+
+[Reflektor](/tools/reflektor) is the closest browser-feedback alternative I found in the catalog if implementation has already started.
+
+**Why it fits:** Its [official docs](https://reflektor.dev/docs#review-rounds) describe turning a branch into a browser report with diffs, request flows, risks and coverage. A reviewer can leave comments and hand them back to the agent for another round. I would use it when my feedback is about the code the agent wrote rather than a step it proposes to take.
+
+**Verified facts:** MIT-licensed. The [official install guide](https://reflektor.dev/install) documents a signed installer and a local setup flow. Publishing for team review is a separate feature, not part of my test.
+
+**What I tested:** I saved the official installer and ran it against an isolated home on Linux. The installer copied the skill and started the local setup server.
+
+```bash
+# Install for agents that read ~/.agents/skills, without touching your real home.
+mkdir -p reflektor-home
+curl -fsSL https://reflektor.dev/install.sh -o reflektor-install.sh
+env -i HOME="$PWD/reflektor-home" PATH="$PATH" sh reflektor-install.sh --target agents
+
+# Check the copied skill and the local setup endpoint.
+test -f reflektor-home/.agents/skills/reflektor/SKILL.md && printf 'Reflektor SKILL.md exists\n'
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:7337/setup
+```
+
+```text
+Reflektor SKILL.md exists
+HTTP 200
+```
+
+The installer reported version `0.9.1`. **Honest limitation:** I did not have an agent generate a report, answer a comment or apply a follow-up fix. A setup response only shows that the local service started.
+
+## Sphinx
+
+[Sphinx](/tools/sphinx) is the one I would try if the problem is “I approved the agent's patch, but I cannot explain what it does.”
+
+**Why it fits:** The [official README](https://github.com/parthh01/sphinx#readme) describes an understanding check driven by a separate reviewer model. For a configured Git checkpoint, the model asks about behavior and failure modes in the change. That tests a different thing from whether the proposal looks sensible on paper.
+
+**Verified facts:** MIT-licensed. The README documents pre-push as the default event and pre-commit as an option. It warns that the normal installer sets the user's global Git hooks path and that the reviewer provider receives selected code and context. It describes the tool as practice, not a security gate.
+
+**What I tested:** With Node.js 22.23.5, I ran the pinned package's help command in a scratch environment. I did not run `sphinx install` or configure a reviewer model.
+
+```bash
+# Check the CLI without installing Git hooks.
+npx --yes sphinx-understand@0.1.30 --help
+```
+
+```text
+A comprehension checkpoint for agent-assisted development. Git pauses a
+configured operation; you explain what the change will do.
+```
+
+**Honest limitation:** The help output proves the package launches, not that a real push pauses. I would read the hook and data-handling notes before trying it in a disposable repository.
+
+## Where Matt Pocock Skills, Hallmark and Impeccable fit
+
+- **[Matt Pocock Skills](/tools/matt-pocock-skills)** is a library of engineering and productivity skills. Its [official repository](https://github.com/mattpocock/skills#readme) describes `grill-with-docs` for resolving ambiguous decisions against project docs and `to-spec` for turning the conversation into a spec. I would use it to draft a better proposal, then still review that proposal myself.
+- **[Hallmark](/tools/hallmark)** is a frontend design skill. The [official README](https://github.com/Nutlope/hallmark#readme) describes theme selection and `sloplint` checks on the built page, including a browser-rendered check across viewport widths. That helps evaluate an interface, not approve an implementation plan.
+- **[Impeccable](/tools/impeccable)** is a design skill with named workflows such as `critique` and `audit`. Its [official README](https://github.com/pbakaus/impeccable#readme) explains how `init` records product context in `PRODUCT.md`. I would use that context to critique an actual screen rather than as a substitute for line comments on a plan.
+
+If you want a **Matt Pocock Skills alternative**, start with the [agent skills libraries comparison](/blog/agent-skills-libraries-for-coding-agents). For a **Hallmark or Impeccable skill alternative**, the [anti-slop design skills comparison](/blog/anti-slop-design-skills-for-coding-agents) covers other design options. I would not install either design skill just to approve a backend migration plan.
+
+## Side-by-side comparison
+
+| Option | When I would use it | What the human reviews | What I tested |
+| --- | --- | --- | --- |
+| [Plannotator](/tools/plannotator) | Before edits, or for review afterward | A proposed plan, document or diff | Standalone plan served with gate enabled |
+| Markdown in Git | Before edits, when a manual approval is enough | A versioned plan | Workflow suggestion, not a tool integration |
+| [Reflektor](/tools/reflektor) | After a branch has changes | A browser report and its diffs | Skill installation and local setup endpoint |
+| [Sphinx](/tools/sphinx) | At a configured Git checkpoint | Questions about the change's behavior | Pinned CLI help only |
+
+## Which one I would pick
+
+**Before implementation, I would keep Plannotator if the agent integration already works.** I want the agent to wait for a decision, and I want my comment attached to the sentence I disagree with. Without the integration, I would review the Markdown file rather than pretending a pull request reviewer can catch a decision that has already been implemented.
+
+**After implementation, I would try Reflektor first.** For a cross-layer change, I want to follow a request from the entry point to the affected data and leave a comment where the explanation is unclear.
+
+**Before shipping a change I did not write myself, I would consider Sphinx.** I care less about whether it can ask three questions than whether one good question exposes a failure mode I did not think through.
+
+**Tip:** Ask the agent to write one thing it will not change. “The JSON response stays the default” is easier to verify than “maintain backward compatibility.”
+
+## Honest Pros and Cons
+
+**Pros:** Reviewing a proposal early lets me correct scope while the change is still cheap. Reviewing the diff afterward catches work the plan did not predict. I use those as separate checks, not interchangeable ones.
+
+**Cons:** An annotated document does not guarantee the implementation follows it. A report is only as useful as the evidence it gives you, and a reviewer model can ask the wrong question. A hook can also add friction to every matching Git operation.
+
+**P.S:** Keep the first test local and small. Before enabling a hosted report or a model reviewer on work code, check what the tool sends and where it sends it.
+
+## FAQ
+
+### What is the closest Plannotator alternative for annotating a plan before coding?
+
+I did not find a direct pre-edit annotation and approval replacement among the directory candidates I verified. If the timing matters, use Plannotator or review a Markdown plan and explicitly approve the revision. Reflektor is closer to Plannotator's post-edit review experience.
+
+### Can Matt Pocock Skills replace Plannotator?
+
+Not for approval. I would use Matt Pocock Skills to question assumptions and draft the spec, then use Plannotator or a manual review to give the agent a decision on the resulting document.
+
+### Should I choose Hallmark or Impeccable instead?
+
+I would try Hallmark when starting a frontend design with theme and lint guidance, and Impeccable when I want a named critique or audit of an interface. Neither replaces a plan annotation workflow.
+
+## How this ties to ai.dosa.dev
+
+The [Plannotator profile](/tools/plannotator) identifies the project, and the [Plannotator alternatives directory](/tools/plannotator/alternatives) lists peers from the wider code-review category. That category includes tools for finished changes, which is why I separated pre-edit decisions from post-edit reviews here.
+
+## Final Words
+
+I would review the plan before the agent edits, then choose a separate way to check what actually changed. Keep Plannotator for the first decision, try Reflektor if the diff needs a guided review, and try Sphinx if you cannot yet explain what the code will do. Add a skill only if it helps with the work itself.
+
+Happy Testing! What would you rather catch earlier: the wrong assumption in the plan or the untested behavior in the patch?
+
+## Sources
+
+Checked December 4, 2026. Official project material supplies the feature, license and install details. The outputs above are from my Linux smoke tests.
+
+- Plannotator: [README and install paths](https://github.com/backnotprop/plannotator#readme), [v0.29.18 release and checksums](https://github.com/backnotprop/plannotator/releases/tag/v0.29.18), [Apache-2.0](https://github.com/backnotprop/plannotator/blob/main/LICENSE-APACHE) and [MIT](https://github.com/backnotprop/plannotator/blob/main/LICENSE-MIT) licenses.
+- Reflektor: [official install guide](https://reflektor.dev/install), [review rounds](https://reflektor.dev/docs#review-rounds), [v0.9.1 release](https://github.com/bashovski/reflektor/releases/tag/v0.9.1), [MIT license](https://github.com/bashovski/reflektor/blob/main/LICENSE).
+- Sphinx: [README and hook configuration](https://github.com/parthh01/sphinx#readme), [npm package metadata](https://registry.npmjs.org/sphinx-understand/0.1.30), [MIT license](https://github.com/parthh01/sphinx/blob/main/LICENSE).
+- Skills: [Matt Pocock Skills](https://github.com/mattpocock/skills#readme), [Hallmark](https://github.com/Nutlope/hallmark#readme), [Impeccable](https://github.com/pbakaus/impeccable#readme).

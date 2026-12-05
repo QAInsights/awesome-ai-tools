@@ -52,8 +52,9 @@ function makeContainer() {
 
 mock.module('./renderer.js', () => ({
     initRenderer: () => {},
-    renderTools: () => {},
     hydrateGrid: () => {},
+    loadBatch: () => {},
+    updateSentinel: () => {},
     setFavoriteContext: () => {},
     setVotingContext: () => {
         setVotingContextCalls += 1;
@@ -157,11 +158,6 @@ describe('app deferred auth bootstrap', () => {
         const elements = {
             toolGrid: { hasAttribute: () => false },
             searchInput: { value: '', focus: () => {} },
-            'tools-data': {
-                textContent: JSON.stringify([
-                    { name: 'Cursor', company: 'Anysphere', category: 'AI IDEs', enriched: { ignore: true } }
-                ])
-            },
             openSidebarDesktop: { click: () => {} },
             signInTriggerBtn: { click: () => {} },
             userProfileBtn: { click: () => {} },

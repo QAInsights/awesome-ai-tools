@@ -31,10 +31,15 @@ describe('openapi-spec', () => {
     expect(spec.components.schemas.ApiError.required).toEqual(['error', 'code', 'message', 'hint', 'docs']);
   });
 
-  test('declares OAuth2 securitySchemes matching RFC 9728 scopes', () => {
-    const oauth2 = spec.components.securitySchemes.oauth2;
-    expect(oauth2.type).toBe('oauth2');
-    expect(oauth2.flows.authorizationCode.scopes).toEqual(API_SCOPES);
-    expect(spec.paths['/api/v1/tools'].get.security).toEqual([{}, { oauth2: ['catalog:read'] }]);
+  test('declares sessionCookie securityScheme with RFC 9728 scopes and accurate request/response contracts', () => {
+    const scheme = spec.components.securitySchemes.sessionCookie;
+    expect(scheme.type).toBe('apiKey');
+    expect(scheme['x-scopes']).toEqual(API_SCOPES);
+    expect(spec.paths['/api/v1/tools'].get.security).toEqual([{}]);
+    expect(spec.paths['/api/v1/vote'].post.requestBody.required).toBe(true);
+    expect(spec.paths['/api/stacks'].post.requestBody.required).toBe(true);
+    expect(spec.paths['/api/favorites/{slug}'].put.responses).toHaveProperty('201');
+    expect(spec.paths['/api/favorites/{slug}'].delete.responses).toHaveProperty('204');
+    expect(spec.paths['/api/follows/{slug}'].put.responses).toHaveProperty('201');
   });
 });

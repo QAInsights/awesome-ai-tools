@@ -1,0 +1,161 @@
+---
+title: "Graphify Alternatives: Code Graphs for Memory, Reviews and Multiple Repos"
+description: "Compare Graphify alternatives Graphicle, code-review-graph and Gortex. See which tools I tested locally and which one I would pick for each workflow."
+pubDate: 2026-12-04
+featured: true
+tags: ["graphify", "code-knowledge-graph", "code-review", "mcp", "coding-agents", "roundup"]
+---
+
+In this blog post, we will see which Graphify alternatives I would use to keep project decisions, review a patch, or trace a change across repositories. The [code knowledge graph tools comparison](/blog/code-knowledge-graph-tools-ai-coding-agents) already covers Codebase Memory MCP, CodeGraph, GitNexus and Serena. Here I picked three different tools from the Graphify alternatives directory.
+
+Facts and commands were checked on December 4, 2026. On Linux, I built code graphs from the same two-file Python example with Graphify, Graphicle and code-review-graph. I verified the Gortex binary and ran its version command. I did not connect an agent, extract documents with a model, or measure speed or token savings.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is Graphify?](#what-is-graphify)
+3. [Graphicle](#graphicle)
+4. [code-review-graph](#code-review-graph)
+5. [Gortex](#gortex)
+6. [Side-by-side comparison](#side-by-side-comparison)
+7. [Which one I would pick](#which-one-i-would-pick)
+8. [Honest Pros and Cons](#honest-pros-and-cons)
+9. [FAQ](#faq)
+10. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+11. [Final Words](#final-words)
+12. [Sources](#sources)
+
+## The short answer
+
+**Graphicle is the closest Graphify alternative if you want a similar code graph with project memory.** I would pick **code-review-graph** if the starting point is a diff, and **Gortex** if the question crosses a client and service in separate repositories. I would keep **Graphify** if the mix of documents and code in one graph is why I installed it.
+
+## What is Graphify?
+
+[Graphify](/tools/graphify) is an Apache-2.0 CLI and coding-agent skill. Its [official README](https://github.com/Graphify-Labs/graphify#readme) describes a graph that combines source code with material such as Markdown, PDFs and images. The code pass uses Tree-sitter; semantic extraction can use a model. Graphify distinguishes edges labeled `EXTRACTED`, `INFERRED` and `AMBIGUOUS`. I would check an inferred relationship against the files before treating it as a dependency.
+
+**What I tested:** My fixture had `totals.py` with `subtotal()` and `invoice_total()`, and `storefront.py` with a `checkout()` function that calls `invoice_total()`. I ran the code-only update with no provider credentials or agent setup.
+
+```bash
+# Install in an isolated Python environment and index the two Python files.
+python3 -m venv .venv
+.venv/bin/python -m pip install graphifyy==0.9.126
+.venv/bin/graphify update graphify-fixture
+```
+
+```text
+[graphify watch] Rebuilt: 5 nodes, 7 edges, 2 communities
+[graphify watch] graph.json, graph.html and GRAPH_REPORT.md updated in graphify-fixture/graphify-out
+```
+
+## Graphicle
+
+[Graphicle](/tools/graphicle) is an Apache-2.0 Rust port of Graphify's code-graph engine with project memory. Its [migration guide](https://github.com/graphicle-ai/graphicle/blob/main/docs/migrate-from-graphify.md) documents familiar MCP tool names and a different local output folder, `.graphicle/`. It can keep documents, reviewed decisions and past agent sessions alongside the code graph, and cite the relevant source when returning them.
+
+**Why I would pick it:** I want the next agent to find not just who calls `invoice_total()`, but why we decided to keep a fee out of `subtotal()`. Graphicle is the first alternative I would try for that second question. I did not test its memory or migration features.
+
+**What I tested:** I verified the [v0.1.22 Linux release archive](https://github.com/graphicle-ai/graphicle/releases/tag/v0.1.22) against its published SHA-256. I ran these commands from a scratch directory without invoking `graphicle setup`.
+
+```bash
+# Build a code-only graph, then look up callers of invoice_total.
+export GRAPHICLE_NO_UPDATE_NOTIFIER=1
+./graphicle-0.1.22-x86_64-unknown-linux-gnu/graphicle graph extract fixture --code-only
+./graphicle-0.1.22-x86_64-unknown-linux-gnu/graphicle graph affected invoice_total \
+  --graph fixture/.graphicle/graph.json
+```
+
+```text
+Affected nodes for invoice_total()
+- checkout() [calls] storefront.py:L5
+- storefront.py [imports] storefront.py:L1
+```
+
+That was useful because it gave me a file and line to verify. Two tiny files tell me nothing about recall on a large repository.
+
+## code-review-graph
+
+[code-review-graph](/tools/code-review-graph) is an MIT-licensed local graph built for change review. Its [official README](https://github.com/tirth8205/code-review-graph#readme) describes a persistent SQLite index, incremental parsing and an MCP interface that surfaces callers, dependents and related tests.
+
+**Why I would pick it:** If I already have a patch, I want to know which callers and tests deserve a second look. I would start with code-review-graph for that job rather than building a wider graph of design notes. A list of related tests is not proof that the change is covered.
+
+**What I tested:** I built the index in a scratch Git repository containing the same two Python files. I used a separate environment: the pinned Graphify and code-review-graph releases require incompatible Tree-sitter versions. I did not run the agent installer, enable embeddings or exercise the incremental review workflow.
+
+```bash
+# Use a separate Python environment, then build the local index.
+python3 -m venv review-venv
+review-venv/bin/python -m pip install code-review-graph==2.4.0
+git init -q -b main review-fixture
+review-venv/bin/code-review-graph build --repo review-fixture
+```
+
+```text
+Full build: 2 files, 5 nodes, 7 edges (postprocess=full)
+```
+
+## Gortex
+
+[Gortex](/tools/gortex) is an Apache-2.0 code intelligence engine that can index several repositories in one workspace. Its [multi-repo guide](https://github.com/zzet/gortex/blob/main/docs/multi-repo.md) explains how repository boundaries affect graph queries. Its [contracts guide](https://github.com/zzet/gortex/blob/main/docs/contracts.md) describes matching providers and consumers for contracts such as HTTP routes.
+
+**Why I would pick it:** If a frontend and its API live in separate repositories, I want to know which client still calls the route I am changing. I would try Gortex on both repos in one workspace, then verify the match in each source file. A graph match is not a substitute for an integration test.
+
+**What I tested:** I compared the [Linux v0.64.12 archive](https://github.com/zzet/gortex/releases/tag/v0.64.12) with its published checksum, extracted it and ran the binary. I did not track repositories or verify a cross-repo match.
+
+```bash
+# Run the extracted binary without configuring an agent or starting the daemon.
+gortex-release/gortex version
+```
+
+```text
+gortex v0.64.12+824fbf792
+```
+
+## Side-by-side comparison
+
+| Tool | I would start here for | What I tested |
+| --- | --- | --- |
+| [Graphify](/tools/graphify) | Code and documents in a graph with provenance labels | Code-only build and written artifacts |
+| [Graphicle](/tools/graphicle) | A familiar code graph plus project decisions and agent-session memory | Code-only build and a reverse-impact query |
+| [code-review-graph](/tools/code-review-graph) | Finding where to look when reviewing a patch | Local SQLite graph build |
+| [Gortex](/tools/gortex) | Following a contract across repositories | Release checksum and version command |
+
+## Which one I would pick
+
+I would switch only if my question changed. For a project decision I keep re-explaining to agents, I would try Graphicle. For a diff with unclear consequences, I would try code-review-graph. For a route used by another repo, I would try Gortex. If I need to connect a design diagram to code and keep a portable report, I would stay with Graphify.
+
+**Tip:** Start with a dependency you already know. Ask the graph for its caller, verify the file and line, then change a call in the test repo and check whether the graph refreshes. That tells you more than a screenshot of a large graph.
+
+## Honest Pros and Cons
+
+**Pros:** A useful graph can point me to a caller whose name I did not know to search for. That is the value I saw in the Graphicle fixture.
+
+**Cons:** Equal node and edge counts on a two-file fixture do not mean the tools build the same graph on a real service. Stale indexes and unresolved calls can hide dependencies. Memory and semantic extraction also have different data-handling rules from a code-only build.
+
+**P.S:** Check what setup changes before connecting an agent. I ran the standalone graph commands rather than registering servers or installing hooks.
+
+## FAQ
+
+### Which alternative is most like Graphify?
+
+Graphicle is the closest of these three because it ports Graphify's code-graph engine and keeps familiar MCP tool names. Its output and memory workflows differ. If the part you rely on is multimodal extraction, compare that separately before switching.
+
+### Do I need an API key to try the code graph?
+
+Not for the Graphify and Graphicle code-only commands or the default code-review-graph build shown here. Document extraction, embeddings and configured model integrations are separate workflows.
+
+## How this ties to ai.dosa.dev
+
+The [Graphify profile](/tools/graphify) describes its skill and CLI, and the [Graphify alternatives directory](/tools/graphify/alternatives) lists related catalog tools. Read the [code knowledge graph tools comparison](/blog/code-knowledge-graph-tools-ai-coding-agents) for the basics and the earlier picks.
+
+## Final Words
+
+Pick one question your agent struggles to answer today. If it is “What calls this?”, test a known caller. If it is “Why did we decide this?”, test whether the tool can cite the decision. A graph that answers your question is worth more than one that just looks complete.
+
+Happy Testing!
+
+## Sources
+
+Checked December 4, 2026. Feature and license details are from official project sources. The outputs above are from my Linux smoke tests.
+
+- Graphify: [official README](https://github.com/Graphify-Labs/graphify#readme), [documentation](https://docs.graphify.com/), [graphifyy 0.9.126 package and license metadata](https://pypi.org/project/graphifyy/0.9.126/).
+- Graphicle: [official README](https://github.com/graphicle-ai/graphicle#readme), [migration guide](https://github.com/graphicle-ai/graphicle/blob/main/docs/migrate-from-graphify.md), [v0.1.22 release and checksums](https://github.com/graphicle-ai/graphicle/releases/tag/v0.1.22), [Apache-2.0 license](https://github.com/graphicle-ai/graphicle/blob/main/LICENSE).
+- code-review-graph: [official README](https://github.com/tirth8205/code-review-graph#readme), [2.4.0 package](https://pypi.org/project/code-review-graph/2.4.0/), [MIT license](https://github.com/tirth8205/code-review-graph/blob/main/LICENSE).
+- Gortex: [multi-repo guide](https://github.com/zzet/gortex/blob/main/docs/multi-repo.md), [contracts guide](https://github.com/zzet/gortex/blob/main/docs/contracts.md), [v0.64.12 release and checksums](https://github.com/zzet/gortex/releases/tag/v0.64.12), [Apache-2.0 license](https://github.com/zzet/gortex/blob/main/LICENSE.md).

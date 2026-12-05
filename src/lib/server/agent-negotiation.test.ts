@@ -41,6 +41,8 @@ describe('wantsMarkdown', () => {
         expect(wantsMarkdown('*/*')).toBe(false);
         expect(wantsMarkdown('text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8')).toBe(false);
         expect(wantsMarkdown('text/html, text/markdown;q=0.5')).toBe(false);
+        expect(wantsMarkdown('text/*;q=1, text/markdown;q=0.5')).toBe(false);
+        expect(wantsMarkdown('*/*;q=1, text/markdown;q=0.5')).toBe(false);
         expect(wantsMarkdown('text/markdown;q=0')).toBe(false);
     });
 });
@@ -153,6 +155,30 @@ describe('handleAgenticFetch', () => {
         });
         expect(typeof data.message).toBe('string');
         expect(typeof data.hint).toBe('string');
+    });
+
+    test('preserves structured JSON 404 responses on API routes even when Accept includes text/markdown', async () => {
+        const res = await handleAgenticFetch(
+            new Request('https://ai.dosa.dev/api/v1/tools?slug=missing', {
+                headers: { Accept: 'application/json, text/markdown;q=0.5' },
+            }),
+            env,
+            fakeCtx,
+            async () => new Response(JSON.stringify({
+                error: 'Tool not found: missing',
+                code: 'tool_not_found',
+                message: 'Tool not found: missing',
+                hint: 'List available tool slugs.',
+                docs: 'https://ai.dosa.dev/api/v1/openapi.json',
+            }), {
+                status: 404,
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            }),
+        );
+
+        expect(res.status).toBe(404);
+        expect(res.headers.get('Content-Type')).toContain('application/json');
+        expect(await res.json()).toMatchObject({ code: 'tool_not_found' });
     });
 
     test('wraps non-JSON 403/4xx API responses as structured JSON errors', async () => {

@@ -77,7 +77,7 @@ export function buildOpenApiSpec() {
     info: {
       title: 'ai.dosa.dev Catalog API',
       version: '1.1.0',
-      description: 'CORS-enabled API for the AI Dosa curated catalog of AI coding tools. Public catalog read endpoints require no authentication; authenticated write endpoints declare least-privilege OAuth scopes and return structured JSON errors.',
+      description: 'CORS-enabled API for the AI Dosa curated catalog of AI coding tools. Public catalog read endpoints require no authentication; authenticated endpoints use the first-party aat_session cookie and document least-privilege scopes mirrored in /.well-known/oauth-protected-resource (RFC 9728). All errors return structured JSON.',
       license: { name: 'Attribution requested - link the tool detail page when citing' },
     },
     servers: [{ url: SITE }],
@@ -86,7 +86,8 @@ export function buildOpenApiSpec() {
         get: {
           operationId: 'searchTools',
           summary: 'Search and filter catalog tools, or fetch one tool by slug',
-          security: [{}, { oauth2: ['catalog:read'] }],
+          security: [{}],
+          'x-required-scopes': ['catalog:read'],
           parameters: [
             stringParam('slug', 'Return exactly one tool ({ tool }) instead of a list. 404 if unknown.'),
             stringParam('q', 'Free-text search over name, slug, company, tags, summary, best-for and key features. Exact slug/name matches rank first.'),
@@ -132,7 +133,23 @@ export function buildOpenApiSpec() {
         post: {
           operationId: 'castToolVote',
           summary: 'Submit a Zap upvote for a tool (authenticated)',
-          security: [{ oauth2: ['votes:write'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['votes:write'],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['tool_id', 'cf_token'],
+                  properties: {
+                    tool_id: { type: 'string', description: 'Canonical tool identifier (lowercase company-name key).' },
+                    cf_token: { type: 'string', description: 'Cloudflare Turnstile verification token.' },
+                  },
+                },
+              },
+            },
+          },
           responses: {
             200: { description: 'Vote recorded.' },
             400: errorResponse('Invalid tool_id or duplicate vote.'),
@@ -147,7 +164,8 @@ export function buildOpenApiSpec() {
         get: {
           operationId: 'listUserStacks',
           summary: 'List stacks owned by the authenticated user',
-          security: [{ oauth2: ['stacks:read'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['stacks:read'],
           responses: {
             200: { description: 'Authenticated user stacks.' },
             401: errorResponse('Authentication required.'),
@@ -156,12 +174,30 @@ export function buildOpenApiSpec() {
         post: {
           operationId: 'createUserStack',
           summary: 'Create a new AI tool stack',
-          security: [{ oauth2: ['stacks:write'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['stacks:write'],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['title'],
+                  properties: {
+                    title: { type: 'string', maxLength: 80, description: 'Display title for the stack.' },
+                    description: { type: ['string', 'null'], maxLength: 280, description: 'Optional short description.' },
+                    slug: { type: 'string', maxLength: 60, description: 'Optional URL slug (auto-generated from title when omitted).' },
+                  },
+                },
+              },
+            },
+          },
           responses: {
             201: { description: 'Stack created.' },
             400: errorResponse('Invalid stack payload.'),
             401: errorResponse('Authentication required.'),
             403: errorResponse('Invalid request origin.'),
+            409: errorResponse('Per-user stack limit reached.'),
             429: errorResponse('Rate limit exceeded.'),
           },
         },
@@ -170,10 +206,12 @@ export function buildOpenApiSpec() {
         put: {
           operationId: 'addFavorite',
           summary: 'Save a tool to the authenticated user favorites',
-          security: [{ oauth2: ['favorites:write'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['favorites:write'],
           parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
           responses: {
-            200: { description: 'Tool saved to favorites.' },
+            200: { description: 'Tool already saved in favorites.' },
+            201: { description: 'Tool saved to favorites.' },
             400: errorResponse('Invalid tool slug.'),
             401: errorResponse('Authentication required.'),
             403: errorResponse('Invalid request origin.'),
@@ -182,10 +220,11 @@ export function buildOpenApiSpec() {
         delete: {
           operationId: 'removeFavorite',
           summary: 'Remove a tool from the authenticated user favorites',
-          security: [{ oauth2: ['favorites:write'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['favorites:write'],
           parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
           responses: {
-            200: { description: 'Tool removed from favorites.' },
+            204: { description: 'Tool removed from favorites.' },
             401: errorResponse('Authentication required.'),
             403: errorResponse('Invalid request origin.'),
           },
@@ -195,10 +234,12 @@ export function buildOpenApiSpec() {
         put: {
           operationId: 'followTool',
           summary: 'Follow a tool for updates',
-          security: [{ oauth2: ['follows:write'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['follows:write'],
           parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
           responses: {
-            200: { description: 'Tool followed.' },
+            200: { description: 'Tool already followed.' },
+            201: { description: 'Tool followed.' },
             400: errorResponse('Invalid tool slug.'),
             401: errorResponse('Authentication required.'),
             403: errorResponse('Invalid request origin.'),
@@ -209,7 +250,8 @@ export function buildOpenApiSpec() {
         get: {
           operationId: 'getNotificationPrefs',
           summary: 'Read notification preferences for the authenticated user',
-          security: [{ oauth2: ['notifications:write'] }, { sessionCookie: [] }],
+          security: [{ sessionCookie: [] }],
+          'x-required-scopes': ['notifications:write'],
           responses: {
             200: { description: 'Current notification preferences.' },
             401: errorResponse('Authentication required.'),
@@ -219,22 +261,12 @@ export function buildOpenApiSpec() {
     },
     components: {
       securitySchemes: {
-        oauth2: {
-          type: 'oauth2',
-          description: 'Scoped OAuth 2.0 permissions for least-privilege access. Public catalog endpoints also allow unauthenticated requests.',
-          flows: {
-            authorizationCode: {
-              authorizationUrl: `${SITE}/api/auth/github`,
-              tokenUrl: `${SITE}/api/auth/session`,
-              scopes: API_SCOPES,
-            },
-          },
-        },
         sessionCookie: {
           type: 'apiKey',
           in: 'cookie',
           name: 'aat_session',
-          description: 'First-party session cookie issued after GitHub, Google, or email OTP sign-in.',
+          description: `First-party session cookie issued after GitHub, Google, or email OTP sign-in. Declared least-privilege scopes are published at ${SITE}/.well-known/oauth-protected-resource (RFC 9728).`,
+          'x-scopes': API_SCOPES,
         },
       },
       schemas: {

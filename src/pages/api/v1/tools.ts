@@ -7,7 +7,7 @@ export const prerender = false;
 
 const CORS_HEADERS = {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Accept',
 };
 
@@ -59,15 +59,17 @@ export const GET: APIRoute = ({ url }) => {
     });
 };
 
+export const HEAD: APIRoute = GET;
+
 export const ALL: APIRoute = ({ request }) => jsonError(
     `Method ${request.method} not allowed for /api/v1/tools`,
     405,
     {
         code: 'method_not_allowed',
-        hint: 'Use GET to query the catalog API or OPTIONS for CORS preflight.',
+        hint: 'Use GET or HEAD to query the catalog API, or OPTIONS for CORS preflight.',
         headers: {
             ...CORS_HEADERS,
-            Allow: 'GET, OPTIONS',
+            Allow: 'GET, HEAD, OPTIONS',
         },
     },
 );

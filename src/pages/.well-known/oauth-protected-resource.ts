@@ -21,15 +21,17 @@ export const GET: APIRoute = () => new Response(
     { status: 200, headers: HEADERS },
 );
 
+export const HEAD: APIRoute = GET;
+
 export const ALL: APIRoute = ({ request }) => jsonError(
     `Method ${request.method} not allowed for /.well-known/oauth-protected-resource`,
     405,
     {
         code: 'method_not_allowed',
-        hint: 'Use GET to retrieve RFC 9728 OAuth Protected Resource Metadata.',
+        hint: 'Use GET or HEAD to retrieve RFC 9728 OAuth Protected Resource Metadata.',
         headers: {
             'Access-Control-Allow-Origin': '*',
-            Allow: 'GET',
+            Allow: 'GET, HEAD',
         },
     },
 );

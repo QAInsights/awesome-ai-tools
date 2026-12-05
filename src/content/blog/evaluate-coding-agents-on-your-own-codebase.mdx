@@ -1,0 +1,289 @@
+---
+title: "How to Evaluate Coding Agents on Your Own Codebase: Harbor, RELAI, SelfBench, Gauge and SkillEvaluator"
+description: "Learn how to evaluate coding agents on your own codebase with Harbor, RELAI, SelfBench, Gauge and SkillEvaluator: install steps, costs and honest limits."
+pubDate: 2026-12-03
+tags: ["evals", "coding-agents", "harbor", "benchmarks", "testing", "open-source"]
+tools: ["gauge", "skillevaluator", "claude-code", "codex", "promptfoo"]
+---
+
+In this blog post, we will see how to evaluate coding agents on your own codebase instead of trusting a public leaderboard. I compare five open source tools that turn your merged pull requests, skills, or docs into repeatable tests. I checked every version, license, star count, and command against the official repos and docs on December 3, 2026. I did not run the commands end to end for this post, so treat them as documented steps, not my benchmark results.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [Why public benchmarks are not enough](#why-public-benchmarks-are-not-enough)
+3. [One concrete example: a merged PR becomes an eval](#one-concrete-example-a-merged-pr-becomes-an-eval)
+4. [Harbor](#harbor)
+5. [RELAI Agent Eval Loop](#relai-agent-eval-loop)
+6. [SelfBench](#selfbench)
+7. [Gauge CLI](#gauge-cli)
+8. [SkillEvaluator](#skillevaluator)
+9. [Side by side](#side-by-side)
+10. [FAQ](#faq)
+11. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+
+## The short answer
+
+To evaluate coding agents on your own codebase, rebuild a few merged pull requests as tasks: start at the commit before the fix, hide the fix's tests, let each agent attempt it in a container, then grade with those tests. Harbor runs the tasks. RELAI and SelfBench generate them from PRs. Gauge and SkillEvaluator test your skills and docs.
+
+## Why public benchmarks are not enough
+
+A public score tells you how a model did on someone else's repository. It does not tell you whether your `AGENTS.md`, your test setup, or your odd monorepo layout helps or hurts.
+
+The [SelfBench leaderboards](https://selfbench.dev/) make this concrete. On their published runs, Claude Opus 5.5 is the most accurate setting on PostHog (68.6% at $2.33 per task), while Claude Sonnet 5.5 tops Sentry (82.1% at $0.59 per task) and GPT-6.1 Sol tops Next.js (84.2% at $0.91 per task). Same models, different winners, and a 4x spread in cost per task. That spread is the whole argument for running your own evals.
+
+What surprised me while reading the docs: three of the five tools below write the same task format. RELAI, SelfBench, and SkillEvaluator's live tier all build on [Harbor](https://harborframework.com/). So learning Harbor first pays off even if you end up using a higher level tool.
+
+## One concrete example: a merged PR becomes an eval
+
+Say your team merged a PR last week titled "slugify returns empty string for emoji-only titles". The fix touched `src/slugify.ts` and added two tests.
+
+An eval built from that PR looks like this:
+
+1. **Start state:** the repo at the commit before the fix.
+2. **Instruction:** the PR's own request, for example "Titles made only of emoji should produce `untitled` instead of an empty slug."
+3. **Hidden tests:** the two tests the PR added, which the agent never sees.
+4. **Grade:** run the hidden tests after the agent finishes. Pass or fail.
+5. **Sanity check:** before scoring any agent, confirm the tests fail on the old commit and pass with the real fix. If they do not, the eval is broken, not the agent.
+
+Step 5 is the part people skip, and it is the part RELAI and SelfBench automate. In Harbor's terms, the start state is `environment/`, the instruction is `instruction.md`, the hidden tests are `tests/`, and the real fix is `solution/`.
+
+## Harbor
+
+### What it does
+
+[Harbor](https://github.com/harbor-framework/harbor) is a framework from the creators of Terminal-Bench for running agents on sandboxed tasks and grading the result. It ships adapters for Claude Code, Codex CLI, OpenHands, OpenCode, and more, and it runs locally on Docker or on cloud sandboxes such as Daytona and Modal.
+
+### Who it is for
+
+Teams that want full control over tasks and grading, and anyone who wants to understand what the other four tools generate under the hood.
+
+### Facts
+
+- **Version:** [v0.27.0](https://github.com/harbor-framework/harbor/releases), released November 21, 2026. The [changelog](https://docs.harborframework.com/changelog) lists v0.26.0 on November 13 with `harbor serve`.
+- **License:** Apache 2.0.
+- **Stars:** about 7.6k as of December 3, 2026.
+- **Maintenance:** two minor releases in November and more than 1,000 open issues, which reads as heavy use rather than neglect.
+- **Price:** free. You pay for model tokens and any cloud sandbox.
+
+### How to try it
+
+Head to [docs.harborframework.com](https://docs.harborframework.com/tutorials/create-a-task) for the full tutorial. The short path:
+
+1. Install the CLI:
+
+   ```bash
+   uv tool install harbor
+   ```
+
+2. Scaffold a task for the slugify example:
+
+   ```bash
+   harbor task init slugify-emoji-title
+   ```
+
+   This creates `instruction.md`, `task.toml`, `environment/Dockerfile`, `solution/solve.sh`, and `tests/test.sh`, as shown below:
+
+   ```text
+   slugify-emoji-title/
+   ├── instruction.md
+   ├── task.toml
+   ├── environment/
+   │   └── Dockerfile
+   ├── solution/
+   │   └── solve.sh
+   └── tests/
+       ├── test_outputs.py
+       └── test.sh
+   ```
+
+3. Put the PR's request in `instruction.md`, check out the pre-fix commit in the `Dockerfile`, apply the real fix in `solve.sh`, and copy the PR's tests into `tests/`.
+
+4. Run the reference solution first with the `oracle` agent. It should pass. Then run a real agent:
+
+   ```bash
+   harbor run -p ./slugify-emoji-title -a oracle
+   export ANTHROPIC_API_KEY=<your-key>
+   harbor run -p ./slugify-emoji-title -a claude-code -m anthropic/claude-opus-5-5
+   ```
+
+### Honest limitation
+
+Harbor runs tasks. It does not write them. Turning 20 PRs into 20 trustworthy tasks by hand is a few days of work, and v0.26.0 shipped a breaking change (built-in environments now reject unknown kwargs), so pin the version in CI.
+
+## RELAI Agent Eval Loop
+
+### What it does
+
+[RELAI Agent Eval Loop](https://github.com/relai-ai/agent-eval-loop) is a plugin for Claude Code, Codex, and other coding agents. You ask your agent to build evals from recently merged PRs. It starts each task at the commit before the fix with the fix's tests hidden, checks that correct solutions pass and wrong ones fail, has an independent reviewer check it, and then **freezes** it so later edits are flagged. It then suggests changes to `CLAUDE.md`, `AGENTS.md`, or skills and keeps only those that measurably help.
+
+### Who it is for
+
+Teams already living in Claude Code or Codex who want evals without writing Harbor tasks by hand. It launched on [Product Hunt on December 1, 2026](https://www.producthunt.com/products/relai-agent-eval-loop), where it placed third for the day.
+
+### Facts
+
+- **Version:** RELAI 0.1.2, released through a release commit on November 25, 2026 ([commit history](https://github.com/relai-ai/agent-eval-loop/commits/main/)). The last commit I saw was December 1.
+- **License:** Apache 2.0.
+- **Stars:** 166 as of December 3, 2026. Very young; the repo was created November 11.
+- **Price:** free, no account. You use your own model keys or agent subscription.
+- **Requirements:** Python 3.11+, `uv`, and Docker or Podman for Harbor.
+
+### How to try it
+
+1. Install the plugin in Claude Code:
+
+   ```bash
+   claude plugin marketplace add relai-ai/agent-eval-loop
+   claude plugin install relai@agent-eval-loop
+   ```
+
+   For Codex, use `codex plugin marketplace add relai-ai/agent-eval-loop` then `codex plugin add relai@agent-eval-loop`.
+
+2. Start a new session and paste the prompt from the README:
+
+   ```text
+   Use the RELAI coding-evals skill to evaluate my coding agent on recently
+   merged PRs in this repository. Explain where it falls short and how to
+   improve next.
+   ```
+
+3. Review each generated eval and sign off before it is frozen.
+
+### Honest limitation
+
+The agent you are evaluating also helps build the evals. RELAI's independent reviewer and the freeze step reduce that risk, but you still need to read the generated tasks yourself. The README says plainly that results cover only the evaluated scenarios.
+
+## SelfBench
+
+### What it does
+
+[SelfBench](https://github.com/mupt-ai/self-bench) by dari.dev turns your merged PRs into private tasks with hidden tests and a reference solution, runs models and harnesses on them, and plots accuracy against cost. A task is accepted only if its tests fail without a solution, pass with the original implementation, pass again on a rerun, and survive an independent review. Every accepted task is a native Harbor task.
+
+### Who it is for
+
+Teams that want a dashboard and a cost chart, not a CLI, and that are choosing between models or routers for a specific repo.
+
+### Facts
+
+- **Version:** no semver. The repo ships dated production releases; the latest I found was `prod-20261117-67ac39d9` on November 18, 2026 ([releases](https://github.com/mupt-ai/self-bench/releases)).
+- **License:** MIT.
+- **Stars:** 34 as of December 3, 2026.
+- **Price:** unverified. The hosted app does not publish pricing. Models and sandboxes run on your own keys, and self-hosting is documented on GCP.
+
+### How to try it
+
+1. Head to [app.selfbench.dev](https://app.selfbench.dev) and sign in with GitHub.
+2. Connect a repository.
+3. Run **Batch Generation** and choose how many easy, medium, and hard tasks to build. The README says a batch takes hours.
+4. Approve or reject each task on the Dataset page, then pick models and a sandbox under **Run**.
+
+### Honest limitation
+
+The workflow is web first, and self-hosting means Cloud Run, GKE Autopilot, Temporal, Cloud SQL, and GCS. For a solo developer that is a lot of infrastructure. I would start with the public leaderboards to see whether the results move your model choice before connecting a private repo.
+
+## Gauge CLI
+
+### What it does
+
+[Gauge CLI](https://github.com/gauge-sh/gauge-cli) flips the question. Instead of "which agent is best on my code", it asks "can agents use my product". It runs Claude Code, Codex, Pi, or OpenCode in fresh Docker sessions against your skills, CLIs, SDKs, MCP servers, or docs, and records where they get stuck: an interactive prompt that blocks the agent, a deprecated API it reaches for, a skill it never loads.
+
+### Who it is for
+
+Anyone who ships a CLI, SDK, MCP server, or skill that other people's agents will use.
+
+### Facts
+
+- **Version:** [0.35.0](https://github.com/gauge-sh/gauge-cli/blob/main/cli/CHANGELOG.md), released November 20, 2026.
+- **License:** MIT.
+- **Stars:** 157 as of December 3, 2026.
+- **Price:** the local CLI is free with no account. Hosted Gauge Agents has a [Free plan](https://www.withgauge.com/agents/pricing/) with 100 credits a week on open models and a Pro plan at $499 per month.
+- **Requirements:** Node.js 22.13+ and Docker running Linux containers.
+
+### How to try it
+
+```bash
+npm install -g @withgauge/cli
+gauge local runtime pull
+gauge --help
+```
+
+Then follow the [CLI guide](https://docs.withgauge.com/agents/guides/cli) to save your first eval. The docs start with a tiny task ("create `hello.txt` containing exactly `Hello from Gauge.`") so you can verify the loop before testing your real product.
+
+### Honest limitation
+
+Gauge does not grade agents on your application code. It grades your product's agent experience. CLI 0.22.0 also replaced several command groups and moved case files to `gauge-cases/`, so older tutorials will not match.
+
+## SkillEvaluator
+
+### What it does
+
+[SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) from NVIDIA checks agent skills in three tiers. Tier 1 runs static quality and security checks with no API key. Tier 2 finds overlapping guidance within a skill and across a catalog. Tier 3 runs a real agent in a Harbor-powered sandbox with and without the skill to measure whether it changes results.
+
+### Who it is for
+
+Teams that maintain a skills library or plugin bundle for Claude Code, Codex, or OpenClaw and want a gate in CI.
+
+### Facts
+
+- **Version:** [v1.4.0](https://github.com/NVIDIA/SkillEvaluator/releases), released December 2, 2026, one day after v1.3.0 and v1.3.1. v1.4.0 adds `--full` to run all three tiers on a bundle.
+- **License:** Apache 2.0.
+- **Stars:** about 4.7k as of December 3, 2026.
+- **Price:** free. Tier 3 spends model tokens.
+- **Support:** listed as experimental, community supported, no SLA.
+
+### How to try it
+
+```bash
+python -m pip install --upgrade skillevaluator
+skillevaluator validate ./my-skill --tiers 1
+skillevaluator ci init
+```
+
+The first two commands need no model key. `ci init` sets up a GitHub Actions workflow; a GitLab CI template is also provided.
+
+### Honest limitation
+
+Python 3.12 to 3.14 only, and Tier 3 is advisory by default. A skill can pass Tier 1 and still make no difference to an agent, so do not stop at the free tier if you care about impact.
+
+## Side by side
+
+| Tool | Question it answers | Task source | Runs where | License | Cost to start |
+| --- | --- | --- | --- | --- | --- |
+| [Harbor](https://github.com/harbor-framework/harbor) | How does agent X do on task Y? | You write tasks | Local Docker or cloud sandboxes | Apache 2.0 | Free + tokens |
+| [RELAI](https://github.com/relai-ai/agent-eval-loop) | Does my agent setup improve on my PRs? | Merged PRs, traces, docs | Local, via Harbor | Apache 2.0 | Free + tokens |
+| [SelfBench](https://github.com/mupt-ai/self-bench) | Which model is best value on my repo? | Merged PRs | Hosted app or self-host on GCP | MIT | Unverified + tokens |
+| [Gauge CLI](https://github.com/gauge-sh/gauge-cli) | Can agents use my product? | Your evals and prompts | Local Docker or hosted | MIT | Free locally |
+| [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) | Does this skill help or hurt? | Your skills and traces | Local, CI, Harbor sandbox | Apache 2.0 | Free (Tier 1) |
+
+What I would skip: building a big suite on day one. Ten frozen tasks from real PRs will tell you more than 200 generated ones you never read.
+
+## FAQ
+
+### How do I evaluate a coding agent on my own codebase?
+
+Pick 10 to 20 recently merged PRs that came with tests. Rebuild each one as a task that starts before the fix with the tests hidden, run each agent in a container, and grade with those tests. Harbor does this by hand; RELAI and SelfBench automate the task building.
+
+### Why not just trust SWE-bench or Terminal-Bench scores?
+
+Public benchmarks use someone else's code, and popular ones get optimized for. SelfBench's own leaderboards show a different top model on PostHog, Sentry, and Next.js, so the best model on a public chart may not be the best one for your repo.
+
+### What is a Harbor task?
+
+A Harbor task is a folder with `instruction.md`, `task.toml`, an `environment/` spec such as a Dockerfile, a `solution/` script, and a `tests/` script that grades the result. RELAI, SelfBench, and SkillEvaluator all produce or consume this format.
+
+### How much does it cost to run coding agent evals?
+
+The open source tools here are free, so the bill is model tokens and sandbox time. SelfBench's published runs range from about $0.04 to $2.33 per task depending on the model, so 20 tasks across three models can cost anywhere from a few dollars to over $100.
+
+### Can I test whether my AGENTS.md or a skill actually helps?
+
+Yes. RELAI keeps instruction file and skill changes only when they improve the frozen suite, and SkillEvaluator's Tier 3 runs an agent with and without a skill. Both compare against a baseline rather than a single run.
+
+## How this ties to ai.dosa.dev
+
+The directory already lists [Gauge](/tools/gauge), [SkillEvaluator](/tools/skillevaluator), and [Promptfoo](/tools/promptfoo) in [AI Testing & Quality Assurance](/category/qa-testing). Harbor, RELAI Agent Eval Loop, and SelfBench are not listed yet, and they fit the same category.
+
+Once you know which agent wins on your repo, compare the agents themselves in [OpenCode vs Claude Code vs Codex CLI](/blog/opencode-vs-claude-code-vs-codex-cli), or isolate their runs with [open source sandboxes for AI coding agents](/blog/open-source-sandboxes-for-ai-coding-agents). If the evals point at review quality, see [Open Code Review](/tools/open-code-review) and [AI code review bots](/blog/ai-code-review-bots).
+
+Happy Testing! Which merged PR from last week would you turn into your first eval?

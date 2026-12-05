@@ -21,6 +21,7 @@ export class AuthManager {
         this.isGoogleInitialized = false;
         this.authListeners = [];
         this.initializationPromise = null;
+        this.googleInitializationPromise = null;
         this.sessionMutation = Promise.resolve();
         this.GOOGLE_CLIENT_ID = '';
         this.GITHUB_CLIENT_ID = process.env.GITHUB_CLIENT_ID || '';
@@ -34,7 +35,6 @@ export class AuthManager {
                 const callback = this.handleGitHubCallback();
                 await this._restoreSession(callback);
                 await this._loadProviderConfig();
-                await this._initializeGoogle();
                 this.isInitialized = true;
             })();
         }
@@ -74,8 +74,19 @@ export class AuthManager {
         }
     }
 
+    ensureGoogleInitialized() {
+        if (!this.googleInitializationPromise) {
+            this.googleInitializationPromise = this._initializeGoogle().then(initialized => {
+                if (!initialized) this.googleInitializationPromise = null;
+                return initialized;
+            });
+        }
+        return this.googleInitializationPromise;
+    }
+
     async _initializeGoogle() {
-        if (!this.GOOGLE_CLIENT_ID) return;
+        await this.initialize();
+        if (!this.GOOGLE_CLIENT_ID) return false;
 
         try {
             await this._loadGoogleScript();
@@ -89,8 +100,10 @@ export class AuthManager {
                 context: 'signin',
             });
             this.isGoogleInitialized = true;
+            return true;
         } catch (error) {
             console.error('[Auth] Google OAuth unavailable:', error);
+            return false;
         }
     }
 

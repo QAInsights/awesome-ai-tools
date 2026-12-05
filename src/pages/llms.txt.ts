@@ -37,7 +37,7 @@ export const GET: APIRoute = () => {
         `- **Brand & URL**: AI Dosa — ${SITE}`,
         `- **Canonical tool listing for LLMs**: ${SITE}/llms-full.txt (every tool with category, URL, and one-line description)`,
         `- **Agent & CLI Query API**: ${SITE}/api/v1/tools (supports \`?q=\`, \`?category=\`, \`?pricing=\`, \`?tag=\`, \`?slug=\`, \`?limit=\`, \`?offset=\`) · OpenAPI 3.1 spec: ${SITE}/api/v1/openapi.json`,
-        `- **Scoped Permissions (RFC 9728)**: ${SITE}/.well-known/oauth-protected-resource (declares \`scopes_supported\`, mirrored in OpenAPI \`components.securitySchemes.oauth2\`)`,
+        `- **Scoped Permissions (RFC 9728)**: ${SITE}/.well-known/oauth-protected-resource (declares \`scopes_supported\`, mirrored in OpenAPI \`components.securitySchemes.sessionCookie\`)`,
         `- **Markdown Content Negotiation**: Send \`Accept: text/markdown\` to ${SITE}/ or any page with a \`.md\` mirror to receive Markdown directly (\`Vary: Accept\`)`,
         `- **Machine-readable data**: ${SITE}/data/enriched-tools.json (full metadata) · ${SITE}/data/slugs.json (slug catalog)`,
         `- **Feeds**: ${SITE}/rss.xml (blog) · ${SITE}/news/rss.xml (Today in AI) · ${SITE}/tools/rss.xml (new tools)`,

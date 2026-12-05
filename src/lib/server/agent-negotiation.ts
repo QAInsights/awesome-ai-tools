@@ -32,13 +32,16 @@ function parseQuality(params: string[]): number {
 /**
  * RFC 9110 Accept header preference check for text/markdown.
  * Returns true only when text/markdown is explicitly requested (not via wildcard)
- * with q > 0 and q >= text/html (and application/xhtml+xml).
+ * with q > 0 and q >= the effective quality of text/html (considering exact
+ * text/html / application/xhtml+xml, text/*, and *\/* ranges by specificity).
  */
 export function wantsMarkdown(acceptHeader: string | null): boolean {
     if (!acceptHeader) return false;
 
     let markdownQ = -1;
-    let htmlQ = -1;
+    let exactHtmlQ = -1;
+    let textWildcardQ = -1;
+    let anyWildcardQ = -1;
 
     for (const rawRange of acceptHeader.split(',')) {
         const parts = rawRange.trim().split(';').map(part => part.trim()).filter(Boolean);
@@ -49,11 +52,20 @@ export function wantsMarkdown(acceptHeader: string | null): boolean {
         if (mediaType === 'text/markdown') {
             markdownQ = Math.max(markdownQ, q);
         } else if (mediaType === 'text/html' || mediaType === 'application/xhtml+xml') {
-            htmlQ = Math.max(htmlQ, q);
+            exactHtmlQ = Math.max(exactHtmlQ, q);
+        } else if (mediaType === 'text/*') {
+            textWildcardQ = Math.max(textWildcardQ, q);
+        } else if (mediaType === '*/*') {
+            anyWildcardQ = Math.max(anyWildcardQ, q);
         }
     }
 
     if (markdownQ <= 0) return false;
+    const htmlQ = exactHtmlQ >= 0
+        ? exactHtmlQ
+        : textWildcardQ >= 0
+            ? textWildcardQ
+            : anyWildcardQ;
     return htmlQ < 0 || markdownQ >= htmlQ;
 }
 
@@ -202,7 +214,7 @@ export async function handleAgenticFetch(
         });
     }
 
-    if (response.status === 404) {
+    if (response.status === 404 && !isApiPath(pathname)) {
         if (markdownRequested) {
             return buildMarkdownNotFoundResponse(pathname, method);
         }

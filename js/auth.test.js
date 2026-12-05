@@ -76,6 +76,36 @@ describe('cookie session bootstrap', () => {
         await Promise.all([first, second]);
         expect(manager.isInitialized).toBe(true);
     });
+
+    test('restores auth without GIS, then shares the lazy Google initialization', async () => {
+        let loads = 0;
+        let initializes = 0;
+        global.window = {
+            location: { search: '' },
+            google: { accounts: { id: { initialize: () => { initializes++; } } } },
+        };
+        const manager = new AuthManager({
+            get: async () => null,
+            getConfig: async () => ({ googleClientId: 'worker-client-id' }),
+        });
+        manager._loadGoogleScript = async () => { loads++; };
+        await manager.initialize();
+        expect(loads).toBe(0);
+        const pending = manager.ensureGoogleInitialized();
+        expect(manager.ensureGoogleInitialized()).toBe(pending);
+        expect(await pending).toBe(true);
+        expect([loads, initializes]).toEqual([1, 1]);
+    });
+
+    test('does not load GIS without a configured Google client', async () => {
+        global.window = { location: { search: '' } };
+        const manager = new AuthManager({
+            get: async () => null,
+            getConfig: async () => ({}),
+        });
+        expect(await manager.ensureGoogleInitialized()).toBe(false);
+        expect(manager.isGoogleInitialized).toBe(false);
+    });
 });
 
 describe('session mutation ordering', () => {

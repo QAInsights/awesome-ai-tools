@@ -4,9 +4,9 @@
  *
  * Generated for every tool with same-category alternatives (see
  * getAlternativesPageTools); thin pages are noindexed by the indexing rules.
- * Targets "best X alternative" / "X alternatives" queries. Alternatives are
- * the other tools in the same category, those with a head-to-head compare
- * page first, then enriched entries. Fully pre-rendered at build time so
+ * Targets "best X alternative" / "X alternatives" queries. Visitor picks
+ * lead, followed by category peers with head-to-head pages, then other peers.
+ * Fully pre-rendered at build time so
  * search engines and AI crawlers get the full list in the initial HTML.
  */
 import { getCollection } from 'astro:content';
@@ -14,10 +14,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import DirectoryShare from '../../../components/DirectoryShare.astro';
 import ToolNewsMentions from '../../../components/ToolNewsMentions.astro';
-import { formatDate, getAllTools, getAlternativesFor, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
+import { formatDate, getAllTools, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
 import { robotsFor } from '../../../lib/indexing';
-import { getAlternativesPageTools, getComparisonsForTool, hasAlternativesPage, humanizePricing } from '../../../lib/compare';
-import { blogPostsLinkingTo, buildAlternativesSeo, openSourceLabel, rankAlternatives, switchReason, whySwitch } from '../../../lib/alternatives';
+import { getAlternativesPageTools, getComparisonsForTool, getRankedAlternativesFor, hasAlternativesPage, humanizePricing } from '../../../lib/compare';
+import { blogPostsLinkingTo, buildAlternativesSeo, getSwitchGuidance, openSourceLabel, whySwitch } from '../../../lib/alternatives';
 import { getNewsMentionsForTool } from '../../../lib/tool-news';
 import { entryLabel } from '../../../lib/folio';
 import FolioStyles from '../../../components/folio/FolioStyles.astro';
@@ -47,10 +47,10 @@ const nameOf = (t: Tool) => t.enriched?.name ?? t.name;
 const toolComparisons = getComparisonsForTool(tool.slug);
 const pairByOtherSlug = new Map(toolComparisons.map(c => [c.a === tool.slug ? c.b : c.a, c.slug]));
 
-const alternatives = rankAlternatives(getAlternativesFor(tool), new Set(pairByOtherSlug.keys()));
+const alternatives = getRankedAlternativesFor(tool);
 const count = alternatives.length;
 const topFive = alternatives.slice(0, 5);
-const reason = switchReason(tool);
+const switchGuidance = getSwitchGuidance(tool, topFive);
 
 const KNOWN_FREE = new Set(['free', 'open-source', 'open_source', 'oss']);
 const freeAlts = alternatives.filter(t => KNOWN_FREE.has((t.enriched?.pricing ?? '').toLowerCase()));
@@ -76,7 +76,7 @@ const faqs: { q: string; a: string }[] = [
     },
     {
         q: `What are the best alternatives to ${displayName}?`,
-        a: `The closest ${displayName} alternatives on ai.dosa.dev are ${topNames.join(', ')} - all listed under ${tool.categoryClean}. Each has a detail page with pricing, key features, and a verdict.`,
+        a: `Top-ranked ${displayName} alternatives on ai.dosa.dev include ${topNames.join(', ')}. See each tool's detail page for its latest information.`,
     },
 ];
 if (freeAlts.length > 0) {
@@ -92,7 +92,7 @@ if (freeAlts.length > 0) {
 }
 faqs.push({
     q: `How were these ${displayName} alternatives chosen?`,
-    a: `Alternatives are the other tools in the ${tool.categoryClean} category of ai.dosa.dev's manually curated directory, ordered with head-to-head comparisons first, then fully reviewed (enriched) entries. Entries are enriched with pricing, features, and reviewer notes and updated continuously.`,
+    a: `Tools that visitors frequently opened after landing on this page appear first where we have enough data. The remaining picks are from ${tool.categoryClean}, ordered with head-to-head comparisons first, then entries with fuller tool profiles.`,
 });
 
 const jsonLd = JSON.stringify({
@@ -163,7 +163,7 @@ const facts = [
     { k: 'Head-to-head pages', v: String(headToHead.length) },
     { k: 'Category', v: tool.categoryShort },
 ];
-const sections = ['glance', 'community', 'list', 'faq', newsMentions.length && 'news', reading.length && 'reading', 'more'].filter(Boolean) as string[];
+const sections = ['glance', switchGuidance && 'when-to-switch', 'community', 'list', 'faq', newsMentions.length && 'news', reading.length && 'reading', 'more'].filter(Boolean) as string[];
 const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
 
 ---
@@ -202,7 +202,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                         <FolioTitle parts={[{ text: 'Best', plain: true }, { text: displayName }, { text: 'Alternatives', plain: true }]} size="lg" />
                         <div class="fo-intro">
                             <p class="fo-lead fo-fade" style="--d:.55s">
-                                {displayName} by {displayCompany} is listed under {tool.categoryClean}. If you're weighing options, these are the {count} closest alternatives in the directory - with pricing, key features, and verdicts on each detail page.{reason && ` ${reason}`}
+                                {displayName} by {displayCompany} is listed under {tool.categoryClean}. Compare {count} alternatives and see each tool's detail page for pricing, features, and verdicts.
                             </p>
                             <div class="fo-price fo-fade" style="--d:.7s">
                                 <small>Compared</small>
@@ -256,23 +256,49 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                                 </tr>
                             </thead>
                             <tbody>
-                                {topFive.map((t, i) => (
-                                    <tr>
-                                        <td class="no">{String(i + 1).padStart(2, '0')}</td>
-                                        <td class="t">
-                                            <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
-                                            <small>{t.enriched?.company ?? t.company}</small>
-                                        </td>
-                                        <td class="pr">{humanizePricing(t.enriched?.pricing) || 'Unlisted'}</td>
-                                        <td class="hm">{openSourceLabel(t)}</td>
-                                        <td class="hm"><a href={`/category/${getCategorySlug(t.categoryShort)}`}>{t.categoryShort}</a></td>
-                                        <td class="hs">{whySwitch(t, 110) || '—'}</td>
-                                    </tr>
-                                ))}
+                                {topFive.map((t, i) => {
+                                    const pairSlug = pairByOtherSlug.get(t.slug);
+                                    return (
+                                        <tr>
+                                            <td class="no">{String(i + 1).padStart(2, '0')}</td>
+                                            <td class="t">
+                                                <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
+                                                <small>{t.enriched?.company ?? t.company}</small>
+                                                {pairSlug && <small><a class="fo-link" href={`/compare/${pairSlug}`}>{displayName} vs {nameOf(t)}</a></small>}
+                                            </td>
+                                            <td class="pr">{humanizePricing(t.enriched?.pricing) || 'Unlisted'}</td>
+                                            <td class="hm">{openSourceLabel(t)}</td>
+                                            <td class="hm"><a href={`/category/${getCategorySlug(t.categoryShort)}`}>{t.categoryShort}</a></td>
+                                            <td class="hs">{whySwitch(t, 110) || '—'}</td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
                 </section>
+
+                {switchGuidance && (
+                    <section class="fo-sec" id="when-to-switch" aria-labelledby="when-to-switch-heading">
+                        <h2 class="fo-label" id="when-to-switch-heading"><em>{num('when-to-switch')}</em>When to switch</h2>
+                        <div class="fo-body space-y-4 text-ink-secondary">
+                            {switchGuidance.limitation && <p>{switchGuidance.limitation}</p>}
+                            {switchGuidance.picks.length > 0 && (
+                                <ul class="space-y-3">
+                                    {switchGuidance.picks.map(pick => {
+                                        const pairSlug = pairByOtherSlug.get(pick.slug);
+                                        return (
+                                            <li>
+                                                <a class="fo-link" href={`/tools/${pick.slug}`}>{pick.name}</a> — <strong class="text-ink">Best for:</strong> {pick.bestFor}
+                                                {pairSlug && <a class="fo-link ml-2" href={`/compare/${pairSlug}`}>{displayName} vs {pick.name} →</a>}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </div>
+                    </section>
+                )}
 
                 <section class="fo-sec" id="community" aria-labelledby="community-heading" data-switch-votes={tool.slug}>
                     <h2 class="fo-label" id="community-heading"><em>{num('community')}</em>What did you switch to?</h2>

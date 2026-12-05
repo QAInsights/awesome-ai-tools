@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { getAllTools, getAlternativesFor, type Tool } from './tools';
-import { getAlternativesPageTools, getTopComparedTools, hasAlternativesPage } from './compare';
-import { blogPostsLinkingTo, buildAlternativesSeo, openSourceLabel, rankAlternatives, switchReason, whySwitch } from './alternatives';
+import { getAllTools, getAlternativesFor, getToolBySlug, type Tool } from './tools';
+import { getAlternativesPageTools, getRankedAlternativesFor, getTopComparedTools, hasAlternativesPage, rankAlternatives } from './compare';
+import { blogPostsLinkingTo, buildAlternativesSeo, getSwitchGuidance, openSourceLabel, switchReason, whySwitch } from './alternatives';
 
 function makeTool(slug: string, enriched: Partial<NonNullable<Tool['enriched']>> | null = {}, notes = 'A coding tool.'): Tool {
     return {
@@ -34,6 +34,23 @@ describe('alternatives pages', () => {
         expect(rankAlternatives(alts, new Set(['c', 'a'])).map(t => t.slug)).toEqual(['a', 'c', 'b', 'd']);
     });
 
+    test('visitor picks lead in count order, deduplicate category peers, and allow active cross-category tools', () => {
+        const graphify = getToolBySlug('graphify')!;
+        expect(getRankedAlternativesFor(graphify).slice(0, 3).map(t => t.slug)).toEqual(['okf-agent-memory', 'graphicle', 'greptile']);
+        const ranked = getRankedAlternativesFor(graphify, { greptile: 5, zed: 20 });
+        expect(ranked.slice(0, 2).map(t => t.slug)).toEqual(['zed', 'greptile']);
+        expect(ranked.slice(2)).toEqual(getRankedAlternativesFor(graphify, {}).filter(t => t.slug !== 'greptile'));
+        expect(ranked.filter(t => t.slug === 'greptile')).toHaveLength(1);
+    });
+
+    test('ranking falls back unchanged with no eligible picks', () => {
+        const graphify = getToolBySlug('graphify')!;
+        expect(getRankedAlternativesFor(graphify, { 'unknown-pick': 20, conductor: 10, graphify: 7 }))
+            .toEqual(getRankedAlternativesFor(graphify, {}));
+        const ponytail = getToolBySlug('ponytail')!;
+        expect(getRankedAlternativesFor(ponytail)).toEqual(getRankedAlternativesFor(ponytail, {}));
+    });
+
     test('why-switch copy comes only from bestFor / notIdealFor', () => {
         expect(whySwitch(makeTool('a', { bestFor: 'Teams that live in the terminal.' }))).toBe('Teams that live in the terminal.');
         expect(whySwitch(makeTool('a', null))).toBe('');
@@ -41,6 +58,17 @@ describe('alternatives pages', () => {
         expect(switchReason(makeTool('widget', {}))).toBe('');
     });
 
+    test('switch guidance uses only the subject limitation and available pick best-for fields', () => {
+        const subject = makeTool('subject', { notIdealFor: ' Small projects. ' });
+        const pick = makeTool('pick', { name: 'Top Pick', bestFor: ' Teams with large codebases. ' });
+        expect(getSwitchGuidance(subject, [pick, makeTool('blank', { bestFor: ' ' })])).toEqual({
+            limitation: 'Subject is not ideal for small projects.',
+            picks: [{ slug: 'pick', name: 'Top Pick', bestFor: 'Teams with large codebases.' }],
+        });
+        expect(getSwitchGuidance(subject, [])).toEqual({ limitation: 'Subject is not ideal for small projects.', picks: [] });
+        expect(getSwitchGuidance(makeTool('bare', null), [pick])?.limitation).toBe('');
+        expect(getSwitchGuidance(makeTool('bare', null), [makeTool('blank', { bestFor: ' ' })])).toBeNull();
+    });
     test('open source from pricing, tags, or seed notes', () => {
         expect(openSourceLabel(makeTool('a', { pricing: 'open-source' }))).toBe('Yes');
         expect(openSourceLabel(makeTool('a', { pricing: 'free', tags: ['Open Source'] }))).toBe('Yes');

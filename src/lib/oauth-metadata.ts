@@ -29,7 +29,7 @@ export interface ProtectedResourceMetadata {
 export function buildProtectedResourceMetadata(): ProtectedResourceMetadata {
     return {
         resource: SITE_ORIGIN,
-        bearer_methods_supported: ['header'],
+        bearer_methods_supported: [],
         scopes_supported: Object.keys(API_SCOPES),
         resource_name: 'AI Dosa (ai.dosa.dev) API',
         resource_documentation: `${SITE_ORIGIN}/api/v1/openapi.json`,

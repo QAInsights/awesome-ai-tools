@@ -24,9 +24,11 @@ mock.module('../../../src/lib/server/runtime-env', () => ({
 mock.module('../../../src/lib/server/turnstile', () => ({ verifyTurnstile: async () => { verificationCalls++; return verification ? verification() : verified; } }));
 mock.module('../../../src/lib/tools', () => ({
     getToolBySlug: (slug: string) => slug === 'cursor' ? { slug } : undefined,
-    getAlternativesFor: () => [{ slug: 'cline' }, { slug: 'zed' }],
 }));
-mock.module('../../../src/lib/compare', () => ({ hasAlternativesPage: (slug: string) => slug === 'cursor' }));
+mock.module('../../../src/lib/compare', () => ({
+    hasAlternativesPage: (slug: string) => slug === 'cursor',
+    getRankedAlternativesFor: () => [{ slug: 'cline' }, { slug: 'zed' }],
+}));
 const { GET, POST } = await import('../../../src/pages/api/v1/switches');
 afterAll(() => { database.sqlite.close(); mock.restore(); });
 beforeEach(() => {

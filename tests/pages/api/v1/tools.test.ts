@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { ALL, GET } from '../../../../src/pages/api/v1/tools';
+import { ALL, GET, HEAD } from '../../../../src/pages/api/v1/tools';
 
 describe('/api/v1/tools', () => {
+    test('preserves HEAD support via GET handler', async () => {
+        const url = new URL('https://ai.dosa.dev/api/v1/tools?limit=1');
+        const res = await HEAD({ url } as Parameters<typeof HEAD>[0]);
+        expect(res.status).toBe(200);
+        expect(res.headers.get('Content-Type')).toContain('application/json');
+    });
+
     test('returns structured 404 JSON error for an unknown slug', async () => {
         const url = new URL('https://ai.dosa.dev/api/v1/tools?slug=definitely-not-a-tool-slug');
         const res = await GET({ url } as Parameters<typeof GET>[0]);
@@ -21,7 +28,7 @@ describe('/api/v1/tools', () => {
         const request = new Request('https://ai.dosa.dev/api/v1/tools', { method: 'POST' });
         const res = await ALL({ request } as Parameters<typeof ALL>[0]);
         expect(res.status).toBe(405);
-        expect(res.headers.get('Allow')).toBe('GET, OPTIONS');
+        expect(res.headers.get('Allow')).toBe('GET, HEAD, OPTIONS');
         expect(res.headers.get('Content-Type')).toContain('application/json');
         const body = await res.json();
         expect(body.code).toBe('method_not_allowed');
