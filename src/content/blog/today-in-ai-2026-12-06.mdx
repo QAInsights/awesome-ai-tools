@@ -1,0 +1,78 @@
+---
+title: "Microsoft ships seven MAI models, AWS pairs Ergo with Trainium3SR"
+description: "Microsoft launches seven in-house MAI models, AWS pairs Trainium3SR with Ergo at 2, 200 tokens per second, and Anthropic and OpenAI flag crypto weaknesses."
+pubDate: 2026-12-06
+tags: ["news","today-in-ai","microsoft","aws","chips","minimax","agents","funding"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-06 UTC.
+
+A model family from Microsoft, a new inference rig from AWS, and a joint crypto warning from two rival labs.
+
+## Microsoft launches seven in-house MAI models
+
+**What happened:** Microsoft Artificial Intelligence announced seven models spanning image, voice, transcription, coding and reasoning, including MAI-Thinking-1, MAI-Code-1-Flash with 5 billion active parameters, MAI-Image-2.5 and MAI Transcribe-1.5. It also introduced Microsoft Frontier Tuning, a reinforcement learning approach that adapts models to workflows inside an organization.
+
+**Why it matters:** MAI-Code-1-Flash is built into GitHub Copilot and VS Code, so teams on the Microsoft stack get a cheaper coding model without switching tools.
+
+[Source: DailySynapse](<https://dailysynapse.com/news/microsoft-artificial-intelligence-launches-seven-new-mai-models/>)
+
+## AWS pairs Trainium3SR with Ergo for 2, 200 tokens per second
+
+**What happened:** AWS introduced Trainium3SR, which pairs its Trainium3 chip with an SRAM component for faster decode, reaching 2, 200 output tokens per second versus 400 on Trainium3 alone. Trainium3SR is in limited preview, Trainium4 is slated for the second half of 2027, and AWS plans to add two million Nvidia GPUs over two years.
+
+**Why it matters:** Higher decode throughput on AWS silicon changes the cost math for long agent runs, though limited preview means capacity is not yet something to build a production plan around.
+
+[Source: The Intelligent](<https://theintelligent.us/technology/2026/aws-pairs-custom-chips-speed-ai-inference-and-releases-open-model-coding>)
+
+## Anthropic and OpenAI flag crypto weaknesses found by their models
+
+**What happened:** In a joint statement, Anthropic and OpenAI said researchers at each company, working separately on unreleased models, found weaknesses in some of the cryptography protecting the internet. The statement says the flaws are in the underlying mathematics and are not an immediate threat to the public, and both labs moved their own post-quantum migration up to the first half of 2027.
+
+**Why it matters:** If two frontier labs are pulling their crypto migration forward, anyone shipping long-lived keys or stored data should check their own post-quantum timeline.
+
+[Source: Information Vampire](<https://informationvampire.com/section/labs>)
+
+## MiniMax M4 ties Kimi K3.1 Pro at less than half the cost
+
+**What happened:** MiniMax released M4, a 2.74 trillion parameter mixture-of-experts model with 66 billion active parameters and a one million token context. It ties Kimi K3.1 Pro at 47 points on the Artificial Analysis Intelligence Index, at $1.74 per task versus $3.68, and MiniMax says it runs on Huawei and T-Head chips. Open weights are held back pending security review.
+
+**Why it matters:** A tied score at half the per-task cost is a direct argument for re-running your eval suite on M4, but the weights are not out yet, so plan for API access first.
+
+[Source: The Decoder](<https://the-decoder.com/minimax-m4-ties-kimi-k3-1-pro-as-the-top-open-chinese-ai-model-while-cutting-task-costs-by-more-than-half/>)
+
+## Databricks in talks to raise at a $232B valuation
+
+**What happened:** Databricks is in talks to raise at a $232 billion valuation led by TPG, according to Bloomberg, as reported by Axios.
+
+**Why it matters:** A round that size at a data platform signals where enterprise AI budgets are landing, and it is the infrastructure layer rather than the model layer.
+
+[Source: Axios](<https://www.axios.com/pro/enterprise-software-deals/2026/12/05/enterprise-software-deals-databricks-baseten>)
+
+## IBM benchmark finds agents fail at chip hardware-software co-design
+
+**What happened:** IBM Research published HSCO-Bench, an end-to-end hardware-software co-design benchmark for accelerator-rich SoCs deployed on an AMD Virtex-7 FPGA VC707 kit. Of five frontier models evaluated, only two generated valid SoC prototypes, with a peak speedup of 16.22x but resource utilization reaching only 23.67%.
+
+**Why it matters:** Agents can sketch an accelerator but leave most of the chip idle, so keep hardware design review human for now.
+
+[Source: IBM Research](<https://research.ibm.com/publications/hsco-bench-an-agent-driven-end-to-end-hardware-software-co-design-benchmark-for-systems-on-chip>)
+
+## NVIDIA paper cuts agent inference cost by delegating to the cloud
+
+**What happened:** NVIDIA researchers published EdgeWise, a framework that runs a small language model on the local device and delegates only key steps to a cloud LLM, using step-level reinforcement learning to decide when to delegate. It matches or beats pure cloud LLM execution while cutting inference cost up to 62% on SWE-Rebench and 34% on Terminal-Bench 2.1.
+
+**Why it matters:** Selective delegation is a concrete pattern for cutting agent bills without dropping to a weaker model for every step.
+
+[Source: NVIDIA Research](<https://research.nvidia.com/publication/2026-12_edgewise-bringing-long-horizon-agents-edge-selective-cloud-delegation>)
+
+## Sources
+
+- [DailySynapse](<https://dailysynapse.com/news/microsoft-artificial-intelligence-launches-seven-new-mai-models/>)
+- [The Intelligent](<https://theintelligent.us/technology/2026/aws-pairs-custom-chips-speed-ai-inference-and-releases-open-model-coding>)
+- [Information Vampire](<https://informationvampire.com/section/labs>)
+- [The Decoder](<https://the-decoder.com/minimax-m4-ties-kimi-k3-1-pro-as-the-top-open-chinese-ai-model-while-cutting-task-costs-by-more-than-half/>)
+- [Axios](<https://www.axios.com/pro/enterprise-software-deals/2026/12/05/enterprise-software-deals-databricks-baseten>)
+- [IBM Research](<https://research.ibm.com/publications/hsco-bench-an-agent-driven-end-to-end-hardware-software-co-design-benchmark-for-systems-on-chip>)
+- [NVIDIA Research](<https://research.nvidia.com/publication/2026-12_edgewise-bringing-long-horizon-agents-edge-selective-cloud-delegation>)
