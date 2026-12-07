@@ -441,6 +441,7 @@ Not IDEs, but widely used for coding tasks via chat.
 | **[DeepSeek](https://www.deepseek.com/)** | DeepSeek | Competitive open-weights models (V3/R1); excellent coding benchmarks |
 | **[Perplexity](https://www.perplexity.ai/)** | Perplexity | AI search engine; excellent for technical research and API discovery |
 | **[Odysseus](https://odysseusai.dev/)** | odysseus-dev | Open-source (AGPL-3.0) self-hosted AI workspace (Docker Compose) for chat and agents with local or API models, tools, MCP, files, shell, skills and memory, plus deep research, blind side-by-side model comparison, a hardware-aware model "Cookbook", an AI document editor, email triage, notes, tasks and CalDAV calendar with scheduled agent tasks; [GitHub](https://github.com/odysseus-dev/odysseus) |
+| **[YPipe](https://ypipe.com/)** | iunera | Local-first neuro-symbolic AI platform and MCP client (Windows, macOS, Linux, Docker) for compact on-premise models (`Ollama`, `llama.cpp`, `vLLM`) with 1-click MCP Couplings (bundled Node.js, Python `uv`, and Java JBang runtimes), deterministic multi-step MCP tool chaining (`ypipe Manifold Engine`), scoped RAG (`KnowledgePipe Context`), and an Apache-2.0 [INT8 ONNX extractor](https://huggingface.co/ypipe/gliner-neuro-symbolic-extractor); Free Community Edition + Enterprise; [GitHub](https://github.com/iunera/ypipe) |
 
 ---
 
