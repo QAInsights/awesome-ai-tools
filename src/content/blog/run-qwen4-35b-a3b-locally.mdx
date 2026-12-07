@@ -136,13 +136,12 @@ The output is trimmed to five of the 23 rows. A 52 GB quant is marked "Fits" on 
 
 **Qwen4 numbers (author's, RTX PRO 4000 Blackwell 24 GB, i5-13500, 62 GB RAM):** UD-Q4_K_XL on CUDA at 78 to 106 tok/s, Vulkan at 61 to 65, CPU at 9.6 to 13, and 29 to 39 tok/s with `--vram 8` at 131,072 positions. That last row is the one that surprised me: an 8 GB VRAM budget still decodes at reading speed.
 
+Pick one of the commands below. `start-here.sh` runs `coli setup`, which installs colibri and serves the OpenAI-compatible API at `http://127.0.0.1:8000` in the foreground by default. Stop it with Ctrl+C, or run `c/coli stop` from another terminal in the repo.
+
 ```bash
 # From the v2.4.0 release notes, inside a clone of the repo
 ./start-here.sh --model qwen4-35b        # Unsloth UD-Q4_K_XL
 ./start-here.sh --model qwen4-35b-iq3    # ISTA-DASLab IQ3_XXS, 14 GB of weights
-
-# Serve an OpenAI-compatible API on 127.0.0.1:8000
-cd c && ./coli serve --port 8000
 ```
 
 **Honest limitation:** Every number above comes from the author's own machine. The [API docs](https://github.com/JustVugg/colibri/blob/main/docs/api.md) also say `coli serve` is text-only, so if you want Qwen4's image input through the API, check the current docs first.
