@@ -15308,5 +15308,59 @@
       "Developer Tools"
     ],
     "lastUpdated": "2026-12-06"
+  },
+  {
+    "slug": "opsh",
+    "name": "Opsh",
+    "company": "Opsh",
+    "pricing": "free",
+    "pricingDetail": "Free and open source under the MIT license. You bring your own API key for Anthropic, OpenAI, Gemini or any OpenAI-compatible endpoint, including local models.",
+    "description": "Opsh (Operator Shell) is an open-source terminal AI assistant for Linux system administrators. You describe an operational task, choose the hosts it may touch, review the plan, and watch it run commands over SSH with per-host output, behind approval gates, secret redaction and a tamper-evident audit log.",
+    "keyFeatures": [
+      "Runs commands over SSH on one host or many, constrained to the target set you select, with per-host output and timeouts",
+      "Classifies command risk into capabilities and asks for approval before modifying or destructive actions; plan mode blocks them entirely",
+      "Saved runbooks with reviewed steps, variables, per-step host subsets and --dry-run",
+      "Redacts secrets before transcripts and LLM requests and records every decision in a hash-chained audit log (opsh audit verify)",
+      "Works with Anthropic, OpenAI, Gemini and OpenAI-compatible endpoints, including local models; imports hosts from ~/.ssh/config"
+    ],
+    "bestFor": "Sysadmins and DevOps engineers who want an AI assistant for routine fleet operations over plain SSH, with explicit host scoping and approvals.",
+    "notIdealFor": "Teams that need agent-based configuration management or a hosted multi-user console; it runs real commands with the remote user's privileges, so production use needs careful review.",
+    "recentUpdates": "Repository created November 14, 2026; v0.1.4 through v0.1.6 shipped between December 6 and December 7, 2026. The maker posted it as a Show HN on December 6, 2026.",
+    "verdict": "A careful, safety-first take on AI for server operations, with real approval gates and auditing; worth a look for SSH-heavy ops work while it is still early.",
+    "tags": [
+      "CLI",
+      "Terminal",
+      "DevOps",
+      "Open Source",
+      "AI Agents"
+    ],
+    "lastUpdated": "2026-12-07"
+  },
+  {
+    "slug": "loupe",
+    "name": "Loupe",
+    "company": "britchie4",
+    "pricing": "free",
+    "pricingDetail": "Free and open source under the MIT license. Requires macOS 14 Sonoma or later; the coding agent you connect is billed separately.",
+    "description": "Loupe is a free, open-source Mac app for developers who build Mac apps with coding agents. You point at a button, label or menu item in a running app, write what you want changed, and your agent receives a note that names exactly which element you meant, then reports back on the note when it is done.",
+    "keyFeatures": [
+      "Point-and-annotate any element in a running Mac app; numbered badges stay attached to the element even after the agent moves it",
+      "Agent Link exposes notes over a local MCP server to Claude Code, Codex, Cursor, Xcode's built-in agents and other MCP clients",
+      "Agents can ask clarifying questions on a note and mark it done, with optional macOS notifications",
+      "Agents can look at the app you picked but cannot click or type in it; Agent Link is off until you enable it",
+      "Works in menus and menu bar apps, with a global shortcut to start inspecting; Copy button for agents without MCP"
+    ],
+    "bestFor": "Mac and iOS developers using Claude Code, Codex, Cursor or Xcode agents who want precise UI change requests instead of screenshots.",
+    "notIdealFor": "Web developers or anyone not on macOS 14 or later; it annotates native Mac apps only.",
+    "recentUpdates": "Version 2.0 (November 12, 2026) added Agent Link; v2.1.0 shipped November 25, v2.2.0 December 4, and v2.3.0 on December 6, 2026 with menu bar app support, notes in menus and a global inspect shortcut. It launched on Product Hunt the same week.",
+    "verdict": "A focused, well-made bridge between native Mac UI and coding agents; an easy install for anyone building Mac apps with an agent.",
+    "tags": [
+      "macOS",
+      "MCP",
+      "Developer Productivity",
+      "Open Source",
+      "Claude Code"
+    ],
+    "lastUpdated": "2026-12-07"
   }
 ]
