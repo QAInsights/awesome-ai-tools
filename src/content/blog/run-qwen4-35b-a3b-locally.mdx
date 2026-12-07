@@ -200,7 +200,7 @@ moeshift    # wizard: pick Qwen4-35B-A3B, then point clients at http://127.0.0.1
 | Engine | License | Latest (date) | Stars (Dec 7) | Hardware | Qwen4 since | Default API |
 | --- | --- | --- | --- | --- | --- | --- |
 | Strata | MIT | 0.2.28 (Dec 5) | 55.7K | NVIDIA, AMD, Intel Arc, Apple | 0.2.26 | 127.0.0.1:8080 |
-| Magnitude | Apache-2.0 | CLI 0.3.19 (Dec 6) | 11.3K | NVIDIA RTX 30+, AMD, Intel, Apple, CPU | 0.3.16 (Dec 4) | 127.0.0.1:10100 |
+| Magnitude | Apache-2.0 | CLI 0.3.19 (Dec 6) | 11.3K | NVIDIA RTX 30+, AMD, Intel, Apple, CPU | 0.3.16 (Dec 4) | `http://127.0.0.1:10100/inference/v1` |
 | colibri | Apache-2.0 | 2.4.0 (Dec 6) | 55.2K | CUDA, Vulkan, CPU | 2.4.0 | 127.0.0.1:8000 |
 | InferSSD | Apache-2.0 | 261207.551 (Dec 7) | 1.2K | Metal, CUDA, ROCm | Dec 4 commit | 127.0.0.1:8080 |
 | oMLX | Apache-2.0 | 0.8.5 (Dec 4) | 24.9K | Apple Silicon only | 0.8.5 | localhost:8000 |
@@ -217,6 +217,8 @@ My picks:
 ## Test any of them with one script
 
 All six speak the OpenAI chat API, so one script compares them. Set `BASE` to the engine's address. I ran this against a mock server on 127.0.0.1:8080 to check the request shape and parsing; your answer and timings will come from the real engine.
+
+Base URLs: Strata, InferSSD and MoEShift use `http://127.0.0.1:8080/v1`; colibri and oMLX use `http://127.0.0.1:8000/v1`; [Magnitude](https://docs.magnitude.dev/api/overview) uses `http://127.0.0.1:10100/inference/v1`.
 
 ```bash
 BASE=http://127.0.0.1:8080/v1
