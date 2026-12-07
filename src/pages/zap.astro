@@ -95,14 +95,14 @@ const formatZapDate = (value: string) => {
                 {dashboard?.data.tools.length ? (
                     <div id="zapGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {dashboard.data.tools.map(tool => (
-                            <article class="group border border-[#222] bg-white/[0.02] rounded-xl p-5 transition-all hover:border-[#3a3a3a] hover:bg-white/[0.035]">
-                                <div class="flex items-start justify-between gap-4">
+                            <article class="zap-card group border border-[#222] bg-white/[0.02] rounded-xl p-5 transition-all hover:border-[#3a3a3a] hover:bg-white/[0.035]">
+                                <div class="zap-card-layout">
                                     <div class="min-w-0">
-                                        <a href={`/tools/${tool.slug}`} class="text-lg font-semibold text-white hover:text-[#e2c48a] transition-colors">{tool.name}</a>
+                                        <a href={`/tools/${tool.slug}`} class="zap-card-title text-lg font-semibold text-white hover:text-[#e2c48a] transition-colors">{tool.name}</a>
                                         <div class="font-mono text-[11px] uppercase tracking-wide text-[#737373] mt-1">{tool.company} · {tool.category}</div>
                                         <div class="text-[13px] text-[#a3a3a3] mt-2">Zapped {formatZapDate(tool.zappedAt)}</div>
                                     </div>
-                                    <div class="flex items-center gap-2 shrink-0">
+                                    <div class="zap-card-actions flex items-center gap-2">
                                         <button class="favorite-btn detail" type="button" data-tool-slug={tool.slug} data-tool-name={tool.name} aria-label={`Save ${tool.name}`} aria-pressed="false" title={`Save ${tool.name}`}>
                                             <svg class="favorite-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.75L6 21V4.75Z"/></svg>
                                             <span data-favorite-label>Save</span>
@@ -178,4 +178,32 @@ const formatZapDate = (value: string) => {
     </div>
     <script type="application/json" id="zapToolsData" set:html={zapToolsJson}></script>
     <script src="/dist/zap-page.js" type="module" defer></script>
+
+    <style>
+        .zap-card {
+            container-type: inline-size;
+        }
+
+        .zap-card-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .zap-card-title {
+            overflow-wrap: anywhere;
+        }
+
+        @container (min-width: 26rem) {
+            .zap-card-layout {
+                flex-direction: row;
+                align-items: flex-start;
+                justify-content: space-between;
+            }
+
+            .zap-card-actions {
+                flex-shrink: 0;
+            }
+        }
+    </style>
 </DashboardLayout>
