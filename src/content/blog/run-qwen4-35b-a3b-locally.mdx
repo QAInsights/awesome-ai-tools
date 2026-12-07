@@ -1,0 +1,290 @@
+---
+title: "How to Run Qwen4-35B-A3B Locally: 6 SSD Streaming Engines Compared"
+description: "Run Qwen4-35B-A3B locally on a 12 GB GPU or a 24 GB Mac. I compare six expert-streaming engines on install steps, speed claims, license and real limits."
+pubDate: 2026-12-07
+featured: true
+tags: ["qwen4", "local-llm", "inference-engine", "moe", "self-hosted", "open-source", "roundup"]
+---
+
+In this blog post, we will see how to run Qwen4-35B-A3B locally with six open-source engines that use SSDs for model weights or, in oMLX's case, cached prompts. Qwen shipped the model on December 4, 2026. Three days later it is the top trending model on Hugging Face, and four of the engines below pushed Qwen4 support within 72 hours of the release.
+
+Facts, versions and star counts were checked on December 7, 2026 against the GitHub API, each project's releases page and docs. I installed Strata 0.2.28 and the Magnitude 0.3.19 CLI on an 8-core Linux VM with 31 GB RAM and no GPU, and pulled the InferSSD install script to check its syntax. With no GPU I did not run inference, so speed numbers are the authors' or named users' measurements, not mine. The client snippets near the end were run against a local OpenAI-compatible mock server.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [Why Qwen4-35B-A3B fits on small hardware](#why-qwen4-35b-a3b-fits-on-small-hardware)
+3. [Strata](#strata)
+4. [Magnitude](#magnitude)
+5. [colibri](#colibri)
+6. [InferSSD](#inferssd)
+7. [oMLX](#omlx)
+8. [MoEShift](#moeshift)
+9. [Side-by-side comparison](#side-by-side-comparison)
+10. [Test any of them with one script](#test-any-of-them-with-one-script)
+11. [FAQ](#faq)
+12. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+13. [Sources](#sources)
+
+## The short answer
+
+To run Qwen4-35B-A3B locally, start with Strata or colibri on a 12 GB NVIDIA card. Both keep selected experts on the GPU and move other weights out of VRAM. On Apple Silicon, try oMLX with 48 GB of unified memory or MoEShift with 24 GB. All four expose an OpenAI-compatible API for coding agents.
+
+If you only want to try the model and you have a 32 GB card, plain llama.cpp with a 4-bit GGUF already works. The engines here matter when your GPU or Mac is smaller than the file.
+
+## Why Qwen4-35B-A3B fits on small hardware
+
+The [Hugging Face launch post](https://huggingface.co/blog/qwen4) (December 4, 2026) describes Qwen4-35B-A3B as a multimodal MoE with about 35B main parameters, about 3.8B active per token, about 20.5B per-layer n-gram embedding parameters (about 56B total), 256 routed experts, a 1M-token context window and an Apache-2.0 license.
+
+That 3.8B active number is the whole trick. Every token touches a small slice of the weights, so the engine only needs the attention layers and the busiest experts in fast memory.
+
+### A simple way to picture it
+
+Think of 256 experts as 256 reference books. For any one word, the model opens only 8 of them. You keep the ~2,000 most-opened pages on your desk (VRAM), the full books on a shelf in the room (RAM), and the rarely used volumes in the basement (SSD). Reading speed depends on how often you walk to the basement.
+
+colibri's [v2.4.0 notes](https://github.com/JustVugg/colibri/releases/tag/v2.4.0) confirm the routing: "256 experts in each of its 40 layers, 8 of them a token."
+
+### What the community is reporting
+
+The [Hacker News thread "Local models are good enough now"](https://news.ycombinator.com/item?id=50783316) had 608 points and 478 comments on December 7. Read both sides before buying hardware. One user reported 330 tok/s for Qwen4-35B-A3B on an RTX 5090 with Strata. Another warned that newer engines may use greedy sampling or always prefer VRAM-resident experts, which can lower output quality. A third suggested putting $10 into OpenRouter and testing the model before buying hardware. I agree with that last one.
+
+## Strata
+
+[Strata](https://github.com/Niko1221/Strata) is the one I would try first on an NVIDIA card. It is MIT-licensed, ships a desktop app and a terminal app, and had 55,722 stars on December 7.
+
+**Who it is for:** Windows or Linux users with an RTX card between 6 and 32 GB, and Apple Silicon users on macOS 15 or newer.
+
+**Qwen4 status:** The maintainer [confirmed](https://github.com/Niko1221/Strata/issues/7773) Qwen4 support since v0.2.26. The current release is [v0.2.28](https://github.com/Niko1221/Strata/releases/tag/v0.2.28) (December 5, 2026). Strata ships its own `.strata` packs by VRAM size (Compact for 12 GiB cards, Balanced for 24 GiB, Ultra for 32 GiB), plus Unsloth GGUFs. The maintainer reports about 65 tok/s for Compact on an RTX 3060 12 GB.
+
+```bash
+# Install the terminal app (Linux or macOS), from docs/INSTALL.md
+curl -fsSL --connect-timeout 15 --max-time 120 \
+  https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh && sh install.sh
+
+# Interactive: pick Qwen4, download, tune and serve
+strata launch
+
+# Check what is serving, then stop it
+strata launch --status
+strata launch --stop
+```
+
+### What I saw when I ran it
+
+The installer finished in under a minute: it downloaded the 92 MB Terminal 0.1.75.2, then checked the checksum and the release signature. `--plan` is the flag I would run first, because it tells you the download size before anything happens, as shown below.
+
+```text
+$ strata launch --plan --family qwen4-35b-a3b --model UD-Q4_K_XL --no-tui
+Plan for 'UD-Q4_K_XL 128K':
+  model     Qwen Qwen4-35B-A3B UD-Q4_K_XL, 39 GB
+  context   128K    pictures on    parallel fit to your card
+  download  About 40.8 GB to download: the model (38.9 GB), the draft layer (1.0 GB) and the picture reader (0.9 GB). ...
+  drafting  MTP sidecar (on; --mtp off turns it off)
+  tuning    skip    access This computer only, port 8080
+  [!] Qwen Qwen4-35B-A3B UD-Q4_K_XL: may run slower.
+Nothing was changed.
+```
+
+The same plan with `--model compact` comes to 23.4 GB with vision off. The surprise for me was the size: even the 12 GiB-card pack is a 23 GB download, because the parts that do not fit on the card stay in RAM. Plan disk space before VRAM. The API listens on port 8080.
+
+**Honest limitation:** The two Qwen4 paths behave very differently. In [issue #8266](https://github.com/Niko1221/Strata/issues/8266), one user measured about 10 tok/s with the default `.strata` Balanced pack and 101.5 tok/s with the Unsloth UD-Q4_K_XL GGUF on the same RTX 3070 Ti and 24 GB RAM (Strata 0.2.27, 128K context). Another open issue, [#8390](https://github.com/Niko1221/Strata/issues/8390), reports that `--tune quick` is accepted but skipped for Qwen4. If your first run feels slow, try the GGUF build before giving up.
+
+## Magnitude
+
+[Magnitude](https://magnitude.dev/) (YC S25) is the most polished "tell me what fits" experience. It is Apache-2.0, has 11,323 stars, and its CLI is at [0.3.19](https://github.com/magnitudedev/magnitude/releases) (December 6, 2026).
+
+**Who it is for:** Developers who want the engine to pick the quant and drafter for them, and who want one-click wiring into Pi, OpenCode, Hermes, Codex and other agents.
+
+**Qwen4 status:** Expert streaming across VRAM, RAM and SSD arrived in [CLI 0.3.0](https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.0) on November 24. Qwen4-35B-A3B was [added to the catalog](https://github.com/magnitudedev/magnitude/commit/ee4ea8a2842048abecb9e3e0fab2a50b91ddf852) on December 4 with Unsloth GGUFs, an NVFP4 build and a DFlash2 speculative drafter.
+
+```bash
+# Install the CLI only (no sudo), from docs.magnitude.dev/installation/cli-only
+curl -fsSL https://magnitude.dev/install.sh | sh
+
+# Start the service, then in a second terminal ask what fits this machine
+magnitude serve
+magnitude hardware
+magnitude models recommend
+```
+
+### What I saw when I ran it
+
+The CLI-only installer downloaded 88.6 MB, verified the checksum and installed 0.3.19 into `~/.magnitude/cli` without sudo. `magnitude serve` came up on `127.0.0.1:10100`, and `magnitude hardware` reported "CPU inference on 8 cores" and 31 GB of system memory on my GPU-less VM. Then I asked about Qwen4, as shown below.
+
+```text
+$ magnitude models show unsloth/Qwen4-35B-A3B-GGUF
+Qwen4 35B A3B
+Alibaba (CN) · Variant of Qwen4 35B-A3B · apache-2.0 · pinned to 400b911
+
+VERSION     BITS    SIZE     SPEED        CONTEXT     PLACEMENT    ON THIS COMPUTER
+UD-IQ1_S    1-bit   21.3 GB  Measuring…   1M          Fits in RAM  Fits
+UD-Q4_K_XL  4-bit   36.2 GB  Measuring…   512K of 1M  Fits in RAM  Fits (recommended)
+UD-Q6_K_XL  6-bit   52.2 GB  Measuring…   64K of 1M   Fits in RAM  Fits
+Q8_0        8-bit   60 GB    Doesn't fit  -           -            Too large
+BF16        16-bit  113 GB   Can't run    -           -            Unsupported: ...
+```
+
+The output is trimmed to five of the 23 rows. A 52 GB quant is marked "Fits" on a 31 GB machine, which is the expert streaming at work, and the context it offers shrinks as the quant grows. `models recommend` was still "Measuring 35 more quants" after a minute, so give it time on first start.
+
+**Honest limitation:** On Linux and Windows, CUDA support starts at Ampere (RTX 30 series), so a GTX 1080 or RTX 2080 owner is on Vulkan or out of luck. [Issue #369](https://github.com/magnitudedev/magnitude/issues/369), "Qwen4-35B-A3B fails on first decode token", was still open on December 7. Three Qwen4 fix releases shipped in three days, which is good maintenance and also a sign the support is fresh.
+
+## colibri
+
+[colibri](https://github.com/JustVugg/colibri) is a pure-C engine that treats VRAM, RAM and NVMe as one hierarchy. Apache-2.0, 55,199 stars. [v2.4.0](https://github.com/JustVugg/colibri/releases/tag/v2.4.0) landed on December 6 with Qwen4-35B-A3B on CUDA, Vulkan and CPU.
+
+**Who it is for:** People who want the most hardware options, including CPU-only, and published numbers per backend.
+
+**Qwen4 numbers (author's, RTX PRO 4000 Blackwell 24 GB, i5-13500, 62 GB RAM):** UD-Q4_K_XL on CUDA at 78 to 106 tok/s, Vulkan at 61 to 65, CPU at 9.6 to 13, and 29 to 39 tok/s with `--vram 8` at 131,072 positions. That last row is the one that surprised me: an 8 GB VRAM budget still decodes at reading speed.
+
+```bash
+# From the v2.4.0 release notes, inside a clone of the repo
+./start-here.sh --model qwen4-35b        # Unsloth UD-Q4_K_XL
+./start-here.sh --model qwen4-35b-iq3    # ISTA-DASLab IQ3_XXS, 14 GB of weights
+
+# Serve an OpenAI-compatible API on 127.0.0.1:8000
+cd c && ./coli serve --port 8000
+```
+
+**Honest limitation:** Every number above comes from the author's own machine. The [API docs](https://github.com/JustVugg/colibri/blob/main/docs/api.md) also say `coli serve` is text-only, so if you want Qwen4's image input through the API, check the current docs first.
+
+## InferSSD
+
+[InferSSD](https://github.com/wici-ai/inferssd) builds on llama.cpp and keeps standard GGUF files as they are, reading expert byte ranges straight from the SSD. Apache-2.0, 1,222 stars, and it ships near-daily releases. The latest is [261207.551](https://github.com/wici-ai/inferssd/releases/tag/261207.551) (December 7), which optimizes the Qwen4 graph and Metal kernels.
+
+**Who it is for:** People who already have GGUF files and want a llama.cpp-style tool that adds SSD streaming without a new model format.
+
+**Qwen4 status:** Support for Qwen4 GGUFs [merged on December 4](https://github.com/wici-ai/inferssd/commit/540428cbc29f476adb2d02dfd7080ddeb04a262d), and DFlash2 and DSpark drafters followed in release 261205.500.
+
+```bash
+# Install (macOS and Windows get prebuilt packages; Linux builds from source)
+curl -fsSL https://github.com/wici-ai/inferssd/releases/latest/download/install.sh | sh
+
+# Download Unsloth's UD-Q4_K_M and serve a web UI plus API at http://127.0.0.1:8080
+inferssd serve -hf unsloth/Qwen4-35B-A3B-GGUF
+```
+
+**Honest limitation:** On Linux the installer compiles for 2 to 12 minutes and needs Git, Python 3.9+, a C/C++ compiler, systemd with cgroup v2 and the CUDA toolkit or ROCm. The README also warns that the API has no authentication, so do not add `--host 0.0.0.0` on a shared network.
+
+## oMLX
+
+[oMLX](https://github.com/jundot/omlx) is a menu-bar LLM server for Apple Silicon with continuous batching and a two-tier KV cache (RAM hot, SSD cold). Apache-2.0, 24,946 stars on December 7. [v0.8.5](https://github.com/jundot/omlx/releases) (December 4) added Qwen4, and 0.8.6rc1 followed on December 7.
+
+**Who it is for:** Mac users who run Claude Code or Codex against a local model and keep coming back to long conversations. The SSD tier means a repeated 50K-token agent prompt does not have to prefill from scratch.
+
+```bash
+brew tap jundot/omlx https://github.com/jundot/omlx
+brew install jundot/omlx/omlx
+omlx start                     # background service on port 8000
+omlx launch claude             # starts Claude Code pointed at the local server
+```
+
+**Honest limitation:** macOS 15+ and Apple Silicon only. Its SSD tier is mainly for the KV cache, not for weights, so the model still has to fit in unified memory. A [user on the Unsloth discussion board](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/44) notes the 4-bit MLX build is about 35.2 GB and does not fit a 32 GB Mac. I would only pick oMLX for Qwen4 on 48 GB or more.
+
+## MoEShift
+
+[MoEShift](https://github.com/davide-troiani/moeshift) is a one-person llama.cpp-based runtime for Macs that keeps the full model on SSD. MIT, 169 stars, latest pre-release [v0.1.0-alpha.7](https://github.com/davide-troiani/moeshift/releases/tag/v0.1.0-alpha.7) (December 4), which added Qwen4-35B-A3B as the first model in the setup wizard.
+
+**Who it is for:** The 16 to 24 GB Mac owner who wants a coding model running while the editor and browser stay open.
+
+**Qwen4 numbers (author's, Mac mini M4 Pro 24 GB, UD-Q4_K_M):** 5.3 GB total RAM and 20 tok/s on a short prompt; 5.5 GB, 19.08 tok/s generation and 339.6 tok/s prompt processing on a 6,071-token prompt. Needs 56 GB of free SSD.
+
+```bash
+brew install davide-troiani/moeshift/moeshift
+moeshift    # wizard: pick Qwen4-35B-A3B, then point clients at http://127.0.0.1:8080/v1
+```
+
+**Honest limitation:** It is alpha and handles one request at a time. I would skip it if you run several agents in parallel.
+
+## Side-by-side comparison
+
+| Engine | License | Latest (date) | Stars (Dec 7) | Hardware | Qwen4 since | Default API |
+| --- | --- | --- | --- | --- | --- | --- |
+| Strata | MIT | 0.2.28 (Dec 5) | 55.7K | NVIDIA, AMD, Intel Arc, Apple | 0.2.26 | 127.0.0.1:8080 |
+| Magnitude | Apache-2.0 | CLI 0.3.19 (Dec 6) | 11.3K | NVIDIA RTX 30+, AMD, Intel, Apple, CPU | 0.3.16 (Dec 4) | 127.0.0.1:10100 |
+| colibri | Apache-2.0 | 2.4.0 (Dec 6) | 55.2K | CUDA, Vulkan, CPU | 2.4.0 | 127.0.0.1:8000 |
+| InferSSD | Apache-2.0 | 261207.551 (Dec 7) | 1.2K | Metal, CUDA, ROCm | Dec 4 commit | 127.0.0.1:8080 |
+| oMLX | Apache-2.0 | 0.8.5 (Dec 4) | 24.9K | Apple Silicon only | 0.8.5 | localhost:8000 |
+| MoEShift | MIT | 0.1.0-alpha.7 (Dec 4) | 169 | Apple Silicon only | alpha.7 | 127.0.0.1:8080 |
+
+My picks:
+
+- **12 to 24 GB NVIDIA card:** Strata with the GGUF build, then colibri as a second opinion
+- **8 GB card or CPU only:** colibri
+- **48 GB+ Mac with agents:** oMLX
+- **16 to 24 GB Mac:** MoEShift or Magnitude
+- **Existing GGUF library:** InferSSD
+
+## Test any of them with one script
+
+All six speak the OpenAI chat API, so one script compares them. Set `BASE` to the engine's address. I ran this against a mock server on 127.0.0.1:8080 to check the request shape and parsing; your answer and timings will come from the real engine.
+
+```bash
+BASE=http://127.0.0.1:8080/v1
+MODEL=$(curl -sS $BASE/models | jq -r '.data[0].id')
+curl -sS $BASE/chat/completions \
+  -H 'Content-Type: application/json' -H 'Authorization: Bearer local' \
+  -d "{\"model\":\"$MODEL\",\"max_tokens\":200,\"messages\":[{\"role\":\"user\",\"content\":\"Write a Python function that checks if a string is a palindrome. Code only.\"}]}" \
+  | jq '{answer: .choices[0].message.content, tokens: .usage.completion_tokens}'
+```
+
+For a rough end-to-end speed number (it includes prefill, so it will read lower than the engines' decode figures):
+
+```python
+import json, time, urllib.request, sys
+
+base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8080/v1"
+model = json.load(urllib.request.urlopen(base + "/models"))["data"][0]["id"]
+body = json.dumps({"model": model, "max_tokens": 256,
+    "messages": [{"role": "user", "content": "Explain Python list comprehensions in 5 bullet points."}]}).encode()
+req = urllib.request.Request(base + "/chat/completions", body,
+    {"Content-Type": "application/json", "Authorization": "Bearer local"})
+t = time.time()
+out = json.load(urllib.request.urlopen(req))
+dt = time.time() - t
+n = out["usage"]["completion_tokens"]
+print(f"{model}: {n} tokens in {dt:.1f}s = {n/dt:.1f} tok/s (end to end, includes prefill)")
+```
+
+Run it as `python3 bench.py http://127.0.0.1:8000/v1` for colibri or oMLX. Run each engine with the same quant and context length, or the comparison means nothing.
+
+## FAQ
+
+### Can I run Qwen4-35B-A3B on a 12 GB GPU?
+
+Yes. Strata's Compact pack targets 12 GiB cards and its maintainer reports about 65 tok/s on an RTX 3060 12 GB. colibri's author measured 29 to 39 tok/s with only 8 GB of VRAM in use, with the rest of the experts in system RAM.
+
+### How much RAM do I need to run Qwen4-35B-A3B locally?
+
+It depends on the engine. MoEShift reports 5.3 GB of RAM on a 24 GB Mac by keeping the model on SSD, while GPU engines want enough system RAM to hold the experts that do not fit in VRAM. For a 4-bit GGUF, 32 GB of system RAM next to a 12 to 24 GB card is a safe starting point.
+
+### Is SSD streaming slower than keeping the model in memory?
+
+Yes, every expert read from SSD costs time, and a slow or nearly full drive makes it worse. The engines hide this by caching the most-used experts in VRAM and RAM and prefetching the next ones. A fast NVMe drive matters more than CPU speed here.
+
+### Is Qwen4-35B-A3B good enough to replace Claude or GPT for coding?
+
+For scoped tasks, many users say yes. For hard multi-file work, the December 6 Hacker News discussion is split, and several experienced users still reach for frontier models. Test it on your own repo before cancelling anything.
+
+### Does Ollama or plain llama.cpp work instead?
+
+llama.cpp had day-0 Qwen4 support according to Hugging Face, and its `-ncmoe` and `-cmoe` flags move experts to the CPU by hand. The engines here automate that placement, add SSD streaming and tune for your hardware. If the model already fits your GPU, plain llama.cpp is fine.
+
+## How this ties to ai.dosa.dev
+
+ai.dosa.dev tracks local inference under [Hardware & Edge AI](/best/hardware-edge-ai-coding-tools). [Magnitude](/tools/magnitude) and [colibri](/tools/colibri) are already listed, alongside [FreeToken](/tools/freetoken) and [llama-modchip](/tools/llama-modchip), which follow the same idea. Strata, InferSSD, oMLX and MoEShift are not listed yet, and Strata is the most-starred engine in this roundup.
+
+Once a model is running, you need an agent that talks to it. Our comparison of [Atomic Agent, Nanocoder, Goose and Zero](/blog/atomic-agent-vs-nanocoder-vs-goose-vs-zero) covers local-first coding agents, and [Evaluate Coding Agents on Your Own Codebase](/blog/evaluate-coding-agents-on-your-own-codebase) shows how to check whether a local model actually handles your tasks.
+
+## Sources
+
+- [Hugging Face: Welcome Qwen 4](https://huggingface.co/blog/qwen4)
+- [Qwen/Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [Strata releases](https://github.com/Niko1221/Strata/releases) and [INSTALL.md](https://github.com/Niko1221/Strata/blob/main/docs/INSTALL.md)
+- [Magnitude docs](https://docs.magnitude.dev/installation/cli-only) and [releases](https://github.com/magnitudedev/magnitude/releases)
+- [colibri v2.4.0](https://github.com/JustVugg/colibri/releases/tag/v2.4.0)
+- [InferSSD README](https://github.com/wici-ai/inferssd)
+- [oMLX README](https://github.com/jundot/omlx)
+- [MoEShift README](https://github.com/davide-troiani/moeshift)
+- [Hacker News: Local models are good enough now](https://news.ycombinator.com/item?id=50783316)
+
+Happy Testing! Which engine are you running Qwen4 on, and what decode speed are you getting on your card?
