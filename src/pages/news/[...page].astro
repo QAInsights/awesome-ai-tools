@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import NewsSubscribeCta from '../../components/NewsSubscribeCta.astro';
 import PostCard from '../../components/PostCard.astro';
+import { NEWS_PAGE_SIZE, newsPageOg, pageOgUrl } from '../../lib/page-og';
 
 interface Props {
   page: Page<CollectionEntry<'blog'>>;
@@ -15,7 +16,7 @@ export const getStaticPaths = (async ({ paginate }) => {
     data.draft !== true && data.tags?.includes('news')
   );
   const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-  return paginate(posts, { pageSize: 6, props: { allPosts: posts } });
+  return paginate(posts, { pageSize: NEWS_PAGE_SIZE, props: { allPosts: posts } });
 }) satisfies GetStaticPaths;
 
 const { page, allPosts } = Astro.props;
@@ -72,6 +73,8 @@ const jsonLd = JSON.stringify({
   title={`Today in AI | ai.dosa.dev${page.currentPage > 1 ? ` (Page ${page.currentPage})` : ''}`}
   description={newsDescription}
   canonical={newsUrl}
+  ogImage={pageOgUrl(newsPageOg(page.currentPage).key)}
+  ogImageAlt={newsPageOg(page.currentPage).title}
   keywords="AI news today, daily AI brief, LLM model releases, AI developer tools news, ai.dosa.dev"
   prevUrl={absUrl(page.url.prev)}
   nextUrl={absUrl(page.url.next)}

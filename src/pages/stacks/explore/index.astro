@@ -1,6 +1,7 @@
 ---
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 import { getCuratedStacks } from '../../../lib/curated-stacks';
+import { landingOgCards, pageOgUrl } from '../../../lib/page-og';
 
 const stacks = getCuratedStacks();
 const personas = Array.from(new Set(stacks.map(stack => stack.persona)));
@@ -44,6 +45,7 @@ const jsonLd = JSON.stringify({
     title={pageTitle}
     description={pageDescription}
     canonical={canonical}
+    ogImage={pageOgUrl(landingOgCards.explore.key)}
     activeNav="stacks-explore"
     jsonLd={jsonLd}
 >

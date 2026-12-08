@@ -2,14 +2,16 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import ShipBoard from '../../components/ShipBoard.astro';
 import { ship100ItemListJsonLd } from '../../lib/ship-100';
+import { pageOgUrl, shipPageOg } from '../../lib/page-og';
 
 const jsonLd = ship100ItemListJsonLd(50);
 ---
 
 <DashboardLayout
-    title="Ship 50: the top 50 AI coding tools | ai.dosa.dev"
+    title={`${shipPageOg(50).title} | ai.dosa.dev`}
     description="Ship 50 by ai.dosa.dev ranks the top 50 AI coding products on public evidence of reach, commitment and momentum."
     canonical="https://ai.dosa.dev/ship-100/50"
+    ogImage={pageOgUrl(shipPageOg(50).key)}
     activeNav="ship-100"
     markdownUrl="/ship-100/50.md"
     jsonLd={jsonLd}

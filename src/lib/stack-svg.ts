@@ -27,9 +27,13 @@ function truncateText(text: string, maxLength: number): string {
     return `${clean.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
+export function stackSvgUrl(username: string, slug: string): string {
+    return `https://ai.dosa.dev/u/${encodeURIComponent(username)}/${encodeURIComponent(slug)}.svg`;
+}
+
 export function buildStackEmbedSnippets(username: string, slug: string, title: string): StackEmbedSnippets {
-    const base = `https://ai.dosa.dev/u/${encodeURIComponent(username)}/${encodeURIComponent(slug)}`;
-    const svgUrl = `${base}.svg`;
+    const svgUrl = stackSvgUrl(username, slug);
+    const base = svgUrl.slice(0, -4);
     const linkUrl = `${base}?ref=badge`;
     const safeAlt = title.replace(/[\[\]]/g, '').trim() || 'My AI Tool Stack';
     return {

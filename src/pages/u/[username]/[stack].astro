@@ -9,6 +9,7 @@ import StackBootstrapExport from '../../../components/StackBootstrapExport.astro
 import { formatDate, getToolBySlug } from '../../../lib/tools';
 import { entryLabel } from '../../../lib/folio';
 import { hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
+import { publicStackOg } from '../../../lib/page-og';
 import {
     createStackPageData,
     getUsernameCaseRedirect,
@@ -127,6 +128,7 @@ const buildSectionNum = bootstrapExport && embedSnippets ? '04' : (bootstrapExpo
     title={pageTitle}
     description={pageDescription}
     canonical={pageUrl}
+    {...(stack && !isPrivate ? publicStackOg(username, stack) : {})}
     robots={robots}
     jsonLd={jsonLd}
     ogType="article"

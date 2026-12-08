@@ -2,6 +2,7 @@
 import DashboardLayout from '../layouts/DashboardLayout.astro';
 import { getAllTools } from '../lib/tools';
 import { buildBreadcrumbList } from '../lib/seo-jsonld';
+import { landingOgCards, pageOgUrl } from '../lib/page-og';
 import {
     BADGE_VARIANTS,
     buildBadgeShareUrl,
@@ -43,6 +44,7 @@ const jsonLd = JSON.stringify({
     title="Maker Kit & Featured badge · ai.dosa.dev"
     description="Add the Featured on ai.dosa.dev badge to your README or site, download your OG card, and share your listing."
     canonical="https://ai.dosa.dev/badge"
+    ogImage={pageOgUrl(landingOgCards.badge.key)}
     jsonLd={jsonLd}
     activeNav="badge"
 >

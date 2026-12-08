@@ -14,6 +14,7 @@ import { getResolvedComparisons } from '../lib/compare';
 import { getAllTools, getCategoriesDetailed } from '../lib/tools';
 import siteStatsJson from '../../public/data/site-stats.json';
 import type { SiteStats } from '../lib/site-stats';
+import { landingOgCards, pageOgUrl } from '../lib/page-og';
 
 const siteStats = siteStatsJson as SiteStats;
 
@@ -140,6 +141,7 @@ const faqs = [
     title="Advertise | ai.dosa.dev"
     description={`Reach developers actively choosing their AI coding stack. One "Featured" placement appears across ai.dosa.dev - the directory, ${toolCount} tool pages, and ${categoryCount} category pages.`}
     canonical="https://ai.dosa.dev/advertise"
+    ogImage={pageOgUrl(landingOgCards.advertise.key)}
 >
     <div class="max-w-[1400px] mx-auto w-full flex flex-col grow shrink-0 p-6 md:p-8">
         <div class="max-w-2xl">

@@ -6,6 +6,7 @@
  * data/switch-guides.json, grouped like the compare directory.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { landingOgCards, pageOgUrl } from '../../lib/page-og';
 import SiteHeader from '../../components/SiteHeader.astro';
 import { getResolvedSwitchGuides, rulesPort, buildSwitchHubFaqs, SWITCH_PILOT_STEPS, type ResolvedSwitchGuide } from '../../lib/switch-guides';
 import { formatDate } from '../../lib/tools';
@@ -98,6 +99,7 @@ const jsonLd = JSON.stringify({
     description={description}
     keywords="switch AI coding tools, AI coding tool migration, migrate Cursor to Claude Code, migrate Grok Build to Claude Code, Copilot to Cursor migration, Copilot to Grok Build migration, AI IDE migration guide, AI coding tool pilot checklist"
     canonical={pageUrl}
+    ogImage={pageOgUrl(landingOgCards.switch.key)}
     jsonLd={jsonLd}
 >
     <div class="flex h-[100dvh] overflow-hidden">

@@ -10,6 +10,7 @@
  * search engines and AI crawlers get the full list in the initial HTML.
  */
 import { getCollection } from 'astro:content';
+import { pageOgUrl, toolPageOg } from '../../../lib/page-og';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import DirectoryShare from '../../../components/DirectoryShare.astro';
@@ -174,6 +175,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
     description={descMeta}
     keywords={`${displayName} alternatives, best ${displayName} alternative, ${displayName} competitors, tools like ${displayName}, ${tool.categoryClean}, best ${tool.categoryShort} tools`}
     canonical={pageUrl}
+    ogImage={pageOgUrl(toolPageOg(tool.slug, displayName, 'alternatives').key)}
     robots={robotsFor(`/tools/${tool.slug}/alternatives`)}
     jsonLd={jsonLd}
     ogType="article"

@@ -75,6 +75,7 @@ const resolvedOgDesc = ogDescription ?? description;
 const resolvedTwitterTitle = twitterTitle ?? title;
 const resolvedTwitterDesc = twitterDescription ?? description;
 const resolvedOgImageAlt = ogImageAlt ?? resolvedOgTitle;
+const svgOgImage = ogImage.endsWith('.svg');
 const isNoindex = robots?.includes('noindex') ?? false;
 // Indexable pages opt into large image previews and unlimited snippets so
 // search + answer engines can quote the page and show the OG card in full.
@@ -144,10 +145,9 @@ const aiSearchTranslations = JSON.stringify({
           locale: ogLocale,
         },
         image: {
-          width: 1200,
-          height: 630,
+          ...(svgOgImage ? {} : { width: 1200, height: 630 }),
           alt: resolvedOgImageAlt,
-          type: "image/png",
+          type: svgOgImage ? "image/svg+xml" : "image/png",
         },
         ...(articleMeta && Object.keys(articleMeta).length
           ? { article: articleMeta }
