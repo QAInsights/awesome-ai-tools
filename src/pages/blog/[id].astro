@@ -4,6 +4,8 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import NewsSubscribeCta from '../../components/NewsSubscribeCta.astro';
 import NewsToolCards from '../../components/NewsToolCards.astro';
 import NewsBriefNavigation from '../../components/NewsBriefNavigation.astro';
+import ComparisonTable from '../../components/ComparisonTable.astro';
+import PostKeyFacts from '../../components/PostKeyFacts.astro';
 import { getAllTools } from '../../lib/tools';
 import { matchNewsTools } from '../../lib/news-tools';
 import { getBriefNavigation } from '../../lib/news-navigation';
@@ -68,6 +70,7 @@ const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
     articleData,
+    ...(remarkPluginFrontmatter.faqPage ? [remarkPluginFrontmatter.faqPage] : []),
     ORGANIZATION,
     {
       "@type": "BreadcrumbList",
@@ -201,6 +204,8 @@ const articleMarkdownJson = safeJsonForScript({ markdown: postMarkdown(entry) })
           </div>
         </header>
 
+        {entry.data.keyFacts && <PostKeyFacts facts={entry.data.keyFacts} />}
+
         {/* Compact, collapsible table of contents at the top of the content */}
         {showToc && (
           <details class="group mb-10 rounded-xl border border-[#222] bg-white/[0.02]">
@@ -232,7 +237,7 @@ const articleMarkdownJson = safeJsonForScript({ markdown: postMarkdown(entry) })
         )}
 
         <div id="article-body" class="select-text prose prose-lg prose-invert prose-zinc max-w-none prose-p:text-[#d4d4d4] prose-p:leading-[1.8] prose-p:text-[17px] sm:prose-p:text-[18px] prose-headings:text-white prose-headings:font-semibold prose-headings:tracking-tight prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-8 prose-h3:mb-3 prose-a:text-[#22d3ee] hover:prose-a:text-[#67e8f9] prose-a:no-underline hover:prose-a:underline prose-code:text-[#a78bfa] prose-code:text-[15px] prose-pre:bg-[#0a0a0a] prose-pre:border prose-pre:border-[#222] prose-pre:text-[15px] prose-img:rounded-xl prose-img:border prose-img:border-[#222] prose-hr:border-[#222] prose-li:text-[#d4d4d4] prose-li:text-[17px] sm:prose-li:text-[18px]">
-          <Content />
+          <Content components={{ ComparisonTable }} />
         </div>
 
         {isNewsPost ? (

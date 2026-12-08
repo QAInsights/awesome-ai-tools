@@ -718,7 +718,7 @@ Agentic tools and runtimes that bring AI to hardware design and local/edge infer
 | **[llama-modchip](https://github.com/synchopate/llama-modchip)** | Synchopate | Open-source (Apache-2.0) set of `ggml`/`llama.cpp` kernel patches, quantization transcoders and runtime tools for running mixture-of-experts models entirely in system RAM on CPUs (x86_64 AVX-512/AVX2, ARM64 NEON/SVE, Apple Metal), with an optional GPU for hybrid runs: its Fractal-64 quantization fits the 284B DeepSeek-V4-Flash into 64 GB of RAM and runs 30B MoEs such as Nemotron-3.5-30B-A3B in 16 to 32 GB; adds an n-gram speculative drafter and `/dev/shm` KV slot snapshots so agent prompts with long tool lists restore in milliseconds; the `modchip` CLI covers setup, chat, a web HUD, benchmarks, evals, quantization and `modchip claude`, which launches Claude Code wired to the local 256K-context server; Fractal-64 GGUFs need its patched binaries (stock llama.cpp, Ollama and LM Studio reject them) |
 | **[Flide](https://flide.org/)** | OmniJev | Open-source (Apache-2.0) inference engine for Jev-style decision models: `pip install flide` then `flide serve --model ...` exposes the Jev `/v1/systemone` API and uses exact state forking to answer many questions on one shared state in a single pass, with a probability for every option (vendor benchmarks claim up to 9.5x faster than vLLM and SGLang); serves Qwen3.5 and Gemma 4 chat models plus OneJev, Open-Jev, pplx-decider, Clef and other decision model families; prebuilt CUDA kernels for A10, A40, RTX 30/50, RTX PRO 6000, H100 and H200; [GitHub](https://github.com/OmniJev/Flide) |
 
-*Last updated: Dec 2026*
+*Last updated: December 2026*
 
 ---
 

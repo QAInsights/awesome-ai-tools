@@ -3,6 +3,7 @@ import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import { remarkReadingTime } from './remark-reading-time.mjs';
+import { remarkBlogSections } from './remark-blog-sections.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { collectNoindexedPaths, normalizePath } from './src/lib/noindex-scan.js';
@@ -245,7 +246,7 @@ export default defineConfig({
         shikiConfig: {
             theme: 'github-dark',
         },
-        remarkPlugins: [remarkReadingTime],
+        remarkPlugins: [remarkReadingTime, remarkBlogSections],
     },
     vite: {
         css: {

@@ -36,4 +36,21 @@ describe('post-markdown', () => {
   test('tolerates a missing body', () => {
     expect(postMarkdown({ ...post, body: undefined }).endsWith('---\n\n')).toBe(true);
   });
+
+  test('includes the same dated, sourced key facts before the body when present', () => {
+    const fact = { date: '2026-12-02', text: 'Stays open source.', source: 'https://example.com/announcement' };
+    const markdown = postMarkdown({
+      ...post,
+      data: { ...post.data, keyFacts: { changed: fact, unchanged: fact, switch: fact } },
+    });
+    expect(markdown.split('---\n\n')[1]).toBe([
+      '## Key facts',
+      '',
+      '- **What changed:** Stays open source. [Source, 2026-12-02](https://example.com/announcement)',
+      "- **What hasn't:** Stays open source. [Source, 2026-12-02](https://example.com/announcement)",
+      '- **Who should switch:** Stays open source. [Source, 2026-12-02](https://example.com/announcement)',
+      '',
+      'Body paragraph.',
+    ].join('\n'));
+  });
 });
