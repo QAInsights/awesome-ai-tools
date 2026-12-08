@@ -1,0 +1,78 @@
+---
+title: "GitHub's Copilot Fusion tops coding agent index at a third of the cost"
+description: "GitHub ships Copilot Fusion, CoreWeave lines up funding through 2027, EU antitrust eyes cloud interoperability, and Gemini 4 usage doubles on Google Cloud."
+pubDate: 2026-12-08
+tags: ["news","today-in-ai","coding-agents","github","funding","google-cloud","eu-policy","inference"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-08 UTC.
+
+A coding agent that picks its own models per turn, a GPU cloud that just bought itself runway, and Brussels hinting at new cloud rules.
+
+## GitHub ships Copilot Fusion, first on coding agent index
+
+**What happened:** GitHub made Copilot Fusion generally available on all Copilot plans. It picks the models, workflow and reasoning effort for every turn of an agentic task; on the Artificial Analysis Coding Agent Index, Fusion Max ranks first at about a third of Claude Code with Opus 5.5's cost per task.
+
+**Why it matters:** If per-turn model routing holds up, agentic coding bills drop without you hand-picking a model for each step; effort levels Standard, High and Max are the only knob.
+
+[Source: GitHub](<https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/>)
+
+## CoreWeave says its contracts are funded through 2027
+
+**What happened:** Jane Street is buying $3B of CoreWeave stock and pre-funded warrants at $60 a share, a 25% premium, plus warrants for 50M more at $95. With a $4.3B contract-backed loan, $650M in share sales and a $1.5B-plus customer prepayment, CoreWeave says its existing backlog is funded through 2027.
+
+**Why it matters:** Capacity commitments on CoreWeave stay backed for another year, which matters if your inference or training runs sit on its GPUs.
+
+[Source: The Next Web](<https://thenextweb.com/news/coreweave-jane-street-3b-equity-offering-4-3b-loan>)
+
+## EU antitrust chief floats DMA rules for cloud switching
+
+**What happened:** Teresa Ribera told a Charles River Associates conference that the DMA's interoperability provision does not apply to cloud, and that regulators are checking whether extending it would let European customers use several cloud providers at once. She said AI and cloud are priorities and more investigations are coming.
+
+**Why it matters:** Nothing changes yet, but multi-cloud portability obligations would reshape how you architect around a single provider's AI services in Europe.
+
+[Source: Reuters](<https://economictimes.indiatimes.com/tech/artificial-intelligence/ai-and-cloud-services-are-priority-with-more-investigations-coming-eus-ribera-says/articleshow/136555024.cms>)
+
+## Gemini 4 launch volume doubles Gemini 3 Pro's on Cloud
+
+**What happened:** Google Cloud says launch volume for Gemini 4 Hydrogen and Neon more than doubled what Gemini 3 Pro saw. More than 75% of requests run with tools enabled, and Google reports 50% to 80% lower cost per task with Neon and Hydrogen finishing tasks 2.5x faster than Gemini 3.8 Flash.
+
+**Why it matters:** Tool-enabled agent traffic is now the default shape of enterprise usage, so cost per completed task, not per token, is the number to benchmark.
+
+[Source: Google Cloud](<https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud>)
+
+## OpenAI, Microsoft, NVIDIA and Notion back shared agent context
+
+**What happened:** The four companies formed a consortium called Interoperable Context and signed a joint letter committing to expand standards for sharing instructions, skills and artifacts across AI agents, while keeping conversation histories and internal state private. It is a commitment, not a finished specification.
+
+**Why it matters:** A common format for agent instructions and skills would cut the work of porting the same agent between vendors, but there is no spec to build against yet.
+
+[Source: join.dev](<https://join.dev/news/>)
+
+## Cognition and Baseten each raise $3B as Anthropic's IPO cools
+
+**What happened:** The San Francisco Business Times reports that Cognition AI and Baseten Labs each raised $3 billion, following Anthropic's record fundraising. Baseten's round values the inference company at $30 billion, with annual recurring revenue tripled since June and net dollar retention above 400%.
+
+**Why it matters:** Inference providers are pulling in capital at a pace that usually means price competition on hosted model serving; expect the terms you get quoted to move.
+
+[Source: San Francisco Business Times](<https://www.bizjournals.com/sanfrancisco/news/2026/12/07/cognition-baseten-funding-anthropic-ipo.html>)
+
+## Armil gates self-improving kernels behind independent checks
+
+**What happened:** An arXiv paper from INTOSYN AI Labs, UBC, Microsoft and Toronto describes Armil, which promotes a model's own serving-stack changes only after independent operator verification. DeepSeek V4.1 Flash improved its own eight-GPU stack across 11 promoted versions, with throughput up 10.17x and replay time down 88.5%.
+
+**Why it matters:** The finding that aggregate metrics let silent numerical errors through is a warning for anyone auto-tuning kernels or runtimes without per-operator checks.
+
+[Source: arXiv](<https://arxiv.org/abs/2612.11567>)
+
+## Sources
+
+- [GitHub](<https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/>)
+- [The Next Web](<https://thenextweb.com/news/coreweave-jane-street-3b-equity-offering-4-3b-loan>)
+- [Reuters](<https://economictimes.indiatimes.com/tech/artificial-intelligence/ai-and-cloud-services-are-priority-with-more-investigations-coming-eus-ribera-says/articleshow/136555024.cms>)
+- [Google Cloud](<https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-hydrogen-and-gemini-4-neon-on-google-cloud>)
+- [join.dev](<https://join.dev/news/>)
+- [San Francisco Business Times](<https://www.bizjournals.com/sanfrancisco/news/2026/12/07/cognition-baseten-funding-anthropic-ipo.html>)
+- [arXiv](<https://arxiv.org/abs/2612.11567>)
