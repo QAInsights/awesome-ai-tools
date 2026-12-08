@@ -19,6 +19,7 @@ export function extractBlogFaqs(nodes) {
     }
 
     for (const node of nodes.slice(start + 1)) {
+        if (node.type === 'thematicBreak') break;
         if (node.type === 'heading' && node.depth <= sectionDepth) break;
         const first = node.type === 'paragraph' ? node.children[0] : undefined;
         if (node.type === 'heading') {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { remarkBlogSections } from '../../remark-blog-sections.mjs';
+import { extractBlogFaqs, remarkBlogSections } from '../../remark-blog-sections.mjs';
 
 const text = (value: string) => ({ type: 'text', value });
 const heading = (depth: number, value: string) => ({ type: 'heading', depth, children: [text(value)] });
@@ -41,6 +41,19 @@ describe('blog sections remark plugin', () => {
             },
         });
         expect(run([heading(2, 'Sources'), paragraph(text('Just sources.'))]).frontmatter).toEqual({});
+    });
+
+    test('keeps a standalone closing note after a thematic break out of the final FAQ answer', () => {
+        expect(extractBlogFaqs([
+            heading(2, 'FAQ'),
+            paragraph({ type: 'strong', children: [text('Which tool should I use?')] }, text(' It depends.')),
+            paragraph(text('Choose based on your workflow.')),
+            { type: 'thematicBreak' },
+            paragraph({ type: 'emphasis', children: [text('See our directory for more tools.')] }),
+        ])).toEqual([{
+            question: 'Which tool should I use?',
+            answer: 'It depends.\n\nChoose based on your workflow.',
+        }]);
     });
 
     test('wraps only the alternatives comparison table with reusable source Markdown', () => {
