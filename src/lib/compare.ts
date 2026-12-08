@@ -130,7 +130,7 @@ export function hasAlternativesPage(slug: string): boolean {
 let _topPricing: Tool[] | null = null;
 let _topPricingSlugs: Set<string> | null = null;
 
-export const DEFAULT_PRICING_PAGE_LIMIT = 266;
+export const DEFAULT_PRICING_PAGE_LIMIT = 267;
 const PRICING_PLACEHOLDERS = new Set(['', '-', 'n/a', 'na', 'none', 'null', 'tbd', 'todo', 'unknown', 'undefined']);
 const COMMERCIAL_PRICING_TYPES = new Set(['paid', 'freemium', 'enterprise']);
 const MIN_FREE_PRICING_DETAIL_LEN = 40;
