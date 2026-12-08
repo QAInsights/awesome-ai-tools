@@ -97,6 +97,36 @@ describe('stack-share', () => {
         expect(attribution.open).toHaveBeenCalledWith('stack_add');
     });
 
+    test('records onboarding only after a successful copy of an opted-in badge', async () => {
+        const fetchOnboarding = mock(async () => jsonResponse({ onboarding: { badgeCompletedAt: 1 } }));
+        global.fetch = fetchOnboarding;
+
+        const badge = makeElement();
+        badge.dataset = { copyValue: 'Tool badge snippet', completeBadgeStep: '' };
+        const stack = makeElement();
+        stack.dataset = { copyValue: 'Stack snippet' };
+        const root = makeRoot({});
+
+        const writeText = mock(async () => {});
+        const origNavigator = global.navigator;
+        global.navigator = { clipboard: { writeText } };
+        try {
+            writeText.mockRejectedValueOnce(new Error('Permission denied'));
+            expect(await handleCopySnippet(badge, root)).toBe(false);
+            expect(await handleCopySnippet(stack, root)).toBe(true);
+            expect(fetchOnboarding).not.toHaveBeenCalled();
+
+            expect(await handleCopySnippet(badge, root)).toBe(true);
+            expect(fetchOnboarding).toHaveBeenCalledTimes(1);
+            expect(fetchOnboarding).toHaveBeenCalledWith('/api/onboarding', expect.objectContaining({
+                method: 'POST',
+                body: JSON.stringify({ action: 'badge_completed' }),
+            }));
+        } finally {
+            global.navigator = origNavigator;
+        }
+    });
+
     test('reports localized clipboard results without changing the action label', async () => {
         const status = makeElement();
         status.dataset = { copySuccess: '已复制到剪贴板', copyError: '复制失败' };

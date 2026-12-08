@@ -1,5 +1,6 @@
 import { auth } from './auth.js';
 import { authAttribution } from './auth-attribution.js';
+import { completeBadgeStep } from './onboarding.js';
 
 async function postFork(username, slug) {
     const response = await fetch('/api/stacks/fork', {
@@ -81,6 +82,9 @@ export async function handleCopySnippet(button, root = document) {
         copied = true;
     } catch {
         // Clipboard access can be denied or unavailable.
+    }
+    if (copied && button.dataset?.completeBadgeStep !== undefined) {
+        void completeBadgeStep();
     }
 
     const statusId = button.dataset?.copyStatus;
