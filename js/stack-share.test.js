@@ -96,4 +96,29 @@ describe('stack-share', () => {
         await new Promise(resolve => setTimeout(resolve, 0));
         expect(attribution.open).toHaveBeenCalledWith('stack_add');
     });
+
+    test('reports localized clipboard results without changing the action label', async () => {
+        const status = makeElement();
+        status.dataset = { copySuccess: '已复制到剪贴板', copyError: '复制失败' };
+        const root = makeRoot({ badgeStatus: status });
+        const button = makeElement();
+        button.dataset = { copyValue: '<a>Badge</a>', copyStatus: 'badgeStatus' };
+        button.textContent = '复制 HTML';
+
+        const writeText = mock(async () => {});
+        const origNavigator = global.navigator;
+        global.navigator = { clipboard: { writeText } };
+        try {
+            expect(await handleCopySnippet(button, root)).toBe(true);
+            expect(writeText).toHaveBeenCalledWith('<a>Badge</a>');
+            expect(status.textContent).toBe('已复制到剪贴板');
+
+            writeText.mockRejectedValueOnce(new Error('Permission denied'));
+            expect(await handleCopySnippet(button, root)).toBe(false);
+            expect(status.textContent).toBe('复制失败');
+            expect(button.textContent).toBe('复制 HTML');
+        } finally {
+            global.navigator = origNavigator;
+        }
+    });
 });
