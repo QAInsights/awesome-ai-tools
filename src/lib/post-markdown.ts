@@ -4,6 +4,16 @@
  * Shared by the "Copy for LLM" button on /blog/[id] and the /blog/[id].md
  * mirror so both always emit identical text for LLM and answer-engine use.
  */
+export const keyFactLabels = {
+  changed: 'What changed',
+  unchanged: "What hasn't",
+  switch: 'Who should switch',
+} as const;
+
+type KeyFact = { date: string; text: string; source: string };
+export type KeyFacts = Record<keyof typeof keyFactLabels, KeyFact>;
+export const keyFactKeys = ['changed', 'unchanged', 'switch'] as const;
+
 export interface MarkdownPost {
   id: string;
   body?: string;
@@ -12,6 +22,7 @@ export interface MarkdownPost {
     description: string;
     pubDate: Date;
     author: string;
+    keyFacts?: KeyFacts;
   };
 }
 
@@ -22,7 +33,7 @@ export function postUrl(id: string): string {
 }
 
 export function postMarkdown(post: MarkdownPost): string {
-  const { title, description, pubDate, author } = post.data;
+  const { title, description, pubDate, author, keyFacts } = post.data;
   return [
     `# ${title}`,
     '',
@@ -34,6 +45,15 @@ export function postMarkdown(post: MarkdownPost): string {
     '',
     '---',
     '',
+    ...(keyFacts ? [
+      '## Key facts',
+      '',
+      ...keyFactKeys.map(key => {
+        const { date, text, source } = keyFacts[key];
+        return `- **${keyFactLabels[key]}:** ${text} [Source, ${date}](${source})`;
+      }),
+      '',
+    ] : []),
     post.body?.trim() ?? '',
   ].join('\n');
 }

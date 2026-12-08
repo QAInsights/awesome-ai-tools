@@ -1,0 +1,24 @@
+---
+interface Props {
+  markdown: string;
+}
+
+const { markdown } = Astro.props;
+---
+
+<div id="comparison-table" class="my-6 scroll-mt-24 rounded-xl border border-[#302a20] bg-[#100f0d]">
+  <div class="not-prose flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#302a20] px-4 py-2">
+    <a href="#comparison-table" class="inline-flex min-h-8 items-center text-sm text-[#dfc589] hover:underline">Table permalink</a>
+    <button
+      type="button"
+      data-copy-snippet
+      data-copy-value={markdown}
+      data-copy-status="comparison-copy-status"
+      class="min-h-8 cursor-pointer rounded-full border border-[#493b25] px-3 text-sm text-[#dfc589] hover:border-[#dfc589] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc589]"
+    >Copy table as Markdown</button>
+    <span id="comparison-copy-status" role="status" class="text-sm text-[#dfc589]"></span>
+  </div>
+  <div role="region" aria-labelledby="side-by-side-comparison" tabindex="0" class="max-w-full overflow-x-auto px-4 [&_table]:my-0 [&_table]:min-w-[32rem]">
+    <slot />
+  </div>
+</div>

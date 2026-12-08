@@ -1,0 +1,33 @@
+---
+import { keyFactKeys, keyFactLabels, type KeyFacts } from '../lib/post-markdown';
+
+interface Props {
+  facts: KeyFacts;
+}
+
+const { facts } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
+---
+
+<section id="key-facts" aria-labelledby="key-facts-title" class="mb-8 scroll-mt-24 rounded-xl border border-[#393021] bg-gradient-to-br from-[#19150f] to-[#100f0d] p-5 sm:p-6">
+  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="key-facts-title" class="text-xl font-semibold tracking-tight text-white">Key facts</h2>
+    <a href="#key-facts" class="text-sm text-[#dfc589] hover:underline">Key facts permalink</a>
+  </div>
+  <dl class="divide-y divide-[#342b20]">
+    {keyFactKeys.map(key => (
+      <div class="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[9rem_1fr] sm:gap-4">
+        <dt class="text-sm font-semibold text-[#dfc589]">{keyFactLabels[key]}</dt>
+        <dd class="text-sm leading-relaxed text-[#ded9d0]">
+          {facts[key].text}{' '}
+          <a href={facts[key].source} class="text-[#dfc589] underline decoration-[#9c8153] underline-offset-4 hover:text-white">
+            Source, <time datetime={facts[key].date}>{dateFormat.format(new Date(facts[key].date))}</time>
+          </a>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
