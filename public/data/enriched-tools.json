@@ -15362,5 +15362,86 @@
       "Claude Code"
     ],
     "lastUpdated": "2026-12-07"
+  },
+  {
+    "slug": "verre",
+    "name": "Verre",
+    "company": "Wang Zixin (EveningStudy)",
+    "pricing": "free",
+    "pricingDetail": "Free and open source under the MIT license. Verre runs the coding-agent CLIs you already have installed, so each agent's own subscription or API billing applies.",
+    "description": "Verre (French for \"glass\") is an open-source, lightweight native desktop UI for the coding agents on your machine. It launches the official Claude Code, Codex and ACP agent CLIs directly with your existing configuration and sign-in, without injecting prompts, tools or MCP servers, and puts their sessions in one window.",
+    "keyFeatures": [
+      "Runs 22 built-in agents, including Claude Code, Codex, Cursor, Antigravity, Gemini CLI, GitHub Copilot, Grok, OpenCode, Kiro and Devin, plus any custom ACP tool",
+      "Transparent by design: prompts go straight to the official binary, and each thread has a raw wire log of every frame",
+      "Small native stack: a ~14 MB Rust core on the OS WebView with no Electron or Node, writing only inside ~/.verre",
+      "One sidebar of local sessions across Verre, vendor desktop apps and CLIs, with full-transcript search and linked child sessions",
+      "Private remote access from a phone or browser over Tailscale Serve, an HTTPS reverse proxy or the local network to approve and steer running turns"
+    ],
+    "bestFor": "Developers who use several official coding-agent CLIs and want one fast native window for them without a wrapper that changes agent behavior.",
+    "notIdealFor": "Teams looking for a hosted multi-user agent platform or parallel worktree orchestration; Verre is a single-user client for agents installed locally.",
+    "recentUpdates": "Repository created November 23, 2026; releases have shipped almost daily since, with v0.6.2 (December 6), v0.6.3 (December 7) and v0.6.4 (December 8, 2026). The maker posted it as a Show HN on December 7, 2026.",
+    "verdict": "A clean, honest client for people who prefer each vendor's own harness; light, transparent and moving fast, though still pre-1.0.",
+    "tags": [
+      "Desktop App",
+      "ACP",
+      "Claude Code",
+      "Open Source",
+      "AI Agents"
+    ],
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "slug": "cybedefend",
+    "name": "CybeDefend",
+    "company": "CybeDefend",
+    "pricing": "open-source",
+    "pricingDetail": "Community edition is free and open source under AGPL-3.0, self-hosted with no limit on projects or users. CybeDefend Cloud is priced per seat (Pro 1 to 5 seats, Team 6 to 25 seats, Enterprise on quote), and the VibeDefend rules service is free up to a monthly tier, then billed on usage.",
+    "description": "CybeDefend is an open-source, self-hosted application security platform built around your coding agent. One /cybedefend command runs open source scanners, has the agent hunt logic and access-control flaws and prove each with an exploit test in your own suite, triages the findings and returns a SHIP or NOT YET verdict with fixes.",
+    "keyFeatures": [
+      "Installs as an agent skill with npx skills add CybeDefend/cybedefend -g; works with Claude Code, Codex, Cursor and other skills-aware agents",
+      "AI scanner run by your own agent: maps entry points and hunts business logic, access rights, tenancy, identity and race conditions",
+      "Every reported flaw is proven with an exploit written as a test in the repository's own test suite",
+      "Self-hosted dashboard via Docker Compose with policies that decide what blocks a release, plus an MCP server the agent reads",
+      "Audit changes no application code and sends no requests to deployed systems or third parties"
+    ],
+    "bestFor": "Teams already using coding agents who want a self-hosted, open source alternative to Snyk-style scanning with agent-driven triage and proof of exploitability.",
+    "notIdealFor": "Machines without Docker or with little memory (it needs about 4 GB and a 6 GB image download), or teams that want a zero-setup SaaS scanner.",
+    "recentUpdates": "Open-source repository created November 23, 2026; v1.0.2 (November 26), v1.0.3 (December 1) and v1.0.4 (December 8, 2026). It launched on Product Hunt on December 5, 2026.",
+    "verdict": "An ambitious, genuinely open AppSec stack that puts the coding agent in charge of finding and proving flaws; worth trying for teams comfortable self-hosting.",
+    "tags": [
+      "Security",
+      "Code Review",
+      "Agent Skills",
+      "Open Source",
+      "MCP"
+    ],
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "slug": "frostbyte",
+    "name": "Frostbyte",
+    "company": "Frostbyte",
+    "pricing": "freemium",
+    "pricingDetail": "Free plan covers 1 project, 3 people per project, 250 tasks and 15 AI credits per month, with agent connection included. Indie from $16/month and Studio from $29/month at flat prices with no per-seat fees and a 7-day trial; Business for larger teams is quoted per person.",
+    "description": "Frostbyte is a hosted project tracker for software built with AI coding agents, positioned as a lightweight Linear alternative. Tasks, releases, user feedback and decisions live in one plan that Claude Code, Codex, Cursor and Grok read over MCP before each session and update with progress, decisions and handoff notes.",
+    "keyFeatures": [
+      "Remote MCP server, listed in the official MCP Registry, so agents read the plan and write progress back",
+      "Official MIT-licensed plugin for Claude Code and Codex that shows the agent how to work from the plan",
+      "What's Next and Project Health suggest what to build next and flag blocked tasks, urgent bugs and slipping releases",
+      "Signals and a public Feedback Portal turn user requests into tasks with context for your agent",
+      "AI release notes drafted from the tasks in a release"
+    ],
+    "bestFor": "Solo founders and small teams building with Claude Code or Codex who want a planning tool their agent can read and update.",
+    "notIdealFor": "Larger organizations that need Jira-style workflows or self-hosting; Frostbyte is a hosted service and its free plan is limited to one project.",
+    "recentUpdates": "Launched December 27, 2025 (v1.0.0) and has shipped regular releases since, including an MCP server in v1.3.0 (April 2026) and an In Review task status in v1.23.0 (December 7, 2026). The plugin reached v1.8.1 on December 7, and the maker posted Frostbyte as a Show HN the same day.",
+    "verdict": "A thoughtful tracker shaped around how agents actually work between sessions; a good fit for small agent-heavy teams that find Linear too heavy.",
+    "tags": [
+      "Project Management",
+      "MCP",
+      "Claude Code",
+      "Developer Productivity",
+      "AI Agents"
+    ],
+    "lastUpdated": "2026-12-08"
   }
 ]
