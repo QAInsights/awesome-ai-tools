@@ -22,6 +22,12 @@ const zh: Record<string, string> = {
     'getBadge': '领取精选徽章',
     'getMakerKit': '领取开发者推广包与 README 徽章',
     'requestUpdate': '申请更新信息',
+    'td.badgeHeading': '入选 ai.dosa.dev',
+    'td.badgeDescription': '将此徽章添加到你的 README 或网站，即可分享工具详情页。',
+    'td.copyMarkdown': '复制 Markdown',
+    'td.copyHtml': '复制 HTML',
+    'td.badgeCopied': '已复制到剪贴板',
+    'td.badgeCopyFailed': '复制失败',
 
     // ── SiteHeader chrome ────────────────────────────────────────────────
     'hd.langSwitch': '查看本页英文版',

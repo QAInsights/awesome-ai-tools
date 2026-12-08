@@ -1,5 +1,6 @@
 import { auth } from './auth.js';
 import { authAttribution } from './auth-attribution.js';
+import { completeBadgeStep } from './onboarding.js';
 
 async function postFork(username, slug) {
     const response = await fetch('/api/stacks/fork', {
@@ -66,6 +67,8 @@ export async function handleForkStack(button, {
     }
 }
 
+const copyFeedback = new WeakMap();
+
 export async function handleCopySnippet(button, root = document) {
     const targetId = button.dataset?.copyTarget;
     const rawValue = button.dataset?.copyValue;
@@ -73,15 +76,31 @@ export async function handleCopySnippet(button, root = document) {
     const text = rawValue ?? target?.textContent ?? '';
     if (!text) return false;
 
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    let copied = false;
+    try {
         await navigator.clipboard.writeText(text);
+        copied = true;
+    } catch {
+        // Clipboard access can be denied or unavailable.
     }
-    const original = button.textContent;
-    button.textContent = 'Copied';
-    setTimeout(() => {
-        button.textContent = original;
+    if (copied && button.dataset?.completeBadgeStep !== undefined) {
+        void completeBadgeStep();
+    }
+
+    const statusId = button.dataset?.copyStatus;
+    const status = statusId ? root.getElementById?.(statusId) : null;
+    const feedback = status ?? button;
+    const previous = copyFeedback.get(feedback);
+    if (previous) clearTimeout(previous.timer);
+    const original = previous?.original ?? feedback.textContent;
+    const message = copied ? (status?.dataset.copySuccess ?? 'Copied') : (status?.dataset.copyError ?? 'Copy failed');
+    feedback.textContent = status && feedback.textContent === message ? `${message}\u00a0` : message;
+    const timer = setTimeout(() => {
+        feedback.textContent = original;
+        copyFeedback.delete(feedback);
     }, 1500);
-    return true;
+    copyFeedback.set(feedback, { timer, original });
+    return copied;
 }
 
 const initializedRoots = new WeakSet();

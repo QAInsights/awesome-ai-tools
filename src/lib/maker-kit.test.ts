@@ -36,6 +36,14 @@ describe('maker-kit', () => {
         expect(buildBadgeShareUrl('cursor')).toBe('https://ai.dosa.dev/badge?tool=cursor');
     });
 
+    test('builds default inline embeds with a followable link to the tool listing', () => {
+        const { markdown, html } = buildBadgeSnippets('ai-badger');
+        const link = 'https://ai.dosa.dev/tools/ai-badger?ref=badge';
+        const image = 'https://ai.dosa.dev/badge/featured.svg';
+        expect(markdown).toBe(`[![Featured on ai.dosa.dev](${image})](${link})`);
+        expect(html).toBe(`<a href="${link}" target="_blank" rel="noopener"><img src="${image}" alt="Featured on ai.dosa.dev" width="212" height="44"></a>`);
+    });
+
     test('builds Maker Share Kit with OG card, social URLs, and listing update issue link', () => {
         const kit = buildMakerShareKit({ name: 'Cursor', slug: 'cursor' });
         expect(kit.toolUrl).toBe('https://ai.dosa.dev/tools/cursor');

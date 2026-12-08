@@ -32,7 +32,7 @@ import { buildToolReview, buildToolSeo } from '../../lib/tool-seo';
 import { blogPostsLinkingTo } from '../../lib/alternatives';
 import { getNewsMentionsForTool, latestFreshnessDate } from '../../lib/tool-news';
 import { addOutboundUtmParams } from '../../lib/outbound-utm.js';
-import { buildClaimUpdateUrl } from '../../lib/maker-kit.js';
+import { buildBadgeSnippets, buildClaimUpdateUrl, getBadgeVariant } from '../../lib/maker-kit.js';
 import { t, localePrefix, zhCategoryName } from '../../i18n/zh';
 
 interface Props {
@@ -43,6 +43,8 @@ interface Props {
 const { tool, lang = 'en' } = Astro.props;
 const p = localePrefix(lang);
 const { enriched } = tool;
+const makerBadge = getBadgeVariant();
+const makerBadgeSnippets = buildBadgeSnippets(tool.slug);
 
 // Prefer enriched data, fall back to seed
 const displayName = enriched?.name ?? tool.name;
@@ -473,6 +475,20 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
 
                 <NewsSubscribeCta subject="tool" class="fo-brief" />
 
+                <section class="fo-maker-badge" aria-labelledby="maker-badge-heading">
+                    <div>
+                        <h2 id="maker-badge-heading">{t(lang, 'td.badgeHeading', 'Featured on ai.dosa.dev')}</h2>
+                        <p>{t(lang, 'td.badgeDescription', 'Add this badge to your README or website to share your listing.')}</p>
+                    </div>
+                    <div class="fo-maker-badge-embed">
+                        <img src={makerBadge.path} width={makerBadge.width} height={makerBadge.height} alt={makerBadge.alt} loading="lazy" />
+                        <div class="fo-maker-badge-actions">
+                            <button type="button" data-copy-snippet data-copy-value={makerBadgeSnippets.markdown} data-copy-status="maker-badge-status" data-complete-badge-step>{t(lang, 'td.copyMarkdown', 'Copy Markdown')}</button>
+                            <button type="button" data-copy-snippet data-copy-value={makerBadgeSnippets.html} data-copy-status="maker-badge-status" data-complete-badge-step>{t(lang, 'td.copyHtml', 'Copy HTML')}</button>
+                        </div>
+                        <p id="maker-badge-status" role="status" data-copy-success={t(lang, 'td.badgeCopied', 'Copied to clipboard')} data-copy-error={t(lang, 'td.badgeCopyFailed', 'Could not copy')}></p>
+                    </div>
+                </section>
 
                 <div class="fo-notes">
                     <span>{t(lang, 'aiContentNote', "Content on this page is AI-generated. Please verify details with the vendor's website for accuracy.")}</span>
@@ -489,3 +505,38 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
     <!-- Client scripts for auth + sidebar toggle (shared with all pages) -->
     <script src="/dist/app.js" type="module" defer></script>
 </BaseLayout>
+
+<style>
+    .fo-maker-badge {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        width: fit-content;
+        max-width: 100%;
+        gap: 20px 32px;
+        padding: clamp(16px, 3vw, 28px);
+        margin-bottom: 32px;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        background: linear-gradient(120deg, #17140f, #0a0a0a);
+    }
+    .fo-maker-badge h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: var(--ink); }
+    .fo-maker-badge p { margin: 0; font-size: 13px; color: var(--mute); }
+    .fo-maker-badge-embed { min-width: 0; }
+    .fo-maker-badge img { display: block; max-width: 100%; height: auto; margin-bottom: 12px; }
+    .fo-maker-badge-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fo-maker-badge-actions button {
+        min-inline-size: 24px;
+        min-block-size: 36px;
+        padding: 6px 12px;
+        border: 1px solid #3a3428;
+        border-radius: 999px;
+        color: var(--gold);
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .fo-maker-badge-actions button:hover { border-color: var(--gold); color: var(--ink); }
+    .fo-maker-badge-actions button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .fo-maker-badge [role='status'] { min-height: 1.4em; margin-top: 6px; color: var(--gold); }
+</style>
