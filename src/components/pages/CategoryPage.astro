@@ -15,6 +15,7 @@ import { formatDate, getCategoriesDetailed, maxLastUpdated, type CategoryInfo, t
 import { robotsFor } from '../../lib/indexing';
 import { getAlternativesPageTools, getResolvedComparisons, humanizePricing } from '../../lib/compare';
 import { t, localePrefix, zhCategoryName, zhCategoryDesc } from '../../i18n/zh';
+import { categoryPageOg, pageOgUrl } from '../../lib/page-og';
 
 interface Props {
     category: CategoryInfo;
@@ -118,6 +119,8 @@ const jsonLd = JSON.stringify({
     description={lang === 'zh' ? t(lang, 'cat.metaDesc', `${category.description ? category.description + ' ' : ''}${count} curated ${category.name} tools with pricing, key features, and verdicts. Compare ${topNames.join(', ')} and more.`, { n: count, cat: catZh, names: topNames.join(', ') }) : `${category.description ? category.description + ' ' : ''}${count} curated ${category.name} tools with pricing, key features, and verdicts. Compare ${topNames.join(', ')} and more.`}
     keywords={`${category.name}, ${category.short}, best ${category.short} tools, AI coding tools, AI developer tools`}
     canonical={pageUrl}
+    ogImage={pageOgUrl(categoryPageOg(category.slug, category.name, count).key)}
+    ogImageAlt={`${catZh} · ${count} ${lang === 'zh' ? '款 AI 工具' : count === 1 ? 'AI tool' : 'AI tools'}`}
     robots={robotsFor(`/category/${category.slug}`)}
     lang={lang}
     i18nPath={`/category/${category.slug}`}

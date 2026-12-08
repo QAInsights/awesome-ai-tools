@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { landingOgCards, pageOgUrl } from '../../lib/page-og';
 import SiteHeader from '../../components/SiteHeader.astro';
 import WorkflowGuideCta from '../../components/WorkflowGuideCta.astro';
 import { getResolvedWorkflowGuides } from '../../lib/workflow-guides';
@@ -35,7 +36,7 @@ const jsonLd = JSON.stringify({
 });
 ---
 
-<BaseLayout title={`${title} | ai.dosa.dev`} description={description} canonical={pageUrl} jsonLd={jsonLd}>
+<BaseLayout title={`${title} | ai.dosa.dev`} description={description} canonical={pageUrl} ogImage={pageOgUrl(landingOgCards.guides.key)} jsonLd={jsonLd}>
     <SiteHeader variant="page" title="Workflow guides" />
     <main class="mx-auto max-w-5xl px-5 pt-8 pb-28 sm:px-8 md:pt-12">
         <nav aria-label="Breadcrumb" class="text-sm text-ink-secondary">

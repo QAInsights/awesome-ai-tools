@@ -8,6 +8,7 @@ import StackBootstrapExport from '../../../components/StackBootstrapExport.astro
 import { getCuratedStacks, type ResolvedCuratedStack } from '../../../lib/curated-stacks';
 import { entryLabel } from '../../../lib/folio';
 import { hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
+import { pageOgUrl, stackExploreOg } from '../../../lib/page-og';
 
 export function getStaticPaths() {
     return getCuratedStacks().map(stack => ({
@@ -67,6 +68,8 @@ const jsonLd = JSON.stringify({
     title={pageTitle}
     description={pageDescription}
     canonical={stack.url}
+    ogImage={pageOgUrl(stackExploreOg(stack.slug, stack.title).key)}
+    ogImageAlt={stack.title}
     jsonLd={jsonLd}
     ogType="article"
 >

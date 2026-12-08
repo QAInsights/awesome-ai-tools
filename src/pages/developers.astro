@@ -11,6 +11,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import { API_SCOPES } from '../lib/oauth-metadata';
 import { getAllTools, getCategoriesDetailed } from '../lib/tools';
 import { DEFAULT_LIMIT, MAX_LIMIT } from '../lib/tool-query';
+import { landingOgCards, pageOgUrl } from '../lib/page-og';
 
 const tools = getAllTools();
 const categories = getCategoriesDetailed();
@@ -97,6 +98,7 @@ const jsonLd = JSON.stringify({
     description={`Query ${tools.length}+ curated AI coding tools across ${categories.length} categories via the AI Dosa REST API. Includes OpenAPI 3.1 spec, Markdown content negotiation, RFC 9728/8414 OAuth metadata, quickstart guides, and an interactive sandbox.`}
     keywords="AI Dosa API, ai.dosa.dev API, AI coding tools API, OpenAPI, developer portal, llms.txt, Markdown content negotiation"
     canonical="https://ai.dosa.dev/developers"
+    ogImage={pageOgUrl(landingOgCards.developers.key)}
     markdownUrl="https://ai.dosa.dev/developers.md"
     jsonLd={jsonLd}
 >

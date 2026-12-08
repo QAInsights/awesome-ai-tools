@@ -9,14 +9,19 @@
  * Cards are designed to stay legible when shrunk to a ~320px thumbnail
  * (LinkedIn, Slack, iMessage): one large title, one large subtitle, no small print.
  *
- * Usage: node scripts/generate-og-images.js
+ * Usage: bun scripts/generate-og-images.js
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { createHash } from 'crypto';
 import satori from 'satori';
 import sharp from 'sharp';
 import { comparisonCounts, formatRefreshMonth, rankFacetTools, refreshMonth } from '../src/lib/best-facets.js';
+import { getAlternativesPageTools, getTopPricingTools } from '../src/lib/compare.ts';
+import { getCategoriesDetailed } from '../src/lib/tools.ts';
+import { getCuratedStackSeeds } from '../src/lib/curated-stacks.ts';
+import { workflowGuides } from '../src/data/workflow-guides.ts';
+import { NEWS_PAGE_SIZE, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
 
 const ROOT = process.cwd();
 const OUT_DIR = join(ROOT, 'public', 'images', 'og');
@@ -26,6 +31,7 @@ const BEST_OUT_DIR = join(OUT_DIR, 'best');
 const COMPARE_OUT_DIR = join(OUT_DIR, 'compare');
 const SWITCH_OUT_DIR = join(OUT_DIR, 'switch');
 const NEW_OUT_DIR = join(OUT_DIR, 'new');
+const PAGE_OUT_DIR = join(OUT_DIR, 'pages');
 const FONT_DIR = join(ROOT, 'assets', 'fonts');
 
 const fonts = [
@@ -173,6 +179,36 @@ function loadTrendingSnapshots() {
     } catch {
         return [];
     }
+}
+
+async function generatePageCards(posts) {
+    const newsPageCount = Math.ceil(posts.filter(post => post.tags.includes('news')).length / NEWS_PAGE_SIZE);
+    const cards = [
+        ...Object.values(landingOgCards),
+        ...getAlternativesPageTools().map(tool => toolPageOg(tool.slug, tool.enriched?.name ?? tool.name, 'alternatives')),
+        ...getTopPricingTools().map(tool => toolPageOg(tool.slug, tool.enriched?.name ?? tool.name, 'pricing')),
+        ...getCategoriesDetailed().map(category => categoryPageOg(category.slug, category.name, category.tools.length)),
+        ...getCuratedStackSeeds().map(stack => stackExploreOg(stack.slug, stack.title)),
+        ...workflowGuides.map(guide => workflowGuideOg(guide.slug, guide.title)),
+        ...Array.from({ length: newsPageCount }, (_, index) => newsPageOg(index + 1)),
+        shipPageOg(10),
+        shipPageOg(50),
+    ];
+    const start = performance.now();
+    let written = 0;
+    for (const { key, label, title, subtitle } of cards) {
+        const options = { label, title: truncate(title, 65), subtitle: truncate(subtitle, 42) };
+        const contentKey = hash(JSON.stringify(options));
+        const outPath = join(PAGE_OUT_DIR, `${key}.png`);
+        const hashPath = join(PAGE_OUT_DIR, `${key}.hash`);
+        if (existsSync(outPath) && existsSync(hashPath) && readFileSync(hashPath, 'utf-8') === contentKey) continue;
+
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, await renderCardPng(options));
+        writeFileSync(hashPath, contentKey);
+        written++;
+    }
+    console.log(`OG page cards: ${written} generated, ${cards.length - written} up-to-date in ${((performance.now() - start) / 1000).toFixed(2)}s`);
 }
 
 async function main() {
@@ -357,6 +393,7 @@ async function main() {
     }
 
     console.log(`OG images: ${written} generated, ${skipped} up-to-date (${tools.length} tools); ${blogWritten} blog posts generated, ${blogSkipped} up-to-date (${posts.length} posts total); ${trendingWritten} trending weeks generated, ${trendingSkipped} up-to-date; ${bestWritten} best-of pages generated, ${bestSkipped} up-to-date; ${compareWritten} comparisons generated, ${compareSkipped} up-to-date; ${switchWritten} switch guides generated, ${switchSkipped} up-to-date; ${newWritten} drop days generated, ${newSkipped} up-to-date`);
+    await generatePageCards(posts);
 }
 
 main().catch(err => { console.error('OG image generation failed:', err); process.exit(1); });

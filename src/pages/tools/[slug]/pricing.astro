@@ -21,6 +21,7 @@ import { formatDate, getAlternativesFor, getCategorySlug, type Tool } from '../.
 import { robotsFor } from '../../../lib/indexing';
 import { getTopPricingTools, hasAlternativesPage, humanizePricing, truncate } from '../../../lib/compare';
 import { buildToolFaqs, isOpenSource } from '../../../lib/tool-faqs';
+import { pageOgUrl, toolPageOg } from '../../../lib/page-og';
 
 export async function getStaticPaths() {
     return getTopPricingTools().map(tool => ({
@@ -112,6 +113,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
     description={descMeta}
     keywords={`${displayName} pricing, is ${displayName} free, ${displayName} cost, ${displayName} free tier, ${displayName} open source, ${tool.categoryClean}`}
     canonical={pageUrl}
+    ogImage={pageOgUrl(toolPageOg(tool.slug, displayName, 'pricing').key)}
     robots={robotsFor(`/tools/${tool.slug}/pricing`)}
     jsonLd={jsonLd}
 >
