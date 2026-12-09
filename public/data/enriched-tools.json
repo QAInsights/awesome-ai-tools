@@ -15443,5 +15443,140 @@
       "AI Agents"
     ],
     "lastUpdated": "2026-12-08"
+  },
+  {
+    "slug": "hotline",
+    "name": "Hotline",
+    "company": "1broseidon",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under dual MIT or Apache-2.0 license. Self-hosted on your own machine or Linux server with no cloud middleman; you pay only your own model provider keys or coding-agent subscriptions.",
+    "description": "Hotline is an open-source, self-hosted Rust and Tauri workspace for running teams of AI coding agents across desktop and phone. Teammates share a room where they see each other's status, message each other directly and hand off reviews or tasks, mixing built-in agents with Claude Code, Codex, OpenCode or any ACP harness.",
+    "keyFeatures": [
+      "Mix built-in agents (Anthropic, OpenAI, Google, OpenRouter, Ollama) with Claude Code, Codex, OpenCode or any ACP agent in one room",
+      "Inter-agent collaboration where teammates see what others are working on, ask questions, request reviews and hand off tasks",
+      "Optional per-teammate Linux desktop container (Docker, Podman or Apple container) with a screen, browser and shell",
+      "Text, screenshot and voice input across macOS, Linux, Windows desktop, headless Linux server mode and a beta phone app",
+      "Linked desks let teammates on a laptop and a remote server collaborate in one room while keeping transcripts local"
+    ],
+    "bestFor": "Developers who want a self-hosted multi-agent room on their own hardware with optional container desktops and mobile steering.",
+    "notIdealFor": "Teams looking for a managed cloud SaaS workspace or enterprise SSO; Hotline is self-hosted and its phone companion is still in beta.",
+    "recentUpdates": "Rebuilt in Rust and Tauri in September 2026 and shipped desktop-v0.51.2 on December 7, 2026. The author posted Hotline to Show HN on December 8, 2026 after an earlier Show HN for Hotline Computer in November.",
+    "verdict": "A well-engineered, local-first take on multi-agent teamwork that combines ACP harnesses, container desktops and phone access without cloud lock-in.",
+    "tags": [
+      "Desktop App",
+      "ACP",
+      "Multi-Agent",
+      "Open Source",
+      "AI Agents"
+    ],
+    "lastUpdated": "2026-12-09"
+  },
+  {
+    "slug": "agterm",
+    "name": "agterm",
+    "company": "Umputun",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license, distributed as a notarized macOS DMG and via Homebrew (brew install --cask umputun/apps/agterm).",
+    "description": "agterm is a minimal native macOS terminal built on Ghostty's libghostty with a full local-socket control API designed for running many coding agents concurrently. Named workspaces, sidebar agent status glyphs and the bundled agtermctl CLI let both developers and agents organize, drive and restore long-lived terminal sessions.",
+    "keyFeatures": [
+      "Native SwiftUI and AppKit macOS terminal embedding libghostty, organized into named workspaces with splits, overlays and pinned companions",
+      "Full local-socket control API via agtermctl to create sessions, send input, read pane output, run overlays and post session notifications",
+      "Agent status glyphs (active, blocked, completed) on sidebar rows so you can spot which concurrent agent needs attention",
+      "Installable agent skill (claude plugin install agterm@agterm or Help menu for Claude Code and Codex) so agents can drive the terminal themselves",
+      "Live session persistence across restarts and key-based SSH remote sessions for Mac and Linux servers"
+    ],
+    "bestFor": "macOS Apple Silicon developers running several terminal coding agents in parallel who want a fast, scriptable Ghostty-based terminal without heavy IDE chrome.",
+    "notIdealFor": "Linux or Windows users (official releases require Apple Silicon macOS 14+, though community ports exist) or teams wanting a built-in code editor.",
+    "recentUpdates": "Active release cadence with v0.45.0 (November 27), v0.46.0 (December 7) and v0.46.1 (December 9, 2026), plus third-party ecosystem integrations including CCGram.",
+    "verdict": "A focused, high-craft macOS terminal that solves multi-agent session sprawl with a clean control socket rather than bloated agent wrappers.",
+    "tags": [
+      "Terminal",
+      "macOS",
+      "Claude Code",
+      "Open Source",
+      "Developer Productivity"
+    ],
+    "lastUpdated": "2026-12-09"
+  },
+  {
+    "slug": "openmachine",
+    "name": "OpenMachine",
+    "company": "Open Machine Technologies",
+    "pricing": "open-source",
+    "pricingDetail": "Open source under the Apache-2.0 license for the om daemon and CLI that run locally on your machines; installable via the Apple Silicon macOS app or Linux install script.",
+    "description": "OpenMachine provides shared, local-first Markdown memory, skill synchronization and a private mesh network for AI coding and ML agents across all your machines. Written in Go, it lets Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode and other agents reuse lessons learned in earlier runs.",
+    "keyFeatures": [
+      "Shared Markdown memory (om memory setup and om memory view) that persists what agents learn across jobs",
+      "Cross-machine and team sync (om memory sync on) so skills and memory stay consistent across laptops and GPU boxes",
+      "Private mesh networking with named SSH access (ssh gpu-01.om) and no open inbound ports",
+      "Broad agent compatibility covering Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode and 9 additional tools",
+      "Native Apple Silicon macOS app and Linux CLI backed by an Apache-2.0 Go daemon"
+    ],
+    "bestFor": "Developers and ML engineers running coding agents across multiple workstations or GPU servers who want portable, inspectable Markdown memory.",
+    "notIdealFor": "Windows-only setups or teams that require a managed cloud-only vector memory API without running a local daemon.",
+    "recentUpdates": "Created in September 2026 and shipping rapid releases, reaching v0.3.19 on December 9, 2026. The project was featured on Show HN on December 8, 2026.",
+    "verdict": "A practical, inspectable approach to cross-machine agent memory and skill distribution that keeps data local and readable as plain Markdown.",
+    "tags": [
+      "Agent Memory",
+      "Multi-Machine",
+      "Claude Code",
+      "Open Source",
+      "Developer Productivity"
+    ],
+    "lastUpdated": "2026-12-09"
+  },
+  {
+    "slug": "ccgram",
+    "name": "CCGram",
+    "company": "Alexei Ledenev",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Installable via uv tool install ccgram, pipx install ccgram or Homebrew; requires your own Telegram bot token and local coding-agent CLIs.",
+    "description": "CCGram is a Python bridge that maps Telegram topics directly to live tmux, herdr or agterm sessions so you can monitor and steer AI coding agents from your phone without giving up terminal access. Because the terminal multiplexer stays the source of truth, you can walk away mid-session and reattach on desktop with full scrollback.",
+    "keyFeatures": [
+      "Maps each Telegram topic to a tmux window, guarded herdr agent session or agterm pane for parallel multi-agent control",
+      "Auto-detects Claude Code, Codex CLI, Gemini CLI, Pi Agent and shell sessions simultaneously",
+      "On-demand or auto-refreshing (5-second) terminal screenshots plus topic-aware command panels",
+      "Supports slash commands, Whisper-transcribed voice messages, raw shell input and async Claude Code hooks (ccgram hook --install)",
+      "Seamless handoff between phone and desktop without wrapping agent SDKs in isolated API sessions"
+    ],
+    "bestFor": "Terminal-first developers who run Claude Code, Codex or Pi in tmux, herdr or agterm and want reliable mobile monitoring via Telegram.",
+    "notIdealFor": "Native Windows users outside WSL2, or teams that prefer Slack or a dedicated mobile app over Telegram.",
+    "recentUpdates": "Mature release history reaching v4.25.0 on November 18, 2026 with commits through December 3, 2026 adding guarded herdr protocol support and agterm backend integration.",
+    "verdict": "A clean, battle-tested remote bridge that respects the terminal as the source of truth instead of forcing agents into a separate chat wrapper.",
+    "tags": [
+      "Telegram",
+      "tmux",
+      "Claude Code",
+      "Open Source",
+      "Developer Productivity"
+    ],
+    "lastUpdated": "2026-12-09"
+  },
+  {
+    "slug": "a2a-gateway",
+    "name": "a2a-gateway",
+    "company": "csa7mdm",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; installable from crates.io via cargo install a2a-gateway.",
+    "description": "a2a-gateway is a lean Rust edge gateway for the Agent2Agent (A2A v1.0) and MCP 2.0 protocols engineered to run on low-memory VMs. It sits in front of upstream agent endpoints to provide strict JSON and CSRF defense, per-tenant rate limiting, dynamic Agent Card aggregation, zero-copy SSE streaming and zero-PII telemetry.",
+    "keyFeatures": [
+      "Strict edge media-type and CSRF enforcement rejecting non-JSON requests before body parsing with JSON-RPC -32005",
+      "Constant-time Bearer token verification and per-tenant token-bucket rate limiting",
+      "Dynamic discovery of upstream /.well-known/agent-card.json endpoints served as an aggregated A2A v1.0 Agent Card",
+      "Zero-copy SSE streaming passthrough and stateless MCP 2.0 (2026-07-28) discovery facade via POST /mcp",
+      "Zero-PII Mizan JSONL telemetry logging latency and byte counts without storing prompts, bodies or IP addresses"
+    ],
+    "bestFor": "Platform and AI infrastructure engineers exposing A2A v1.0 and MCP 2.0 agent services behind a small-footprint, security-hardened Rust proxy.",
+    "notIdealFor": "Individual developers looking for a desktop coding IDE or end-user agent client; a2a-gateway is server-side protocol infrastructure.",
+    "recentUpdates": "Published v0.1.0 and v0.2.0 on December 6, 2026 on GitHub and crates.io, with a Show HN launch on December 6, 2026 reporting 973 RPS in 13.5 MB RAM on an e2-micro VM.",
+    "verdict": "A sharp, minimal Rust gateway for teams adopting A2A v1.0 and MCP 2.0 who care about memory footprint, edge security and zero-PII observability.",
+    "tags": [
+      "A2A",
+      "MCP",
+      "Rust",
+      "Open Source",
+      "Agent Infrastructure"
+    ],
+    "lastUpdated": "2026-12-09"
   }
 ]
