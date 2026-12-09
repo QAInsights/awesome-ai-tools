@@ -104,6 +104,8 @@ describe('alternatives pages', () => {
         const source = makeTool('subject', { name: 'Widget' });
         const best = makeTool('first', { name: 'Top Pick', bestFor: '  Teams that need to work offline. ', pricing: 'open-source', pricingDetail: 'Free and open source.' });
         expect(bestAlternativeAnswer(source, best)).toBe('Best Widget alternative: Top Pick, Free · OSS, for teams that need to work offline.');
+        const researchTool = makeTool('research', { pricing: 'free', bestFor: 'ML researchers.' });
+        expect(bestAlternativeAnswer(source, researchTool)).toBe('Best Widget alternative: Research, Free, for ML researchers.');
         expect(bestAlternativeAnswer(source, makeTool('no-fit', { pricing: 'free' }))).toBeUndefined();
         expect(bestAlternativeAnswer(source, makeTool('no-price', { bestFor: 'Teams' }))).toBeUndefined();
         expect(bestAlternativeAnswer(source)).toBeUndefined();

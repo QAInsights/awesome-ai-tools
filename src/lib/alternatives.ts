@@ -72,7 +72,8 @@ export function bestAlternativeAnswer(subject: Tool, pick?: Tool): string | unde
     const price = alternativePriceLabel(pick);
     const bestFor = whySwitch(pick, 110);
     if (!price || !bestFor) return;
-    const fit = lowerFirst(stripPeriod(bestFor));
+    const trimmedFit = stripPeriod(bestFor);
+    const fit = /^[A-Z][A-Z0-9]/.test(trimmedFit) ? trimmedFit : lowerFirst(trimmedFit);
     if (!fit) return;
     return `Best ${nameOf(subject)} alternative: ${nameOf(pick)}, ${price}, for ${fit}${fit.endsWith('…') ? '' : '.'}`;
 }
