@@ -15579,5 +15579,32 @@
       "Agent Infrastructure"
     ],
     "lastUpdated": "2026-12-09"
+  },
+  {
+    "slug": "freepi",
+    "name": "Freepi",
+    "company": "Freepi",
+    "pricing": "freemium",
+    "pricingDetail": "The CLI client (`free-pi-cli`) is free and open source under MIT. Signing in with GitHub, Google or email grants a daily free allowance funded by terminal ads with no API key required; users can purchase additional credits via `/buy-credits` or earn bonus credits via `/invite` referrals.",
+    "description": "Freepi is an ad-supported terminal AI coding agent built on the open-source `pi` harness (`npx -y free-pi-cli@latest`). It provides free daily access to multiple frontier and open-weight models without managing API keys, paired with MCP support, bundled skills, session import from Claude Code and Codex, and a free 5 GB encrypted Agent Drive.",
+    "keyFeatures": [
+      "Zero-key terminal coding agent built on the `pi` harness (`npx -y free-pi-cli@latest` or `npm install -g free-pi-cli`, Node.js 22.19+, macOS/Linux/Windows 11)",
+      "Multi-model switching (`/model`) across DeepSeek, Claude, GPT, GLM, Kimi, Qwen and other models, plus built-in web search and library documentation lookup",
+      "Session import (`/import`) from Claude Code and Codex with local secret redaction before upload, plus `--continue` and `--session` resume",
+      "Extensible with custom MCP servers (`free-pi-cli mcp add`), bundled skills (including headless `browser` via `agent-browser`), `/todos` tracking and Herdr pane status integration",
+      "Free 5 GB encrypted Agent Drive (`/drive`) with client-side keys to persist plans, reports and handoff notes across machines"
+    ],
+    "bestFor": "Developers, learners and hobbyists who want a fast, multi-model terminal coding agent with no API key setup or upfront subscription.",
+    "notIdealFor": "Proprietary or confidential codebases, as Freepi's privacy policy states that sessions may be used to improve and train models, or environments restricted to Node.js versions older than 22.19.",
+    "recentUpdates": "Shipped v0.6.34 on December 8, 2026 adding the built-in headless `browser` skill (`agent-browser`), following v0.6.31–v0.6.33 (Dec 7–8, 2026) which introduced the free 5 GB encrypted Agent Drive (`/drive`), Savant 1.4 3.4M-token context support and `--model` startup flags.",
+    "verdict": "A well-engineered, friction-free way to run the `pi` coding agent across multiple models in the terminal, provided you are comfortable with terminal ads and its model-training data terms.",
+    "tags": [
+      "AI Agent",
+      "CLI",
+      "Terminal",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-09"
   }
 ]
