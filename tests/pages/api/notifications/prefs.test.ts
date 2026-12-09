@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 
 let hasSession = false;
-let prefs = { emailEnabled: true, newsEnabled: false };
+let prefs = { emailEnabled: true, newsEnabled: false, weeklyDigestEnabled: false };
 const emailCalls: boolean[] = [];
 const newsCalls: boolean[] = [];
+const weeklyCalls: boolean[] = [];
 
 const database = {
     prepare() {
@@ -41,6 +42,11 @@ mock.module('../../../../src/lib/server/notification-prefs-repository', () => ({
         prefs = { ...prefs, newsEnabled: enabled };
         return { ...prefs };
     },
+    setWeeklyDigestEnabled: async (_db: unknown, _userId: string, enabled: boolean) => {
+        weeklyCalls.push(enabled);
+        prefs = { ...prefs, weeklyDigestEnabled: enabled };
+        return { ...prefs };
+    },
 }));
 
 const { GET, PUT } = await import(`../../../../src/pages/api/notifications/prefs.ts?test=${Date.now()}`);
@@ -49,9 +55,10 @@ mock.restore();
 
 beforeEach(() => {
     hasSession = false;
-    prefs = { emailEnabled: true, newsEnabled: false };
+    prefs = { emailEnabled: true, newsEnabled: false, weeklyDigestEnabled: false };
     emailCalls.splice(0);
     newsCalls.splice(0);
+    weeklyCalls.splice(0);
 });
 
 const cookies = {
@@ -113,6 +120,7 @@ describe('/api/notifications/prefs', () => {
         expect(await response.json()).toEqual({
             emailEnabled: true,
             newsEnabled: true,
+            weeklyDigestEnabled: false,
             email: 'ada@example.com',
             emailVerified: true,
         });
@@ -143,6 +151,17 @@ describe('/api/notifications/prefs', () => {
         expect(response.status).toBe(401);
     });
 
+    test('requires a boolean and changes only the weekly digest preference', async () => {
+        hasSession = true;
+        expect((await PUT({ request: request('PUT', { weeklyDigestEnabled: 1 }), cookies } as never)).status).toBe(400);
+        const response = await PUT({ request: request('PUT', { weeklyDigestEnabled: true }), cookies } as never);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ emailEnabled: true, newsEnabled: false, weeklyDigestEnabled: true });
+        expect(emailCalls).toEqual([]);
+        expect(newsCalls).toEqual([]);
+        expect(weeklyCalls).toEqual([true]);
+    });
+
     test('returns preferences and session email details', async () => {
         hasSession = true;
 
@@ -152,6 +171,7 @@ describe('/api/notifications/prefs', () => {
         expect(await response.json()).toEqual({
             emailEnabled: true,
             newsEnabled: false,
+            weeklyDigestEnabled: false,
             email: 'ada@example.com',
             emailVerified: true,
         });

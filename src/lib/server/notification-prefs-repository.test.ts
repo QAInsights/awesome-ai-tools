@@ -44,6 +44,7 @@ describe('notification preferences repository', () => {
             expect(await getOrCreatePrefs(db, 'github:123')).toEqual({
                 emailEnabled: true,
                 newsEnabled: false,
+                weeklyDigestEnabled: false,
                 unsubscribeToken: '00000000-0000-4000-8000-000000000001',
                 lastDigestSentAt: null,
             });
@@ -70,6 +71,7 @@ describe('notification preferences repository', () => {
             expect(await setEmailEnabled(db, 'github:123', false)).toEqual({
                 emailEnabled: false,
                 newsEnabled: false,
+                weeklyDigestEnabled: false,
                 unsubscribeToken: 'token-1',
                 lastDigestSentAt: 10,
             });
@@ -94,6 +96,7 @@ describe('notification preferences repository', () => {
             expect(await setNewsEnabled(db, 'github:123', true)).toEqual({
                 emailEnabled: true,
                 newsEnabled: true,
+                weeklyDigestEnabled: false,
                 unsubscribeToken: 'token-1',
                 lastDigestSentAt: null,
             });
@@ -123,6 +126,10 @@ describe('notification preferences repository', () => {
         expect(news.calls[0]?.sql).toContain('news_enabled = 0');
         expect(news.calls[0]?.sql).not.toContain('email_enabled = 0');
 
+        const weekly = makeDatabase([]);
+        await unsubscribeByToken(weekly.db, 'token-1', 'weekly_digest');
+        expect(weekly.calls[0]?.sql).toContain('SET weekly_digest_enabled = 0, updated_at');
+
         const all = makeDatabase([]);
         await unsubscribeByToken(all.db, 'token-1');
         expect(all.calls[0]?.sql).toContain('email_enabled = 0');
@@ -139,6 +146,7 @@ describe('notification preferences repository', () => {
         expect(await findPrefsByUnsubscribeToken(db, 'token-1')).toEqual({
             emailEnabled: true,
             newsEnabled: false,
+            weeklyDigestEnabled: false,
             unsubscribeToken: 'token-1',
             lastDigestSentAt: 10,
         });

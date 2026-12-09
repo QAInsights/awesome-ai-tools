@@ -56,6 +56,10 @@ mock.module('../../../../../src/lib/server/digest-runner', () => ({
         globalState.__aatAdminRunnerCalls?.push(`news:${trigger}`);
         return globalState.__aatAdminSummary;
     },
+    runScheduledWeeklyDigest: async (trigger: string, dryRun: boolean) => {
+        globalState.__aatAdminRunnerCalls?.push(`weekly:${trigger}:${dryRun}`);
+        return { dryRun, wouldSend: 1 };
+    },
 }));
 
 const { POST } = await import(`../../../../../src/pages/api/admin/digest/run.ts?test=${Date.now()}`);
@@ -113,5 +117,18 @@ describe('POST /api/admin/digest/run', () => {
         expect(await response.json()).toEqual(summary);
         expect(response.headers.get('Cache-Control')).toBe('no-store');
         expect(globalState.__aatAdminRunnerCalls).toContain('digest:manual');
+    });
+
+    test('runs only the weekly digest in explicit dry-run mode', async () => {
+        hasSession = true;
+        sessionId = 'github:1';
+        const weekly = new Request('https://ai.dosa.dev/api/admin/digest/run?kind=weekly&dryRun=1', {
+            method: 'POST',
+            headers: { Origin: 'https://ai.dosa.dev' },
+        });
+        const response = await POST({ request: weekly, cookies } as never);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ dryRun: true, wouldSend: 1 });
+        expect(globalState.__aatAdminRunnerCalls).toEqual(['weekly:manual:true']);
     });
 });

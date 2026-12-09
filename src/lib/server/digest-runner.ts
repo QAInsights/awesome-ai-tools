@@ -4,7 +4,9 @@ import { runDigest, type DigestRunSummary } from './digest';
 import { utcDateString } from './news-source';
 import { getNewsPostForDate } from './news-files';
 import { runNewsSend, type NewsRunSummary } from './news';
-import { getSiteOrigin, isEmailDryRun, requireDatabase } from './runtime-env';
+import { getResendApiKey, getSiteOrigin, isEmailDryRun, requireDatabase } from './runtime-env';
+import { runWeeklyDigest } from './weekly-digest';
+import { weeklyDigestCatalog } from './weekly-digest-catalog';
 
 export async function runScheduledDigest(trigger: string): Promise<DigestRunSummary> {
     try {
@@ -34,6 +36,23 @@ export async function runScheduledDigest(trigger: string): Promise<DigestRunSumm
 }
 
 export type ScheduledNewsSummary = NewsRunSummary & { skippedNoPost: boolean };
+
+export async function runScheduledWeeklyDigest(trigger: string, forceDryRun = false) {
+    try {
+        const summary = await runWeeklyDigest({
+            db: requireDatabase(),
+            catalog: weeklyDigestCatalog,
+            sendEmail,
+            siteOrigin: getSiteOrigin(),
+            dryRun: forceDryRun || isEmailDryRun() || !getResendApiKey(),
+        });
+        if (summary.failed) console.error(`[Weekly Digest] ${trigger}: ${summary.failed} failed deliveries`);
+        return summary;
+    } catch {
+        console.error(`[Weekly Digest] ${trigger} run failed`);
+        return { candidates: 0, sent: 0, wouldSend: 0, holdout: 0, skippedNoChanges: 0, failed: 1, dryRun: forceDryRun };
+    }
+}
 
 export async function runScheduledNews(trigger: string, now = Date.now()): Promise<ScheduledNewsSummary> {
     const post = getNewsPostForDate(utcDateString(now));

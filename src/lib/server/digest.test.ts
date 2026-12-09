@@ -13,6 +13,8 @@ const migrations = [
     new URL('../../../migrations/0005_follows.sql', import.meta.url),
     new URL('../../../migrations/0006_notification_prefs.sql', import.meta.url),
     new URL('../../../migrations/0007_news_prefs.sql', import.meta.url),
+    new URL('../../../migrations/0013_switch_votes.sql', import.meta.url),
+    new URL('../../../migrations/0016_weekly_digest.sql', import.meta.url),
 ];
 
 function applyMigrations(db: SqliteDatabase) {
