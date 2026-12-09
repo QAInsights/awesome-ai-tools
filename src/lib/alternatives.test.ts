@@ -77,7 +77,7 @@ describe('alternatives pages', () => {
     });
 
     test('short pricing falls back for support packages and upper tiers', () => {
-        for (const slug of ['ellipsis', 'ironclaw']) {
+        for (const slug of ['ellipsis', 'ironclaw', 'gemini']) {
             expect(alternativePriceLabel(getToolBySlug(slug)!)).toBe('Freemium');
         }
     });

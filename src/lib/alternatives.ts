@@ -38,7 +38,8 @@ function hasStartingPrice(detail: string, { entry, paid }: PriceSummary): boolea
         if (amount?.[0] !== entry.price) return false;
         const beforePrice = clause.slice(0, amount.index);
         if (/\b(?:enterprise|support|upper[- ]tier|up to|add[- ]ons?|overages?|previously|formerly)\b/i.test(beforePrice)) return false;
-        return comparablePlans || /\b(?:starts? at|starting at|starting from|from)\s*$/i.test(beforePrice);
+        return comparablePlans
+            || /(?:^\s*|\b(?:pricing|plans?|tiers?|subscriptions?)\s+(?:(?:is|are|available)\s+)*)(?:starts? at|starting at|starting from|from)\s*$/i.test(beforePrice);
     });
 }
 
