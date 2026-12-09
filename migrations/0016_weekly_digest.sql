@@ -3,6 +3,7 @@ ALTER TABLE notification_prefs ADD COLUMN weekly_digest_enabled INTEGER NOT NULL
 CREATE TABLE weekly_digest_deliveries (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     claimed_at INTEGER NOT NULL,
+    window_end_at INTEGER NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('claimed', 'sent', 'holdout')),
     sent_at INTEGER,
     message_id TEXT,

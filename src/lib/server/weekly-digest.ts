@@ -3,12 +3,13 @@ import { renderWeeklyDigest, type WeeklyDigestTool } from './email-templates/wee
 import type { EmailSendResult, OutboundEmail } from './email';
 
 const WEEK_MS = 7 * 86_400_000;
+const MAX_LOOKBACK_MS = 8 * 86_400_000;
 const TRACKED_TOOLS = 'SELECT user_id, tool_slug FROM follows UNION SELECT user_id, tool_slug FROM favorites';
-// Resume from the end of the previous content window, not the later provider acknowledgement.
-const WINDOW_START = `COALESCE((
-    SELECT MAX(COALESCE(d.window_end_at, d.claimed_at)) FROM weekly_digest_deliveries d
+// Allow one extra day for a delayed weekly run without resurfacing stale activity.
+const WINDOW_START = `MAX(COALESCE((
+    SELECT MAX(d.window_end_at) FROM weekly_digest_deliveries d
     WHERE d.user_id = t.user_id AND d.status IN ('sent', 'holdout')
-), ?)`;
+), ?), ?)`;
 
 export interface WeeklyDigestCatalog {
     addedAt: ReadonlyMap<string, string>;
@@ -100,7 +101,7 @@ export async function getWeeklyDigestPreview(db: Database, catalog: WeeklyDigest
     const { results } = await db.prepare(`
         SELECT t.user_id AS id, ${WINDOW_START} AS since, json_group_array(t.tool_slug) AS slugs
         FROM (${TRACKED_TOOLS}) t WHERE t.user_id = ? GROUP BY t.user_id
-    `).bind(now - WEEK_MS, userId).all<DigestWindow>();
+    `).bind(now - WEEK_MS, now - MAX_LOOKBACK_MS, userId).all<DigestWindow>();
     if (!results?.length) return [];
     return makeToolResolver(catalog, await getVoteCounts(db, now, results), now)(results[0]!);
 }
@@ -120,7 +121,7 @@ export async function runWeeklyDigest({ db, catalog, sendEmail, siteOrigin, now:
           )
         GROUP BY u.id
         ORDER BY u.created_at, u.id
-    `).bind(now - WEEK_MS, now - WEEK_MS, now - WEEK_MS).all<Candidate>();
+    `).bind(now - WEEK_MS, now - MAX_LOOKBACK_MS, now - WEEK_MS, now - WEEK_MS).all<Candidate>();
     summary.candidates = results?.length ?? 0;
     if (!results?.length) return summary;
 

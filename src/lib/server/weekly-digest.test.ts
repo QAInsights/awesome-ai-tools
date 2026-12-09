@@ -145,4 +145,20 @@ describe('weekly digest', () => {
         expect(message).toContain('Future: https://ai.dosa.dev/tools/future');
         expect(message).not.toContain('Recent & new: https://ai.dosa.dev/tools/recent');
     });
+
+    test('caps the window at eight days after a long gap', async () => {
+        addUser(member, true, true);
+        const sendEmail = mock(async (_message: OutboundEmail) => ({ messageId: 'resend-id', dryRun: false }));
+        const options = { db, catalog, now, siteOrigin, sendEmail };
+        expect(await runWeeklyDigest(options)).toMatchObject({ sent: 1 });
+        const next = now + 21 * day;
+        vote('source', 'stale-voter', 'recent', next - 9 * day);
+        vote('source', 'recent-voter', 'recent', next - 7.5 * day);
+        expect(await getWeeklyDigestPreview(db, catalog, member, next)).toMatchObject([
+            { slug: 'source', alternatives: [], votes: [{ count: 1 }] },
+        ]);
+        expect(await runWeeklyDigest({ ...options, now: next })).toMatchObject({ sent: 1 });
+        expect(sendEmail.mock.calls[1]![0].text).toContain('Recent & new: 1 vote');
+        expect(sendEmail.mock.calls[1]![0].text).not.toContain('New alternatives:');
+    });
 });
