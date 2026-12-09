@@ -4,7 +4,8 @@
  * from enriched data (bestFor / notIdealFor), never invented.
  */
 
-import { truncate } from './compare';
+import { humanizePricing, truncate } from './compare';
+import { priceSummary, type PriceSummary } from './folio';
 import { isOpenSource } from './tool-faqs';
 import type { Tool } from './tools';
 
@@ -27,6 +28,54 @@ function stripPeriod(text: string): string {
 export function whySwitch(alt: Tool, max = 160): string {
     const bestFor = alt.enriched?.bestFor?.trim();
     return bestFor ? truncate(bestFor, max) : '';
+}
+
+function hasStartingPrice(detail: string, { entry, paid }: PriceSummary): boolean {
+    if (!entry) return false;
+    const comparablePlans = paid.length > 1 && paid.every(plan => plan.unit === entry.unit);
+    return detail.split(/[.;,]\s+/).some(clause => {
+        const amount = clause.match(/\$\d+(?:,\d{3})*(?:\.\d+)?/);
+        if (amount?.[0] !== entry.price) return false;
+        const beforePrice = clause.slice(0, amount.index);
+        if (/\b(?:enterprise|support|upper[- ]tier|up to|add[- ]ons?|overages?|previously|formerly)\b/i.test(beforePrice)) return false;
+        return comparablePlans
+            || /(?:^\s*|\b(?:pricing|plans?|tiers?|subscriptions?)\s+(?:(?:is|are|available)\s+)*)(?:starts? at|starting at|starting from|from)\s*$/i.test(beforePrice);
+    });
+}
+
+export function alternativePriceLabel(tool: Tool): string | undefined {
+    const pricing = tool.enriched?.pricing?.trim();
+    const model = pricing?.toLowerCase();
+    const detail = tool.enriched?.pricingDetail?.trim();
+    const fallback = pricing && model !== 'unknown' ? humanizePricing(pricing) : undefined;
+    if (!detail) return fallback;
+    if (model === 'open-source' || model === 'open_source' || model === 'oss') {
+        return /\b(?:free to use|free and open[- ]source|free, open[- ]source)\b/i.test(detail)
+            ? 'Free · OSS'
+            : fallback;
+    }
+    if (model === 'free') return isOpenSource(tool.enriched) ? 'Free · OSS' : fallback;
+
+    const summary = priceSummary(pricing, detail);
+    const { entry } = summary;
+    const hasUncapturedQualifier = /\/(?:mo(?:nth)?|yr|year)\s+per\s+(?:user|seat|developer|member)\b/i.test(detail)
+        || (/\b(?:annual(?:ly)?|yearly|per year)\b/i.test(detail) && !entry?.unit.includes('/yr'));
+    if (entry?.unit && !hasUncapturedQualifier && hasStartingPrice(detail, summary)) {
+        const label = `From ${entry.price}${entry.unit}`;
+        if (label.length <= 25) return label;
+    }
+    return fallback;
+}
+
+export function bestAlternativeAnswer(subject: Tool, pick?: Tool): string | undefined {
+    if (!pick) return;
+    const price = alternativePriceLabel(pick);
+    const bestFor = whySwitch(pick, 110);
+    if (!price || !bestFor) return;
+    const trimmedFit = stripPeriod(bestFor);
+    const fit = /^[A-Z][A-Z0-9]/.test(trimmedFit) ? trimmedFit : lowerFirst(trimmedFit);
+    if (!fit) return;
+    return `Best ${nameOf(subject)} alternative: ${nameOf(pick)}, ${price}, for ${fit}${fit.endsWith('…') ? '' : '.'}`;
 }
 
 /** Why people look past the subject tool, from its notIdealFor. Empty when not enriched. */
