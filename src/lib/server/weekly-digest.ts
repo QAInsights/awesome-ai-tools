@@ -4,6 +4,11 @@ import type { EmailSendResult, OutboundEmail } from './email';
 
 const WEEK_MS = 7 * 86_400_000;
 const TRACKED_TOOLS = 'SELECT user_id, tool_slug FROM follows UNION SELECT user_id, tool_slug FROM favorites';
+// Resume from the end of the previous content window, not the later provider acknowledgement.
+const WINDOW_START = `COALESCE((
+    SELECT MAX(COALESCE(d.window_end_at, d.claimed_at)) FROM weekly_digest_deliveries d
+    WHERE d.user_id = t.user_id AND d.status IN ('sent', 'holdout')
+), ?)`;
 
 export interface WeeklyDigestCatalog {
     addedAt: ReadonlyMap<string, string>;
@@ -11,15 +16,20 @@ export interface WeeklyDigestCatalog {
     alternatives(slug: string): ReadonlyArray<{ slug: string; name: string }>;
 }
 
-interface Candidate {
+interface DigestWindow {
     id: string;
-    display_name: string;
-    email: string;
-    unsubscribe_token: string;
+    since: number;
     slugs: string;
 }
 
+interface Candidate extends DigestWindow {
+    display_name: string;
+    email: string;
+    unsubscribe_token: string;
+}
+
 interface WeeklyVote {
+    user_id: string;
     source_tool: string;
     target_tool: string;
     votes: number;
@@ -43,60 +53,64 @@ export function isWeeklyDigestHoldout(userId: string): boolean {
     return (hash >>> 0) % 10 === 0;
 }
 
-async function getVoteCounts(db: Database, now: number, slugs?: string[]) {
-    if (slugs?.length === 0) return new Map<string, WeeklyVote[]>();
-    const args: (number | string)[] = [now - WEEK_MS, now, now - WEEK_MS, now];
-    if (slugs) args.push(JSON.stringify(slugs));
+async function getVoteCounts(db: Database, now: number, windows: DigestWindow[]) {
     const { results } = await db.prepare(`
-        SELECT source_tool, target_tool, COUNT(*) AS votes
-        FROM switch_votes
-        WHERE ((created_at > ? AND created_at <= ?) OR (updated_at > ? AND updated_at <= ?))
-        ${slugs ? 'AND source_tool IN (SELECT value FROM json_each(?))' : ''}
-        GROUP BY source_tool, target_tool
-        ORDER BY source_tool, votes DESC, target_tool
-    `).bind(...args).all<WeeklyVote>();
+        WITH windows AS (
+            SELECT value ->> '$.id' AS user_id, value ->> '$.since' AS since, value ->> '$.slugs' AS slugs
+            FROM json_each(?)
+        )
+        SELECT w.user_id, v.source_tool, v.target_tool, COUNT(*) AS votes
+        FROM windows w
+        JOIN json_each(w.slugs) s
+        JOIN switch_votes v ON v.source_tool = s.value
+        WHERE (v.created_at > w.since AND v.created_at <= ?) OR (v.updated_at > w.since AND v.updated_at <= ?)
+        GROUP BY w.user_id, v.source_tool, v.target_tool
+        ORDER BY w.user_id, v.source_tool, votes DESC, v.target_tool
+    `).bind(JSON.stringify(windows.map(({ id, since, slugs }) => ({ id, since, slugs }))), now, now).all<WeeklyVote>();
     const counts = new Map<string, WeeklyVote[]>();
     for (const row of results ?? []) {
-        const votes = counts.get(row.source_tool) ?? [];
+        const key = JSON.stringify([row.user_id, row.source_tool]);
+        const votes = counts.get(key) ?? [];
         votes.push(row);
-        counts.set(row.source_tool, votes);
+        counts.set(key, votes);
     }
     return counts;
 }
 
 function makeToolResolver(catalog: WeeklyDigestCatalog, counts: Map<string, WeeklyVote[]>, now: number) {
-    const cache = new Map<string, WeeklyDigestTool | null>();
-    return (slug: string) => {
-        if (!cache.has(slug)) {
-            const name = catalog.toolName(slug);
-            const alternatives = name ? catalog.alternatives(slug).filter(alternative => {
-                const added = Date.parse(catalog.addedAt.get(alternative.slug) ?? '');
-                return added > now - WEEK_MS && added <= now;
-            }) : [];
-            const votes = (counts.get(slug) ?? []).map(vote => ({
-                name: catalog.toolName(vote.target_tool) ?? vote.target_tool,
-                count: vote.votes,
-            }));
-            cache.set(slug, name && (alternatives.length || votes.length) ? { slug, name, alternatives, votes } : null);
-        }
-        return cache.get(slug) ?? null;
-    };
+    const cache = new Map<string, WeeklyDigestTool['alternatives']>();
+    return (window: DigestWindow) => (JSON.parse(window.slugs) as string[]).sort().flatMap(slug => {
+        const name = catalog.toolName(slug);
+        if (!name) return [];
+        const ranked = cache.get(slug) ?? catalog.alternatives(slug);
+        cache.set(slug, ranked);
+        const alternatives = ranked.filter(alternative => {
+            const added = Date.parse(catalog.addedAt.get(alternative.slug) ?? '');
+            return added > window.since && added <= now;
+        });
+        const votes = (counts.get(JSON.stringify([window.id, slug])) ?? []).map(vote => ({
+            name: catalog.toolName(vote.target_tool) ?? vote.target_tool,
+            count: vote.votes,
+        }));
+        return alternatives.length || votes.length ? [{ slug, name, alternatives, votes }] : [];
+    });
 }
 
 export async function getWeeklyDigestPreview(db: Database, catalog: WeeklyDigestCatalog, userId: string, now = Date.now()) {
     const { results } = await db.prepare(`
-        SELECT tool_slug FROM (${TRACKED_TOOLS}) WHERE user_id = ? ORDER BY tool_slug
-    `).bind(userId).all<{ tool_slug: string }>();
-    const slugs = (results ?? []).map(row => row.tool_slug);
-    const resolve = makeToolResolver(catalog, await getVoteCounts(db, now, slugs), now);
-    return slugs.flatMap(slug => resolve(slug) ?? []);
+        SELECT t.user_id AS id, ${WINDOW_START} AS since, json_group_array(t.tool_slug) AS slugs
+        FROM (${TRACKED_TOOLS}) t WHERE t.user_id = ? GROUP BY t.user_id
+    `).bind(now - WEEK_MS, userId).all<DigestWindow>();
+    if (!results?.length) return [];
+    return makeToolResolver(catalog, await getVoteCounts(db, now, results), now)(results[0]!);
 }
 
 export async function runWeeklyDigest({ db, catalog, sendEmail, siteOrigin, now: asOf, dryRun = false }: WeeklyDigestOptions) {
     const now = asOf ?? Date.now();
     const summary = { candidates: 0, sent: 0, wouldSend: 0, holdout: 0, skippedNoChanges: 0, failed: 0, dryRun };
     const { results } = await db.prepare(`
-        SELECT u.id, u.display_name, u.email, p.unsubscribe_token, json_group_array(t.tool_slug) AS slugs
+        SELECT u.id, u.display_name, u.email, p.unsubscribe_token, ${WINDOW_START} AS since,
+            json_group_array(t.tool_slug) AS slugs
         FROM notification_prefs p
         JOIN users u ON u.id = p.user_id
         JOIN (${TRACKED_TOOLS}) t ON t.user_id = u.id
@@ -106,17 +120,16 @@ export async function runWeeklyDigest({ db, catalog, sendEmail, siteOrigin, now:
           )
         GROUP BY u.id
         ORDER BY u.created_at, u.id
-    `).bind(now - WEEK_MS, now - WEEK_MS).all<Candidate>();
+    `).bind(now - WEEK_MS, now - WEEK_MS, now - WEEK_MS).all<Candidate>();
     summary.candidates = results?.length ?? 0;
     if (!results?.length) return summary;
 
-    const resolve = makeToolResolver(catalog, await getVoteCounts(db, now), now);
-    const orderedTools = (slugs: string) => (JSON.parse(slugs) as string[]).sort().flatMap(slug => resolve(slug) ?? []);
+    const resolve = makeToolResolver(catalog, await getVoteCounts(db, now, results), now);
     let attempted = 0;
     let lastSendAt = 0;
     for (const candidate of results) {
         if (!dryRun && attempted >= 60) break;
-        const tools = orderedTools(candidate.slugs);
+        const tools = resolve(candidate);
         if (!tools.length) {
             summary.skippedNoChanges++;
             continue;
@@ -136,14 +149,14 @@ export async function runWeeklyDigest({ db, catalog, sendEmail, siteOrigin, now:
             const claimTime = asOf ?? Date.now();
             // Claim before contacting Resend; keep ambiguous failures claimed to avoid duplicate mail.
             const result = await db.prepare(`
-                INSERT OR IGNORE INTO weekly_digest_deliveries (user_id, claimed_at, status)
-                SELECT u.id, ?, ?
+                INSERT OR IGNORE INTO weekly_digest_deliveries (user_id, claimed_at, status, window_end_at)
+                SELECT u.id, ?, ?, ?
                 FROM users u JOIN notification_prefs p ON p.user_id = u.id
                 WHERE u.id = ? AND p.weekly_digest_enabled = 1 AND u.email_verified = 1 AND u.email = ?
                   AND NOT EXISTS (
                       SELECT 1 FROM weekly_digest_deliveries d WHERE d.user_id = u.id AND (d.claimed_at > ? OR d.sent_at > ?)
                   )
-            `).bind(claimTime, holdout ? 'holdout' : 'claimed', candidate.id, candidate.email, claimTime - WEEK_MS, claimTime - WEEK_MS).run();
+            `).bind(claimTime, holdout ? 'holdout' : 'claimed', now, candidate.id, candidate.email, claimTime - WEEK_MS, claimTime - WEEK_MS).run();
             if (!result.meta.changes) continue;
             if (holdout) {
                 summary.holdout++;

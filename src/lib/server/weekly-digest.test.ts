@@ -72,6 +72,10 @@ describe('weekly digest', () => {
         vote('source', 'd', 'future', now + 1);
         vote('saved', 'e', 'recent', now);
         vote('untracked', 'f', 'recent', now);
+        expect(await getWeeklyDigestPreview(db, catalog, member, now)).toMatchObject([
+            { slug: 'saved', alternatives: [], votes: [{ count: 1 }] },
+            { slug: 'source', alternatives: [{ slug: 'recent' }], votes: [{ count: 2 }] },
+        ]);
         const sendEmail = mock(async (_message: OutboundEmail) => ({ messageId: 'resend-id', dryRun: false }));
 
         expect(await runWeeklyDigest({ db, catalog, now, siteOrigin, sendEmail }))
@@ -88,10 +92,6 @@ describe('weekly digest', () => {
         expect(html).toContain('ref=newsletter&amp;utm_source=email&amp;utm_medium=email&amp;utm_campaign=weekly_digest');
         expect(text).toContain('/settings?ref=newsletter&utm_source=email&utm_medium=email&utm_campaign=weekly_digest');
         expect(unsubscribeUrl).toEndWith('&kind=weekly_digest');
-        expect(await getWeeklyDigestPreview(db, catalog, member, now)).toMatchObject([
-            { slug: 'saved', alternatives: [], votes: [{ count: 1 }] },
-            { slug: 'source', alternatives: [{ slug: 'recent' }], votes: [{ count: 2 }] },
-        ]);
         expect(sql.query('SELECT user_id, status, sent_at FROM weekly_digest_deliveries ORDER BY status').all()).toEqual([
             { user_id: holdout, status: 'holdout', sent_at: null },
             { user_id: member, status: 'sent', sent_at: now },
@@ -124,5 +124,25 @@ describe('weekly digest', () => {
         expect(await unsubscribeByToken(db, `token-${member}`, 'weekly_digest')).toBe(true);
         expect(sql.query('SELECT email_enabled, news_enabled, weekly_digest_enabled FROM notification_prefs').get())
             .toEqual({ email_enabled: 1, news_enabled: 1, weekly_digest_enabled: 0 });
+    });
+
+    test('keeps the first day of activity when the next delivery slips to day eight', async () => {
+        addUser(member, true, true);
+        addUser(holdout, true, true);
+        const sendEmail = mock(async (_message: OutboundEmail) => ({ messageId: 'resend-id', dryRun: false }));
+        const options = { db, catalog, now: now + 1_000, siteOrigin, sendEmail };
+        expect(await runWeeklyDigest(options)).toMatchObject({ sent: 1, holdout: 1 });
+        expect(await runWeeklyDigest({ ...options, now: now + 7 * day })).toMatchObject({ candidates: 0 });
+
+        vote('source', 'first-day-voter', 'recent', now + 2_000);
+        const previewTime = now + 8 * day;
+        expect(await getWeeklyDigestPreview(db, catalog, member, previewTime)).toMatchObject([
+            { slug: 'source', alternatives: [{ slug: 'future' }], votes: [{ count: 1 }] },
+        ]);
+        expect(await runWeeklyDigest({ ...options, now: previewTime })).toMatchObject({ sent: 1, holdout: 1 });
+        const message = sendEmail.mock.calls[1]![0].text;
+        expect(message).toContain('Recent & new: 1 vote');
+        expect(message).toContain('Future: https://ai.dosa.dev/tools/future');
+        expect(message).not.toContain('Recent & new: https://ai.dosa.dev/tools/recent');
     });
 });
