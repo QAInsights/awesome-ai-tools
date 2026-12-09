@@ -69,6 +69,13 @@ describe('alternatives pages', () => {
         expect(alternativePriceLabel(makeTool('bare', null))).toBeUndefined();
     });
 
+    test('short pricing does not omit annual commitments', () => {
+        for (const slug of ['claude', 'emergentsh']) {
+            const tool = getToolBySlug(slug)!;
+            expect(alternativePriceLabel(tool)).toBe('Freemium');
+        }
+    });
+
     test('open-source pricing does not surface an old paid tier', () => {
         expect(alternativePriceLabel(makeTool('oss', {
             pricing: 'open-source',

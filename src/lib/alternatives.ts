@@ -45,7 +45,7 @@ export function alternativePriceLabel(tool: Tool): string | undefined {
 
     const { entry } = priceSummary(pricing, detail);
     const hasUncapturedQualifier = /\/(?:mo(?:nth)?|yr|year)\s+per\s+(?:user|seat|developer|member)\b/i.test(detail)
-        || (/\bbilled annually\b/i.test(detail) && !entry?.unit.includes('/yr'));
+        || (/\b(?:annual(?:ly)?|yearly|per year)\b/i.test(detail) && !entry?.unit.includes('/yr'));
     if (entry?.unit && !hasUncapturedQualifier) {
         const label = `From ${entry.price}${entry.unit}`;
         if (label.length <= 25) return label;
