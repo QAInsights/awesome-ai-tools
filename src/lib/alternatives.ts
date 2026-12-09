@@ -5,7 +5,7 @@
  */
 
 import { humanizePricing, truncate } from './compare';
-import { priceSummary } from './folio';
+import { priceSummary, type PriceSummary } from './folio';
 import { isOpenSource } from './tool-faqs';
 import type { Tool } from './tools';
 
@@ -30,6 +30,18 @@ export function whySwitch(alt: Tool, max = 160): string {
     return bestFor ? truncate(bestFor, max) : '';
 }
 
+function hasStartingPrice(detail: string, { entry, paid }: PriceSummary): boolean {
+    if (!entry) return false;
+    const comparablePlans = paid.length > 1 && paid.every(plan => plan.unit === entry.unit);
+    return detail.split(/[.;,]\s+/).some(clause => {
+        const amount = clause.match(/\$\d+(?:,\d{3})*(?:\.\d+)?/);
+        if (amount?.[0] !== entry.price) return false;
+        const beforePrice = clause.slice(0, amount.index);
+        if (/\b(?:enterprise|support|upper[- ]tier|up to|add[- ]ons?|overages?|previously|formerly)\b/i.test(beforePrice)) return false;
+        return comparablePlans || /\b(?:starts? at|starting at|starting from|from)\s*$/i.test(beforePrice);
+    });
+}
+
 export function alternativePriceLabel(tool: Tool): string | undefined {
     const pricing = tool.enriched?.pricing?.trim();
     const model = pricing?.toLowerCase();
@@ -43,10 +55,11 @@ export function alternativePriceLabel(tool: Tool): string | undefined {
     }
     if (model === 'free') return isOpenSource(tool.enriched) ? 'Free · OSS' : fallback;
 
-    const { entry } = priceSummary(pricing, detail);
+    const summary = priceSummary(pricing, detail);
+    const { entry } = summary;
     const hasUncapturedQualifier = /\/(?:mo(?:nth)?|yr|year)\s+per\s+(?:user|seat|developer|member)\b/i.test(detail)
         || (/\b(?:annual(?:ly)?|yearly|per year)\b/i.test(detail) && !entry?.unit.includes('/yr'));
-    if (entry?.unit && !hasUncapturedQualifier) {
+    if (entry?.unit && !hasUncapturedQualifier && hasStartingPrice(detail, summary)) {
         const label = `From ${entry.price}${entry.unit}`;
         if (label.length <= 25) return label;
     }

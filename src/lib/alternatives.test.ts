@@ -60,7 +60,7 @@ describe('alternatives pages', () => {
 
     test('short pricing uses published amounts, preserves billing units and falls back to the model', () => {
         expect(alternativePriceLabel(makeTool('paid', { pricing: 'paid', pricingDetail: 'Paid plans start at $18.99 per user per month.' }))).toBe('From $18.99/user/mo');
-        expect(alternativePriceLabel(makeTool('metered', { pricing: 'freemium', pricingDetail: 'Pro plan costs $1 per credit.' }))).toBe('From $1/credit');
+        expect(alternativePriceLabel(makeTool('metered', { pricing: 'freemium', pricingDetail: 'Paid plans start at $1 per credit.' }))).toBe('From $1/credit');
         expect(alternativePriceLabel(makeTool('custom', { pricing: 'enterprise', pricingDetail: 'Contact sales for a quote.' }))).toBe('Enterprise');
         expect(alternativePriceLabel(makeTool('ambiguous', { pricing: 'freemium', pricingDetail: 'Pro ($10/month billed annually).' }))).toBe('Freemium');
         expect(alternativePriceLabel(makeTool('per-seat', { pricing: 'freemium', pricingDetail: 'Pro is $19/mo per user.' }))).toBe('Freemium');
@@ -74,6 +74,23 @@ describe('alternatives pages', () => {
             const tool = getToolBySlug(slug)!;
             expect(alternativePriceLabel(tool)).toBe('Freemium');
         }
+    });
+
+    test('short pricing falls back for support packages and upper tiers', () => {
+        for (const slug of ['ellipsis', 'ironclaw']) {
+            expect(alternativePriceLabel(getToolBySlug(slug)!)).toBe('Freemium');
+        }
+    });
+
+    test('short pricing requires evidence that a price is the lowest listed paid rate', () => {
+        expect(alternativePriceLabel(makeTool('plans', {
+            pricing: 'freemium',
+            pricingDetail: 'Includes Pro ($10/month) and Max ($20/month).',
+        }))).toBe('From $10/mo');
+        expect(alternativePriceLabel(makeTool('one-plan', {
+            pricing: 'freemium',
+            pricingDetail: 'Pro plan costs $10/month.',
+        }))).toBe('Freemium');
     });
 
     test('open-source pricing does not surface an old paid tier', () => {
