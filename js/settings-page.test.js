@@ -43,6 +43,7 @@ describe('settings page bootstrap', () => {
             notificationsCard: makeElement(['hidden']),
             notificationEmailToggle: makeElement(),
             notificationNewsToggle: makeElement(),
+            notificationWeeklyDigestToggle: makeElement(),
             notificationEmail: makeElement(),
             notificationEmailWarning: makeElement(['hidden']),
         };
@@ -79,6 +80,13 @@ describe('settings page bootstrap', () => {
                 email: 'ada@example.com',
                 emailVerified: true,
             }),
+            setWeeklyDigestEnabled: async value => ({
+                emailEnabled: false,
+                newsEnabled: false,
+                weeklyDigestEnabled: value,
+                email: 'ada@example.com',
+                emailVerified: true,
+            }),
         };
         const { initializeSettingsPage } = await import(`./settings-page.js?test=${Date.now()}`);
         await initializeSettingsPage({ authManager, notificationsApi });
@@ -92,6 +100,9 @@ describe('settings page bootstrap', () => {
         expect(elements.notificationNewsToggle.attributes['aria-checked']).toBe('true');
         await elements.notificationNewsToggle.dispatch('click');
         expect(elements.notificationNewsToggle.attributes['aria-checked']).toBe('false');
+        expect(elements.notificationWeeklyDigestToggle.attributes['aria-checked']).toBe('false');
+        await elements.notificationWeeklyDigestToggle.dispatch('click');
+        expect(elements.notificationWeeklyDigestToggle.attributes['aria-checked']).toBe('true');
     });
 
     test('shows readable username-change and rate-limit messages', async () => {

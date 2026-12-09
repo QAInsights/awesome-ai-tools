@@ -37,6 +37,19 @@ const defaultNotificationsApi = {
         }
         return response.json();
     },
+    async setWeeklyDigestEnabled(weeklyDigestEnabled) {
+        const response = await fetch('/api/notifications/prefs', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ weeklyDigestEnabled }),
+        });
+        if (!response.ok) {
+            const error = new Error('Unable to save notification preferences');
+            error.status = response.status;
+            throw error;
+        }
+        return response.json();
+    },
 };
 
 export async function initializeSettingsPage({
@@ -50,6 +63,7 @@ export async function initializeSettingsPage({
     const card = root.getElementById('notificationsCard');
     const toggle = root.getElementById('notificationEmailToggle');
     const newsToggle = root.getElementById('notificationNewsToggle');
+    const weeklyDigestToggle = root.getElementById('notificationWeeklyDigestToggle');
     const email = root.getElementById('notificationEmail');
     const warning = root.getElementById('notificationEmailWarning');
     const profileCard = root.getElementById('publicProfileCard');
@@ -69,6 +83,7 @@ export async function initializeSettingsPage({
         card?.classList.remove('hidden');
         renderToggle(toggle, prefs.emailEnabled);
         renderToggle(newsToggle, prefs.newsEnabled);
+        renderToggle(weeklyDigestToggle, prefs.weeklyDigestEnabled);
         email.textContent = prefs.email || 'No email on file';
         warning?.classList.toggle('hidden', Boolean(prefs.emailVerified));
     }
@@ -191,6 +206,19 @@ export async function initializeSettingsPage({
             showError();
         } finally {
             newsToggle.disabled = false;
+        }
+    });
+
+    weeklyDigestToggle?.addEventListener('click', async () => {
+        if (!authManager.isAuthenticated() || weeklyDigestToggle.disabled) return;
+        const nextValue = weeklyDigestToggle.getAttribute('aria-checked') !== 'true';
+        weeklyDigestToggle.disabled = true;
+        try {
+            renderPrefs(await notificationsApi.setWeeklyDigestEnabled(nextValue));
+        } catch {
+            showError();
+        } finally {
+            weeklyDigestToggle.disabled = false;
         }
     });
 

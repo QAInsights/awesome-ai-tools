@@ -3,6 +3,7 @@ export interface EmailLayout {
     content: string;
     unsubscribeUrl?: string;
     siteOrigin: string;
+    linkTo?: (path: string) => string;
 }
 
 function escapeHtml(value: string): string {
@@ -14,7 +15,7 @@ function escapeHtml(value: string): string {
         .replace(/'/g, '&#39;');
 }
 
-export function renderLayout({ title, content, unsubscribeUrl, siteOrigin }: EmailLayout): string {
+export function renderLayout({ title, content, unsubscribeUrl, siteOrigin, linkTo = path => `${siteOrigin}${path}` }: EmailLayout): string {
     return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title></head>
@@ -25,9 +26,9 @@ export function renderLayout({ title, content, unsubscribeUrl, siteOrigin }: Ema
         </header>
         <main style="padding:32px">${content}</main>
         <footer style="padding:24px 32px;border-top:1px solid #333;color:#999;font-size:13px">
-            <a href="${escapeHtml(siteOrigin)}/trending" style="color:#d9b878">Trending this week</a>
+            <a href="${escapeHtml(linkTo('/trending'))}" style="color:#d9b878">Trending this week</a>
             <span style="color:#555;padding:0 8px">·</span>
-            <a href="${escapeHtml(siteOrigin)}/settings" style="color:#d9b878">Manage notifications</a>${unsubscribeUrl ? `
+            <a href="${escapeHtml(linkTo('/settings'))}" style="color:#d9b878">Manage notifications</a>${unsubscribeUrl ? `
             <span style="color:#555;padding:0 8px">·</span>
             <a href="${escapeHtml(unsubscribeUrl)}" style="color:#d9b878">Unsubscribe</a>` : ''}
         </footer>

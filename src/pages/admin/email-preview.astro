@@ -1,13 +1,17 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import { renderDigest } from '../../lib/server/email-templates/digest';
+import { renderWeeklyDigest } from '../../lib/server/email-templates/weekly-digest';
 import { getAdminUserIds, getSiteOrigin, requireDatabase } from '../../lib/server/runtime-env';
 import { getCookieSessionUser } from '../../lib/server/route-auth';
+import { getWeeklyDigestPreview } from '../../lib/server/weekly-digest';
+import { weeklyDigestCatalog } from '../../lib/server/weekly-digest-catalog';
 import enrichedTools from '../../../public/data/enriched-tools.json';
 
 export const prerender = false;
 
-const user = await getCookieSessionUser(Astro.cookies, requireDatabase());
+const db = requireDatabase();
+const user = await getCookieSessionUser(Astro.cookies, db);
 if (!user || !getAdminUserIds().has(user.id)) {
     return new Response('Not found', { status: 404 });
 }
@@ -20,7 +24,15 @@ const sampleTools = enrichedTools.slice(0, 3).map(tool => ({
     lastUpdated: tool.lastUpdated,
 }));
 const siteOrigin = getSiteOrigin();
-const digest = renderDigest({
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const isWeekly = Astro.url.searchParams.get('kind') === 'weekly';
+const weeklyTools = isWeekly ? await getWeeklyDigestPreview(db, weeklyDigestCatalog, user.id) : [];
+const digest = isWeekly ? (weeklyTools.length ? renderWeeklyDigest({
+    userName: user.name,
+    tools: weeklyTools,
+    unsubscribeUrl: `${siteOrigin}/unsubscribe?token=preview&kind=weekly_digest`,
+    siteOrigin,
+}) : null) : renderDigest({
     userName: user.name,
     tools: sampleTools,
     unsubscribeUrl: `${siteOrigin}/unsubscribe?token=preview`,
@@ -37,12 +49,15 @@ const digest = renderDigest({
     <div class="max-w-[900px] mx-auto w-full p-5 md:p-8">
         <header class="mb-7">
             <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#737373] mb-2">Private dashboard</p>
-            <h1 class="text-2xl md:text-3xl font-semibold">Email digest preview</h1>
+            <h1 class="text-2xl md:text-3xl font-semibold">{isWeekly ? 'Weekly email digest preview' : 'Email digest preview'}</h1>
+            <a class="text-sm text-[#e2c48a] underline" href={isWeekly ? '/admin/email-preview' : '/admin/email-preview?kind=weekly'}>
+                {isWeekly ? 'Preview follow digest' : 'Preview weekly digest'}
+            </a>
         </header>
-        <iframe
+        {digest ? <iframe
             title="Digest email preview"
             class="w-full min-h-[900px] rounded-lg border border-[#222] bg-[#090909]"
             srcdoc={digest.html}
-        ></iframe>
+        ></iframe> : <p>No new alternatives or switch votes for your followed or saved tools this week.</p>}
     </div>
 </DashboardLayout>

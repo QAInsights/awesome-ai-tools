@@ -14,12 +14,14 @@ let valid = false;
 const formData = Astro.request.method === 'POST' ? await Astro.request.formData() : null;
 const token = formData?.get('token')?.toString() ?? Astro.url.searchParams.get('token') ?? '';
 const requestedKind = formData?.get('kind')?.toString() ?? Astro.url.searchParams.get('kind') ?? '';
-const kind = requestedKind === 'digest' || requestedKind === 'news' ? requestedKind : 'all';
+const kind = requestedKind === 'digest' || requestedKind === 'news' || requestedKind === 'weekly_digest' ? requestedKind : 'all';
 const confirmation = kind === 'news'
     ? 'You will no longer receive the daily Today in AI brief.'
     : kind === 'digest'
         ? 'You will no longer receive follow digests.'
-        : 'You will no longer receive email digests from ai.dosa.dev.';
+        : kind === 'weekly_digest'
+            ? 'You will no longer receive the weekly tool digest.'
+            : 'You will no longer receive email digests from ai.dosa.dev.';
 try {
     const db = requireDatabase();
     if (Astro.request.method === 'POST') {
