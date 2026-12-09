@@ -1,0 +1,78 @@
+---
+title: "Meta cuts Muse Ember 1.1 costs in half as Nscale drops Anyscale"
+description: "Meta ships Muse Ember 1.1 at roughly half the cost per task, Nscale walks away from its $1.65B Anyscale deal, and the EU names AWS and Azure cloud gatekeepers."
+pubDate: 2026-12-09
+tags: ["news","today-in-ai","meta","funding","eu-regulation","agents","chips","coding-agents"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-09 UTC.
+
+A cheaper Meta subagent, a scrapped $1.65 billion acquisition, and the EU's first cloud gatekeeper designations land on the same day.
+
+## Meta ships Muse Ember 1.1 at roughly half the cost per task
+
+**What happened:** Meta released Muse Ember 1.1, a lightweight multimodal model with improved coding, agentic and document-reading scores. Meta says it rebuilt the serving architecture so long prompts no longer spike compute costs, and prices drop 30% to $0.07/$0.35 per million input/output tokens after a free first week on its API.
+
+**Why it matters:** If the pricing holds, high-volume agent loops with long contexts get much cheaper, since the old 3x surcharge on prompts over 200, 000 tokens is gone.
+
+[Source: VentureBeat](<https://venturebeat.com/technology/meta-launches-updated-small-proprietary-model-muse-ember-1-1-cutting-per-task-costs-in-half>)
+
+## Nscale drops $1.65B Anyscale acquisition for a partnership
+
+**What happened:** British cloud provider Nscale said it dropped its planned $1.65 billion purchase of Anyscale and will instead launch a joint service with the AI software startup later this week. Nscale is holding back spending after pushing its IPO to next year, its COO told Reuters.
+
+**Why it matters:** Anyscale's managed Ray and compute tooling stays independent, but teams planning on a merged Nscale stack should wait for the joint service details.
+
+[Source: Reuters](<https://www.investing.com/news/stock-market-news/nscale-drops-165-billion-anyscale-deal-plans-joint-service-launch-5076001>)
+
+## EU designates AWS and Azure as cloud gatekeepers
+
+**What happened:** The European Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act, the first cloud services to get that label. Competition chief Teresa Ribera said more DMA and antitrust investigations are coming, aimed at companies providing AI agents.
+
+**Why it matters:** Cloud platforms hosting AI agents now face DMA obligations on how they bundle and interoperate, which can change what defaults and integrations you can rely on.
+
+[Source: Rapporteur](<https://www.rapporteur.com/news/ribera-puts-eu-antitrust-crosshairs-on-ai-agents/>)
+
+## Brex buys Logic to put agents on finance work
+
+**What happened:** Brex is acquiring Logic, a Seattle startup whose software makes AI agents reliable enough for business work, and will use it to build agents for finance teams. Terms were not disclosed. Logic CEO Steve Krenzel returns to Brex, where he led its large language model work.
+
+**Why it matters:** Brex says the agents need rules, checks, human sign-offs and an audit trail, a concrete spec for anyone building agents that touch money.
+
+[Source: GeekWire](<https://www.geekwire.com/2026/brex-acquires-seattle-ai-startup-logic-to-build-agents-for-finance-teams/>)
+
+## Ceres raises $65M for photonic AI inference chips
+
+**What happened:** Ceres, formerly Opticore, raised a $65 million Series A led by Maverick Silicon to commercialize a silicon photonic processor that does matrix multiplication with light. The Berkeley startup says it tested a 256 x 256 photonic crossbar in March and plans a live LLM demo at OFC 2027.
+
+**Why it matters:** It is early, with no shipping date or customers, but optical matmul is a candidate path around the power limits of electronic inference.
+
+[Source: Converge Digest](<https://convergedigest.com/ceres-65m-silicon-photonic-ai-inference/>)
+
+## NVIDIA: Amazon Ergo hits 89, 500 tokens per second per GPU
+
+**What happened:** NVIDIA published serving numbers for Amazon's 1.1 trillion parameter Ergo model on Vera Rubin NVL72: up to 89, 500 tokens per second per GPU and 6.5 million system-wide, which it puts at up to 10x the per-GPU throughput and 6x the tokens per dollar of GB300 NVL72.
+
+**Why it matters:** Ergo ships with SGLang and vLLM recipes, so self-hosting teams can size coding-agent capacity from published throughput instead of guessing.
+
+[Source: NVIDIA](<https://developer.nvidia.com/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/>)
+
+## MiniMax says its coding agent uses 57% fewer tokens
+
+**What happened:** MiniMax published a technical report on MiniMax Code, its MIT-licensed coding agent, reporting 57.59% against Claude Code's 58.18% on its benchmark while using 57.1% fewer raw candidate tokens, 20.68M versus 48.23M per task. The figures are MiniMax's own.
+
+**Why it matters:** The report argues harness design, not the model alone, drives agent token spend, which is the line item that decides whether an agent is affordable.
+
+[Source: AI Tracker](<https://ai-tracker.rootstudio.io/news>)
+
+## Sources
+
+- [VentureBeat](<https://venturebeat.com/technology/meta-launches-updated-small-proprietary-model-muse-ember-1-1-cutting-per-task-costs-in-half>)
+- [Reuters](<https://www.investing.com/news/stock-market-news/nscale-drops-165-billion-anyscale-deal-plans-joint-service-launch-5076001>)
+- [Rapporteur](<https://www.rapporteur.com/news/ribera-puts-eu-antitrust-crosshairs-on-ai-agents/>)
+- [GeekWire](<https://www.geekwire.com/2026/brex-acquires-seattle-ai-startup-logic-to-build-agents-for-finance-teams/>)
+- [Converge Digest](<https://convergedigest.com/ceres-65m-silicon-photonic-ai-inference/>)
+- [NVIDIA](<https://developer.nvidia.com/blog/scale-coding-agents-with-amazon-ergo-on-nvidia-vera-rubin-and-nvidia-blackwell/>)
+- [AI Tracker](<https://ai-tracker.rootstudio.io/news>)
