@@ -486,27 +486,28 @@
     "name": "MiniMax Code",
     "company": "MiniMax",
     "pricing": "freemium",
-    "pricingDetail": "Offers a subscription-based M Plan (succeeding the previous Token Plan) with various tiers starting at $20/month. Tiers provide shared multimodal quotas, with higher levels offering increased concurrency and video generation allowances.",
-    "description": "MiniMax Code is an AI-native desktop agent application for macOS and Windows that assists with software development, automation, and general office workflows. It features dual modes—Coding and Work—allowing users to interact with local files, terminal sessions, and browser tools while leveraging advanced multimodal models.",
+    "pricingDetail": "The mcode CLI and runtime are free and open source under the MIT license and support BYOK across OpenAI, Anthropic, and Google Gemini protocols. MiniMax also offers hosted subscription tiers under its M Plan / Token Plan starting at $20/month with shared multimodal quotas.",
+    "description": "MiniMax Code (mcode) is an open-source (MIT) agentic coding harness and local runtime paired with MiniMax's desktop, web, and mobile apps. It combines an interactive terminal TUI, headless CI runner, official TypeScript and Python SDKs, an ACP editor server, QuickJS WebAssembly tool orchestration, and the Bunny multi-workline coordinator.",
     "keyFeatures": [
-      "Local project workspace integration with terminal and file system access",
-      "Dual operating modes: Coding mode for development and Work mode for office tasks",
-      "Built-in browser for web research and page inspection",
-      "Computer Use and Plugin support for external tool interaction",
-      "H3 Max video generation and cross-platform remote control"
+      "Multi-surface MIT-licensed runtime: interactive terminal TUI (mcode), headless CI runner (mcode exec and exec review), TypeScript and Python SDKs, and an ACP editor server",
+      "Bunny Coordinator (preview): long-lived main conversation backed by a SQLite working-state ledger, segment compaction, parallel Spaces (/space), delegated Assignments, and a deliverable library",
+      "PTC and context engineering: default-on QuickJS WebAssembly tool orchestration (run_code), session store/load, reusable scripts, and cache-friendly auto-compaction",
+      "MiniMax Token/M Plan or 4-protocol BYOK (OpenAI, Anthropic, Google Gemini) with remote MCP OAuth, tool_search, Plugin V1, Hooks, headless Chrome run_script, and OS sandboxing",
+      "Companion desktop, web, and mobile apps with Coding and Work modes, local workspace access, and a built-in browser"
     ],
-    "bestFor": "Developers and professionals needing a unified workspace to execute multi-step, agentic tasks that require access to local files, terminal commands, or browser-based research.",
-    "notIdealFor": "Users seeking a purely web-based, zero-install solution, as the application is primarily designed as a desktop-first tool to leverage local project context.",
-    "recentUpdates": "Version 3.1.6 introduced Hooks for automated task commands, next message suggestions, improved scheduled tasks, and a new device preview mode for the built-in browser. The platform also recently transitioned from the Token Plan to the M Plan subscription model.",
-    "verdict": "MiniMax Code is a highly versatile, agentic desktop environment that bridges the gap between technical development and general productivity, particularly strong for users who need an AI that can actually execute tasks on their local machine.",
+    "bestFor": "Developers and teams who want an open-source, multi-surface coding harness with strong context-efficiency engineering, SDK/ACP embedding, and flexible BYOK or MiniMax plan support.",
+    "notIdealFor": "Environments locked to older Node.js runtimes (mcode requires Node.js 22.19+, 24.2+, 25, or 26) or teams needing a zero-setup hosted cloud IDE without a local runtime.",
+    "recentUpdates": "Shipped v0.8.5 on December 7, 2026 on GitHub (MiniMax-AI/minimax-code) with the Bunny Coordinator preview, QuickJS WebAssembly PTC, TypeScript/Python SDKs, and ACP server, followed on December 9, 2026 by the MiniMax Code Technical Report on harness efficiency (reporting 57.1% fewer raw candidate tokens per task on MiniMax's own benchmark).",
+    "verdict": "One of the most complete open-source coding harnesses from a frontier lab, pairing a fast MIT-licensed CLI, SDKs, and ACP server with serious context-compaction and multi-workline engineering.",
     "tags": [
       "AI Agent",
+      "CLI",
+      "ACP",
+      "Open Source",
       "IDE",
-      "Productivity",
-      "Automation",
-      "Development"
+      "MCP"
     ],
-    "lastUpdated": "2026-11-01"
+    "lastUpdated": "2026-12-09"
   },
   {
     "slug": "meta-muse",
