@@ -17,8 +17,8 @@ import DirectoryShare from '../../../components/DirectoryShare.astro';
 import ToolNewsMentions from '../../../components/ToolNewsMentions.astro';
 import { formatDate, getAllTools, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
 import { robotsFor } from '../../../lib/indexing';
-import { getAlternativesPageTools, getComparisonsForTool, getRankedAlternativesFor, hasAlternativesPage, humanizePricing } from '../../../lib/compare';
-import { blogPostsLinkingTo, buildAlternativesSeo, getSwitchGuidance, openSourceLabel, whySwitch } from '../../../lib/alternatives';
+import { getAlternativesPageTools, getComparisonsForTool, getRankedAlternativesFor, hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
+import { alternativePriceLabel, bestAlternativeAnswer, blogPostsLinkingTo, buildAlternativesSeo, getSwitchGuidance, openSourceLabel, whySwitch } from '../../../lib/alternatives';
 import { getNewsMentionsForTool } from '../../../lib/tool-news';
 import { entryLabel } from '../../../lib/folio';
 import FolioStyles from '../../../components/folio/FolioStyles.astro';
@@ -51,6 +51,7 @@ const pairByOtherSlug = new Map(toolComparisons.map(c => [c.a === tool.slug ? c.
 const alternatives = getRankedAlternativesFor(tool);
 const count = alternatives.length;
 const topFive = alternatives.slice(0, 5);
+const glanceAnswer = bestAlternativeAnswer(tool, topFive[0]);
 const switchGuidance = getSwitchGuidance(tool, topFive);
 
 const KNOWN_FREE = new Set(['free', 'open-source', 'open_source', 'oss']);
@@ -245,6 +246,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                 <section class="fo-sec" id="glance" aria-labelledby="glance-heading">
                     <h2 class="fo-label" id="glance-heading"><em>{num('glance')}</em>Top {topFive.length} at a glance</h2>
                     <div class="fo-body">
+                        {glanceAnswer && <p class="mb-4 text-sm text-ink-secondary">{glanceAnswer}</p>}
                         <table class="fo-glance">
                             <caption class="sr-only">Top {topFive.length} {displayName} alternatives: pricing, open source, category, and best for</caption>
                             <thead>
@@ -266,9 +268,11 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                                             <td class="t">
                                                 <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
                                                 <small>{t.enriched?.company ?? t.company}</small>
-                                                {pairSlug && <small><a class="fo-link" href={`/compare/${pairSlug}`}>{displayName} vs {nameOf(t)}</a></small>}
+                                                {pairSlug
+                                                    ? <small><a class="fo-link" href={`/compare/${pairSlug}`}>{displayName} vs {nameOf(t)}</a></small>
+                                                    : hasPricingPage(t.slug) && <small><a class="fo-link" href={`/tools/${t.slug}/pricing`}>{nameOf(t)} pricing</a></small>}
                                             </td>
-                                            <td class="pr">{humanizePricing(t.enriched?.pricing) || 'Unlisted'}</td>
+                                            <td class="pr">{alternativePriceLabel(t) ?? 'Unknown'}</td>
                                             <td class="hm">{openSourceLabel(t)}</td>
                                             <td class="hm"><a href={`/category/${getCategorySlug(t.categoryShort)}`}>{t.categoryShort}</a></td>
                                             <td class="hs">{whySwitch(t, 110) || '—'}</td>
