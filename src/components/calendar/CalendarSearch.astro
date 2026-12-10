@@ -1,0 +1,74 @@
+---
+import CalendarIcon from './CalendarIcon.astro';
+
+interface Props {
+    year: number;
+    pageMonth: number;
+}
+
+const { year, pageMonth } = Astro.props;
+const id = `cal-search-${year}`;
+---
+
+<dialog
+    class="cal-search-dialog"
+    closedby="any"
+    aria-labelledby={`${id}-heading`}
+    data-calendar-search-dialog
+    data-year={year}
+    data-page-month={pageMonth}
+>
+    <h1 id={`${id}-heading`} class="cal-sr">Search the Agentic Calendar</h1>
+    <div class="cal-search-panel">
+        <header class="cal-search-header">
+            <search class="cal-search-box">
+                <CalendarIcon name="magnifying-glass" />
+                <label class="cal-sr" for={`${id}-input`}>Search events, labs, models, and places</label>
+                <input
+                    id={`${id}-input`}
+                    type="search"
+                    name="q"
+                    role="combobox"
+                    aria-expanded="false"
+                    aria-controls={`${id}-entries ${id}-months`}
+                    aria-autocomplete="list"
+                    placeholder="Search events, labs, models, places"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    autofocus
+                    data-calendar-search-input
+                />
+            </search>
+            <button class="cal-search-close" type="button" data-calendar-search-close aria-label="Close search" title="Close search">×</button>
+        </header>
+        <div class="cal-search-scopes" role="group" aria-label="Search scope">
+            <button type="button" data-calendar-search-scope="all" aria-pressed="true">All of {year}</button>
+            <button type="button" data-calendar-search-scope="month" aria-pressed="false">This month</button>
+            <button type="button" data-calendar-search-scope="open" aria-pressed="false">Open weights</button>
+            <button type="button" data-calendar-search-scope="conference" aria-pressed="false">Conferences</button>
+            <button type="button" data-calendar-search-scope="history" aria-pressed="false">History</button>
+        </div>
+        <p class="cal-search-count" role="status" aria-live="polite" data-calendar-search-count></p>
+        <div class="cal-search-results">
+            <section aria-labelledby={`${id}-entries-heading`} data-calendar-search-entry-section>
+                <h3 id={`${id}-entries-heading`}>Entries</h3>
+                <div id={`${id}-entries`} class="cal-search-list" role="listbox" aria-label="Calendar entries" data-calendar-search-entries></div>
+            </section>
+            <p class="cal-search-empty" data-calendar-search-empty hidden></p>
+            <section aria-labelledby={`${id}-months-heading`} data-calendar-search-month-section hidden>
+                <h3 id={`${id}-months-heading`}>Months</h3>
+                <div id={`${id}-months`} class="cal-search-list" role="listbox" aria-label="Calendar months" data-calendar-search-months></div>
+            </section>
+        </div>
+        <footer class="cal-search-footer">
+            <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+            <span><kbd>Enter</kbd> open</span>
+            <span><kbd>Esc</kbd> close</span>
+            <span><kbd>/</kbd> search</span>
+            <span><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> search</span>
+        </footer>
+    </div>
+</dialog>

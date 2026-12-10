@@ -1,0 +1,1196 @@
+import { CONFIDENCE_LABEL, type CalendarEvent } from './data';
+import {
+    canShift,
+    eventDayInYear,
+    eventsOnDay,
+    parseViewState,
+    SEARCH_RESULT_LIMIT,
+    searchCalendarWithTotal,
+    scheduleGroups,
+    shiftDate,
+    todayInYear,
+    viewHref,
+    viewTitle,
+    weekDays,
+    type CalView,
+    type ScheduleEntry,
+    type SearchHit,
+    type SearchScope,
+    type ViewState,
+} from './nav';
+import { MONTHS } from './tokens';
+
+interface CalendarPayload {
+    year: number;
+    data_as_of: string;
+    events: CalendarEvent[];
+}
+
+interface FilterState {
+    region: string;
+    open: 'all' | 'open';
+}
+
+interface SearchOption {
+    element: HTMLAnchorElement;
+    href: string;
+}
+
+let calendarPayloadPromise: Promise<CalendarPayload> | null = null;
+
+function calendarPayload(year: number): Promise<CalendarPayload> {
+    if (!calendarPayloadPromise) {
+        calendarPayloadPromise = fetch(`/calendar/${year}/events.json`, {
+            headers: { accept: 'application/json' },
+        }).then(async (response) => {
+            if (!response.ok) throw new Error(`Calendar data request failed with status ${response.status}`);
+            return response.json() as Promise<CalendarPayload>;
+        }).catch((error: unknown) => {
+            calendarPayloadPromise = null;
+            throw error;
+        });
+    }
+    return calendarPayloadPromise;
+}
+
+function makeElement<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string,
+): HTMLElementTagNameMap[K] {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+}
+
+function appendNodes(parent: Node, ...nodes: Node[]): void {
+    for (const node of nodes) parent.appendChild(node);
+}
+
+function setText(element: HTMLElement | null, value: string): void {
+    if (element) element.textContent = value;
+}
+
+function normalise(value: string): string {
+    return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+function addHighlightedText(parent: HTMLElement, value: string, query: string): void {
+    const chars = Array.from(value);
+    const indexMap: { start: number; end: number }[] = [];
+    let normalized = '';
+    let offset = 0;
+    for (const char of chars) {
+        const folded = normalise(char);
+        for (const unit of folded) {
+            normalized += unit;
+            indexMap.push({ start: offset, end: offset + char.length });
+        }
+        offset += char.length;
+    }
+
+    const terms = normalise(query).split(/\s+/).filter(Boolean);
+    const ranges: { start: number; end: number }[] = [];
+    for (const term of terms) {
+        let index = normalized.indexOf(term);
+        while (index !== -1) {
+            const start = indexMap[index]?.start;
+            const end = indexMap[index + term.length - 1]?.end;
+            if (start !== undefined && end !== undefined) ranges.push({ start, end });
+            index = normalized.indexOf(term, index + term.length);
+        }
+    }
+
+    ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+    const merged: { start: number; end: number }[] = [];
+    for (const range of ranges) {
+        const last = merged.at(-1);
+        if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
+        else merged.push({ ...range });
+    }
+
+    let cursor = 0;
+    for (const range of merged) {
+        if (range.start > cursor) appendNodes(parent, document.createTextNode(value.slice(cursor, range.start)));
+        const mark = makeElement('mark');
+        mark.textContent = value.slice(range.start, range.end);
+        appendNodes(parent, mark);
+        cursor = range.end;
+    }
+    if (cursor < value.length || !merged.length) appendNodes(parent, document.createTextNode(value.slice(cursor)));
+}
+
+function shortDate(iso: string): string {
+    const [, month, day] = iso.split('-').map(Number);
+    return `${MONTHS[month! - 1]!.short} ${day}`;
+}
+
+function eventDateLabel(event: CalendarEvent, year: number): string {
+    const date = eventDayInYear(event, year);
+    if (event.confidence === 'prediction') return '2027 prediction';
+    if (!date) return 'Date to be announced';
+    if (event.confidence === 'historical' || !event.end_date || event.end_date === event.date) return shortDate(date);
+    return event.end_date.slice(5, 7) === date.slice(5, 7)
+        ? `${shortDate(date)} to ${Number(event.end_date.slice(8, 10))}`
+        : `${shortDate(date)} to ${shortDate(event.end_date)}`;
+}
+
+function eventMonth(event: CalendarEvent, year: number): number | null {
+    const date = eventDayInYear(event, year);
+    if (date) return Number(date.slice(5, 7));
+    return event.confidence === 'prediction' ? 12 : null;
+}
+
+function createArtTile(month: number | null): HTMLElement {
+    const tile = makeElement('span', 'cal-search-art');
+    const theme = month ? MONTHS[month - 1] : undefined;
+    if (theme) tile.style.setProperty('--search-month', theme.color);
+    const label = makeElement('span', undefined, theme ? theme.short.slice(0, 3).toUpperCase() : 'TBA');
+    appendNodes(tile, label);
+    return tile;
+}
+
+function createEventOption(hit: SearchHit, query: string, year: number, id: string): SearchOption | null {
+    const event = hit.event;
+    if (!event) return null;
+    const date = eventDayInYear(event, year);
+    const month = eventMonth(event, year);
+    const option = makeElement('a', 'cal-search-hit');
+    option.id = id;
+    option.href = hit.href;
+    option.dataset.eventRegion = event.region;
+    option.dataset.eventOpen = String(event.open_weights === true);
+    option.tabIndex = -1;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    appendNodes(option, createArtTile(month));
+
+    const content = makeElement('span', 'cal-search-hit-content');
+    const title = makeElement('span', 'cal-search-hit-title');
+    addHighlightedText(title, event.title, query);
+    appendNodes(content, title);
+
+    const details = makeElement('span', 'cal-search-hit-details');
+    const entity = makeElement('span');
+    addHighlightedText(entity, event.entity, query);
+    appendNodes(details, entity, document.createTextNode(' · '));
+    const dateText = makeElement('span', undefined, date ? shortDate(date) : 'Date to be announced');
+    appendNodes(details, dateText, document.createTextNode(' · '));
+    const region = makeElement('span');
+    addHighlightedText(region, event.region, query);
+    appendNodes(details, region);
+    if (event.open_weights === true) appendNodes(details, document.createTextNode(' · Open weights'));
+    appendNodes(content, details);
+
+    if (event.summary) {
+        const summary = makeElement('span', 'cal-search-hit-summary');
+        addHighlightedText(summary, event.summary, query);
+        appendNodes(content, summary);
+    }
+
+    appendNodes(option, content);
+    const datePill = makeElement('span', 'cal-search-date', eventDateLabel(event, year));
+    appendNodes(option, datePill);
+    return { element: option, href: hit.href };
+}
+
+function createMonthOption(hit: SearchHit, query: string, year: number, id: string): SearchOption | null {
+    if (!hit.month) return null;
+    const theme = MONTHS[hit.month - 1];
+    if (!theme) return null;
+    const option = makeElement('a', 'cal-search-hit cal-search-month-hit');
+    option.id = id;
+    option.href = hit.href;
+    option.tabIndex = -1;
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    appendNodes(option, createArtTile(hit.month));
+    const content = makeElement('span', 'cal-search-hit-content');
+    const title = makeElement('span', 'cal-search-hit-title');
+    addHighlightedText(title, `${theme.name} ${year}`, query);
+    appendNodes(content, title);
+    const details = makeElement('span', 'cal-search-hit-details');
+    addHighlightedText(details, theme.theme, query);
+    appendNodes(content, details);
+    appendNodes(option, content);
+    const datePill = makeElement('span', 'cal-search-date', `${theme.index + 1} month`);
+    appendNodes(option, datePill);
+    return { element: option, href: hit.href };
+}
+
+function formatWeekday(iso: string, style: 'long' | 'short' = 'long'): string {
+    const [year, month, day] = iso.split('-').map(Number);
+    return new Intl.DateTimeFormat('en-US', { weekday: style, timeZone: 'UTC' })
+        .format(new Date(Date.UTC(year!, month! - 1, day!)));
+}
+
+function formatLongDate(iso: string): string {
+    const [year, month, day] = iso.split('-').map(Number);
+    return new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+    }).format(new Date(Date.UTC(year!, month! - 1, day!)));
+}
+
+function matchesFilters(event: CalendarEvent, filters: FilterState): boolean {
+    return (filters.region === 'all' || event.region === filters.region) &&
+        (filters.open === 'all' || event.open_weights === true);
+}
+
+function eventDayHref(event: CalendarEvent, iso: string, year: number): string {
+    const date = eventDayInYear(event, year) ?? iso;
+    return viewHref({ view: 'day', date }, year);
+}
+
+function createTodayPill(): HTMLElement {
+    return makeElement('span', 'cal-today-pill', 'Today');
+}
+
+function createWeekCard(event: CalendarEvent, date: string): HTMLElement {
+    const card = makeElement('article', `cal-week-card is-${event.tier}`);
+    card.dataset.region = event.region;
+    card.dataset.open = String(event.open_weights === true);
+    const title = makeElement('h4');
+    const titleLink = makeElement('a', undefined, event.title);
+    titleLink.href = event.source_url;
+    titleLink.target = '_blank';
+    titleLink.rel = 'noopener';
+    appendNodes(title, titleLink);
+    appendNodes(card, title);
+    const summary = makeElement('p', undefined, event.summary);
+    appendNodes(card, summary);
+    const meta = makeElement('p', 'cal-week-card-meta', `${event.entity} · ${shortDate(date)}`);
+    appendNodes(card, meta);
+    return card;
+}
+
+interface RunningBar {
+    event: CalendarEvent;
+    from: string;
+    to: string;
+    startIndex: number;
+    endIndex: number;
+    lane: number;
+}
+
+function runningBars(events: CalendarEvent[], days: string[], filters: FilterState): RunningBar[] {
+    const first = days[0]!;
+    const last = days.at(-1)!;
+    const running = events
+        .filter((event) =>
+            event.confidence !== 'historical' &&
+            event.date !== null &&
+            event.date <= last &&
+            (event.end_date ?? event.date) >= first &&
+            matchesFilters(event, filters),
+        )
+        .sort((a, b) =>
+            a.date!.localeCompare(b.date!) ||
+            (b.end_date ?? b.date!).localeCompare(a.end_date ?? a.date!),
+        );
+    const laneEnds: string[] = [];
+    const bars: RunningBar[] = [];
+    for (const event of running) {
+        const from = event.date! < first ? first : event.date!;
+        const eventEnd = event.end_date ?? event.date!;
+        const to = eventEnd > last ? last : eventEnd;
+        const startIndex = days.indexOf(from);
+        const endIndex = days.indexOf(to);
+        if (startIndex < 0 || endIndex < 0) continue;
+        let lane = laneEnds.findIndex((end) => end < from);
+        if (lane < 0) lane = laneEnds.length;
+        laneEnds[lane] = to;
+        bars.push({ event, from, to, startIndex, endIndex, lane });
+    }
+    return bars;
+}
+
+function createWeekBar(bar: RunningBar, year: number): HTMLAnchorElement {
+    const event = bar.event;
+    const element = makeElement('a', `cal-week-bar is-${event.confidence}`);
+    element.href = eventDayHref(event, bar.from, year);
+    element.style.gridColumn = `${bar.startIndex + 1} / ${bar.endIndex + 2}`;
+    element.style.gridRow = String(bar.lane + 1);
+    element.dataset.region = event.region;
+    element.dataset.open = String(event.open_weights === true);
+    element.setAttribute('aria-label', `${event.title}, ${shortDate(bar.from)} to ${shortDate(bar.to)}, ${event.region}`);
+    const title = makeElement('span', 'cal-week-bar-title', event.title);
+    const region = makeElement('span', 'cal-week-bar-region', event.region);
+    appendNodes(element, title, region);
+    return element;
+}
+
+function createRunningChip(event: CalendarEvent, iso: string, year: number): HTMLAnchorElement {
+    const chip = makeElement('a', 'cal-week-chip');
+    chip.href = eventDayHref(event, iso, year);
+    chip.dataset.region = event.region;
+    chip.dataset.open = String(event.open_weights === true);
+    chip.textContent = event.title;
+    return chip;
+}
+
+function createWeekView(
+    events: CalendarEvent[],
+    state: ViewState,
+    today: string,
+    pageMonth: number,
+    filters: FilterState,
+    year: number,
+): HTMLElement {
+    const days = weekDays(state.date);
+    const bars = runningBars(events, days, filters);
+    const byDay = days.map((iso) => eventsOnDay(events, iso));
+    const week = makeElement('section', 'cal-week');
+    week.setAttribute('aria-label', `Week of ${shortDate(days[0]!)}`);
+
+    const header = makeElement('div', 'cal-week-head');
+    for (const iso of days) {
+        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        appendNodes(cell, makeElement('span', 'cal-week-dow', formatWeekday(iso, 'short')));
+        const number = makeElement('span', 'cal-week-number', String(Number(iso.slice(8, 10))));
+        appendNodes(cell, number);
+        if (iso === today) appendNodes(cell, createTodayPill());
+        appendNodes(header, cell);
+    }
+    appendNodes(week, header);
+
+    const laneRow = makeElement('div', 'cal-week-lanes');
+    laneRow.style.gridTemplateRows = `repeat(${Math.max(1, bars.length ? Math.max(...bars.map(({ lane }) => lane)) + 1 : 1)}, minmax(30px, auto))`;
+    for (const bar of bars) appendNodes(laneRow, createWeekBar(bar, year));
+    appendNodes(week, laneRow);
+
+    const dayRows = makeElement('div', 'cal-week-days');
+    days.forEach((iso, index) => {
+        const cellData = byDay[index]!;
+        const running = cellData.running.filter((event) => matchesFilters(event, filters));
+        const history = cellData.history.filter((event) => matchesFilters(event, filters));
+        const cell = makeElement('section', `cal-week-day${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        const heading = makeElement('h3', 'cal-week-day-head cal-sr');
+        appendNodes(heading,
+            makeElement('span', 'cal-week-day-name', formatWeekday(iso, 'short')),
+            makeElement('span', 'cal-week-day-num', String(Number(iso.slice(8, 10)))),
+        );
+        if (iso === today) appendNodes(heading, createTodayPill());
+        appendNodes(cell, heading);
+
+        const chips = makeElement('div', 'cal-week-day-runs');
+        for (const event of running) appendNodes(chips, createRunningChip(event, iso, year));
+        appendNodes(cell, chips);
+
+        const cards = makeElement('div', 'cal-week-day-cards');
+        for (const event of history) appendNodes(cards, createWeekCard(event, iso));
+        appendNodes(cell, cards);
+        if (!history.length) {
+            appendNodes(cell, makeElement('p', 'cal-week-quiet', 'No AI history on this day.'));
+        }
+        appendNodes(dayRows, cell);
+    });
+    appendNodes(week, dayRows);
+    return week;
+}
+
+function createScheduleRow(entry: ScheduleEntry, iso: string, year: number, running: boolean): HTMLLIElement {
+    const { event } = entry;
+    const row = makeElement('li', `cal-schedule-row${running ? ' is-running' : ' is-history'}`);
+    row.dataset.region = event.region;
+    row.dataset.open = String(event.open_weights === true);
+    const kicker = running
+        ? `${entry.continues ? `Continues to ${shortDate(event.end_date ?? event.date!)}` : eventDateLabel(event, year)} · ${CONFIDENCE_LABEL[event.confidence]}`
+        : `On this day in ${event.date!.slice(0, 4)}`;
+    appendNodes(row, makeElement('span', 'd', kicker));
+    const content = makeElement('span');
+    const title = makeElement('a', 't', event.title);
+    title.href = event.source_url;
+    title.target = '_blank';
+    title.rel = 'noopener';
+    appendNodes(content, title, makeElement('span', 's', `${event.summary} · ${event.entity} · ${shortDate(iso)}`));
+    appendNodes(row, content);
+    const source = makeElement('a', 'src', 'Source');
+    source.href = event.source_url;
+    source.target = '_blank';
+    source.rel = 'noopener';
+    source.setAttribute('aria-label', `Source for ${event.title}`);
+    appendNodes(row, source);
+    return row;
+}
+
+function createScheduleView(
+    events: CalendarEvent[],
+    state: ViewState,
+    today: string,
+    filters: FilterState,
+    year: number,
+): HTMLElement {
+    const schedule = makeElement('section', 'cal-schedule');
+    schedule.setAttribute('aria-label', 'Calendar schedule');
+    const filteredEvents = events.filter((event) => matchesFilters(event, filters));
+    const days = scheduleGroups(filteredEvents, state.date, Number.MAX_SAFE_INTEGER);
+
+    const groupList = makeElement('div', 'cal-schedule-groups');
+    appendNodes(schedule, groupList);
+    const showMore = makeElement('button', 'cal-schedule-more', 'Show more');
+    showMore.type = 'button';
+    let rendered = 0;
+    const appendNext = () => {
+        const next = days.slice(rendered, rendered + 30);
+        for (const day of next) {
+            const group = makeElement('section', 'cal-schedule-day');
+            const heading = makeElement('h3', 'cal-schedule-date', formatLongDate(day.iso));
+            if (day.iso === today) appendNodes(heading, createTodayPill());
+            appendNodes(group, heading);
+            const list = makeElement('ol', 'cal-schedule-list');
+            for (const entry of day.running) appendNodes(list, createScheduleRow(entry, day.iso, year, true));
+            for (const event of day.history) {
+                appendNodes(list, createScheduleRow({ event, continues: false }, day.iso, year, false));
+            }
+            appendNodes(group, list);
+            appendNodes(groupList, group);
+        }
+        rendered += next.length;
+        showMore.hidden = rendered >= days.length;
+    };
+    appendNext();
+    showMore.addEventListener('click', appendNext);
+    if (days.length) appendNodes(schedule, showMore);
+    else appendNodes(groupList, makeElement('p', 'cal-schedule-empty', 'No entries on record from this date forward.'));
+    return schedule;
+}
+
+function searchDialog(
+    root: HTMLElement,
+    year: number,
+    initialMonth: number,
+): () => void {
+    const dialog = root.querySelector<HTMLDialogElement>('[data-calendar-search-dialog]');
+    const input = dialog?.querySelector<HTMLInputElement>('[data-calendar-search-input]');
+    const entryList = dialog?.querySelector<HTMLElement>('[data-calendar-search-entries]');
+    const monthList = dialog?.querySelector<HTMLElement>('[data-calendar-search-months]');
+    const monthSection = dialog?.querySelector<HTMLElement>('[data-calendar-search-month-section]');
+    const empty = dialog?.querySelector<HTMLElement>('[data-calendar-search-empty]');
+    const count = dialog?.querySelector<HTMLElement>('[data-calendar-search-count]');
+    if (!dialog || !input || !entryList || !monthList || !monthSection || !empty || !count) return () => {};
+    const triggers = Array.from(root.querySelectorAll<HTMLElement>('[data-calendar-search-open]'));
+
+    let scope: SearchScope = 'all';
+    let options: SearchOption[] = [];
+    let activeIndex = -1;
+
+    const setActive = (index: number) => {
+        activeIndex = options.length ? (index + options.length) % options.length : -1;
+        for (const [optionIndex, option] of options.entries()) {
+            option.element.setAttribute('aria-selected', String(optionIndex === activeIndex));
+        }
+        if (activeIndex < 0) input.removeAttribute('aria-activedescendant');
+        else {
+            const active = options[activeIndex]!.element;
+            input.setAttribute('aria-activedescendant', active.id);
+            active.scrollIntoView({ block: 'nearest' });
+        }
+    };
+
+    const render = (events: CalendarEvent[], pageMonth: number) => {
+        const query = input.value.trim();
+        entryList.replaceChildren();
+        monthList.replaceChildren();
+        options = [];
+        activeIndex = -1;
+        input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-expanded', 'false');
+        empty.hidden = true;
+        monthSection.hidden = true;
+        if (!query) {
+            count.textContent = '';
+            return;
+        }
+        const { hits, total, eventResultsCapped } = searchCalendarWithTotal(events, query, { scope, pageMonth, year });
+        let eventIndex = 0;
+        let monthIndex = 0;
+        for (const hit of hits) {
+            const option = hit.kind === 'event'
+                ? createEventOption(hit, query, year, `cal-search-event-${eventIndex++}`)
+                : createMonthOption(hit, query, year, `cal-search-month-${monthIndex++}`);
+            if (!option) continue;
+            appendNodes(hit.kind === 'event' ? entryList : monthList, option.element);
+            options.push(option);
+        }
+        const eventCount = hits.filter((hit) => hit.kind === 'event').length;
+        const monthCount = hits.filter((hit) => hit.kind === 'month').length;
+        monthSection.hidden = monthCount === 0;
+        if (eventCount === 0) {
+            empty.hidden = false;
+            empty.textContent = `No entries match “${query}”.`;
+        }
+        count.textContent = `${total} ${total === 1 ? 'match' : 'matches'}${
+            eventResultsCapped ? ` · Showing first ${SEARCH_RESULT_LIMIT}` : ''
+        }`;
+        input.setAttribute('aria-expanded', String(options.length > 0));
+        setActive(0);
+    };
+
+    const getCurrentEvents = () => calendarPayload(year).then(({ events }) => events);
+    let pageMonth = initialMonth;
+    let updateTimer = 0;
+    const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
+    if (toolbar) pageMonth = Number(toolbar.dataset.pageMonth) || initialMonth;
+
+    const updateResults = () => {
+        window.clearTimeout(updateTimer);
+        options = [];
+        activeIndex = -1;
+        input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-expanded', 'false');
+        count.textContent = '';
+        entryList.replaceChildren();
+        monthList.replaceChildren();
+        monthSection.hidden = true;
+        empty.hidden = true;
+        updateTimer = window.setTimeout(() => {
+            getCurrentEvents()
+                .then((events) => {
+                    if (dialog.open) render(events, pageMonth);
+                })
+                .catch(() => {
+                    if (!dialog.open) return;
+                    entryList.replaceChildren();
+                    monthList.replaceChildren();
+                    monthSection.hidden = true;
+                    empty.hidden = false;
+                    empty.textContent = 'Calendar search is unavailable right now.';
+                    input.setAttribute('aria-expanded', 'false');
+                    count.textContent = '';
+                });
+        }, 120);
+    };
+
+    const open = () => {
+        if (!dialog.open) dialog.showModal();
+        input.setAttribute('aria-expanded', 'false');
+        triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'true'));
+        input.focus();
+        updateResults();
+    };
+
+    const closeButton = dialog.querySelector<HTMLButtonElement>('[data-calendar-search-close]');
+    closeButton?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+        input.setAttribute('aria-expanded', 'false');
+        triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'false'));
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (event: PointerEvent) => {
+            const rect = dialog.getBoundingClientRect();
+            return event.clientX < rect.left || event.clientX > rect.right ||
+                event.clientY < rect.top || event.clientY > rect.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (event) => {
+            pressedOutside = outside(event);
+        });
+        dialog.addEventListener('pointerup', (event) => {
+            if (pressedOutside && outside(event)) dialog.close();
+            pressedOutside = false;
+        });
+        dialog.addEventListener('pointercancel', () => {
+            pressedOutside = false;
+        });
+    }
+
+    dialog.querySelectorAll<HTMLButtonElement>('[data-calendar-search-scope]').forEach((button) => {
+        button.addEventListener('click', () => {
+            scope = button.dataset.calendarSearchScope as SearchScope;
+            dialog.querySelectorAll<HTMLButtonElement>('[data-calendar-search-scope]').forEach((other) => {
+                other.setAttribute('aria-pressed', String(other === button));
+            });
+            updateResults();
+        });
+    });
+    input.addEventListener('input', updateResults);
+    input.addEventListener('keydown', (event) => {
+        if (event.isComposing) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            dialog.close();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            if (!options.length) return;
+            event.preventDefault();
+            setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+        } else if (event.key === 'Enter' && activeIndex >= 0) {
+            event.preventDefault();
+            options[activeIndex]!.element.click();
+        }
+    });
+
+    triggers.forEach((trigger) => trigger.addEventListener('click', open));
+
+    return open;
+}
+
+function installToolbarFocus(root: HTMLElement): void {
+    const toolbar = root.querySelector<HTMLElement>('[role="toolbar"][focusgroup]');
+    if (!toolbar || 'focusGroup' in HTMLElement.prototype) return;
+    const allControls = () => Array.from(toolbar.querySelectorAll<HTMLElement>('a[href], button'));
+    const focusables = () =>
+        allControls()
+            .filter((item) => !item.closest('[hidden]') && item.getClientRects().length > 0);
+    const setTabStop = (active: HTMLElement) => {
+        for (const item of allControls()) item.tabIndex = item === active ? 0 : -1;
+    };
+    const first = focusables()[0];
+    if (first) setTabStop(first);
+    const mobileBreakpoint = window.matchMedia('(width < 680px)');
+    mobileBreakpoint.addEventListener('change', () => {
+        const visible = focusables();
+        const current = allControls().find((item) => item.tabIndex === 0);
+        if (visible.length && (!current || !visible.includes(current))) setTabStop(visible[0]!);
+    });
+    toolbar.addEventListener('focusin', (event) => {
+        if (event.target instanceof HTMLElement && focusables().includes(event.target)) setTabStop(event.target);
+    });
+    toolbar.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        const items = focusables();
+        if (!items.length) return;
+        const currentIndex = Math.max(0, items.indexOf(document.activeElement as HTMLElement));
+        const rtl = getComputedStyle(toolbar).direction === 'rtl';
+        const nextIndex = event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+                ? items.length - 1
+                : (currentIndex + (event.key === 'ArrowRight' ? (rtl ? -1 : 1) : (rtl ? 1 : -1)) + items.length) % items.length;
+        event.preventDefault();
+        setTabStop(items[nextIndex]!);
+        items[nextIndex]!.focus();
+    });
+}
+
+function markToday(root: HTMLElement, year: number, pageMonth: number, today: string): void {
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-day[data-day]'))) {
+        const iso = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day.dataset.day).padStart(2, '0')}`;
+        const isToday = iso === today;
+        day.classList.toggle('is-today', isToday);
+        const link = day.querySelector<HTMLAnchorElement>('.cal-day-in');
+        if (isToday) link?.setAttribute('aria-current', 'date');
+        else link?.removeAttribute('aria-current');
+    }
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-mini-month [data-mini-iso]'))) {
+        const isToday = day.dataset.miniIso === today;
+        day.closest('.cal-mini-day')?.classList.toggle('is-today', isToday);
+        if (isToday) day.setAttribute('aria-current', 'date');
+        else day.removeAttribute('aria-current');
+    }
+}
+
+function markYearToday(root: HTMLElement, today: string): void {
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-year-heat-day[data-iso]'))) {
+        day.classList.toggle('is-today', day.dataset.iso === today);
+    }
+}
+
+function applyMonthFilters(root: HTMLElement, filters: FilterState, maxLanes: number): void {
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-region]'));
+    for (const element of items) {
+        const hidden = (filters.region !== 'all' && element.dataset.region !== filters.region) ||
+            (filters.open === 'open' && element.dataset.open !== 'true');
+        element.classList.toggle('is-out', hidden);
+    }
+
+    const spots = Array.from(root.querySelectorAll<HTMLElement>('.cal-spot'));
+    for (const spot of spots) {
+        if (!('originalColor' in spot.dataset)) {
+            spot.dataset.originalColor = spot.style.getPropertyValue('--spot');
+        }
+        const entries = Array.from(spot.querySelectorAll<HTMLElement>('.cal-entry'));
+        const empty = entries.length > 0 && entries.every((entry) => entry.classList.contains('is-out'));
+        const message = spot.querySelector<HTMLElement>('.cal-spot-empty');
+        if (message) message.hidden = !empty;
+        const originalColor = spot.dataset.originalColor;
+        if (empty) spot.style.setProperty('--spot', '#fff');
+        else if (originalColor) spot.style.setProperty('--spot', originalColor);
+        else spot.style.removeProperty('--spot');
+    }
+
+    const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-day'));
+    const weeks = new Map<number, HTMLElement[]>();
+    for (const day of days) {
+        const week = Number(day.dataset.week);
+        const weekDaysForRow = weeks.get(week) ?? [];
+        weekDaysForRow.push(day);
+        weeks.set(week, weekDaysForRow);
+    }
+    for (const weekDaysForRow of weeks.values()) {
+        const lanes = new Set<number>();
+        for (const day of weekDaysForRow) {
+            for (const strip of Array.from(day.querySelectorAll<HTMLElement>('.cal-strip:not(.is-blank):not(.is-out)'))) {
+                const lane = Number(strip.dataset.lane);
+                if (Number.isFinite(lane)) lanes.add(lane);
+            }
+        }
+        const hasActiveFilter = filters.region !== 'all' || filters.open !== 'all';
+        const visibleLanes = new Set(
+            [...lanes]
+                .sort((a, b) => a - b)
+                .filter((lane) => hasActiveFilter || lane < maxLanes)
+                .slice(0, maxLanes),
+        );
+        for (const day of weekDaysForRow) {
+            for (const slot of Array.from(day.querySelectorAll<HTMLElement>('.cal-strip[data-lane]'))) {
+                slot.classList.toggle('is-overflow', !visibleLanes.has(Number(slot.dataset.lane)));
+            }
+        }
+    }
+
+    for (const day of days) {
+        const cards = Array.from(day.querySelectorAll<HTMLElement>('.cal-card:not(.is-out)'));
+        const strips = Array.from(day.querySelectorAll<HTMLElement>('.cal-strip:not(.is-blank):not(.is-out)'));
+        const hiddenStrips = strips.filter((strip) => strip.classList.contains('is-overflow')).length;
+        const top = cards[0];
+        day.classList.toggle('is-hero', top?.classList.contains('is-hero') ?? false);
+        day.classList.toggle('is-empty-card', cards.length === 0);
+        day.classList.toggle('is-quiet', cards.length === 0 && strips.length === 0);
+        if (top) day.style.setProperty('--cell-bg', top.dataset.bg || '#fff');
+        const more = day.querySelector<HTMLElement>('[data-more]');
+        const extra = Math.max(cards.length - 1, 0) + hiddenStrips;
+        if (more) more.textContent = extra > 0 ? `+${extra} more` : '';
+    }
+
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-mini-day[data-mini-events]'))) {
+        const entries = JSON.parse(day.dataset.miniEvents ?? '[]') as {
+            kind: 'card' | 'strip';
+            region: string;
+            open: boolean;
+            tier: string;
+        }[];
+        const visible = entries.filter((entry) =>
+            (filters.region === 'all' || entry.region === filters.region) &&
+            (filters.open !== 'open' || entry.open),
+        );
+        const hasEntries = visible.length > 0;
+        const topCard = visible.find((entry) => entry.kind === 'card');
+        day.classList.toggle('has-entries', hasEntries);
+        day.classList.toggle('is-hero', topCard?.tier === 'hero');
+        day.classList.toggle('is-empty', !hasEntries);
+        const link = day.querySelector<HTMLAnchorElement>('a[data-mini-iso]');
+        if (link) {
+            link.tabIndex = hasEntries ? 0 : -1;
+            if (hasEntries) link.removeAttribute('aria-disabled');
+            else link.setAttribute('aria-disabled', 'true');
+        }
+        const dot = day.querySelector<HTMLElement>('.cal-mini-dot');
+        if (dot) dot.hidden = !hasEntries;
+    }
+
+    const list = Array.from(root.querySelectorAll<HTMLElement>('.cal-list li, .cal-prediction-card'));
+    const shown = list.filter((item) => !item.classList.contains('is-out')).length;
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    if (status) status.textContent = shown === list.length ? '' : `Showing ${shown} of ${list.length} entries.`;
+}
+
+export function initCalendarPage(root: HTMLElement): void {
+    const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
+    if (!toolbar) return;
+    const year = Number(toolbar.dataset.year);
+    const pageType = toolbar.dataset.pageType === 'year' ? 'year' : 'month';
+    let pageMonth = Number(toolbar.dataset.pageMonth);
+    const today = todayInYear(year);
+    for (const button of Array.from(root.querySelectorAll<HTMLElement>('[data-calendar-today]'))) {
+        button.dataset.dateTarget = today;
+    }
+    if (pageType === 'year') {
+        pageMonth = Number(today.slice(5, 7));
+        toolbar.dataset.pageMonth = String(pageMonth);
+        const dialog = root.querySelector<HTMLElement>('[data-calendar-search-dialog]');
+        if (dialog) dialog.dataset.pageMonth = String(pageMonth);
+    }
+    const monthNav = root.querySelector<HTMLElement>('.cal-months');
+    const currentMonth = monthNav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (monthNav && currentMonth) {
+        const navRect = monthNav.getBoundingClientRect();
+        const itemRect = currentMonth.getBoundingClientRect();
+        if (itemRect.left < navRect.left || itemRect.right > navRect.right) {
+            currentMonth.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    }
+
+    const openSearch = searchDialog(root, year, pageMonth);
+    installToolbarFocus(root);
+    if (pageType === 'year') markYearToday(root, today);
+
+    const filters: FilterState = { region: 'all', open: 'all' };
+    const grid = root.querySelector<HTMLElement>('.cal-grid');
+    const maxLanes = Number(grid?.dataset.maxLanes ?? 0);
+    let state: ViewState = { view: 'month', date: today };
+    let hasMonthState = pageType === 'month';
+    const monthHistoryDate = () => {
+        const value = (window.history.state as { calendarDate?: unknown } | null)?.calendarDate;
+        if (typeof value !== 'string' || Number(value.slice(5, 7)) !== pageMonth) return null;
+        return parseViewState(new URLSearchParams({ date: value }).toString(), pageMonth, year, today).date === value
+            ? value
+            : null;
+    };
+    const historyStateForDate = (date: string) => {
+        const current = window.history.state;
+        return {
+            ...(current && typeof current === 'object' ? current : {}),
+            calendarDate: date,
+        };
+    };
+    const viewRoot = root.querySelector<HTMLElement>('[data-view-root]');
+    const spotsRoot = root.querySelector<HTMLElement>('.cal-spots');
+    let loadedEvents: CalendarEvent[] | null = null;
+
+    const setViewLinks = () => {
+        const baseDate = pageType === 'year' ? today : state.date;
+        for (const link of Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-calendar-view-link]'))) {
+            const view = link.dataset.calendarViewLink as CalView | 'year';
+            if (view === 'year') {
+                link.href = `/calendar/${year}`;
+                if (pageType === 'year') link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
+                continue;
+            }
+            const target: ViewState = { view, date: baseDate };
+            link.href = viewHref(target, year);
+            const active = pageType === 'month' && state.view === view;
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        }
+    };
+
+    const setToolbar = () => {
+        const title = viewTitle(state);
+        setText(toolbar.querySelector<HTMLElement>('[data-toolbar-title]'), title.title);
+        const sub = toolbar.querySelector<HTMLElement>('[data-toolbar-sub]');
+        setText(sub, title.sub ?? '');
+        if (sub) sub.hidden = !title.sub;
+        for (const arrow of Array.from(toolbar.querySelectorAll<HTMLAnchorElement>('[data-calendar-shift]'))) {
+            const dir = Number(arrow.dataset.calendarShift) as -1 | 1;
+            const enabled = canShift(state, dir, year);
+            const target = { ...state, date: shiftDate(state, dir) };
+            const label = state.view === 'day'
+                ? ` ${dir < 0 ? 'Previous' : 'Next'} day`
+                : state.view === 'month'
+                    ? ` ${dir < 0 ? 'Previous' : 'Next'} month`
+                    : ` ${dir < 0 ? 'Previous' : 'Next'} week`;
+            arrow.href = enabled ? viewHref(target, year) : '#';
+            arrow.setAttribute('aria-label', label.trim());
+            arrow.title = label.trim();
+            arrow.setAttribute('aria-disabled', String(!enabled));
+        }
+        setViewLinks();
+    };
+
+    const setSpotlight = (date: string, dayView: boolean) => {
+        if (!spotsRoot) return false;
+        const selected = spotsRoot.querySelector<HTMLElement>(`#day-${Number(date.slice(8, 10))}`);
+        spotsRoot.classList.toggle('is-day-view', dayView);
+        for (const spot of Array.from(spotsRoot.querySelectorAll<HTMLElement>('.cal-spot'))) {
+            spot.classList.toggle('is-view-day', dayView && spot === selected);
+            const pill = spot.querySelector<HTMLElement>('[data-spot-today]');
+            if (pill) pill.hidden = !dayView || spot !== selected || date !== today;
+        }
+        return Boolean(selected);
+    };
+
+    const updateView = (events?: CalendarEvent[]) => {
+        if (pageType !== 'month' || !viewRoot || !grid) return;
+        if (events) loadedEvents = events;
+        root.dataset.currentView = state.view;
+        markToday(root, year, pageMonth, today);
+        for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter="region"]'))) {
+            button.disabled = state.view === 'month' && button.dataset.monthDisabled === 'true';
+        }
+        const dayHasSpot = state.view === 'day' ? setSpotlight(state.date, true) : setSpotlight(state.date, false);
+        if (state.view === 'month') {
+            grid.hidden = false;
+            viewRoot.hidden = true;
+            viewRoot.replaceChildren();
+            return;
+        }
+        grid.hidden = true;
+        if (state.view === 'day') {
+            if (dayHasSpot) {
+                viewRoot.hidden = true;
+                viewRoot.replaceChildren();
+                return;
+            }
+            const quiet = makeElement('p', 'cal-view-quiet', `Nothing on record for ${formatLongDate(state.date)}.`);
+            viewRoot.replaceChildren(quiet);
+            viewRoot.hidden = false;
+            return;
+        }
+        const records = events ?? loadedEvents;
+        if (!records) {
+            viewRoot.replaceChildren(makeElement('p', 'cal-view-loading', 'Loading calendar entries.'));
+            viewRoot.hidden = false;
+            calendarPayload(year)
+                .then((payload) => {
+                    loadedEvents = payload.events;
+                    if (state.view === 'week' || state.view === 'schedule') updateView(payload.events);
+                })
+                .catch(() => {
+                    if (state.view === 'week' || state.view === 'schedule') {
+                        viewRoot.replaceChildren(makeElement('p', 'cal-view-error', "Couldn't load entries. Try again."));
+                    }
+                });
+            return;
+        }
+        const rendered = state.view === 'week'
+            ? createWeekView(records, state, today, pageMonth, filters, year)
+            : createScheduleView(records, state, today, filters, year);
+        viewRoot.replaceChildren(rendered);
+        viewRoot.hidden = false;
+    };
+
+    const setState = (next: ViewState, replace = false) => {
+        state = next;
+        const href = viewHref(state, year);
+        const url = new URL(href, window.location.origin);
+        const nextRouteMonth = Number(state.date.slice(5, 7));
+        if (pageType !== 'month' || nextRouteMonth !== pageMonth) {
+            window.location.assign(`${url.pathname}${url.search}`);
+            return;
+        }
+        if (hasMonthState && replace) window.history.replaceState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
+        else if (hasMonthState) window.history.pushState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
+        hasMonthState = true;
+        setToolbar();
+        updateView();
+    };
+
+    const scrollCalendarDate = (date: string, view: 'day' | 'month') => {
+        if (pageType !== 'month' || Number(date.slice(5, 7)) !== pageMonth) return;
+        const day = Number(date.slice(8, 10));
+        const target = view === 'day'
+            ? root.querySelector<HTMLElement>(`#day-${day}`) ?? viewRoot
+            : root.querySelector<HTMLElement>(`.cal-day[data-day="${day}"]`);
+        target?.scrollIntoView({
+            block: 'center',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+    };
+
+    const goToToday = () => {
+        const view = state.view;
+        setState({ ...state, date: today });
+        if (view === 'day' || view === 'month') scrollCalendarDate(today, view);
+    };
+
+    const selectDayFromHash = (day: number, focus = false) => {
+        if (pageType !== 'month' || state.view !== 'day') return false;
+        const spot = root.querySelector<HTMLElement>(`#day-${day}`);
+        if (!spot) return false;
+        const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (state.date !== date) setState({ view: 'day', date });
+        spot.scrollIntoView({ block: 'center', behavior: 'auto' });
+        if (focus) {
+            if (!spot.hasAttribute('tabindex')) spot.setAttribute('tabindex', '-1');
+            spot.focus({ preventScroll: true });
+        }
+        return true;
+    };
+
+    const selectHashDay = () => {
+        const match = window.location.hash.match(/^#day-(\d+)$/);
+        if (match) selectDayFromHash(Number(match[1]));
+    };
+
+    if (pageType === 'month') {
+        const pageSlug = MONTHS[pageMonth - 1]?.slug;
+        state = parseViewState(window.location.search, pageMonth, year, today);
+        const stateSlug = MONTHS[Number(state.date.slice(5, 7)) - 1]?.slug;
+        if (stateSlug !== pageSlug) {
+            const url = new URL(viewHref(state, year), window.location.origin);
+            window.location.replace(`${url.pathname}${url.search}`);
+            return;
+        }
+        if (state.view === 'month' && !new URLSearchParams(window.location.search).has('date')) {
+            const date = monthHistoryDate();
+            if (date) state = { ...state, date };
+        }
+        window.history.replaceState(historyStateForDate(state.date), '', window.location.href);
+        setToolbar();
+        updateView();
+    } else {
+        setViewLinks();
+    }
+
+    window.addEventListener('hashchange', selectHashDay);
+    selectHashDay();
+
+    const dateControls = root.querySelectorAll<HTMLElement>('[data-calendar-today]');
+    dateControls.forEach((button) => {
+        button.addEventListener('click', () => {
+            if (pageType === 'year') {
+                root.querySelector<HTMLElement>(`[data-year-month="${pageMonth}"]`)?.scrollIntoView({ block: 'start' });
+                return;
+            }
+            goToToday();
+        });
+    });
+
+    root.addEventListener('click', (event) => {
+        if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) return;
+        if (!(event.target instanceof Element)) return;
+        const searchHit = event.target.closest<HTMLAnchorElement>('a.cal-search-hit');
+        if (searchHit) {
+            const target = new URL(searchHit.href, window.location.href);
+            const targetPath = target.pathname.replace(/\/+$/, '') || '/';
+            const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+            if (targetPath === currentPath) {
+                const dialog = root.querySelector<HTMLDialogElement>('[data-calendar-search-dialog]');
+                if (pageType === 'month' && target.search) {
+                    const next = parseViewState(target.search, pageMonth, year, today);
+                    if (Number(next.date.slice(5, 7)) === pageMonth) {
+                        event.preventDefault();
+                        dialog?.close();
+                        const eventRegion = searchHit.dataset.eventRegion;
+                        const matchesFilters = (filters.region === 'all' || eventRegion === filters.region) &&
+                            (filters.open !== 'open' || searchHit.dataset.eventOpen === 'true');
+                        if (eventRegion !== undefined && !matchesFilters) {
+                            root.querySelector<HTMLButtonElement>('button[data-filter="region"][data-value="all"]')?.click();
+                            root.querySelector<HTMLButtonElement>('button[data-filter="open"][data-value="all"]')?.click();
+                        }
+                        setState(next);
+                        return;
+                    }
+                }
+                dialog?.close();
+            }
+            return;
+        }
+        const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
+        const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
+        if (dayMatch && selectDayFromHash(Number(dayMatch[1]), true)) {
+            event.preventDefault();
+            return;
+        }
+        const filterButton = event.target.closest<HTMLButtonElement>('button[data-filter]');
+        if (filterButton) {
+            const key = filterButton.dataset.filter;
+            if (key === 'region') filters.region = filterButton.dataset.value ?? 'all';
+            if (key === 'open') filters.open = (filterButton.dataset.value === 'open' ? 'open' : 'all');
+            for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>(`button[data-filter="${key}"]`))) {
+                button.setAttribute('aria-pressed', String(button === filterButton));
+            }
+            applyMonthFilters(root, filters, maxLanes);
+            if (state.view === 'week' || state.view === 'schedule') updateView();
+            return;
+        }
+
+        const shift = event.target.closest<HTMLAnchorElement>('a[data-calendar-shift]');
+        if (shift) {
+            const dir = Number(shift.dataset.calendarShift) as -1 | 1;
+            if (shift.getAttribute('aria-disabled') === 'true') {
+                event.preventDefault();
+                return;
+            }
+            const next = { ...state, date: shiftDate(state, dir) };
+            if (pageType === 'month' && Number(next.date.slice(5, 7)) === pageMonth) {
+                event.preventDefault();
+                setState(next);
+            }
+            return;
+        }
+
+        const viewLink = event.target.closest<HTMLAnchorElement>('a[data-calendar-view-link]');
+        if (viewLink) {
+            const view = viewLink.dataset.calendarViewLink;
+            if (view === 'year') return;
+            const nextView = view as CalView;
+            const nextDate = pageType === 'year' ? today : state.date;
+            if (pageType === 'month' && Number(nextDate.slice(5, 7)) === pageMonth) {
+                event.preventDefault();
+                setState({ view: nextView, date: nextDate });
+            }
+        }
+    });
+
+    window.addEventListener('popstate', () => {
+        if (pageType !== 'month') return;
+        let next = parseViewState(window.location.search, pageMonth, year, today);
+        if (next.view === 'month' && !new URLSearchParams(window.location.search).has('date')) {
+            const date = monthHistoryDate();
+            if (date) next = { ...next, date };
+        }
+        if (Number(next.date.slice(5, 7)) !== pageMonth) {
+            const url = new URL(viewHref(next, year), window.location.origin);
+            window.location.replace(`${url.pathname}${url.search}`);
+            return;
+        }
+        state = next;
+        setToolbar();
+        updateView();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.isComposing) return;
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        if (
+            target.matches('input, textarea, select') ||
+            target.isContentEditable ||
+            target.closest('[contenteditable="true"]') ||
+            target.closest('dialog[open]')
+        ) return;
+
+        const key = event.key.toLowerCase();
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 'k') {
+            event.preventDefault();
+            openSearch();
+            return;
+        }
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === '/' || (event.shiftKey && event.code === 'Slash')) {
+            event.preventDefault();
+            openSearch();
+            return;
+        }
+        if (event.shiftKey) return;
+
+        if (key === 'y') {
+            event.preventDefault();
+            if (pageType !== 'year') window.location.assign(`/calendar/${year}`);
+            return;
+        }
+        if (key === 't') {
+            event.preventDefault();
+            if (pageType === 'year') {
+                root.querySelector<HTMLElement>(`[data-year-month="${pageMonth}"]`)?.scrollIntoView({ block: 'start' });
+            } else {
+                goToToday();
+            }
+            return;
+        }
+        if (key === 'd' || key === 'w' || key === 'm') {
+            event.preventDefault();
+            const view: CalView = key === 'd' ? 'day' : key === 'w' ? 'week' : 'month';
+            if (pageType === 'year') window.location.assign(viewHref({ view, date: today }, year));
+            else setState({ ...state, view });
+            return;
+        }
+        if (pageType === 'year') return;
+        if (key === 'j' || key === 'k') {
+            const dir = key === 'j' ? 1 : -1;
+            if (!canShift(state, dir, year)) return;
+            event.preventDefault();
+            const next = { ...state, date: shiftDate(state, dir) };
+            const href = viewHref(next, year);
+            const url = new URL(href, window.location.origin);
+            if (Number(next.date.slice(5, 7)) === pageMonth) setState(next);
+            else window.location.assign(`${url.pathname}${url.search}`);
+        }
+    });
+
+    if (pageType === 'month') applyMonthFilters(root, filters, maxLanes);
+}

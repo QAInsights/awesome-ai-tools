@@ -1,0 +1,93 @@
+---
+import { MONTHS } from '../../lib/calendar/tokens';
+import { canShift, shiftDate, viewHref, viewTitle, type ViewState } from '../../lib/calendar/nav';
+import CalendarIcon from './CalendarIcon.astro';
+
+interface Props {
+    year: number;
+    month?: (typeof MONTHS)[number];
+    isYear?: boolean;
+    totalEvents?: number;
+}
+
+const { year, month, isYear = false, totalEvents = 0 } = Astro.props;
+const pageMonth = month ? month.index + 1 : 1;
+const pageDate = `${year}-${String(pageMonth).padStart(2, '0')}-01`;
+const initialState: ViewState = { view: 'month', date: pageDate };
+const heading = isYear
+    ? { title: String(year), sub: `${totalEvents} entries` }
+    : viewTitle(initialState);
+const previousDate = shiftDate(initialState, -1);
+const nextDate = shiftDate(initialState, 1);
+const previousHref = viewHref({ view: 'month', date: previousDate }, year);
+const nextHref = viewHref({ view: 'month', date: nextDate }, year);
+const viewLinks = [
+    { view: 'day', label: 'Day' },
+    { view: 'week', label: 'Week' },
+    { view: 'month', label: 'Month' },
+    { view: 'year', label: 'Year' },
+    { view: 'schedule', label: 'Schedule' },
+] as const;
+---
+
+<div
+    class="cal-toolbar-shell"
+    data-calendar-toolbar
+    data-year={year}
+    data-page-month={pageMonth}
+    data-page-type={isYear ? 'year' : 'month'}
+>
+    <div class="cal-toolbar-row">
+        <div class="cal-toolbar-controls" role="toolbar" {...({ focusgroup: 'toolbar wrap' } as any)} aria-label="Calendar controls">
+            <div class="cal-toolbar-heading">
+                <h2 data-toolbar-title aria-live="polite">{heading.title}</h2>
+                <p data-toolbar-sub>{heading.sub}</p>
+            </div>
+            <div class="cal-toolbar-shift" role="group" aria-label="Change calendar date" hidden={isYear}>
+                <a
+                    class="cal-toolbar-arrow"
+                    data-calendar-shift="-1"
+                    href={canShift(initialState, -1, year) ? previousHref : '#'}
+                    aria-label="Previous month"
+                    aria-disabled={canShift(initialState, -1, year) ? undefined : 'true'}
+                    title="Previous month"
+                ><CalendarIcon name="caret-left" /></a>
+                <a
+                    class="cal-toolbar-arrow"
+                    data-calendar-shift="1"
+                    href={canShift(initialState, 1, year) ? nextHref : '#'}
+                    aria-label="Next month"
+                    aria-disabled={canShift(initialState, 1, year) ? undefined : 'true'}
+                    title="Next month"
+                ><CalendarIcon name="caret-right" /></a>
+            </div>
+            <button class="cal-toolbar-today" type="button" data-calendar-today data-date-target={pageDate}>Today</button>
+            <button class="cal-search-trigger" type="button" data-calendar-search-open aria-haspopup="dialog" aria-expanded="false">
+                <CalendarIcon name="magnifying-glass" />
+                <span>Search events, labs, models, places</span>
+                <kbd>/</kbd>
+            </button>
+        </div>
+        <nav class="cal-view-switcher" aria-label="Calendar views">
+            {viewLinks.map(({ view, label }) => {
+                const target: ViewState = { view: view === 'year' ? 'month' : view, date: pageDate };
+                const href = view === 'year' ? `/calendar/${year}` : viewHref(target, year);
+                const current = isYear ? view === 'year' : view === 'month';
+                return (
+                    <a
+                        href={href}
+                        data-calendar-view-link={view}
+                        aria-current={current ? 'page' : undefined}
+                    >
+                        {view === 'schedule'
+                            ? <><span class="cal-view-label-desktop">Schedule</span><span class="cal-view-label-mobile">List</span></>
+                            : label}
+                    </a>
+                );
+            })}
+        </nav>
+    </div>
+    <div class="cal-mobile-dock">
+        <button class="cal-toolbar-today" type="button" data-calendar-today data-date-target={pageDate}>Today</button>
+    </div>
+</div>

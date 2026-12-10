@@ -1,8 +1,12 @@
 ---
 import CalendarLayout from '../../layouts/CalendarLayout.astro';
+import CalendarIcon from '../../components/calendar/CalendarIcon.astro';
+import CalendarSearch from '../../components/calendar/CalendarSearch.astro';
+import CalendarToolbar from '../../components/calendar/CalendarToolbar.astro';
 import config from '../../../calendar.config.json';
 import { CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
 import { MONTHS } from '../../lib/calendar/tokens';
+import { eventsOnDay } from '../../lib/calendar/nav';
 import {
     calendarCopy,
     calendarYearFaq,
@@ -22,7 +26,16 @@ const seo = calendarYearSeo(year, EVENTS, DATA_AS_OF);
 const jsonLd = calendarYearJsonLd(year, EVENTS, DATA_AS_OF);
 const answer = calendarYearSummary(year, EVENTS, DATA_AS_OF);
 const faq = calendarYearFaq(year, EVENTS, DATA_AS_OF);
-const months = calendarYearMonths(year, EVENTS);
+const months = calendarYearMonths(year, EVENTS).map((month) => ({
+    ...month,
+    heat: month.view.weeks.flatMap((week) =>
+        week.map((cell) => {
+            if (!cell) return null;
+            const { running, history } = eventsOnDay(EVENTS, cell.iso);
+            return { iso: cell.iso, count: running.length + history.length };
+        }),
+    ),
+}));
 const expected = undatedExpectedEvents(EVENTS);
 const style = '--month:#F2C040;--longest:9';
 ---
@@ -34,9 +47,12 @@ const style = '--month:#F2C040;--longest:9';
     jsonLd={jsonLd}
     noindex={config.preview}
 >
-    <div class="cal-page cal-year-page" style={style}>
+    <div class="cal-page cal-year-page" style={style} data-cal>
         <header class="cal-top">
             <a class="cal-brand" href="/"><b>ai.dosa.dev</b><span>{TITLE} {YEAR}</span></a>
+            <button class="cal-mobile-search" type="button" data-calendar-search-open aria-label="Search calendar" aria-haspopup="dialog" aria-expanded="false">
+                <CalendarIcon name="magnifying-glass" />
+            </button>
             <div class="cal-actions">
                 <span class="cal-pill is-year">{YEAR}</span>
             </div>
@@ -52,6 +68,7 @@ const style = '--month:#F2C040;--longest:9';
                 <li aria-current="page">Agentic Calendar {YEAR}</li>
             </ol>
         </nav>
+        <CalendarToolbar year={YEAR} isYear totalEvents={EVENTS.length} />
 
         <main class="cal-year-main">
             <header class="cal-year-intro">
@@ -63,11 +80,25 @@ const style = '--month:#F2C040;--longest:9';
             <section class="cal-year-section" aria-labelledby="cal-year-months-h">
                 <h2 id="cal-year-months-h">Explore the months</h2>
                 <div class="cal-year-grid">
-                    {months.map(({ theme, view, highlights }) => (
-                        <article class="cal-year-tile" style={`--month:${theme.color}`}>
+                    {months.map(({ theme, view, highlights, heat }) => (
+                        <article class="cal-year-tile" style={`--month:${theme.color}`} data-year-month={theme.index + 1}>
                             <p class="cal-year-month">{theme.name} {YEAR}</p>
                             <h3>{calendarCopy(theme.theme)}</h3>
                             <p class="cal-year-count">{view.entries.length} {view.entries.length === 1 ? 'entry' : 'entries'}</p>
+                            <div class="cal-year-heat" aria-hidden="true">
+                                {heat.map((day) => day
+                                    ? (
+                                        <span
+                                            class:list={[
+                                                'cal-year-heat-day',
+                                                day.count === 0 ? 'is-empty' : day.count === 1 ? 'is-one' : 'is-multiple',
+                                            ]}
+                                            data-iso={day.iso}
+                                            data-count={day.count}
+                                        />
+                                    )
+                                    : <span class="cal-year-heat-pad" />)}
+                            </div>
                             <ul>
                                 {highlights.map((event) => <li>{calendarCopy(event.title)}</li>)}
                                 {!highlights.length && <li>No featured entries yet</li>}
@@ -113,7 +144,14 @@ const style = '--month:#F2C040;--longest:9';
             <footer class="cal-foot">
                 <span>Data as of {formatDate(DATA_AS_OF)}. Every entry links to a primary source.</span>
                 <span>Names and logos belong to their owners and are used only to identify them.</span>
+                <a class="cal-foot-link" href="https://ai.dosa.dev/calendar/2027">ai.dosa.dev/calendar/2027</a>
             </footer>
         </main>
+        <CalendarSearch year={YEAR} pageMonth={1} />
     </div>
 </CalendarLayout>
+
+<script>
+    import { initCalendarPage } from '../../lib/calendar/client';
+    document.querySelectorAll<HTMLElement>('[data-cal]').forEach(initCalendarPage);
+</script>

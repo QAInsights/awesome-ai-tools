@@ -1,6 +1,10 @@
 ---
 import CalendarLayout from '../../../layouts/CalendarLayout.astro';
 import MonthGrid from '../../../components/calendar/MonthGrid.astro';
+import CalendarIcon from '../../../components/calendar/CalendarIcon.astro';
+import CalendarSearch from '../../../components/calendar/CalendarSearch.astro';
+import CalendarToolbar from '../../../components/calendar/CalendarToolbar.astro';
+import MiniMonth from '../../../components/calendar/MiniMonth.astro';
 import config from '../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
 import { MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
@@ -59,9 +63,15 @@ const published = new Set(config.published_months);
     <div class="cal-page" style={style} data-cal>
         <header class="cal-top">
             <a class="cal-brand" href="/"><b>ai.dosa.dev</b><span>{TITLE} {YEAR}</span></a>
+            <button class="cal-mobile-search" type="button" data-calendar-search-open aria-label="Search calendar" aria-haspopup="dialog" aria-expanded="false">
+                <CalendarIcon name="magnifying-glass" />
+            </button>
             <div class="cal-actions">
                 <span class="cal-pill is-year">{YEAR}</span>
-                <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}/print-letter`}>Print this month</a>
+                <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}/print-letter`}>
+                    <CalendarIcon name="printer" />
+                    <span>Print this month</span>
+                </a>
             </div>
         </header>
         <nav class="cal-months" aria-label="Months">
@@ -76,6 +86,8 @@ const published = new Set(config.published_months);
                 <li aria-current="page">{theme.name}</li>
             </ol>
         </nav>
+        <CalendarToolbar year={YEAR} month={theme} />
+        <MiniMonth view={view} theme={theme} />
 
         <div class="cal-main">
             <aside class="cal-aside">
@@ -99,7 +111,7 @@ const published = new Set(config.published_months);
                         <h2 id="f-where">Where</h2>
                         <div class="cal-chips" role="group" aria-labelledby="f-where">
                             <button type="button" data-filter="region" data-value="all" aria-pressed="true">Everywhere</button>
-                            {regionCounts.map(([r, n]) => <button type="button" data-filter="region" data-value={r} aria-pressed="false" disabled={n === 0}>{REGION_LABELS[r]}<small>{n}</small></button>)}
+                            {regionCounts.map(([r, n]) => <button type="button" data-filter="region" data-value={r} data-month-disabled={String(n === 0)} aria-pressed="false" disabled={n === 0}>{REGION_LABELS[r]}<small>{n}</small></button>)}
                         </div>
                     </div>
                     <div>
@@ -121,12 +133,16 @@ const published = new Set(config.published_months);
 
             <div>
                 <MonthGrid view={view} theme={theme} />
+                <div class="cal-view" data-view-root hidden></div>
 
                 <div class="cal-spots">
                     {spots.map(({ cell, events }) => (
                         <article id={`day-${cell.day}`} class:list={['cal-spot', { 'is-default': cell.day === defaultDay }]} style={`--spot:${cell.cards[0]?.tier === 'hero' ? cardBg.get(cell.cards[0].id) : '#fff'}`} aria-labelledby={`day-${cell.day}-h`}>
                             <div class="cal-spot-head">
-                                <h2 id={`day-${cell.day}-h`}><time datetime={cell.iso}>{weekday(cell.day)}, {theme.name} {cell.day}</time></h2>
+                                <h2 id={`day-${cell.day}-h`}>
+                                    <time datetime={cell.iso}>{weekday(cell.day)}, {theme.name} {cell.day}</time>
+                                    <span class="cal-today-pill" data-spot-today hidden>Today</span>
+                                </h2>
                                 <a href="#month-list">All of {theme.name}</a>
                             </div>
                             <p class="cal-spot-empty" hidden>Nothing on {theme.name} {cell.day} matches this filter.</p>
@@ -210,99 +226,15 @@ const published = new Set(config.published_months);
                 <footer class="cal-foot">
                     <span>Data as of {formatDate(DATA_AS_OF)}. Every entry links to a primary source.</span>
                     <span>Names and logos belong to their owners and are used only to identify them.</span>
+                    <a class="cal-foot-link" href="https://ai.dosa.dev/calendar/2027">ai.dosa.dev/calendar/2027</a>
                 </footer>
             </div>
         </div>
+        <CalendarSearch year={YEAR} pageMonth={theme.index + 1} />
     </div>
 </CalendarLayout>
 
 <script>
-    const root = document.querySelector<HTMLElement>('[data-cal]');
-    if (root) {
-        const monthNav = root.querySelector<HTMLElement>('.cal-months');
-        const currentMonth = monthNav?.querySelector<HTMLElement>('[aria-current="page"]');
-        if (monthNav && currentMonth) {
-            const navRect = monthNav.getBoundingClientRect();
-            const currentRect = currentMonth.getBoundingClientRect();
-            if (currentRect.left < navRect.left) monthNav.scrollLeft += currentRect.left - navRect.left;
-            else if (currentRect.right > navRect.right) monthNav.scrollLeft += currentRect.right - navRect.right;
-        }
-
-        const state = { region: 'all', open: 'all' };
-        const status = root.querySelector<HTMLElement>('[data-status]');
-        const items = Array.from(root.querySelectorAll<HTMLElement>('[data-region]'));
-        const spots = Array.from(root.querySelectorAll<HTMLElement>('.cal-spot'));
-        const spotColors = new Map<HTMLElement, string>();
-        for (const spot of spots) spotColors.set(spot, spot.style.getPropertyValue('--spot'));
-        const maxLanes = Number(root.querySelector<HTMLElement>('.cal-grid')?.dataset.maxLanes);
-        const apply = () => {
-            for (const el of items) {
-                const out = (state.region !== 'all' && el.dataset.region !== state.region) || (state.open === 'open' && el.dataset.open !== 'true');
-                el.classList.toggle('is-out', out);
-            }
-            for (const spot of spots) {
-                const entries = Array.from(spot.querySelectorAll<HTMLElement>('.cal-entry'));
-                const empty = entries.length > 0 && entries.every((entry) => entry.classList.contains('is-out'));
-                const message = spot.querySelector<HTMLElement>('.cal-spot-empty');
-                if (message) message.hidden = !empty;
-                const originalColor = spotColors.get(spot);
-                if (empty) spot.style.setProperty('--spot', '#fff');
-                else if (originalColor) spot.style.setProperty('--spot', originalColor);
-                else spot.style.removeProperty('--spot');
-            }
-            const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-day'));
-            const weeks = new Map<number, HTMLElement[]>();
-            for (const day of days) {
-                const week = Number(day.dataset.week);
-                const weekDays = weeks.get(week) ?? [];
-                weekDays.push(day);
-                weeks.set(week, weekDays);
-            }
-            for (const weekDays of weeks.values()) {
-                const lanes = new Set<number>();
-                for (const day of weekDays) {
-                    for (const strip of Array.from(day.querySelectorAll<HTMLElement>('.cal-strip:not(.is-blank):not(.is-out)'))) {
-                        const lane = Number(strip.dataset.lane);
-                        if (Number.isFinite(lane)) lanes.add(lane);
-                    }
-                }
-                const hasActiveFilter = state.region !== 'all' || state.open !== 'all';
-                const visibleLanes = new Set(
-                    [...lanes]
-                        .sort((a, b) => a - b)
-                        .filter((lane) => hasActiveFilter || lane < maxLanes)
-                        .slice(0, maxLanes),
-                );
-                for (const day of weekDays) {
-                    for (const slot of Array.from(day.querySelectorAll<HTMLElement>('.cal-strip[data-lane]'))) {
-                        slot.classList.toggle('is-overflow', !visibleLanes.has(Number(slot.dataset.lane)));
-                    }
-                }
-            }
-            for (const day of days) {
-                const cards = Array.from(day.querySelectorAll<HTMLElement>('.cal-card:not(.is-out)'));
-                const strips = Array.from(day.querySelectorAll<HTMLElement>('.cal-strip:not(.is-blank):not(.is-out)'));
-                const hiddenStrips = strips.filter((strip) => strip.classList.contains('is-overflow')).length;
-                const top = cards[0];
-                day.classList.toggle('is-hero', top?.classList.contains('is-hero') ?? false);
-                day.classList.toggle('is-empty-card', cards.length === 0);
-                day.classList.toggle('is-quiet', cards.length === 0 && strips.length === 0);
-                if (top) day.style.setProperty('--cell-bg', top.dataset.bg || '#fff');
-                const more = day.querySelector<HTMLElement>('[data-more]');
-                const extra = Math.max(cards.length - 1, 0) + hiddenStrips;
-                if (more) more.textContent = extra > 0 ? `+${extra} more` : '';
-            }
-            const list = root.querySelectorAll('.cal-list li, .cal-prediction-card');
-            const shown = Array.from(list).filter((item) => !item.classList.contains('is-out')).length;
-            if (status) status.textContent = shown === list.length ? '' : `Showing ${shown} of ${list.length} entries.`;
-        };
-        root.addEventListener('click', (event) => {
-            const button = (event.target as Element).closest<HTMLButtonElement>('button[data-filter]');
-            if (!button) return;
-            const key = button.dataset.filter as keyof typeof state;
-            state[key] = button.dataset.value!;
-            for (const b of Array.from(root.querySelectorAll<HTMLButtonElement>(`button[data-filter="${key}"]`))) b.setAttribute('aria-pressed', String(b === button));
-            apply();
-        });
-    }
+    import { initCalendarPage } from '../../../lib/calendar/client';
+    document.querySelectorAll<HTMLElement>('[data-cal]').forEach(initCalendarPage);
 </script>
