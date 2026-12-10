@@ -172,6 +172,9 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-aside-heading { display: flex; align-items: flex-start; gap: 16px; min-inline-size: 0; }
 .cal-aside-heading .cal-h1 { flex: 1 1 auto; min-inline-size: 0; margin-block-start: 10px; font-size: min(var(--h1-max, 5.75rem), (100cqi - 100px) / (var(--longest, 6) * 0.6)); }
 .cal-aside-heading .cal-sticker { position: static; flex: 0 0 84px; inline-size: 84px; margin-block-start: 10px; rotate: -8deg; }
+@media (width < 1200px) {
+    .cal-aside-heading .cal-h1 { font-size: min(3rem, (100cqi - 100px) / (var(--longest, 6) * 0.6)); }
+}
 .cal-crewcap { font-size: 0.875rem; opacity: 0.75; margin-block-start: 8px; }
 .cal-answer { max-inline-size: 72ch; margin-block-start: 24px; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
 .cal-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
