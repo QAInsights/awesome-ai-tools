@@ -158,6 +158,8 @@ function createEventOption(hit: SearchHit, query: string, year: number, id: stri
     const option = makeElement('a', 'cal-search-hit');
     option.id = id;
     option.href = hit.href;
+    option.dataset.eventRegion = event.region;
+    option.dataset.eventOpen = String(event.open_weights === true);
     option.tabIndex = -1;
     option.setAttribute('role', 'option');
     option.setAttribute('aria-selected', 'false');
@@ -1044,6 +1046,13 @@ export function initCalendarPage(root: HTMLElement): void {
                     if (Number(next.date.slice(5, 7)) === pageMonth) {
                         event.preventDefault();
                         dialog?.close();
+                        const eventRegion = searchHit.dataset.eventRegion;
+                        const matchesFilters = (filters.region === 'all' || eventRegion === filters.region) &&
+                            (filters.open !== 'open' || searchHit.dataset.eventOpen === 'true');
+                        if (eventRegion !== undefined && !matchesFilters) {
+                            root.querySelector<HTMLButtonElement>('button[data-filter="region"][data-value="all"]')?.click();
+                            root.querySelector<HTMLButtonElement>('button[data-filter="open"][data-value="all"]')?.click();
+                        }
                         setState(next);
                         return;
                     }
