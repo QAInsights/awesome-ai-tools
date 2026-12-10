@@ -12,6 +12,9 @@ import { getResolvedComparisons } from '../lib/compare';
 import { getResolvedSwitchGuides } from '../lib/switch-guides';
 import { getBestPages } from '../lib/best';
 import { getIndexingDecisions } from '../lib/indexing';
+import calendarConfig from '../../calendar.config.json';
+import { YEAR } from '../lib/calendar/data';
+import { calendarLlmsSection } from '../lib/calendar/seo';
 
 const SITE = 'https://ai.dosa.dev';
 
@@ -133,6 +136,8 @@ export const GET: APIRoute = () => {
     for (const g of switchGuides) {
         lines.push(`- [Switch from ${g.fromTool.name} to ${g.toTool.name}](${SITE}/switch/${g.slug}) - ${g.group}. Markdown: ${SITE}/switch/${g.slug}.md`);
     }
+
+    lines.push(...calendarLlmsSection(calendarConfig.preview, YEAR, calendarConfig.published_months));
 
     lines.push(
         '',

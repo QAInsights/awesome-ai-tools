@@ -1,0 +1,70 @@
+---
+import { SEO } from 'astro-seo';
+import '../styles/calendar.css';
+
+interface Props {
+    title: string;
+    description: string;
+    canonical: string;
+    noindex?: boolean;
+    jsonLd?: string;
+    markdownUrl?: string;
+    ogImage?: string;
+    ogImageAlt?: string;
+    /** Print sheets skip analytics and other site scripts. */
+    print?: boolean;
+}
+
+const {
+    title,
+    description,
+    canonical,
+    noindex = false,
+    jsonLd,
+    markdownUrl,
+    ogImage = 'https://ai.dosa.dev/images/og-image.png',
+    ogImageAlt = title,
+    print = false,
+} = Astro.props;
+const hideFromSearch = noindex || print;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <SEO
+        title={title}
+        description={description}
+        canonical={canonical}
+        noindex={hideFromSearch}
+        nofollow={false}
+        robotsExtras={hideFromSearch ? undefined : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+        openGraph={{
+            basic: { title, type: 'website', url: canonical, image: ogImage },
+            optional: { description, siteName: 'AI Dosa', locale: 'en_US' },
+            image: { width: 1200, height: 630, alt: ogImageAlt, type: 'image/png' },
+        }}
+        twitter={{ card: 'summary_large_image', site: '@dosadev', creator: '@dosadev', title, description, image: ogImage, imageAlt: ogImageAlt }}
+        extend={{
+            meta: [
+                { name: 'author', content: 'AI Dosa (ai.dosa.dev)' },
+                { name: 'publisher', content: 'AI Dosa (ai.dosa.dev)' },
+            ],
+            link: markdownUrl && !print
+                ? [{ rel: 'alternate', type: 'text/markdown', title: 'Markdown', href: markdownUrl }]
+                : [],
+        }}
+    />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    <meta name="theme-color" content="#FBF4E6">
+    <link rel="icon" type="image/svg+xml" href="/images/icons/favicon.svg" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body class:list={['cal-body', { 'cal-body-print': print }]}>
+    <slot />
+    {!print && <script is:inline src="/dist/site-analytics.js" type="module" defer></script>}
+    {!print && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "16936e2eed2a4361adb21441d23573dd"}'></script>}
+</body>
+</html>

@@ -1,0 +1,106 @@
+---
+import type { CalendarEvent, DayCell, MonthView } from '../../lib/calendar/data';
+import { CONFIDENCE_LABEL, eventYear } from '../../lib/calendar/data';
+import type { MonthTheme } from '../../lib/calendar/tokens';
+import { logoSvg, mascotSvg, monogram } from '../../lib/calendar/art';
+import { heroColors } from '../../lib/calendar/colors';
+import { calendarCopy } from '../../lib/calendar/seo';
+
+interface Props {
+    view: MonthView;
+    theme: MonthTheme;
+    print?: boolean;
+}
+
+const { view, theme, print = false } = Astro.props;
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MAX_LANES = 2;
+// Bars only take room in the weeks they run through, packed into the lanes that week uses.
+const weekLanes = view.weeks.map((week) =>
+    [...new Set(week.flatMap((cell) => cell?.strips.map((s) => s.lane) ?? []))]
+        .sort((a, b) => a - b)
+        .filter((lane) => !print || lane < MAX_LANES),
+);
+const weekIndexFor = (cell: DayCell) => view.weeks.findIndex((week) => week.includes(cell));
+const lanesFor = (cell: DayCell) => weekLanes[weekIndexFor(cell)]!;
+
+const heroColor = heroColors(view, theme);
+const cardBg = (event: CalendarEvent) => heroColor.get(event.id) ?? '';
+const more = (cell: DayCell) => Math.max(cell.cards.length - 1, 0) + cell.strips.filter((s) => s.lane >= MAX_LANES).length;
+const dayLabel = (cell: DayCell) => {
+    const names = [...cell.cards, ...cell.strips.map((s) => s.event)].map((e) => calendarCopy(e.title));
+    const date = `${theme.name} ${cell.day}`;
+    return names.length ? `${date}: ${names[0]}${names.length > 1 ? `, and ${names.length - 1} more` : ''}` : `${date}: nothing yet`;
+};
+const Tag = print ? 'div' : 'a';
+---
+<div class="cal-grid" data-max-lanes={!print ? MAX_LANES : undefined}>
+    <div class="cal-dow" aria-hidden="true">{DOW.map((d) => <span>{d}</span>)}</div>
+    <ol class="cal-days" aria-label={`${theme.name} ${view.year}`}>
+        {view.days.map((cell) => {
+            const top = cell.cards[0];
+            const quiet = !cell.cards.length && !cell.strips.length;
+            const extra = more(cell);
+            const lanes = lanesFor(cell);
+            return (
+                <li
+                    class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top }]}
+                    style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', top ? `--cell-bg:${cardBg(top) || '#fff'}` : ''].filter(Boolean).join(';') || undefined}
+                    data-day={cell.day}
+                    data-week={weekIndexFor(cell)}
+                >
+                    <Tag class="cal-day-in" {...(print ? {} : { href: `#day-${cell.day}`, 'aria-label': dayLabel(cell) })}>
+                        <span class="cal-day-head">
+                            <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
+                            {print && top?.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(top.entity), 30)} />}
+                        </span>
+                        {lanes.length > 0 && (
+                            <span class="cal-lanes" aria-hidden="true">
+                                {lanes.map((lane) => {
+                                    const strip = cell.strips.find((s) => s.lane === lane);
+                                    if (!strip) {
+                                        return (
+                                            <span
+                                                class:list={['cal-strip', 'is-blank', { 'is-overflow': !print && lane >= MAX_LANES }]}
+                                                data-lane={lane}
+                                            />
+                                        );
+                                    }
+                                    const e = strip.event;
+                                    const showLabel = cell.day === strip.from || cell.weekday === 0;
+                                    return (
+                                        <span
+                                            class:list={['cal-strip', `is-${e.confidence}`, {
+                                                'is-from': cell.day === strip.from,
+                                                'is-to': cell.day === strip.to,
+                                                'is-cont': !showLabel,
+                                                'is-overflow': !print && lane >= MAX_LANES,
+                                            }]}
+                                            data-lane={lane}
+                                            data-region={e.region}
+                                            data-open={String(e.open_weights === true)}
+                                        >{calendarCopy(e.title)}</span>
+                                    );
+                                })}
+                            </span>
+                        )}
+                        {cell.cards.map((e) => (
+                            <span class:list={['cal-card', `is-${e.tier}`]} data-region={e.region} data-open={String(e.open_weights === true)} data-bg={cardBg(e)}>
+                                {!print && e.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(e.entity), 38)} />}
+                                <span class="cal-title">{calendarCopy(e.title)}</span>
+                                {e.tier !== 'minor' && <span class="cal-sum">{calendarCopy(e.summary)}</span>}
+                                <span class="cal-meta">
+                                    {logoSvg(calendarCopy(e.entity)) ? <Fragment set:html={logoSvg(calendarCopy(e.entity))} /> : <span class="cal-mono" aria-hidden="true">{monogram(calendarCopy(e.entity))}</span>}
+                                    <span class="cal-entity">{calendarCopy(e.entity)}</span>
+                                    <span class="cal-year">{eventYear(e)}</span>
+                                </span>
+                            </span>
+                        ))}
+                        <span class="cal-more" data-more>{extra > 0 ? `+${extra} more` : ''}</span>
+                    </Tag>
+                </li>
+            );
+        })}
+    </ol>
+</div>
+{!print && <p class="cal-sr">Each day links to its full entries and sources below. {CONFIDENCE_LABEL.historical} cards show past events; bars show {view.year} events.</p>}

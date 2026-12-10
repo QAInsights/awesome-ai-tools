@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "astro:dev": "bun run css:build && bun run js:build && astro dev",
-    "astro:build": "bun run css:build && bun run js:build && bun scripts/assert-parser-parity.ts && bun scripts/report-indexing.ts && bun scripts/generate-og-images.js && astro build && node scripts/verify-worker-bundle.mjs",
+    "astro:build": "bun run css:build && bun run js:build && bun scripts/assert-parser-parity.ts && bun scripts/report-indexing.ts && bun scripts/generate-og-images.js && astro build && node scripts/verify-worker-bundle.mjs && node scripts/generate-calendar-headers.mjs",
     "astro:preview": "astro preview",
     "css:build": "tailwindcss -i ./src/input.css -o ./public/css/output.css --minify",
     "css:watch": "tailwindcss -i ./src/input.css -o ./public/css/output.css --watch",
@@ -31,6 +31,7 @@
     "@tailwindcss/cli": "^4.2.2",
     "@tailwindcss/typography": "^0.5.19",
     "@types/bun": "latest",
+    "@types/qrcode": "^1.5.6",
     "astro": "^6.1.9",
     "satori": "^0.29.0",
     "sharp": "^0.35.3",
@@ -47,12 +48,14 @@
     "@astrojs/mdx": "^5.0.4",
     "@astrojs/rss": "^4.0.18",
     "@fingerprintjs/fingerprintjs": "^5.1.0",
+    "@winkfold/avatars": "2.0.0",
     "astro-seo": "^1.1.0",
     "html2canvas": "^1.4.1",
     "jose": "6.2.9",
     "mdast-util-to-string": "^4.0.0",
     "obscenity": "0.4.6",
     "posthog-js": "1.438.7",
+    "qrcode": "1.5.4",
     "reading-time": "^1.5.0",
     "three": "0.169.0"
   }

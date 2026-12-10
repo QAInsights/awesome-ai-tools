@@ -1,4 +1,6 @@
 import { stackSvgUrl } from './stack-svg';
+import type { MonthTheme } from './calendar/tokens';
+import { calendarCopy } from './calendar/seo';
 
 export interface PageOgCard {
     key: string;
@@ -70,5 +72,14 @@ export function shipPageOg(size: 10 | 50): PageOgCard {
         label: 'Rankings',
         title: `Ship ${size}: the top ${size} AI coding tools`,
         subtitle: 'Reach, commitment and momentum',
+    };
+}
+
+export function calendarMonthOg(theme: MonthTheme, year: number): PageOgCard {
+    return {
+        key: `calendar/${year}/${theme.slug}`,
+        label: `Agentic Calendar ${year}`,
+        title: `${theme.name} ${year}`,
+        subtitle: calendarCopy(theme.theme),
     };
 }
