@@ -367,8 +367,7 @@ function createWeekView(
         const cellData = byDay[index]!;
         const running = cellData.running.filter((event) => matchesFilters(event, filters));
         const history = cellData.history.filter((event) => matchesFilters(event, filters));
-        const isEmpty = !running.length && !history.length;
-        const cell = makeElement('section', `cal-week-day${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}${isEmpty ? ' is-empty' : ''}`);
+        const cell = makeElement('section', `cal-week-day${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
         const heading = makeElement('h3', 'cal-week-day-head cal-sr');
         appendNodes(heading,
             makeElement('span', 'cal-week-day-name', formatWeekday(iso, 'short')),

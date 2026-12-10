@@ -11,6 +11,7 @@ interface Props {
     markdownUrl?: string;
     ogImage?: string;
     ogImageAlt?: string;
+    monthWash?: string;
     /** Print sheets skip analytics and other site scripts. */
     print?: boolean;
 }
@@ -24,6 +25,7 @@ const {
     markdownUrl,
     ogImage = 'https://ai.dosa.dev/images/og-image.png',
     ogImageAlt = title,
+    monthWash,
     print = false,
 } = Astro.props;
 const hideFromSearch = noindex || print;
@@ -62,7 +64,7 @@ const hideFromSearch = noindex || print;
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body class:list={['cal-body', { 'cal-body-print': print }]}>
+<body class:list={['cal-body', { 'cal-body-print': print }]} style={monthWash ? `--month-wash:${monthWash};background:var(--month-wash)` : undefined}>
     <slot />
     {!print && <script is:inline src="/dist/site-analytics.js" type="module" defer></script>}
     {!print && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "16936e2eed2a4361adb21441d23573dd"}'></script>}

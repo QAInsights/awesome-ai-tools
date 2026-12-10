@@ -84,8 +84,7 @@
     position: relative;
 }
 a.cal-day-in:hover { border-color: var(--cal-ink); }
-.cal-day.is-quiet .cal-day-in { background: var(--cal-morning-fog); border-style: dashed; }
-.cal-day.is-empty-card:not(.is-quiet) .cal-day-in { background: transparent; border-style: dashed; }
+.cal-day.is-quiet .cal-day-in, .cal-day.is-empty-card .cal-day-in { background: transparent; border-style: dashed; }
 .cal-day.is-hero .cal-day-in { border-color: var(--cal-ink); box-shadow: 0 4px 0 var(--cal-ink); }
 .cal-num { font: 700 1.35rem/1 var(--cal-display); }
 .cal-day-head { display: contents; }
@@ -287,7 +286,6 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-sheet .cal-days { grid-auto-rows: minmax(0, 1fr); gap: 4px; min-block-size: 0; --mascot: 20px; }
 .cal-sheet .cal-dow { gap: 6px; font-size: 7.5pt; padding-block-end: 5px; }
 .cal-sheet .cal-day-in { min-block-size: 0; padding: 5px 6px; gap: 2px; border-radius: 11px; overflow: visible; }
-.cal-sheet .cal-day.is-quiet .cal-day-in { background: transparent; }
 .cal-sheet .cal-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-block-size: var(--mascot); }
 .cal-sheet .cal-day-head .cal-mascot { position: static; inset: auto; inline-size: var(--mascot); block-size: var(--mascot); flex: none; }
 .cal-sheet .cal-day-head .cal-mascot svg { inline-size: 100%; block-size: 100%; }
@@ -394,7 +392,6 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-week-bar-region { flex: none; max-inline-size: 35%; font-size: 0.68rem; font-weight: 600; opacity: 0.82; overflow-wrap: anywhere; text-align: end; }
 .cal-week-day { display: grid; align-content: start; gap: 8px; min-inline-size: 0; min-block-size: 220px; padding: 10px; border: 1.5px solid var(--cal-line); border-radius: 14px; background: #fff; }
 .cal-week-day.is-outside { opacity: 0.62; }
-.cal-week-day.is-empty { background: var(--cal-morning-fog); }
 .cal-week-day-head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cal-week-day-name { font-size: 0.72rem; font-weight: 700; opacity: 0.72; }
 .cal-week-day-num { font: 700 1.15rem/1 var(--cal-display); }
@@ -429,7 +426,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-year-heat { display: grid; grid-template-columns: repeat(7, 13px); grid-auto-rows: 13px; gap: 3px; inline-size: max-content; }
 .cal-year-heat-day, .cal-year-heat-pad { display: block; inline-size: 13px; block-size: 13px; border: 1.5px solid transparent; border-radius: 4px; }
 .cal-year-heat-pad { visibility: hidden; }
-.cal-year-heat-day.is-empty { background: #f4efe5; }
+.cal-year-heat-day.is-empty { background: var(--cal-morning-fog); }
 .cal-year-heat-day.is-one { background: var(--month-chip); }
 .cal-year-heat-day.is-multiple { border-color: var(--cal-ink); background: var(--month); }
 .cal-year-heat-day.is-today { border-color: var(--cal-ink); outline: 2px solid var(--cal-ink); outline-offset: 1px; background: var(--cal-ink); }
