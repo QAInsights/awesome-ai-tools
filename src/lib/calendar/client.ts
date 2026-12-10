@@ -1161,7 +1161,7 @@ export function initCalendarPage(root: HTMLElement): void {
         }
         const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
         const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
-        if (dayMatch && selectDayFromHash(Number(dayMatch[1]), true)) {
+        if (dayMatch && state.view !== 'month' && selectDayFromHash(Number(dayMatch[1]), true)) {
             event.preventDefault();
             return;
         }
