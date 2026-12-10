@@ -21,7 +21,9 @@ import { getAlternativesPageTools, getTopPricingTools } from '../src/lib/compare
 import { getCategoriesDetailed } from '../src/lib/tools.ts';
 import { getCuratedStackSeeds } from '../src/lib/curated-stacks.ts';
 import { workflowGuides } from '../src/data/workflow-guides.ts';
-import { NEWS_PAGE_SIZE, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
+import calendarConfig from '../calendar.config.json';
+import { NEWS_PAGE_SIZE, calendarMonthOg, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
+import { monthBySlug } from '../src/lib/calendar/tokens.ts';
 
 const ROOT = process.cwd();
 const OUT_DIR = join(ROOT, 'public', 'images', 'og');
@@ -190,6 +192,10 @@ async function generatePageCards(posts) {
         ...getCategoriesDetailed().map(category => categoryPageOg(category.slug, category.name, category.tools.length)),
         ...getCuratedStackSeeds().map(stack => stackExploreOg(stack.slug, stack.title)),
         ...workflowGuides.map(guide => workflowGuideOg(guide.slug, guide.title)),
+        ...calendarConfig.published_months.flatMap(slug => {
+            const theme = monthBySlug(slug);
+            return theme ? [calendarMonthOg(theme, calendarConfig.year)] : [];
+        }),
         ...Array.from({ length: newsPageCount }, (_, index) => newsPageOg(index + 1)),
         shipPageOg(10),
         shipPageOg(50),

@@ -2,10 +2,12 @@
 import CalendarLayout from '../../../layouts/CalendarLayout.astro';
 import MonthGrid from '../../../components/calendar/MonthGrid.astro';
 import config from '../../../../calendar.config.json';
-import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, formatRange, type CalendarEvent } from '../../../lib/calendar/data';
+import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
 import { MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram, stickerSvg } from '../../../lib/calendar/art';
 import { heroColors } from '../../../lib/calendar/colors';
+import { calendarCopy, monthFaq, monthJsonLd, monthSeo, monthSummary } from '../../../lib/calendar/seo';
+import { calendarMonthOg, pageOgUrl } from '../../../lib/page-og';
 
 export function getStaticPaths() {
     return config.published_months.map((month) => ({ params: { year: String(YEAR), month } }));
@@ -13,7 +15,12 @@ export function getStaticPaths() {
 
 const theme = monthBySlug(Astro.params.month!)!;
 const view = buildMonth(EVENTS, YEAR, theme.index + 1);
-const canonical = new URL(`/calendar/${YEAR}/${theme.slug}`, config.site_url).href;
+const seo = monthSeo(view, theme, YEAR);
+const canonical = seo.canonical;
+const jsonLd = monthJsonLd(view, theme, YEAR, DATA_AS_OF);
+const faq = monthFaq(view, theme, YEAR);
+const answer = monthSummary(view, theme, YEAR);
+const ogCard = calendarMonthOg(theme, YEAR);
 const SOURCE_LABEL: Record<string, string> = {
     'official-blog': 'official blog', 'model-card': 'model card', paper: 'paper', 'github-release': 'GitHub release',
     'event-site': 'event site', government: 'government', 'press-release': 'press release', report: 'report', news: 'news',
@@ -25,21 +32,28 @@ const spots = view.days
     .filter((s) => s.events.length);
 const defaultDay = (view.days.find((d) => d.cards[0]?.tier === 'hero') ?? spots[0]?.cell)?.day;
 const cardBg = heroColors(view, theme);
-const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 8);
+const crew = [...new Set(view.entries.map((e) => calendarCopy(e.event.entity)))].slice(0, 8);
 const regionCounts = Object.keys(REGION_LABELS).map((r) => [r, view.entries.filter((e) => e.event.region === r).length] as const);
 const weekday = (day: number) => new Date(Date.UTC(YEAR, theme.index, day)).toLocaleString('en-US', { weekday: 'long', timeZone: 'UTC' });
-const kicker = (e: CalendarEvent, day: number) =>
-    e.confidence === 'historical'
-        ? `${weekday(day)}, ${theme.name} ${day} · On this day in ${eventYear(e)}`
-        : `${formatRange(e)}, ${YEAR} · ${CONFIDENCE_LABEL[e.confidence]}`;
+const shortDate = (iso: string) => `${new Date(`${iso}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${Number(iso.slice(8, 10))}`;
+const endDateLabel = (start: string, end: string) => start.slice(5, 7) === end.slice(5, 7) ? String(Number(end.slice(8, 10))) : shortDate(end);
 const sources = (e: CalendarEvent) => [{ url: e.source_url, type: e.source_type }, ...(e.extra_sources ?? [])];
-const title = `${theme.name} ${YEAR}: ${theme.theme} | ${TITLE} ${YEAR}`;
-const description = `${theme.theme}: ${view.entries.length} sourced AI moments for ${theme.name}, from on-this-day history to ${YEAR} events.`;
+const title = seo.title;
+const description = seo.description;
 const longest = Math.max(...theme.theme.split(/\s+/).map((w) => w.length));
 const style = `--month:${theme.color};--longest:${longest}`;
 const published = new Set(config.published_months);
 ---
-<CalendarLayout title={title} description={description} canonical={canonical} noindex={config.preview}>
+<CalendarLayout
+    title={title}
+    description={description}
+    canonical={canonical}
+    markdownUrl={seo.markdownUrl}
+    jsonLd={jsonLd}
+    ogImage={pageOgUrl(ogCard.key)}
+    ogImageAlt={ogCard.title}
+    noindex={config.preview}
+>
     <div class="cal-page" style={style} data-cal>
         <header class="cal-top">
             <a class="cal-brand" href="/"><b>ai.dosa.dev</b><span>{TITLE} {YEAR}</span></a>
@@ -53,15 +67,43 @@ const published = new Set(config.published_months);
                 ? <a href={`/calendar/${YEAR}/${m.slug}`} style={`--c:${m.color}`} aria-current={m.slug === theme.slug ? 'page' : undefined}><i></i>{m.short}</a>
                 : <span style={`--c:${m.color}`} aria-disabled="true" title="Coming soon"><i></i>{m.short}</span>)}
         </nav>
+        <nav class="cal-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href={`/calendar/${YEAR}`}>{TITLE} {YEAR}</a></li>
+                <li aria-current="page">{theme.name}</li>
+            </ol>
+        </nav>
 
         <div class="cal-main">
             <aside class="cal-aside">
                 <div>
                     <p class="cal-kicker">{theme.name} {YEAR}</p>
-                    <h1 class="cal-h1">{theme.theme}</h1>
+                    <h1 class="cal-h1">{calendarCopy(theme.theme)}</h1>
                 </div>
                 <span class="cal-sticker" aria-hidden="true" set:html={stickerSvg(theme.sticker)} />
-                <p class="cal-intro">{theme.intro}</p>
+                <p class="cal-intro">{calendarCopy(theme.intro)}</p>
+                <p class="cal-answer">
+                    {answer.opening}{' '}
+                    {answer.events.length
+                        ? answer.events.map(({ event, startDate, endDate, location }, index) => (
+                            <Fragment>
+                                {index > 0 && '; '}
+                                {calendarCopy(event.title)} (<time datetime={startDate}>{shortDate(startDate)}</time>
+                                {endDate && <> to <time datetime={endDate}>{endDateLabel(startDate, endDate)}</time></>}
+                                {location && `, ${location}`})
+                            </Fragment>
+                        ))
+                        : 'No dated AI events are listed.'}
+                    {answer.anniversaries.length
+                        ? <> Anniversaries include {answer.anniversaries.map(({ event, year: originalYear }, index) => (
+                            <Fragment>
+                                {index > 0 && ', '}
+                                {calendarCopy(event.title)} (<time datetime={event.date!}>{originalYear}</time>)
+                            </Fragment>
+                        ))}.</>
+                        : ' No AI anniversaries are listed.'}
+                </p>
                 <div>
                     <div class="cal-crew" aria-hidden="true">{crew.map((name) => <span title={name} set:html={mascotSvg(name, 44)} />)}</div>
                     <p class="cal-crewcap">Every lab and organization gets its own mascot, drawn from its name.</p>
@@ -98,23 +140,27 @@ const published = new Set(config.published_months);
                     {spots.map(({ cell, events }) => (
                         <article id={`day-${cell.day}`} class:list={['cal-spot', { 'is-default': cell.day === defaultDay }]} style={`--spot:${cell.cards[0]?.tier === 'hero' ? cardBg.get(cell.cards[0].id) : '#fff'}`} aria-labelledby={`day-${cell.day}-h`}>
                             <div class="cal-spot-head">
-                                <h2 id={`day-${cell.day}-h`}>{weekday(cell.day)}, {theme.name} {cell.day}</h2>
+                                <h2 id={`day-${cell.day}-h`}><time datetime={cell.iso}>{weekday(cell.day)}, {theme.name} {cell.day}</time></h2>
                                 <a href="#month-list">All of {theme.name}</a>
                             </div>
                             {events.map((e) => (
                                 <div class="cal-entry" data-region={e.region} data-open={String(e.open_weights === true)}>
                                     <div class="cal-entry-art" aria-hidden="true">
-                                        {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(e.entity, 88)} /> : <span class="cal-plain">{YEAR}</span>}
+                                        {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(calendarCopy(e.entity), 88)} /> : <span class="cal-plain">{YEAR}</span>}
                                     </div>
                                     <div>
-                                        <p class="cal-entry-k">{kicker(e, cell.day)}</p>
-                                        <h3>{e.title}</h3>
-                                        <p>{e.summary}</p>
-                                        {e.note && <p class="cal-note">Note: {e.note}</p>}
+                                        <p class="cal-entry-k">
+                                            {e.confidence === 'historical'
+                                                ? <>{CONFIDENCE_LABEL[e.confidence]} in <time datetime={e.date!}>{eventYear(e)}</time></>
+                                                : <><time datetime={e.date!}>{shortDate(e.date!)}</time>{e.end_date && <> to <time datetime={e.end_date}>{endDateLabel(e.date!, e.end_date)}</time></>} · {CONFIDENCE_LABEL[e.confidence]}</>}
+                                        </p>
+                                        <h3>{calendarCopy(e.title)}</h3>
+                                        <p>{calendarCopy(e.summary)}</p>
+                                        {e.note && <p class="cal-note">Note: {calendarCopy(e.note)}</p>}
                                         <div class="cal-badges">
-                                            <span class="cal-badge">{logoSvg(e.entity) ? <Fragment set:html={logoSvg(e.entity)} /> : <span class="cal-mono" aria-hidden="true">{monogram(e.entity)}</span>}{e.entity}</span>
-                                            {e.model && <span class="cal-badge">Model: {e.model}</span>}
-                                            {e.open_weights && <span class="cal-badge">Open weights · {e.license}</span>}
+                                            <span class="cal-badge">{logoSvg(e.entity) ? <Fragment set:html={logoSvg(e.entity)} /> : <span class="cal-mono" aria-hidden="true">{monogram(e.entity)}</span>}{calendarCopy(e.entity)}</span>
+                                            {e.model && <span class="cal-badge">Model: {calendarCopy(e.model)}</span>}
+                                            {e.open_weights && <span class="cal-badge">Open weights · {calendarCopy(e.license ?? '')}</span>}
                                             <span class="cal-badge">{REGION_LABELS[e.region]}</span>
                                             {sources(e).map((s) => <a class="cal-badge" href={s.url} rel="noopener" target="_blank">Source: {SOURCE_LABEL[s.type]} ↗</a>)}
                                         </div>
@@ -130,15 +176,31 @@ const published = new Set(config.published_months);
                     <ol>
                         {view.entries.map(({ day, event: e }) => (
                             <li data-region={e.region} data-open={String(e.open_weights === true)}>
-                                <a class="d" href={`#day-${day}`}>{theme.short} {day}</a>
+                                <a class="d" href={`#day-${day}`}><time datetime={view.days[day - 1]!.iso}>{theme.short} {day}</time></a>
                                 <div>
-                                    <span class="t">{e.title}</span>
-                                    <span class="s"> · {e.confidence === 'historical' ? `On this day in ${eventYear(e)}` : `${formatRange(e)}, ${CONFIDENCE_LABEL[e.confidence].toLowerCase()}`} · {e.entity} · {REGION_LABELS[e.region]}</span>
+                                    <span class="t">{calendarCopy(e.title)}</span>
+                                    <span class="s">
+                                        {' · '}
+                                        {e.confidence === 'historical'
+                                            ? <>{CONFIDENCE_LABEL[e.confidence]} in <time datetime={e.date!}>{eventYear(e)}</time></>
+                                            : <><time datetime={e.date!}>{shortDate(e.date!)}</time>{e.end_date && <> to <time datetime={e.end_date}>{endDateLabel(e.date!, e.end_date)}</time></>} · {CONFIDENCE_LABEL[e.confidence]}</>}
+                                        {' · '}{calendarCopy(e.entity)} · {REGION_LABELS[e.region]}
+                                    </span>
                                 </div>
                                 <a class="src" href={e.source_url} rel="noopener" target="_blank">Source ↗</a>
                             </li>
                         ))}
                     </ol>
+                </section>
+
+                <section class="cal-faq" aria-labelledby="cal-faq-h">
+                    <h2 id="cal-faq-h">Questions about {theme.name} {YEAR}</h2>
+                    {faq.map(({ question, answer: response }) => (
+                        <article>
+                            <h3>{question}</h3>
+                            <p>{response}</p>
+                        </article>
+                    ))}
                 </section>
 
                 <footer class="cal-foot">
@@ -153,6 +215,15 @@ const published = new Set(config.published_months);
 <script>
     const root = document.querySelector<HTMLElement>('[data-cal]');
     if (root) {
+        const monthNav = root.querySelector<HTMLElement>('.cal-months');
+        const currentMonth = monthNav?.querySelector<HTMLElement>('[aria-current="page"]');
+        if (monthNav && currentMonth) {
+            const navRect = monthNav.getBoundingClientRect();
+            const currentRect = currentMonth.getBoundingClientRect();
+            if (currentRect.left < navRect.left) monthNav.scrollLeft += currentRect.left - navRect.left;
+            else if (currentRect.right > navRect.right) monthNav.scrollLeft += currentRect.right - navRect.right;
+        }
+
         const state = { region: 'all', open: 'all' };
         const status = root.querySelector<HTMLElement>('[data-status]');
         const items = Array.from(root.querySelectorAll<HTMLElement>('[data-region]'));

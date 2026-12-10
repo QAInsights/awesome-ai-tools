@@ -5,6 +5,8 @@ import config from '../../../../../calendar.config.json';
 import { buildMonth, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../../../lib/calendar/data';
 import { PRINT_SIZES as SIZES, monthBySlug } from '../../../../lib/calendar/tokens';
 import { mascotSvg, qrSvg, stickerSvg } from '../../../../lib/calendar/art';
+import { calendarMonthOg, pageOgUrl } from '../../../../lib/page-og';
+import { calendarCopy } from '../../../../lib/calendar/seo';
 
 export function getStaticPaths() {
     return config.published_months.flatMap((month) => Object.keys(SIZES).map((size) => ({ params: { year: String(YEAR), month, size } })));
@@ -15,17 +17,27 @@ const theme = monthBySlug(Astro.params.month!)!;
 const view = buildMonth(EVENTS, YEAR, theme.index + 1);
 const onlineUrl = `ai.dosa.dev/calendar/${YEAR}/${theme.slug}`;
 const qr = await qrSvg(`https://${onlineUrl}`);
-const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 6);
+const crew = [...new Set(view.entries.map((e) => calendarCopy(e.event.entity)))].slice(0, 6);
 const longest = Math.max(...theme.theme.split(/\s+/).map((w) => w.length));
 const style = `--month:${theme.color};--longest:${longest}`;
+const canonical = `https://ai.dosa.dev/calendar/${YEAR}/${theme.slug}`;
+const ogCard = calendarMonthOg(theme, YEAR);
 ---
-<CalendarLayout title={`${theme.name} ${YEAR} print sheet | ${TITLE} ${YEAR}`} description={`Printable ${SIZES[size].label} page for ${theme.name} ${YEAR}.`} canonical={`https://${onlineUrl}`} print>
+<CalendarLayout
+    title={`${theme.name} ${YEAR} print sheet | ${TITLE} ${YEAR}`}
+    description={`Printable ${SIZES[size].label} page for ${theme.name} ${YEAR}.`}
+    canonical={canonical}
+    ogImage={pageOgUrl(ogCard.key)}
+    ogImageAlt={ogCard.title}
+    noindex
+    print
+>
     <style is:inline set:html={`@page { size: ${SIZES[size].page}; margin: 0; }`} />
     <main class:list={['cal-sheet', `is-${size}`]} style={style}>
         <aside class="cal-sheet-aside">
             <p class="cal-kicker">{theme.name} {YEAR}</p>
-            <h1 class="cal-h1">{theme.theme}</h1>
-            <p class="cal-intro">{theme.intro}</p>
+            <h1 class="cal-h1">{calendarCopy(theme.theme)}</h1>
+            <p class="cal-intro">{calendarCopy(theme.intro)}</p>
             <div class="cal-crew" aria-hidden="true">{crew.map((name) => <span set:html={mascotSvg(name, 32)} />)}</div>
             <span class="cal-sticker" aria-hidden="true" set:html={stickerSvg(theme.sticker)} />
             <div class="cal-legend">

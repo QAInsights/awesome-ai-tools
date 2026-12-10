@@ -8,6 +8,8 @@ export interface CalendarEvent {
     title: string;
     summary: string;
     entity: string;
+    location?: string | null;
+    city?: string | null;
     model: string | null;
     region: string;
     category: string;

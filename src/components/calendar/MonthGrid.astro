@@ -4,6 +4,7 @@ import { CONFIDENCE_LABEL, eventYear } from '../../lib/calendar/data';
 import type { MonthTheme } from '../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram } from '../../lib/calendar/art';
 import { heroColors } from '../../lib/calendar/colors';
+import { calendarCopy } from '../../lib/calendar/seo';
 
 interface Props {
     view: MonthView;
@@ -24,7 +25,7 @@ const heroColor = heroColors(view, theme);
 const cardBg = (event: CalendarEvent) => heroColor.get(event.id) ?? '';
 const more = (cell: DayCell) => Math.max(cell.cards.length - 1, 0) + cell.strips.filter((s) => s.lane >= MAX_LANES).length;
 const dayLabel = (cell: DayCell) => {
-    const names = [...cell.cards, ...cell.strips.map((s) => s.event)].map((e) => e.title);
+    const names = [...cell.cards, ...cell.strips.map((s) => s.event)].map((e) => calendarCopy(e.title));
     const date = `${theme.name} ${cell.day}`;
     return names.length ? `${date}: ${names[0]}${names.length > 1 ? `, and ${names.length - 1} more` : ''}` : `${date}: nothing yet`;
 };
@@ -58,19 +59,19 @@ const Tag = print ? 'div' : 'a';
                                             class:list={['cal-strip', `is-${e.confidence}`, { 'is-from': cell.day === strip.from, 'is-to': cell.day === strip.to, 'is-cont': !showLabel }]}
                                             data-region={e.region}
                                             data-open={String(e.open_weights === true)}
-                                        >{e.title}</span>
+                                        >{calendarCopy(e.title)}</span>
                                     );
                                 })}
                             </span>
                         )}
                         {cell.cards.map((e) => (
                             <span class:list={['cal-card', `is-${e.tier}`]} data-region={e.region} data-open={String(e.open_weights === true)} data-bg={cardBg(e)}>
-                                {e.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(e.entity, print ? 30 : 38)} />}
-                                <span class="cal-title">{e.title}</span>
-                                {e.tier !== 'minor' && <span class="cal-sum">{e.summary}</span>}
+                                {e.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(e.entity), print ? 30 : 38)} />}
+                                <span class="cal-title">{calendarCopy(e.title)}</span>
+                                {e.tier !== 'minor' && <span class="cal-sum">{calendarCopy(e.summary)}</span>}
                                 <span class="cal-meta">
-                                    {logoSvg(e.entity) ? <Fragment set:html={logoSvg(e.entity)} /> : <span class="cal-mono" aria-hidden="true">{monogram(e.entity)}</span>}
-                                    <span class="cal-entity">{e.entity}</span>
+                                    {logoSvg(calendarCopy(e.entity)) ? <Fragment set:html={logoSvg(calendarCopy(e.entity))} /> : <span class="cal-mono" aria-hidden="true">{monogram(calendarCopy(e.entity))}</span>}
+                                    <span class="cal-entity">{calendarCopy(e.entity)}</span>
                                     <span class="cal-year">{eventYear(e)}</span>
                                 </span>
                             </span>
