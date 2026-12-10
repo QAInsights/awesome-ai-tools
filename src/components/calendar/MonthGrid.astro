@@ -52,7 +52,7 @@ const Tag = print ? 'div' : 'a';
                     <Tag class="cal-day-in" {...(print ? {} : { href: `#day-${cell.day}`, 'aria-label': dayLabel(cell) })}>
                         <span class="cal-day-head">
                             <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
-                            {print && top?.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(top.entity), 30)} />}
+                            {print && top?.tier === 'hero' && top.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(top.entity, 30, { history: true, idSuffix: `print-${view.year}-${view.month}-${cell.day}-${top.id}` })} />}
                         </span>
                         {lanes.length > 0 && (
                             <span class="cal-lanes" aria-hidden="true">
@@ -86,7 +86,7 @@ const Tag = print ? 'div' : 'a';
                         )}
                         {cell.cards.map((e) => (
                             <span class:list={['cal-card', `is-${e.tier}`]} data-region={e.region} data-open={String(e.open_weights === true)} data-bg={cardBg(e)}>
-                                {!print && e.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(e.entity), 38)} />}
+                                {!print && e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { history: true, idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}
                                 <span class="cal-title">{calendarCopy(e.title)}</span>
                                 {e.tier !== 'minor' && <span class="cal-sum">{calendarCopy(e.summary)}</span>}
                                 <span class="cal-meta">
