@@ -41,6 +41,14 @@ const expected = undatedExpectedEvents(EVENTS);
 const style = '--month:#F2C040;--longest:9';
 const downloadsDirectory = `/calendar/${YEAR}/downloads`;
 const downloadFiles = downloadsManifest.files as Record<string, { bytes: number; sha256: string }>;
+const eventConfidences = new Set(['confirmed', 'announced', 'expected']);
+const yearEventCount = EVENTS.filter((event) =>
+    eventConfidences.has(event.confidence) && typeof event.date === 'string' && event.date.startsWith(`${YEAR}-`),
+).length;
+const historyEventCount = EVENTS.filter((event) =>
+    event.confidence === 'historical' && typeof event.date === 'string',
+).length;
+const pdfPageCount = MONTHS.length + 2;
 const formatDownloadSize = (name: string) => {
     const bytes = downloadFiles[name]?.bytes;
     if (typeof bytes !== 'number' || bytes <= 0) return 'Size pending';
@@ -55,12 +63,44 @@ const formatDownloadSize = (name: string) => {
     return `${size.toFixed(1)} ${units[unit]}`;
 };
 const yearDownloads = [
-    { label: 'Year PDF (US Letter)', name: `agentic-calendar-${YEAR}-letter.pdf`, trigger: 'pdf_letter' },
-    { label: 'Year PDF (A4)', name: `agentic-calendar-${YEAR}-a4.pdf`, trigger: 'pdf_a4' },
-    { label: 'Add to Google or Apple Calendar (ICS)', name: `agentic-calendar-${YEAR}-events.ics`, trigger: 'ics_events' },
-    { label: 'On this day (ICS)', name: `agentic-calendar-${YEAR}-on-this-day.ics`, trigger: 'ics_history' },
-    { label: 'CSV', name: `agentic-calendar-${YEAR}.csv`, trigger: 'csv' },
-    { label: 'JSON', name: `agentic-calendar-${YEAR}.json`, trigger: 'json' },
+    {
+        label: 'Year PDF · Letter',
+        name: `agentic-calendar-${YEAR}-letter.pdf`,
+        trigger: 'pdf_letter',
+        title: `Year PDF, US Letter, ${pdfPageCount} pages`,
+        className: 'is-dark',
+        icon: 'printer',
+    },
+    {
+        label: 'Year PDF · A4',
+        name: `agentic-calendar-${YEAR}-a4.pdf`,
+        trigger: 'pdf_a4',
+        title: `Year PDF, A4, ${pdfPageCount} pages`,
+    },
+    {
+        label: 'Add to calendar',
+        name: `agentic-calendar-${YEAR}-events.ics`,
+        trigger: 'ics_events',
+        title: `Google or Apple Calendar file, ${yearEventCount} events, ${YEAR} dates`,
+    },
+    {
+        label: 'On this day .ics',
+        name: `agentic-calendar-${YEAR}-on-this-day.ics`,
+        trigger: 'ics_history',
+        title: `${historyEventCount} AI anniversaries as a calendar file`,
+    },
+    {
+        label: 'CSV',
+        name: `agentic-calendar-${YEAR}.csv`,
+        trigger: 'csv',
+        title: `All ${EVENTS.length} entries as CSV`,
+    },
+    {
+        label: 'JSON',
+        name: `agentic-calendar-${YEAR}.json`,
+        trigger: 'json',
+        title: `All ${EVENTS.length} entries as JSON`,
+    },
 ] as const;
 ---
 <CalendarLayout
@@ -102,20 +142,27 @@ const yearDownloads = [
             </header>
 
             <section class="cal-year-section cal-year-downloads" id="downloads" aria-labelledby="cal-year-downloads-h">
-                <h2 id="cal-year-downloads-h">Take the whole year home</h2>
-                <div class="cal-download-grid">
-                    {yearDownloads.map(({ label, name, trigger }) => (
-                        <a
-                            class="cal-download-card"
-                            href={`${downloadsDirectory}/${name}`}
-                            download={name}
-                            data-cal-download={trigger}
-                            data-cal-subject="year"
-                        >
-                            <span>{label}</span>
-                            <small>{formatDownloadSize(name)}</small>
-                        </a>
-                    ))}
+                <div class="cal-year-download-strip">
+                    <div class="cal-year-download-copy">
+                        <h2 id="cal-year-downloads-h">Take the whole year home</h2>
+                        <p>Print it, add it to your calendar, or use the data.</p>
+                    </div>
+                    <div class="cal-year-download-actions">
+                        {yearDownloads.map(({ label, name, trigger, title, className, icon }) => (
+                            <a
+                                class:list={['cal-pill', className]}
+                                href={`${downloadsDirectory}/${name}`}
+                                download={name}
+                                title={title}
+                                data-cal-download={trigger}
+                                data-cal-subject="year"
+                            >
+                                {icon === 'printer' && <CalendarIcon name="printer" />}
+                                {label}
+                                <small>{formatDownloadSize(name)}</small>
+                            </a>
+                        ))}
+                    </div>
                 </div>
             </section>
 
@@ -195,26 +242,29 @@ const yearDownloads = [
 
 <style>
     .cal-year-downloads { scroll-margin-block-start: 1rem; }
-    .cal-download-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 10px; }
-    .cal-download-card {
+    .cal-year-download-strip {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 8px 12px;
+        gap: 12px 20px;
         min-inline-size: 0;
-        min-block-size: 64px;
-        padding: 12px 16px;
-        border: 1.5px solid var(--cal-ink);
-        border-radius: 14px;
+        padding: 16px 18px;
+        border: 1.5px solid var(--cal-line);
+        border-block-start: 10px solid var(--month);
+        border-radius: 16px;
         background: #fff;
-        font-weight: 700;
-        line-height: 1.25;
-        text-decoration: none;
-        overflow-wrap: anywhere;
     }
-    .cal-download-card small { font-size: 0.78rem; font-weight: 600; opacity: 0.72; }
-    .cal-download-card:hover { background: var(--cal-paper); }
+    .cal-year-download-copy { min-inline-size: 0; }
+    .cal-year-download-copy h2 { margin: 0; font: 800 1.25rem/1.1 var(--cal-display); }
+    .cal-year-download-copy p { margin: 8px 0 0; font-size: 0.88rem; opacity: 0.75; }
+    .cal-year-download-actions { display: flex; flex-wrap: wrap; gap: 8px; min-inline-size: 0; }
+    .cal-year-download-actions .cal-pill { min-block-size: 44px; }
+    .cal-year-download-actions .cal-pill small { font-size: 0.72rem; font-weight: 600; opacity: 0.65; }
+    .cal-year-download-actions .cal-pill.is-dark small { color: inherit; opacity: 0.75; }
+    @media (max-width: 560px) {
+        .cal-year-download-strip { flex-direction: column; align-items: stretch; }
+    }
 </style>
 
 <script>
