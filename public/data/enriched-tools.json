@@ -15606,5 +15606,144 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-09"
+  },
+  {
+    "slug": "daiv",
+    "name": "DAIV",
+    "company": "srtab",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license with no per-seat pricing. You self-host DAIV on your own infrastructure and supply your own LLM API keys or OpenAI-compatible model endpoint.",
+    "description": "DAIV is an open-source, self-hosted autonomous SWE agent for GitLab (including self-managed instances) and GitHub that turns labelled issues into merge or pull requests, responds to reviewer comments and repairs failing CI/CD pipelines. Every run executes inside an isolated Docker sandbox (optionally under gVisor) with default-deny network egress, paired with an MCP endpoint, Jobs API and self-hosted dashboard.",
+    "keyFeatures": [
+      "Webhook-driven GitLab and GitHub automation turning labelled issues into plans and merge/pull requests, answering review comments and fixing failing CI pipelines",
+      "Slash commands (`/plan`, `/code-review`, `/help`) and custom skills usable directly in issue and merge request threads",
+      "Isolated Docker sandboxes (`daiv-sandbox`, optional gVisor runtime) with default-deny network egress, allow-listed egress proxy and encrypted credentials kept outside the container",
+      "MCP endpoint for delegating tasks from Claude Code, Cursor or Codex CLI, plus a Jobs API for CI and script triggers",
+      "Optional self-hosted dashboard with live sessions, cron-scheduled jobs, per-run model and effort selection, notifications and commit-level merge metrics"
+    ],
+    "bestFor": "Engineering teams running self-managed GitLab or GitHub who want an open-source, self-hosted autonomous coding agent with strict sandbox egress controls and no per-seat fees.",
+    "notIdealFor": "Individual developers looking for a zero-setup hosted SaaS coding agent or a local desktop IDE.",
+    "recentUpdates": "Released v3.0.0 on November 24, 2026 with active maintenance through December 10, 2026, adding the self-hosted dashboard, scheduled jobs, configurable sandbox egress proxies and MCP integration.",
+    "verdict": "A thoughtful, security-conscious self-hosted SWE agent with strong GitLab and GitHub webhook workflows and unusually clean egress-proxy isolation.",
+    "tags": [
+      "Autonomous Agent",
+      "Self-Hosted",
+      "GitLab",
+      "GitHub",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-10"
+  },
+  {
+    "slug": "lareview",
+    "name": "LaReview",
+    "company": "puemos",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license. Runs locally on your machine using your existing AI coding agent harnesses (Claude Code, Codex, GitHub Copilot or Gemini) with no intermediate servers.",
+    "description": "LaReview is a local-first Rust and Tauri code review workbench and CLI that converts GitHub or GitLab pull requests, local Git branch comparisons or piped unified diffs into risk-ordered review plans and task-focused diffs. It works with your existing local AI coding agent over ACP to surface high-signal feedback and Mermaid architecture diagrams without comment spam.",
+    "keyFeatures": [
+      "AI-powered review planning that groups pull requests or local diffs by logical flow and orders tasks by risk with Mermaid architecture diagrams",
+      "Task-focused diff view isolating only the relevant hunks per concern, with To Do, In Progress and Done tracking and contextual notes",
+      "Direct integration with local ACP-compatible coding agents (Claude Code, Codex, GitHub Copilot and Gemini) using full local repository context",
+      "Custom team review rules and learning patterns calibrated from ignored suggestions to reduce nitpicks over time",
+      "Terminal CLI (`lareview`, `lareview main feature`, `lareview pr owner/repo#123`) plus support for GitHub, GitLab and on-prem Git hosts"
+    ],
+    "bestFor": "Developers and staff engineers reviewing large or complex pull requests who want structured, local-first AI assistance powered by their existing coding agent.",
+    "notIdealFor": "Teams looking for a hands-off hosted GitHub App that posts automated review comments on every PR without local setup.",
+    "recentUpdates": "Shipped v0.1.10 on October 31, 2026 with active repository commits through December 10, 2026 and a December 2026 Product Hunt launch.",
+    "verdict": "A crisp, local-first alternative to noisy PR review bots that pairs a fast Rust/Tauri workbench with the coding agents you already pay for.",
+    "tags": [
+      "Code Review",
+      "Desktop App",
+      "Tauri",
+      "Rust",
+      "Local-First",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-10"
+  },
+  {
+    "slug": "nanolize",
+    "name": "Nanolize",
+    "company": "NVIDIA Research (NVlabs)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license. Installable via `uv tool install` or `pipx`; runs using your own logged-in coding agent (Claude Code, Codex, Gemini/Antigravity CLI or DeepSeek).",
+    "description": "Nanolize is an open-source CLI, agent plugin and MCP server (`nanolize serve`) from NVIDIA Research that uses your coding agent to rewrite a bloated repository from scratch into a compact \"nano\" version. It targets cutting codebase size and agent token usage roughly in half while preserving selected behaviors and passing frozen verification checks.",
+    "keyFeatures": [
+      "Agent-driven repository simplification compatible with Claude Code, Codex, Gemini (Antigravity CLI), DeepSeek and any MCP client via `nanolize serve`",
+      "Local interactive capability picker to select which repository behaviors to preserve, plus `scope=all unattended=on` for end-to-end automated runs",
+      "Non-destructive workflow keeping all rewrite work in isolated `nanolize-runs/<repo>/` branches without touching your working tree or uploading code",
+      "Backed by 23 published benchmark nano repositories across Python, C, C++, Rust, Go, JavaScript and TypeScript passing 1,318/1,318 frozen checks",
+      "Simple Python 3.11+ CLI installation via `uv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git` or `pipx`"
+    ],
+    "bestFor": "AI engineers, researchers and maintainers who want to strip bloat from large repositories so coding agents spend far fewer tokens reading and editing them.",
+    "notIdealFor": "Teams wanting incremental in-place refactoring of regulated production monorepos without full-rewrite verification suites.",
+    "recentUpdates": "Launched in early December 2026 with an arXiv technical report (2612.10354), a December 8, 2026 Show HN debut and over 800 GitHub stars within its first week.",
+    "verdict": "A standout research-grade developer tool from NVIDIA Research that tackles codebase bloat directly to make coding agents faster and cheaper.",
+    "tags": [
+      "CLI",
+      "MCP",
+      "Code Simplification",
+      "Token Efficiency",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-10"
+  },
+  {
+    "slug": "doan",
+    "name": "Doan",
+    "company": "SinhyeokKang",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license. Sign in directly to your own Claude Code, Codex, Grok Build, Antigravity or GitHub Copilot accounts.",
+    "description": "Doan is an open-source macOS (Apple silicon) design app and CLI built for designing screens with coding agents before implementation. Agents draft interactive HTML canvases directly inside your repository using your real token CSS, and you point at frames or elements as anchor chips, inspect tokens, click through prototypes and export standalone HTML previews.",
+    "keyFeatures": [
+      "Repo-native HTML design canvases stored beside your code using real design-system token CSS, with live reload as agents edit",
+      "Visual pointing and parallel canvas conversations where frames, elements or captured areas attach as anchor chips in agent messages",
+      "Built-in inspector for sizes, colors and CSS tokens, Option-key distance measurement and interactive prototype playback (`doan play`)",
+      "Agent CLI and skill (`doan check`, `doan render`, `doan work`, `doan open`) supporting Claude Code, Codex, Grok Build, Antigravity and GitHub Copilot",
+      "Single-file standalone HTML export with built-in inspector and clickable prototypes for sharing outside the repo, plus MCP connectors for Notion, Atlassian and Figma"
+    ],
+    "bestFor": "Frontend engineers and solo builders on Apple silicon Macs who want to align on UI screens and prototypes with coding agents before spending tokens on code rework.",
+    "notIdealFor": "Linux, Windows or Intel Mac users, as Doan currently targets macOS on Apple silicon.",
+    "recentUpdates": "Released v0.1.44 on December 9, 2026 alongside its December 2026 Product Hunt launch, with active daily commits.",
+    "verdict": "A clever, repo-native bridge between design tools and coding agents that eliminates visual rework by keeping prototypes as plain HTML in Git.",
+    "tags": [
+      "UI Design",
+      "Desktop App",
+      "CLI",
+      "macOS",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-10"
+  },
+  {
+    "slug": "shmem",
+    "name": "shmem",
+    "company": "Second Moment AI",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license for local-first single-machine use with your own LLM API key, local Ollama or signed-in Claude Code/Codex. Optional sign-in (`shmem login`) enables cross-machine and team sync.",
+    "description": "shmem is a local-first, portable long-term memory system for coding agents shipped as a single Go binary (`shmem` and `shmem-mcp`) backed by SQLite. It automatically captures sessions from Claude Code, Codex, Antigravity and OpenCode, retrieves evidence using FTS5/BM25, recency and in-process embeddings without a vector database, and returns answers with citations to past sessions.",
+    "keyFeatures": [
+      "Single cross-platform Go binary (`shmem` and `shmem-mcp`) backed by one local SQLite database with FTS5/BM25, recency and in-process embeddings (no vector DB)",
+      "Zero-config `shmem install` automatically wires session hooks into Claude Code, Codex, Antigravity and OpenCode and imports existing session history",
+      "Grounded `shmem ask` queries that cite exact past sessions, `shmem query` for LLM-free fact lookup and `shmem dashboard` for browser inspection",
+      "Works with Anthropic, OpenAI, Gemini, Bedrock, Vertex, OpenRouter, OpenAI-compatible endpoints, local Ollama or signed-in Claude Code/Codex",
+      "Optional `shmem login` syncs project-scoped memory across your machines or shares repository memory with teammates"
+    ],
+    "bestFor": "Developers and teams running multiple coding agents who want fast, cited recall of architectural decisions and past debugging sessions without running a vector database.",
+    "notIdealFor": "Teams requiring an enterprise-hosted governance suite or graph-based code indexing rather than session-history memory.",
+    "recentUpdates": "Shipped v0.3.48 on December 9, 2026 alongside a Show HN launch on December 9, 2026 and published LongMemEval benchmark results (97.4% with Claude Fable 5.2, 94.8% with Claude Sonnet 5.5).",
+    "verdict": "A fast, dependency-free Go memory layer for coding agents with strong citation grounding and impressive LongMemEval retrieval accuracy.",
+    "tags": [
+      "Memory",
+      "CLI",
+      "MCP",
+      "Go",
+      "Local-First",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-10"
   }
 ]
