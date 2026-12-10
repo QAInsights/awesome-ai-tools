@@ -52,13 +52,15 @@ function rangeLabel(event: CalendarEvent): string {
 }
 
 function eventLocation(event: CalendarEvent): string | undefined {
-    const location = event.location?.trim() || event.city?.trim();
+    const location = event.location?.trim();
     return location ? calendarCopy(location) : undefined;
 }
 
-function shortTitle(event: CalendarEvent, max = 30): string {
-    const title = calendarCopy(event.title);
-    return title.length <= max ? title : `${title.slice(0, max - 1).trimEnd()}…`;
+function eventLocationForCopy(event: CalendarEvent): string | undefined {
+    const location = eventLocation(event);
+    if (!location) return undefined;
+    const city = location.split(',')[0]!.trim();
+    return calendarCopy(event.title).toLowerCase().includes(city.toLowerCase()) ? undefined : location;
 }
 
 export function monthSummary(view: MonthView, theme: MonthTheme, year: number): MonthSummary {
@@ -67,7 +69,7 @@ export function monthSummary(view: MonthView, theme: MonthTheme, year: number): 
         dateLabel: rangeLabel(event),
         startDate: event.date!,
         ...(event.end_date && event.end_date !== event.date ? { endDate: event.end_date } : {}),
-        ...(eventLocation(event) ? { location: eventLocation(event) } : {}),
+        ...(eventLocationForCopy(event) ? { location: eventLocationForCopy(event) } : {}),
     }));
     const historical = view.entries
         .filter(({ event }) => event.confidence === 'historical')
@@ -80,46 +82,57 @@ export function monthSummary(view: MonthView, theme: MonthTheme, year: number): 
     return { opening: `In ${theme.name} ${year}:`, events, anniversaries };
 }
 
-function summaryText(view: MonthView, theme: MonthTheme, year: number): string {
+export function monthSummaryText(view: MonthView, theme: MonthTheme, year: number): string {
     const summary = monthSummary(view, theme, year);
     const events = summary.events.length
         ? summary.events.map(({ event, dateLabel, location }) =>
             `${calendarCopy(event.title)} (${dateLabel}${location ? `, ${location}` : ''})`).join('; ')
-        : `no dated AI events are listed`;
+        : 'No dated AI events are listed';
     const anniversaries = summary.anniversaries.length
         ? ` Anniversaries include ${summary.anniversaries.map(({ event, year: originalYear }) =>
-            `${calendarCopy(event.title)} (${originalYear})`).join(', ')}.`
-        : ' No AI anniversaries are listed.';
-    return `${summary.opening} ${events}.${anniversaries}`;
+            `${calendarCopy(event.title)} (${originalYear})`).join(', ')}`
+        : ' No AI anniversaries are listed';
+    return `${summary.opening} ${events}.${anniversaries}.`;
 }
 
 function descriptionFor(view: MonthView, theme: MonthTheme, year: number): string {
-    const count = view.entries.length;
-    const prefix = `${count} ${count === 1 ? 'entry' : 'entries'}, ${theme.name} ${year}:`;
-    const dated = view.strips.map(({ event }) => `${shortTitle(event, 18)} (${rangeLabel(event)})`);
-    const heroes = view.entries
-        .filter(({ event }) => event.confidence === 'historical' && event.tier === 'hero')
-        .map(({ event }) => shortTitle(event, 14))
-        .slice(0, 3);
-    let datedCount = dated.length;
-    let heroCount = heroes.length;
+    const prefix = `${theme.name} ${year} AI calendar:`;
+    const events = view.strips
+        .map(({ event }) => calendarCopy(event.title).replace(/\s+in\s+[^,]+$/i, '').trim())
+        .sort((a, b) => a.localeCompare(b));
+    const tierOrder = { hero: 0, standard: 1, minor: 2 } as const;
+    const anniversaries = view.entries
+        .filter(({ event }) => event.confidence === 'historical')
+        .sort((a, b) =>
+            tierOrder[a.event.tier] - tierOrder[b.event.tier]
+            || Number(b.event.open_weights === true) - Number(a.event.open_weights === true)
+            || a.day - b.day,
+        )
+        .slice(0, 3)
+        .map(({ event }) => calendarCopy(event.model?.trim() || event.title));
+    let eventCount = events.length;
+    let anniversaryCount = anniversaries.length;
+    const fallback = `${theme.name} ${year} AI calendar: sourced AI events and anniversaries. ${SOURCE_NOTE}`;
+
+    if (!eventCount && !anniversaryCount) return fallback;
+
+    const joinNames = (names: string[]) => names.length < 3
+        ? names.join(' and ')
+        : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
     while (true) {
-        const groups = [
-            ...(datedCount ? [`Events: ${dated.slice(0, datedCount).join('; ')}`] : []),
-            ...(heroCount ? [`Anniversaries: ${heroes.slice(0, heroCount).join(', ')}`] : []),
-        ];
-        const detail = groups.join('; ');
-        const description = `${prefix}${detail ? ` ${detail}.` : ''} ${SOURCE_NOTE}`;
+        const eventNames = joinNames(events.slice(0, eventCount));
+        const anniversaryNames = anniversaryCount
+            ? `anniversaries of ${joinNames(anniversaries.slice(0, anniversaryCount))}`
+            : '';
+        const detail = eventNames && anniversaryNames
+            ? `${eventNames}, plus ${anniversaryNames}`
+            : eventNames || anniversaryNames;
+        const description = `${prefix} ${detail}. ${SOURCE_NOTE}`;
         if (description.length <= 155) return description;
-        if (heroCount > 2) heroCount--;
-        else if (datedCount > 1) datedCount--;
-        else if (datedCount > 0) datedCount--;
-        else if (heroCount > 0) heroCount--;
-        else {
-            const fixed = `${prefix} ${SOURCE_NOTE}`;
-            return `${fixed.slice(0, 155 - SOURCE_NOTE.length - 1).trimEnd()} ${SOURCE_NOTE}`;
-        }
+        if (anniversaryCount > 1) anniversaryCount--;
+        else if (eventCount > 1) eventCount--;
+        else return fallback;
     }
 }
 
@@ -135,7 +148,7 @@ export function monthSeo(view: MonthView, theme: MonthTheme, year: number): Mont
 
 export function monthFaq(view: MonthView, theme: MonthTheme, year: number): MonthFaqItem[] {
     const datedEvents = view.strips.map(({ event }) => {
-        const location = eventLocation(event);
+        const location = eventLocationForCopy(event);
         return `${calendarCopy(event.title)} (${rangeLabel(event)}${location ? `, ${location}` : ''})`;
     });
     const anniversaries = view.entries
@@ -263,7 +276,7 @@ function markdownCell(value: string): string {
 }
 
 export function monthMarkdown(view: MonthView, theme: MonthTheme, year: number): string {
-    const summary = summaryText(view, theme, year);
+    const summary = monthSummaryText(view, theme, year);
     const rows = view.entries.map(({ day, event }) => {
         const historical = event.confidence === 'historical';
         const date = historical

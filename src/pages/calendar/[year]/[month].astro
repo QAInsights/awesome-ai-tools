@@ -83,27 +83,11 @@ const published = new Set(config.published_months);
                 </div>
                 <span class="cal-sticker" aria-hidden="true" set:html={stickerSvg(theme.sticker)} />
                 <p class="cal-intro">{calendarCopy(theme.intro)}</p>
-                <p class="cal-answer">
-                    {answer.opening}{' '}
-                    {answer.events.length
-                        ? answer.events.map(({ event, startDate, endDate, location }, index) => (
-                            <Fragment>
-                                {index > 0 && '; '}
-                                {calendarCopy(event.title)} (<time datetime={startDate}>{shortDate(startDate)}</time>
-                                {endDate && <> to <time datetime={endDate}>{endDateLabel(startDate, endDate)}</time></>}
-                                {location && `, ${location}`})
-                            </Fragment>
-                        ))
-                        : 'No dated AI events are listed.'}
-                    {answer.anniversaries.length
-                        ? <> Anniversaries include {answer.anniversaries.map(({ event, year: originalYear }, index) => (
-                            <Fragment>
-                                {index > 0 && ', '}
-                                {calendarCopy(event.title)} (<time datetime={event.date!}>{originalYear}</time>)
-                            </Fragment>
-                        ))}.</>
-                        : ' No AI anniversaries are listed.'}
-                </p>
+                <p class="cal-answer">{answer.opening}{' '}{answer.events.length
+                    ? answer.events.map(({ event, startDate, endDate, location }, index) => <Fragment>{index > 0 && '; '}<span>{calendarCopy(event.title)} (</span><time datetime={startDate}>{shortDate(startDate)}</time>{endDate && <Fragment> to <time datetime={endDate}>{endDateLabel(startDate, endDate)}</time></Fragment>}{location && <span>, {calendarCopy(location)}</span>}<span>)</span></Fragment>)
+                    : 'No dated AI events are listed'}.{answer.anniversaries.length
+                        ? <Fragment>{' '}Anniversaries include {answer.anniversaries.map(({ event, year: originalYear }, index) => <Fragment>{index > 0 && ', '}<span>{calendarCopy(event.title)} (</span><time datetime={event.date!}>{originalYear}</time><span>)</span></Fragment>)}</Fragment>
+                        : <Fragment>{' '}No AI anniversaries are listed</Fragment>}.</p>
                 <div>
                     <div class="cal-crew" aria-hidden="true">{crew.map((name) => <span title={name} set:html={mascotSvg(name, 44)} />)}</div>
                     <p class="cal-crewcap">Every lab and organization gets its own mascot, drawn from its name.</p>

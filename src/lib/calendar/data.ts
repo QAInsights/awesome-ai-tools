@@ -9,7 +9,6 @@ export interface CalendarEvent {
     summary: string;
     entity: string;
     location?: string | null;
-    city?: string | null;
     model: string | null;
     region: string;
     category: string;

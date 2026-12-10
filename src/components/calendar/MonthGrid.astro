@@ -46,7 +46,10 @@ const Tag = print ? 'div' : 'a';
                     data-day={cell.day}
                 >
                     <Tag class="cal-day-in" {...(print ? {} : { href: `#day-${cell.day}`, 'aria-label': dayLabel(cell) })}>
-                        <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
+                        <span class="cal-day-head">
+                            <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
+                            {print && top?.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(top.entity), 30)} />}
+                        </span>
                         {lanes.length > 0 && (
                             <span class="cal-lanes" aria-hidden="true">
                                 {lanes.map((lane) => {
@@ -66,7 +69,7 @@ const Tag = print ? 'div' : 'a';
                         )}
                         {cell.cards.map((e) => (
                             <span class:list={['cal-card', `is-${e.tier}`]} data-region={e.region} data-open={String(e.open_weights === true)} data-bg={cardBg(e)}>
-                                {e.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(e.entity), print ? 30 : 38)} />}
+                                {!print && e.tier === 'hero' && <span class="cal-mascot" set:html={mascotSvg(calendarCopy(e.entity), 38)} />}
                                 <span class="cal-title">{calendarCopy(e.title)}</span>
                                 {e.tier !== 'minor' && <span class="cal-sum">{calendarCopy(e.summary)}</span>}
                                 <span class="cal-meta">

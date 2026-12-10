@@ -73,6 +73,13 @@ describe('validateDataset', () => {
   test('open-weights events need a license', () => {
     expect(problems(event({ open_weights: true })).join()).toContain('need a license');
   });
+
+  test('allows an optional non-empty location', () => {
+    expect(problems(event({ location: 'Montreal, Canada' }))).toEqual([]);
+    expect(problems(event({ location: '' })).join()).toContain('location must be a non-empty string');
+    expect(problems(event({ location: '   ' })).join()).toContain('location must be a non-empty string');
+    expect(problems(event({ location: 42 })).join()).toContain('location must be a non-empty string');
+  });
 });
 
 describe('expected events', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { EVENTS, YEAR, buildMonth, type CalendarEvent } from './data';
 import { MONTHS } from './tokens';
-import { calendarLlmsSection, monthFaq, monthJsonLd, monthMarkdown, monthSeo } from './seo';
+import { calendarLlmsSection, monthFaq, monthJsonLd, monthMarkdown, monthSeo, monthSummaryText } from './seo';
 
 function event(id: string, overrides: Partial<CalendarEvent> = {}): CalendarEvent {
     return {
@@ -39,43 +39,72 @@ describe('monthSeo', () => {
         expect(seo.markdownUrl).toBe('https://ai.dosa.dev/calendar/2027/february.md');
     });
 
-    test('builds a short description from real entries and trims long fixture titles', () => {
+    test('builds a data-driven description from real February entries without truncating names', () => {
         const theme = MONTHS[1]!;
         const realMonth = buildMonth(EVENTS, YEAR, theme.index + 1);
         const description = monthSeo(realMonth, theme, YEAR).description;
+
+        expect(description.length).toBeLessThanOrEqual(155);
+        expect(description).toContain('AAAI-27 and India AI Fest');
+        expect(description).toContain('GLM-5, Qwen3.5-397B-A17B and Gemma');
+        expect(description).not.toContain('…');
+        expect(description.endsWith('Every entry links its source.')).toBe(true);
+    });
+
+    test('drops whole names from long descriptions, keeping a complete event and anniversary', () => {
+        const theme = MONTHS[1]!;
         const longMonth = buildMonth([
-            event('very-long-title', {
+            event('event-short', {
                 date: '2027-02-12',
-                end_date: '2027-02-18',
-                title: 'A very long event title that must be compacted to keep the description within its limit',
+                title: 'AAAI-27',
                 confidence: 'confirmed',
-                location: 'Montreal',
+                tier: 'standard',
             }),
+            event('event-two', {
+                date: '2027-02-14',
+                title: 'Large Symposium on Artificial Intelligence',
+                confidence: 'confirmed',
+                tier: 'standard',
+            }),
+            event('event-three', {
+                date: '2027-02-18',
+                title: 'Robotics and Machine Learning Conference',
+                confidence: 'confirmed',
+                tier: 'standard',
+            }),
+            event('history-alpha', { date: '2024-02-01', model: 'Historic Model Alpha' }),
+            event('history-beta', { date: '2024-02-02', model: 'Historic Model Beta' }),
+            event('history-gamma', { date: '2024-02-03', model: 'Historic Model Gamma' }),
         ], YEAR, 2);
         const longDescription = monthSeo(longMonth, theme, YEAR).description;
 
-        expect(description.length).toBeLessThanOrEqual(155);
-        expect(description).toContain(String(realMonth.entries.length));
-        expect(description.endsWith('Every entry links its source.')).toBe(true);
-        if (realMonth.strips.length) {
-            expect(description).toContain('Events:');
-        }
-        if (description.includes('Events:') && description.includes('Anniversaries:')) {
-            expect(description.indexOf('Events:')).toBeLessThan(description.indexOf('Anniversaries:'));
-        }
-        const heroTitles = realMonth.entries
-            .filter(({ event }) => event.confidence === 'historical' && event.tier === 'hero')
-            .map(({ event }) => event.title);
-        if (realMonth.strips.length && heroTitles.length >= 2) {
-            expect(description).toContain('Anniversaries:');
-            const includedHeroes = heroTitles.filter((title) =>
-                description.includes(title.slice(0, Math.min(13, title.length)).trimEnd()),
-            );
-            expect(includedHeroes.length).toBeGreaterThanOrEqual(2);
-        }
         expect(longDescription.length).toBeLessThanOrEqual(155);
+        expect(longDescription).not.toContain('…');
         expect(longDescription.endsWith('Every entry links its source.')).toBe(true);
-        expect(longDescription).toContain('Events:');
+        expect(longDescription).toContain('AAAI-27');
+        expect(longDescription).toContain('Historic Model Alpha');
+        expect(longDescription).not.toContain('Large Symposium on Artificial Intelligence');
+        expect(longDescription).not.toContain('Historic Model Beta');
+    });
+
+    test('uses the fallback when a month has no events or anniversaries', () => {
+        const theme = MONTHS[1]!;
+        const description = monthSeo(buildMonth([], YEAR, 2), theme, YEAR).description;
+
+        expect(description).toBe(
+            'February 2027 AI calendar: sourced AI events and anniversaries. Every entry links its source.',
+        );
+    });
+});
+
+describe('answer-first summary', () => {
+    test('uses sentence punctuation without whitespace before punctuation', () => {
+        const theme = MONTHS[1]!;
+        const summary = monthSummaryText(buildMonth(EVENTS, YEAR, 2), theme, YEAR);
+
+        expect(summary).toContain('India AI Fest in Bengaluru (Feb 15 to 18); AAAI-27 in Montreal (Feb 16 to 23).');
+        expect(summary).toContain('. Anniversaries include ');
+        expect(summary).not.toMatch(/\s[;,.]/);
     });
 });
 
@@ -93,11 +122,11 @@ describe('month JSON-LD and FAQ', () => {
             confidence: 'confirmed',
             location: 'Montreal',
         }),
-        event('scheduled-city', {
+        event('scheduled-location', {
             date: '2027-02-20',
             title: 'City Conference',
             confidence: 'announced',
-            city: 'Toronto',
+            location: 'Toronto, Canada',
         }),
         event('licensed-model', {
             date: '2024-02-24',
@@ -141,7 +170,7 @@ describe('month JSON-LD and FAQ', () => {
         const itemList = graph.find((item) => item['@type'] === 'ItemList')!;
         const items = itemList.itemListElement as { item: Record<string, unknown> }[];
         const scheduled = items.map(({ item }) => item).find((item) => item['@type'] === 'Event')!;
-        const cityEvent = items.map(({ item }) => item).find((item) => item.name === 'City Conference')!;
+        const locationEvent = items.map(({ item }) => item).find((item) => item.name === 'City Conference')!;
         const historical = items.map(({ item }) => item).find((item) => item['@type'] === 'CreativeWork')!;
 
         expect(scheduled).toMatchObject({
@@ -155,9 +184,9 @@ describe('month JSON-LD and FAQ', () => {
         });
         expect(scheduled.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(scheduled.url).toBeTruthy();
-        expect(cityEvent).toMatchObject({
+        expect(locationEvent).toMatchObject({
             eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-            location: { '@type': 'Place', name: 'Toronto' },
+            location: { '@type': 'Place', name: 'Toronto, Canada' },
         });
         expect(items.map(({ item }) => item.name)).not.toContain('Unscheduled Forecast');
         expect(historical).toMatchObject({
