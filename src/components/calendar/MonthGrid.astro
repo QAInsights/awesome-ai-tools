@@ -1,11 +1,12 @@
 ---
 import type { CalendarEvent, DayCell, MonthView } from '../../lib/calendar/data';
-import { CONFIDENCE_LABEL, eventYear } from '../../lib/calendar/data';
+import { CONFIDENCE_LABEL, EVENTS, eventYear } from '../../lib/calendar/data';
 import type { MonthTheme } from '../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram } from '../../lib/calendar/art';
 import { heroColors } from '../../lib/calendar/colors';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { calendarCopy } from '../../lib/calendar/seo';
+import { decorLogos } from '../../lib/calendar/decor';
 
 interface Props {
     view: MonthView;
@@ -27,6 +28,14 @@ const lanesFor = (cell: DayCell) => weekLanes[weekIndexFor(cell)]!;
 
 const heroColor = heroColors(view, theme);
 const cardBg = (event: CalendarEvent) => heroColor.get(event.id) ?? '';
+const logoEntities = [...new Set([...view.entries.map(({ event }) => event.entity), ...EVENTS.map(({ entity }) => entity)])];
+const logoEntityBySvg = new Map<string, string>();
+for (const entity of logoEntities) {
+    const svg = logoSvg(calendarCopy(entity));
+    if (svg && !logoEntityBySvg.has(svg)) logoEntityBySvg.set(svg, entity);
+}
+const decorations = print ? [] : decorLogos(view, [...logoEntityBySvg.values()]);
+const decorationByDay = new Map(decorations.map((decoration) => [decoration.day, decoration] as const));
 const more = (cell: DayCell) => Math.max(cell.cards.length - 1, 0) + cell.strips.filter((s) => s.lane >= MAX_LANES).length;
 const stripRange = (event: CalendarEvent) => event.date
     ? formatCalendarDateRange(event.date, event.end_date ?? event.date)
@@ -48,6 +57,8 @@ const Tag = print ? 'div' : 'a';
             const continuationOnly = !cell.cards.length && cell.strips.length > 0 && cell.strips.every((strip) => cell.day !== strip.from);
             const extra = more(cell);
             const lanes = lanesFor(cell);
+            const decoration = decorationByDay.get(cell.day);
+            const decorationSvg = decoration ? logoSvg(calendarCopy(decoration.entity)) : null;
             return (
                 <li
                     class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top, 'is-strip-cont-only': continuationOnly }]}
@@ -116,6 +127,7 @@ const Tag = print ? 'div' : 'a';
                                 </span>
                             </span>
                         ))}
+                        {decoration && decorationSvg && <span class="cal-decor" aria-hidden="true" data-entity={decoration.entity} style={`--cal-decor-rotation:${decoration.rotate}deg`} set:html={decorationSvg} />}
                         <span class="cal-more" data-more>{extra > 0 ? `+${extra} more` : ''}</span>
                     </Tag>
                 </li>
