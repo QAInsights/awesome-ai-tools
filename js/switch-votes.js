@@ -51,9 +51,10 @@ export function createSwitchVotes({ tool, request = globalThis.fetch, getToken =
         catch (error) { if (version === identityVersion) state.error = error.message || 'Could not load community picks. Please retry.'; }
         finally { if (version === identityVersion) { state.busy = false; onChange(state); } }
     }
-    async function vote(pick) {
+    async function vote(pick, { variant } = {}) {
         if (state.busy || !state.loaded) return false;
         const previous = state.data.mine;
+        if (variant === 'top_pick' && previous === pick) return false;
         const previousData = state.data;
         const target = previous === pick ? null : pick;
         const version = identityVersion;
@@ -72,7 +73,7 @@ export function createSwitchVotes({ tool, request = globalThis.fetch, getToken =
             const request_ms = Math.max(0, now() - requestStart);
             if (version !== identityVersion) return false;
             state.data = data;
-            try { track(EVENTS.SWITCH_VOTE, { trigger: 'alternatives', subject: tool, target: target ?? previous, action: target === null ? 'undo' : previous ? 'change' : 'set', source_path: sourcePath, token_ms, request_ms, token_prefetched: prefetched }); } catch {}
+            try { track(EVENTS.SWITCH_VOTE, { trigger: 'alternatives', subject: tool, target: target ?? previous, action: target === null ? 'undo' : previous ? 'change' : 'set', source_path: sourcePath, token_ms, request_ms, token_prefetched: prefetched, ...(variant === 'top_pick' ? { variant } : {}) }); } catch {}
             return true;
         } catch (error) {
             if (version === identityVersion) { state.data = previousData; state.error = error.message || 'Could not save your pick. Please retry.'; }
@@ -94,6 +95,7 @@ export function initializeSwitchVotes(root = document, options = {}) {
     if (!widget || widget.dataset.initialized) return;
     widget.dataset.initialized = 'true';
     const buttons = [...root.querySelectorAll('[data-switch-target]')];
+    const topPickStatus = root.querySelector('[data-switch-top-pick-status]');
     const names = new Map(buttons.map(button => [button.dataset.switchTarget, button.dataset.switchName]));
     const list = widget.querySelector('[data-switch-results]');
     const total = widget.querySelector('[data-switch-total]');
@@ -119,6 +121,13 @@ export function initializeSwitchVotes(root = document, options = {}) {
         if (otherVote) otherVote.disabled = state.busy || !state.loaded || !other?.value;
         for (const button of buttons) {
             const selected = button.dataset.switchTarget === state.data.mine;
+            if (button.dataset.switchSurface === 'top_pick') {
+                button.disabled = !state.loaded;
+                button.setAttribute('aria-disabled', String(state.busy || selected || !state.loaded));
+                button.textContent = selected && !state.saving ? 'Already voted' : button.dataset.switchLabel;
+                if (topPickStatus) topPickStatus.textContent = state.error || (state.saving ? 'Saving…' : state.busy ? 'Loading…' : selected ? `Your pick: ${button.dataset.switchName}.` : '');
+                continue;
+            }
             button.disabled = state.busy || !state.loaded;
             button.setAttribute('aria-pressed', String(selected));
             button.textContent = selected ? 'Undo my pick' : button.dataset.switchLabel ?? `I switched to ${button.dataset.switchName}`;
@@ -141,7 +150,7 @@ export function initializeSwitchVotes(root = document, options = {}) {
         }
     } });
     retry.addEventListener('click', () => { void controller.load(); });
-    for (const button of buttons) button.addEventListener('click', () => controller.vote(button.dataset.switchTarget));
+    for (const button of buttons) button.addEventListener('click', () => controller.vote(button.dataset.switchTarget, { variant: button.dataset.switchSurface }));
     undo?.addEventListener('click', () => controller.vote(null));
     other?.addEventListener('change', () => {
         if (otherVote) otherVote.disabled = controller.state.busy || !controller.state.loaded || !other.value;
