@@ -37,7 +37,7 @@ const spots = view.days
     .filter((s) => s.events.length);
 const defaultDay = (view.days.find((d) => d.cards[0]?.tier === 'hero') ?? spots[0]?.cell)?.day;
 const cardBg = heroColors(view, theme);
-const crew = [...new Set(view.entries.map((e) => calendarCopy(e.event.entity)))].slice(0, 8);
+const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 8);
 const filterEvents = [...view.entries.map(({ event }) => event), ...predictions];
 const regionCounts = Object.keys(REGION_LABELS).map((r) => [r, filterEvents.filter((e) => e.region === r).length] as const);
 const weekday = (day: number) => new Date(Date.UTC(YEAR, theme.index, day)).toLocaleString('en-US', { weekday: 'long', timeZone: 'UTC' });
@@ -103,7 +103,7 @@ const published = new Set(config.published_months);
                         ? <Fragment>{' '}Anniversaries include {answer.anniversaries.map(({ event, year: originalYear }, index) => <Fragment>{index > 0 && ', '}<span>{calendarCopy(event.title)} (</span><time datetime={event.date!}>{originalYear}</time><span>)</span></Fragment>)}</Fragment>
                         : <Fragment>{' '}No AI anniversaries are listed</Fragment>}.</p>
                 <div>
-                    <div class="cal-crew" aria-hidden="true">{crew.map((name) => <span title={name} set:html={mascotSvg(name, 44)} />)}</div>
+                    <div class="cal-crew" aria-hidden="true">{crew.map((name, index) => <span title={name} set:html={mascotSvg(name, 44, { idSuffix: `crew-${index}` })} />)}</div>
                     <p class="cal-crewcap">Every lab and organization gets its own mascot, drawn from its name.</p>
                 </div>
                 <div class="cal-filters">
@@ -149,7 +149,7 @@ const published = new Set(config.published_months);
                             {events.map((e) => (
                                 <div class="cal-entry" data-region={e.region} data-open={String(e.open_weights === true)}>
                                     <div class="cal-entry-art" aria-hidden="true">
-                                        {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(calendarCopy(e.entity), 88)} /> : <span class="cal-plain">{YEAR}</span>}
+                                        {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(e.entity, 88, { history: true, idSuffix: `spot-${cell.day}-${e.id}` })} /> : <span class="cal-plain">{YEAR}</span>}
                                     </div>
                                     <div>
                                         <p class="cal-entry-k">

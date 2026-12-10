@@ -19,7 +19,7 @@ const predictions = attachPredictions(view).predictions;
 const onlineUrl = `ai.dosa.dev/calendar/${YEAR}/${theme.slug}`;
 const qr = await qrSvg(`https://${onlineUrl}`);
 const predictionsQr = predictions.length ? await qrSvg(`https://${onlineUrl}#predictions`) : '';
-const crew = [...new Set(view.entries.map((e) => calendarCopy(e.event.entity)))].slice(0, 6);
+const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 6);
 const longest = Math.max(...theme.theme.split(/\s+/).map((w) => w.length));
 const style = `--month:${theme.color};--longest:${longest}`;
 const canonical = `https://ai.dosa.dev/calendar/${YEAR}/${theme.slug}`;
@@ -40,7 +40,7 @@ const ogCard = calendarMonthOg(theme, YEAR);
             <p class="cal-kicker">{theme.name} {YEAR}</p>
             <h1 class="cal-h1">{calendarCopy(theme.theme)}</h1>
             <p class="cal-intro">{calendarCopy(theme.intro)}</p>
-            <div class="cal-crew" aria-hidden="true">{crew.map((name) => <span set:html={mascotSvg(name, 32)} />)}</div>
+            <div class="cal-crew" aria-hidden="true">{crew.map((name, index) => <span set:html={mascotSvg(name, 32, { idSuffix: `print-crew-${index}` })} />)}</div>
             <span class="cal-sticker" aria-hidden="true" set:html={stickerSvg(theme.sticker)} />
             <div class="cal-legend">
                 <span><i class="lg-hero" style="background:#fff"></i>Big day in AI history</span>

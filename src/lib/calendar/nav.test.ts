@@ -45,6 +45,8 @@ describe('calendar navigation helpers', () => {
     test('maps local today into the requested year and clamps leap day', () => {
         expect(todayInYear(2027, new Date(2024, 1, 29, 12))).toBe('2027-02-28');
         expect(todayInYear(2028, new Date(2024, 1, 29, 12))).toBe('2028-02-29');
+        expect(todayInYear(2027, new Date(2027, 0, 1, 9))).toBe('2027-01-01');
+        expect(todayInYear(2027, new Date(2027, 5, 15, 9))).toBe('2027-06-15');
     });
 
     test('starts weeks on Sunday and returns all seven dates across year boundaries', () => {

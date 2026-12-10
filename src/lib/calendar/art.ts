@@ -1,6 +1,6 @@
-import { BLOCKS_AVATARS, renderSvgFromPool } from '@winkfold/avatars/core';
 import QRCode from 'qrcode';
 import { INK } from './tokens';
+export { entityKind, mascotSvg, type MascotKind } from './mascot';
 
 const logoFiles = import.meta.glob('../../assets/calendar/logos/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const stickerFiles = import.meta.glob('../../assets/calendar/stickers/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -51,17 +51,6 @@ export function logoSvg(entity: string): string | null {
     const file = ENTITY_LOGO[entity];
     const svg = file ? LOGOS[file] : undefined;
     return svg ? svg.replace('<svg ', '<svg aria-hidden="true" focusable="false" class="cal-logo" ') : null;
-}
-
-// Only smiling, winking or calm faces, so no company is drawn looking grumpy.
-const FRIENDLY = new Set(['bright-eyed', 'side-eye-smirk', 'manic-glee', 'mischievous-plot', 'zen-bliss', 'shy-glance', 'wink-swagger', 'cheeky-bleb', 'ecstatic-pop', 'snooze-drift']);
-const POOL = BLOCKS_AVATARS.filter((a) => FRIENDLY.has(a.id.split('/')[1] ?? ''));
-
-// One fixed palette, so an entity keeps the same mascot in every month.
-const MASCOT_COLORS = ['#FF7A59', '#FFC83D', '#7FD8BE', '#8EC5FF', '#C9A7FF'];
-
-export function mascotSvg(entity: string, size: number): string {
-    return renderSvgFromPool(POOL, { name: entity, variant: 'blocks', size, colors: MASCOT_COLORS, motion: 'off', title: false });
 }
 
 export function stickerSvg(name: string): string {
