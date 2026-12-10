@@ -745,8 +745,11 @@ function markToday(root: HTMLElement, year: number, pageMonth: number, today: st
 }
 
 function markYearToday(root: HTMLElement, today: string): void {
-    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-year-heat-day[data-iso]'))) {
-        day.classList.toggle('is-today', day.dataset.iso === today);
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-year-mini-day[data-iso]'))) {
+        const isToday = day.dataset.iso === today;
+        day.classList.toggle('is-today', isToday);
+        if (isToday) day.setAttribute('aria-current', 'date');
+        else day.removeAttribute('aria-current');
     }
 }
 
