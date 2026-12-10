@@ -659,11 +659,11 @@ function markToday(root: HTMLElement, year: number, pageMonth: number, today: st
         if (isToday) link?.setAttribute('aria-current', 'date');
         else link?.removeAttribute('aria-current');
     }
-    for (const link of Array.from(root.querySelectorAll<HTMLAnchorElement>('.cal-mini-month [data-mini-iso]'))) {
-        const isToday = link.dataset.miniIso === today;
-        link.closest('.cal-mini-day')?.classList.toggle('is-today', isToday);
-        if (isToday) link.setAttribute('aria-current', 'date');
-        else link.removeAttribute('aria-current');
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-mini-month [data-mini-iso]'))) {
+        const isToday = day.dataset.miniIso === today;
+        day.closest('.cal-mini-day')?.classList.toggle('is-today', isToday);
+        if (isToday) day.setAttribute('aria-current', 'date');
+        else day.removeAttribute('aria-current');
     }
 }
 

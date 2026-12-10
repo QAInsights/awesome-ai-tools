@@ -471,11 +471,13 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     .cal-page { padding-block-end: calc(6rem + env(safe-area-inset-bottom, 0px)); }
     .cal-mini-month { display: grid; gap: 4px; margin-inline: -16px; padding-inline: 16px; }
     .cal-mini-weekdays, .cal-mini-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-mini-days { grid-auto-rows: 44px; }
     .cal-mini-weekdays { color: var(--cal-ink); font-size: 0.68rem; font-weight: 700; text-align: center; opacity: 0.68; }
     .cal-mini-day { display: grid; min-inline-size: 0; }
     .cal-mini-day a { position: relative; display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; border-radius: 11px; color: var(--cal-ink); text-decoration: none; }
     .cal-mini-day.is-hero a { border: 1.5px solid var(--cal-ink); background: var(--month); }
     .cal-mini-number { display: grid; min-inline-size: 28px; min-block-size: 28px; place-items: center; border-radius: 999px; font: 700 0.88rem/1 var(--cal-display); }
+    .cal-mini-day.is-empty > .cal-mini-number { color: rgb(27 26 46 / 45%); }
     .cal-mini-day.is-today .cal-mini-number { background: var(--cal-ink); color: #fff; }
     .cal-mini-dot { position: absolute; inset-block-end: 4px; inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--cal-ink); }
     .cal-top { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 6px 8px; }

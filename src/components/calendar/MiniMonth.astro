@@ -16,18 +16,25 @@ const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
         {weekdays.map((day) => <span>{day}</span>)}
     </div>
     <ol class="cal-mini-days">
-        {view.weeks.flatMap((week) => week.map((cell) => cell
-            ? (
+        {view.weeks.flatMap((week) => week.map((cell) => {
+            if (!cell) return <li class="cal-mini-day is-empty" aria-hidden="true" />;
+            const hasEntries = cell.cards.length > 0 || cell.strips.length > 0;
+            return (
                 <li class:list={['cal-mini-day', {
-                    'has-entries': cell.cards.length > 0 || cell.strips.length > 0,
+                    'has-entries': hasEntries,
                     'is-hero': cell.cards[0]?.tier === 'hero',
+                    'is-empty': !hasEntries,
                 }]}>
-                    <a href={`#day-${cell.day}`} data-mini-iso={cell.iso} aria-label={`${theme.name} ${cell.day}, ${view.year}`}>
-                        <span class="cal-mini-number">{cell.day}</span>
-                        {(cell.cards.length > 0 || cell.strips.length > 0) && <i class="cal-mini-dot" aria-hidden="true" />}
-                    </a>
+                    {hasEntries
+                        ? (
+                            <a href={`#day-${cell.day}`} data-mini-iso={cell.iso} aria-label={`${theme.name} ${cell.day}, ${view.year}`}>
+                                <span class="cal-mini-number">{cell.day}</span>
+                                <i class="cal-mini-dot" aria-hidden="true" />
+                            </a>
+                        )
+                        : <span class="cal-mini-number" data-mini-iso={cell.iso}>{cell.day}</span>}
                 </li>
-            )
-            : <li class="cal-mini-day is-empty" aria-hidden="true" />))}
+            );
+        }))}
     </ol>
 </nav>
