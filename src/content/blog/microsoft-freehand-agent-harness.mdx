@@ -1,0 +1,178 @@
+---
+title: "Microsoft Freehand Agent Harness: What It Does, How to Run It Safely, and When to Skip It"
+description: "The Microsoft Freehand agent harness gives models one shell tool and editable context. See how to run it in Docker, what the paper found, and when to skip it."
+pubDate: 2026-12-10
+featured: true
+tags: ["freehand", "agent-harness", "coding-agents", "cli", "open-source", "docker"]
+---
+
+In this blog post, we will see what the Microsoft Freehand agent harness gives a model, how to try it in Docker, and when I would stick with a different harness.
+
+**What I tested:** I fact-checked this guide on December 10, 2026 against Microsoft's README, docs, changelog, PyPI and arXiv v2. My sandbox could not reach GitHub or PyPI directly, so I used indexed copies of those primary sources. The commands follow the project docs for 0.1.5, with the container setup adapted to install the PyPI package. I did not execute them or make any model calls.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What Freehand is](#what-freehand-is)
+3. [How model-managed context works](#how-model-managed-context-works)
+4. [What the paper claims](#what-the-paper-claims)
+5. [Install and first run in a container](#install-and-first-run-in-a-container)
+6. [Headless mode, sessions, web, and undo](#headless-mode-sessions-web-and-undo)
+7. [Providers and pricing](#providers-and-pricing)
+8. [Who it is for and who should skip it](#who-it-is-for-and-who-should-skip-it)
+9. [Honest limitations](#honest-limitations)
+10. [Freehand vs Claude Code vs Codex CLI vs Pi vs OpenCode](#freehand-vs-claude-code-vs-codex-cli-vs-pi-vs-opencode)
+11. [FAQ](#faq)
+12. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+13. [Sources](#sources)
+
+## The short answer
+
+Microsoft Freehand is an open-source agent harness that gives a model one shell tool and lets it edit its own context. Try it with a frontier model in a disposable container, not on your everyday checkout. Microsoft's paper reports higher scores and lower costs with frontier models, but first-party harnesses won with the three weaker models tested.
+
+## What Freehand is
+
+A harness is the software around the model: it sends the prompt, runs tools and passes the results back. Freehand's [core loop](https://arxiv.org/html/2612.02442v2) starts with a descriptive prompt of about 200 words, one `bash` tool, and an editable `transcript.json`. The model decides what commands to run, how long to wait for them and what to keep in its transcript.
+
+A one-line meter reports the turn number, active context size, cumulative tokens and cost, and elapsed time. That's feedback, not a spending cap. The tool is MIT-licensed. On December 10 the indexed [GitHub repo](https://github.com/microsoft/FreeHand) and [RepoAlerts weekly ranking](https://repoalerts.com/rankings/week) put it at about 9,400 to 9,600 stars, and RepoAlerts counted about 8,800 gained in seven days. That tells you people noticed it, not that it works on your project.
+
+## How model-managed context works
+
+**Illustration, not observed output:** Suppose a model debugging a failing test reads a 4,000-line log. The two lines it needs say the test expected HTTP 200 and got HTTP 401. It can keep those two lines and the log path in `transcript.json`, remove the bulk of the dump from the transcript, and inspect authentication next.
+
+The original log stays on disk. What changes is what the model sees on the next request. It can read the log again if the short extract turns out to be misleading. That's different from waiting for the harness to reach a threshold and summarize history for it. [Version 0.1.5](https://github.com/microsoft/FreeHand/blob/main/docs/releases/0.1.5.md) still has a last-resort summary if the context won't fit or the service reports an overflow.
+
+## What the paper claims
+
+In the [December 9 paper revision](https://arxiv.org/html/2612.02442v2), the authors compare GPT-6-astra and Claude Opus 5.5 across Terminal-Bench 4, Terminal-Bench Science, Agents' Last Exam, OSWorld 2.1 and AutomationBench. Gemini 4 Carbon was tested only on Terminal-Bench 4. That's 11 model and benchmark pairings at high reasoning effort.
+
+| Measure | What the authors reported in v2 |
+| --- | --- |
+| Score | Freehand beat the first-party harness in all 11 settings, by 5.1 percentage points on average. |
+| Cost | Mean per-task cost was 45% lower at the paper's list prices: $3.89 vs. $7.14. The [original revision](https://arxiv.org/abs/2612.02442v1) said 49%; use 45% for v2. |
+| Static prefix | About 350 tokens per request for Freehand vs. about 5,200 to 15,100 for the larger audited baselines. That's instructions and tool schemas, not total input per turn. Pi's was about 1,200. |
+| Cumulative input | Freehand used 44% to 91% fewer input tokens per task than the first-party harnesses in these settings. |
+| Runtime | Fastest on average, not on every test. In a separate controlled rerun, other harnesses took 17% to 62% longer. |
+
+The static-prefix difference surprised me more than the cost headline. Even before a model reads a file, the harness can add thousands of tokens to a request. The paper's weaker-model results also show why a smaller prefix is not automatically a better default.
+
+## Install and first run in a container
+
+### Pick the official package
+
+Head to https://github.com/microsoft/FreeHand. I found a look-alike named `freehand-microsoft/freehand` in search results. It isn't the Microsoft repo linked from [PyPI](https://pypi.org/project/freehand-ai/). Use `microsoft/FreeHand` or the exact package name `freehand-ai`.
+
+PyPI and the [changelog](https://github.com/microsoft/FreeHand/blob/main/CHANGELOG.md) list 0.1.5 on December 9. The indexed [GitHub Releases page](https://github.com/microsoft/FreeHand/releases) still showed v0.1.4 Preview as its newest release entry when I checked. The commands below pin the PyPI version.
+
+### Use a scratch project
+
+The [official container guide](https://github.com/microsoft/FreeHand/blob/main/docs/container.md) has a reusable Dockerfile and a separate Freehand home volume. This shorter setup uses the PyPI package and throws away the container on exit. The mounted fixture survives. Don't mount your home, credentials directory, or Docker socket.
+
+1. **Start from an empty scratch directory on the host.** Make a tiny file and mount only that fixture. The final `bash` starts a shell inside the Python image.
+
+   ```bash
+   mkdir -p fixture
+   printf 'def double(value):\n    return value + 2\n' > fixture/example.py
+   docker run --rm -it -v "$PWD/fixture:/work" -w /work python:3.12-slim bash
+   ```
+
+2. **Inside the container, install and inspect.** The [usage docs](https://github.com/microsoft/FreeHand/blob/main/docs/usage.md) describe `doctor` as an offline self-check. `status` tells you what credentials the tool can see. Don't substitute `check`: it makes live requests.
+
+   ```bash
+   pip install freehand-ai==0.1.5
+   freehand doctor
+   freehand status
+   ```
+
+3. **If you're comfortable making a paid model call, use your own dedicated API key.** Enter it at the prompt rather than pasting it into shell history. This example asks for an explanation without edits. The prompt is a request, not a restriction: Freehand still has write access to the fixture, and commands inherit the key by default.
+
+   ```bash
+   read -rsp 'OpenAI API key: ' OPENAI_API_KEY
+   printf '\n'
+   export OPENAI_API_KEY
+   freehand -p "Read example.py. Explain why double(3) should return 6 but returns 5. Do not edit the file."
+   unset OPENAI_API_KEY
+   ```
+
+4. **Exit and inspect the fixture on the host.** Even with a disposable container, changes to a mounted directory persist. Don't run files from that directory on your host until you've reviewed them.
+
+## Headless mode, sessions, web, and undo
+
+- **Interactive:** Run `freehand` in the project directory. The terminal supports slash commands and file mentions.
+- **Headless:** With `freehand -p "task"`, activity goes to stderr and the final summary goes to stdout. Add `--json` for one JSON event per line, or use `-p -` to read the task from stdin.
+- **Sessions:** `freehand sessions` lists sessions, and `--all` includes other directories. `freehand -c` continues the latest session for this directory. `freehand --resume ID` continues the one you pick.
+- **Web:** `freehand web` opens the same sessions in a browser on loopback. Keep the token-bearing URL private. Anyone who has that URL while the server is running can run commands as you.
+- **Undo:** Type `/undo` interactively to restore files from per-turn snapshots. Ignored files and files over 1 MB aren't included. It can't reverse a push, network call or change outside the work directory.
+
+See the [usage reference](https://github.com/microsoft/FreeHand/blob/main/docs/usage.md) for flags and snapshot exclusions, and the [configuration reference](https://github.com/microsoft/FreeHand/blob/main/docs/config.md) for `~/.freehand/config.json` and the `FREEHAND_HOME` override.
+
+## Providers and pricing
+
+Freehand itself is free under the MIT license. You pay for model access separately unless you use an endpoint you already run or otherwise have access to. [Microsoft's README](https://github.com/microsoft/FreeHand/blob/main/README.md) lists these options:
+
+- **OpenAI:** Sign in with `freehand login` on a ChatGPT Plus or Pro plan, or use an API key such as `OPENAI_API_KEY`. ChatGPT sign-in counts toward that plan.
+- **Anthropic:** Use an API key such as `ANTHROPIC_API_KEY`. A Claude subscription does not work as a credential.
+- **Other endpoints:** Use `--provider openai-chat`, `--api-base` and `--api-key-env` with an OpenAI-compatible Chat Completions endpoint. The README also lists experimental GitHub Copilot support, Amazon Bedrock, Azure OpenAI and Claude in Microsoft Foundry, and Google Vertex AI.
+
+## Who it is for and who should skip it
+
+**Try it** if you have access to a frontier model, can isolate the workspace, and want to see how the model handles a shell-heavy task without prescribed tool sequences. Start with a problem whose answer you can check, such as the deliberately wrong function above.
+
+**Skip it for now** if you need per-command approvals, depend on a Claude subscription, run native Windows, or mainly use cheaper models. I wouldn't switch a working team setup on the mean-cost number. Try the same task twice with the same model and compare the score, the bill and the time you spent reviewing the result.
+
+## Honest limitations
+
+- **No sandbox or approval prompt.** Commands use the Freehand process's permissions. Trusting or declining a folder only controls whether its project instructions and skills load. It does not restrict the shell. [Security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md)
+- **Weaker models lost.** On Terminal-Bench 4, Freehand scored 29.2% vs. Codex's 34.9% with GPT-6 Sol, 34.9% vs. Claude Code's 41.6% with Claude Sonnet 5.5, and 23.8% vs. DeepSeek Harness's 28.9% with DeepSeek V4.1 Flash. The same model was used within each pair. [Paper v2](https://arxiv.org/html/2612.02442v2)
+- **The comparison has limits.** The authors benchmarked their own tool. Gemini 4 Carbon appears in one setting. On Terminal-Bench Science with GPT-6-astra, Freehand took 58.8 minutes vs. Codex's 35.3, even though Freehand's score was higher. [Paper v2, Table 2](https://arxiv.org/html/2612.02442v2)
+- **An editable transcript is not an audit log.** The final transcript can omit the very output you want to review. If you need a record, capture output separately outside the container and keep any transcript copies outside the agent's reach. A final copy cannot recover edits that already happened. [Security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md), [paper v2](https://arxiv.org/html/2612.02442v2)
+- **It's a preview.** macOS and Linux are supported, including the CLI and web UI inside WSL2. Native Windows isn't supported, and Claude subscriptions don't work for sign-in. [README](https://github.com/microsoft/FreeHand/blob/main/README.md), [usage](https://github.com/microsoft/FreeHand/blob/main/docs/usage.md)
+
+## Freehand vs Claude Code vs Codex CLI vs Pi vs OpenCode
+
+These are design choices in the versions audited in [paper v2, Table 1](https://arxiv.org/html/2612.02442v2), not a ranking or a guarantee about later defaults.
+
+| Harness | Default tools in the audit | How context is managed |
+| --- | --- | --- |
+| Freehand | One `bash` tool | The model edits the active transcript; 0.1.5 adds a last-resort summary. |
+| Claude Code | 22 built-in tools | Automatic summarization and tool-output clearing. |
+| Codex CLI | 23 built-in tools | Automatic summarization at 90% of the context window. |
+| Pi | Four built-in tools | Automatic summarization near the context limit. |
+| OpenCode | 10 built-in tools | Summarizes on overflow and keeps a recent tail. |
+
+## FAQ
+
+### What is Microsoft Freehand?
+
+Microsoft Freehand is an open-source agent harness that gives a model a shell tool, an editable transcript and a meter for context, cost and time. The model decides how to approach a task and what to keep in context.
+
+### Is Freehand better than Claude Code?
+
+It depends on the model and task. In the authors' Terminal-Bench 4 results, Freehand scored 61.9% vs. Claude Code's 54.9% with Opus 5.5, but lost 34.9% to 41.6% with Sonnet 5.5.
+
+### Is Freehand safe to run on my laptop?
+
+Freehand has no built-in sandbox or command approval, so a normal launch can act with your account's permissions. Use a container or VM for unfamiliar code and mount only a disposable project; the mounted files can still be changed or sent over the network.
+
+### Does Freehand work with local or open-weight models?
+
+Freehand can connect to an OpenAI-compatible Chat Completions endpoint, including a compatible server you run locally. I did not test a local model, and the paper found that all three lower-tier models it tested scored worse with Freehand than with their first-party harnesses.
+
+### How much does Freehand cost?
+
+The MIT-licensed harness is free. Model access is separate: you can use a ChatGPT Plus or Pro sign-in for OpenAI or pay the API rates of the provider or gateway you connect.
+
+## How this ties to ai.dosa.dev
+
+Freehand isn't in the AI Dosa catalog yet. You can look up the paper's comparators in the directory: [Pi](/tools/pi), [OpenCode](/tools/opencode), [Claude Code](/tools/claude-code), [Codex CLI](/tools/codex-cli), [Gemini CLI](/tools/gemini-cli) and [DeepSeek Harness](/tools/deepseek-harness).
+
+Read the [open-source sandboxes guide](/blog/open-source-sandboxes-for-ai-coding-agents) before putting an agent on an unfamiliar checkout, or the [context compression guide](/blog/context-compression-tools-for-ai-coding-agents) if your main problem is long sessions. For the day-to-day differences between three established harnesses, see [OpenCode vs Claude Code vs Codex CLI](/blog/opencode-vs-claude-code-vs-codex-cli).
+
+## Sources
+
+- Microsoft: [official README](https://github.com/microsoft/FreeHand/blob/main/README.md), [usage](https://github.com/microsoft/FreeHand/blob/main/docs/usage.md), [configuration](https://github.com/microsoft/FreeHand/blob/main/docs/config.md), [security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md), and [container setup](https://github.com/microsoft/FreeHand/blob/main/docs/container.md).
+- Releases: [PyPI package](https://pypi.org/project/freehand-ai/), [changelog](https://github.com/microsoft/FreeHand/blob/main/CHANGELOG.md), and [v0.1.5 preview notes](https://github.com/microsoft/FreeHand/blob/main/docs/releases/0.1.5.md).
+- Benchmarks: [arXiv v2](https://arxiv.org/html/2612.02442v2), [arXiv v1](https://arxiv.org/abs/2612.02442v1), and the [Microsoft project page](https://microsoft.github.io/FreeHand/).
+- Momentum only: [RepoAlerts weekly ranking](https://repoalerts.com/rankings/week), checked December 10, 2026.
+
+Happy Testing! Which small, repeatable task would you use to compare Freehand with your current harness?
