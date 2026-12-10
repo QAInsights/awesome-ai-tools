@@ -814,6 +814,20 @@ export function initCalendarPage(root: HTMLElement): void {
     const maxLanes = Number(grid?.dataset.maxLanes ?? 0);
     let state: ViewState = { view: 'month', date: today };
     let hasMonthState = pageType === 'month';
+    const monthHistoryDate = () => {
+        const value = (window.history.state as { calendarDate?: unknown } | null)?.calendarDate;
+        if (typeof value !== 'string' || Number(value.slice(5, 7)) !== pageMonth) return null;
+        return parseViewState(new URLSearchParams({ date: value }).toString(), pageMonth, year, today).date === value
+            ? value
+            : null;
+    };
+    const historyStateForDate = (date: string) => {
+        const current = window.history.state;
+        return {
+            ...(current && typeof current === 'object' ? current : {}),
+            calendarDate: date,
+        };
+    };
     const viewRoot = root.querySelector<HTMLElement>('[data-view-root]');
     const spotsRoot = root.querySelector<HTMLElement>('.cal-spots');
     let loadedEvents: CalendarEvent[] | null = null;
@@ -930,8 +944,8 @@ export function initCalendarPage(root: HTMLElement): void {
             window.location.assign(`${url.pathname}${url.search}`);
             return;
         }
-        if (hasMonthState && replace) window.history.replaceState({}, '', `${url.pathname}${url.search}`);
-        else if (hasMonthState) window.history.pushState({}, '', `${url.pathname}${url.search}`);
+        if (hasMonthState && replace) window.history.replaceState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
+        else if (hasMonthState) window.history.pushState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
         hasMonthState = true;
         setToolbar();
         updateView();
@@ -983,6 +997,11 @@ export function initCalendarPage(root: HTMLElement): void {
             window.location.replace(`${url.pathname}${url.search}`);
             return;
         }
+        if (state.view === 'month' && !new URLSearchParams(window.location.search).has('date')) {
+            const date = monthHistoryDate();
+            if (date) state = { ...state, date };
+        }
+        window.history.replaceState(historyStateForDate(state.date), '', window.location.href);
         setToolbar();
         updateView();
     } else {
@@ -1080,7 +1099,11 @@ export function initCalendarPage(root: HTMLElement): void {
 
     window.addEventListener('popstate', () => {
         if (pageType !== 'month') return;
-        const next = parseViewState(window.location.search, pageMonth, year, today);
+        let next = parseViewState(window.location.search, pageMonth, year, today);
+        if (next.view === 'month' && !new URLSearchParams(window.location.search).has('date')) {
+            const date = monthHistoryDate();
+            if (date) next = { ...next, date };
+        }
         if (Number(next.date.slice(5, 7)) !== pageMonth) {
             const url = new URL(viewHref(next, year), window.location.origin);
             window.location.replace(`${url.pathname}${url.search}`);
