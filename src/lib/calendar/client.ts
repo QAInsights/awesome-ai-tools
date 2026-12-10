@@ -922,13 +922,17 @@ export function initCalendarPage(root: HTMLElement): void {
         if (view === 'day' || view === 'month') scrollCalendarDate(today, view);
     };
 
-    const selectDayFromHash = (day: number) => {
+    const selectDayFromHash = (day: number, focus = false) => {
         if (pageType !== 'month' || state.view !== 'day') return false;
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
         if (!spot) return false;
         const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         if (state.date !== date) setState({ view: 'day', date });
         spot.scrollIntoView({ block: 'center', behavior: 'auto' });
+        if (focus) {
+            if (!spot.hasAttribute('tabindex')) spot.setAttribute('tabindex', '-1');
+            spot.focus({ preventScroll: true });
+        }
         return true;
     };
 
@@ -978,7 +982,7 @@ export function initCalendarPage(root: HTMLElement): void {
         if (!(event.target instanceof Element)) return;
         const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
         const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
-        if (dayMatch && selectDayFromHash(Number(dayMatch[1]))) {
+        if (dayMatch && selectDayFromHash(Number(dayMatch[1]), true)) {
             event.preventDefault();
             return;
         }
