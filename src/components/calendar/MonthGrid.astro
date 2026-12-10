@@ -17,9 +17,12 @@ const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MAX_LANES = 2;
 // Bars only take room in the weeks they run through, packed into the lanes that week uses.
 const weekLanes = view.weeks.map((week) =>
-    [...new Set(week.flatMap((cell) => cell?.strips.map((s) => s.lane) ?? []))].filter((lane) => lane < MAX_LANES).sort((a, b) => a - b),
+    [...new Set(week.flatMap((cell) => cell?.strips.map((s) => s.lane) ?? []))]
+        .sort((a, b) => a - b)
+        .filter((lane) => !print || lane < MAX_LANES),
 );
-const lanesFor = (cell: DayCell) => weekLanes[view.weeks.findIndex((week) => week.includes(cell))]!;
+const weekIndexFor = (cell: DayCell) => view.weeks.findIndex((week) => week.includes(cell));
+const lanesFor = (cell: DayCell) => weekLanes[weekIndexFor(cell)]!;
 
 const heroColor = heroColors(view, theme);
 const cardBg = (event: CalendarEvent) => heroColor.get(event.id) ?? '';
@@ -31,7 +34,7 @@ const dayLabel = (cell: DayCell) => {
 };
 const Tag = print ? 'div' : 'a';
 ---
-<div class="cal-grid">
+<div class="cal-grid" data-max-lanes={!print ? MAX_LANES : undefined}>
     <div class="cal-dow" aria-hidden="true">{DOW.map((d) => <span>{d}</span>)}</div>
     <ol class="cal-days" aria-label={`${theme.name} ${view.year}`}>
         {view.days.map((cell) => {
@@ -44,6 +47,7 @@ const Tag = print ? 'div' : 'a';
                     class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top }]}
                     style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', top ? `--cell-bg:${cardBg(top) || '#fff'}` : ''].filter(Boolean).join(';') || undefined}
                     data-day={cell.day}
+                    data-week={weekIndexFor(cell)}
                 >
                     <Tag class="cal-day-in" {...(print ? {} : { href: `#day-${cell.day}`, 'aria-label': dayLabel(cell) })}>
                         <span class="cal-day-head">
@@ -54,12 +58,25 @@ const Tag = print ? 'div' : 'a';
                             <span class="cal-lanes" aria-hidden="true">
                                 {lanes.map((lane) => {
                                     const strip = cell.strips.find((s) => s.lane === lane);
-                                    if (!strip) return <span class="cal-strip is-blank" />;
+                                    if (!strip) {
+                                        return (
+                                            <span
+                                                class:list={['cal-strip', 'is-blank', { 'is-overflow': !print && lane >= MAX_LANES }]}
+                                                data-lane={lane}
+                                            />
+                                        );
+                                    }
                                     const e = strip.event;
                                     const showLabel = cell.day === strip.from || cell.weekday === 0;
                                     return (
                                         <span
-                                            class:list={['cal-strip', `is-${e.confidence}`, { 'is-from': cell.day === strip.from, 'is-to': cell.day === strip.to, 'is-cont': !showLabel }]}
+                                            class:list={['cal-strip', `is-${e.confidence}`, {
+                                                'is-from': cell.day === strip.from,
+                                                'is-to': cell.day === strip.to,
+                                                'is-cont': !showLabel,
+                                                'is-overflow': !print && lane >= MAX_LANES,
+                                            }]}
+                                            data-lane={lane}
                                             data-region={e.region}
                                             data-open={String(e.open_weights === true)}
                                         >{calendarCopy(e.title)}</span>

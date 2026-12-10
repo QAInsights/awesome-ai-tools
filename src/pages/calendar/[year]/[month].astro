@@ -230,21 +230,53 @@ const published = new Set(config.published_months);
         const state = { region: 'all', open: 'all' };
         const status = root.querySelector<HTMLElement>('[data-status]');
         const items = Array.from(root.querySelectorAll<HTMLElement>('[data-region]'));
+        const maxLanes = Number(root.querySelector<HTMLElement>('.cal-grid')?.dataset.maxLanes);
         const apply = () => {
             for (const el of items) {
                 const out = (state.region !== 'all' && el.dataset.region !== state.region) || (state.open === 'open' && el.dataset.open !== 'true');
                 el.classList.toggle('is-out', out);
             }
-            for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-day'))) {
+            const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-day'));
+            const weeks = new Map<number, HTMLElement[]>();
+            for (const day of days) {
+                const week = Number(day.dataset.week);
+                const weekDays = weeks.get(week) ?? [];
+                weekDays.push(day);
+                weeks.set(week, weekDays);
+            }
+            for (const weekDays of weeks.values()) {
+                const lanes = new Set<number>();
+                for (const day of weekDays) {
+                    for (const strip of Array.from(day.querySelectorAll<HTMLElement>('.cal-strip:not(.is-blank):not(.is-out)'))) {
+                        const lane = Number(strip.dataset.lane);
+                        if (Number.isFinite(lane)) lanes.add(lane);
+                    }
+                }
+                const hasActiveFilter = state.region !== 'all' || state.open !== 'all';
+                const visibleLanes = new Set(
+                    [...lanes]
+                        .sort((a, b) => a - b)
+                        .filter((lane) => hasActiveFilter || lane < maxLanes)
+                        .slice(0, maxLanes),
+                );
+                for (const day of weekDays) {
+                    for (const slot of Array.from(day.querySelectorAll<HTMLElement>('.cal-strip[data-lane]'))) {
+                        slot.classList.toggle('is-overflow', !visibleLanes.has(Number(slot.dataset.lane)));
+                    }
+                }
+            }
+            for (const day of days) {
                 const cards = Array.from(day.querySelectorAll<HTMLElement>('.cal-card:not(.is-out)'));
-                const strips = day.querySelectorAll('.cal-strip:not(.is-blank):not(.is-out)').length;
+                const strips = Array.from(day.querySelectorAll<HTMLElement>('.cal-strip:not(.is-blank):not(.is-out)'));
+                const hiddenStrips = strips.filter((strip) => strip.classList.contains('is-overflow')).length;
                 const top = cards[0];
                 day.classList.toggle('is-hero', top?.classList.contains('is-hero') ?? false);
-                day.classList.toggle('is-empty-card', !top);
-                day.classList.toggle('is-quiet', !top && !strips);
+                day.classList.toggle('is-empty-card', cards.length === 0);
+                day.classList.toggle('is-quiet', cards.length === 0 && strips.length === 0);
                 if (top) day.style.setProperty('--cell-bg', top.dataset.bg || '#fff');
                 const more = day.querySelector<HTMLElement>('[data-more]');
-                if (more) more.textContent = cards.length > 1 ? `+${cards.length - 1} more` : '';
+                const extra = Math.max(cards.length - 1, 0) + hiddenStrips;
+                if (more) more.textContent = extra > 0 ? `+${extra} more` : '';
             }
             const list = root.querySelectorAll('.cal-list li, .cal-prediction-card');
             const shown = Array.from(list).filter((item) => !item.classList.contains('is-out')).length;

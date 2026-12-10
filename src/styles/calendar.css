@@ -86,6 +86,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-lanes { display: grid; gap: 3px; margin-inline: -11px; }
 .cal-strip { min-block-size: 18px; block-size: auto; font: 700 0.875rem/1.25 var(--cal-text); padding: 2px 8px; white-space: normal; overflow: visible; overflow-wrap: anywhere; background: var(--cal-ink); color: #fff; }
 .cal-strip.is-blank { background: none; }
+.cal-strip.is-overflow { display: none; }
 .cal-strip.is-cont { color: transparent; }
 .cal-strip.is-from { margin-inline-start: 6px; border-start-start-radius: 6px; border-end-start-radius: 6px; }
 .cal-strip.is-to { margin-inline-end: 6px; border-start-end-radius: 6px; border-end-end-radius: 6px; }
