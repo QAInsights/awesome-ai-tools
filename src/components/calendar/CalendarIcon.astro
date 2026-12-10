@@ -1,0 +1,21 @@
+---
+import caretLeft from '../../assets/calendar/icons/caret-left-bold.svg?raw';
+import caretRight from '../../assets/calendar/icons/caret-right-bold.svg?raw';
+import magnifyingGlass from '../../assets/calendar/icons/magnifying-glass-bold.svg?raw';
+import printer from '../../assets/calendar/icons/printer-bold.svg?raw';
+
+interface Props {
+    name: 'caret-left' | 'caret-right' | 'magnifying-glass' | 'printer';
+    className?: string;
+}
+
+const { name, className } = Astro.props;
+const icons = {
+    'caret-left': caretLeft,
+    'caret-right': caretRight,
+    'magnifying-glass': magnifyingGlass,
+    printer,
+};
+---
+
+<span class:list={['cal-icon', className]} aria-hidden="true" set:html={icons[name]} />

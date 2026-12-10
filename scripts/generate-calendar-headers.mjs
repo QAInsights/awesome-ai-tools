@@ -6,6 +6,7 @@ const { preview } = JSON.parse(readFileSync(resolve('calendar.config.json'), 'ut
 if (preview) {
     const headersPath = resolve('dist/client/_headers');
     const calendarRules = [
+        '/calendar/*/events.json\n  X-Robots-Tag: noindex',
         '/calendar/*.md\n  X-Robots-Tag: noindex',
         '/calendar/*/*.md\n  X-Robots-Tag: noindex',
     ];

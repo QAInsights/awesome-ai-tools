@@ -1,0 +1,33 @@
+---
+import type { MonthView } from '../../lib/calendar/data';
+import type { MonthTheme } from '../../lib/calendar/tokens';
+
+interface Props {
+    view: MonthView;
+    theme: MonthTheme;
+}
+
+const { view, theme } = Astro.props;
+const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+---
+
+<nav class="cal-mini-month" aria-label={`${theme.name} ${view.year} mini month`}>
+    <div class="cal-mini-weekdays" aria-hidden="true">
+        {weekdays.map((day) => <span>{day}</span>)}
+    </div>
+    <ol class="cal-mini-days">
+        {view.weeks.flatMap((week) => week.map((cell) => cell
+            ? (
+                <li class:list={['cal-mini-day', {
+                    'has-entries': cell.cards.length > 0 || cell.strips.length > 0,
+                    'is-hero': cell.cards[0]?.tier === 'hero',
+                }]}>
+                    <a href={`#day-${cell.day}`} data-mini-iso={cell.iso} aria-label={`${theme.name} ${cell.day}, ${view.year}`}>
+                        <span class="cal-mini-number">{cell.day}</span>
+                        {(cell.cards.length > 0 || cell.strips.length > 0) && <i class="cal-mini-dot" aria-hidden="true" />}
+                    </a>
+                </li>
+            )
+            : <li class="cal-mini-day is-empty" aria-hidden="true" />))}
+    </ol>
+</nav>
