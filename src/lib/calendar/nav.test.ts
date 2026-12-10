@@ -15,6 +15,7 @@ import {
     viewHref,
     viewTitle,
     weekDays,
+    weekPanelDate,
     weekStart,
     type SearchScope,
     type ViewState,
@@ -105,6 +106,13 @@ describe('calendar navigation helpers', () => {
             .toBe('/calendar/2027/june?view=week&date=2027-06-20');
     });
 
+    test('keeps the week panel selected inside the week and falls back to its first entry', () => {
+        const week = weekDays('2027-06-01');
+        expect(weekPanelDate(week, '2027-06-01', ['2027-06-02'])).toBe('2027-06-01');
+        expect(weekPanelDate(week, '2027-06-10', ['2027-06-03', '2027-05-31'])).toBe('2027-05-31');
+        expect(weekPanelDate(week, '2027-06-10', [])).toBeNull();
+    });
+
     test('parses requested views and falls back for invalid dates', () => {
         expect(parseViewState('?view=week&date=2027-06-20', 6, 2027, '2027-12-10'))
             .toEqual({ view: 'week', date: '2027-06-20' });
@@ -119,10 +127,7 @@ describe('calendar navigation helpers', () => {
     });
 
     test('formats month, cross-month week, day, and schedule titles', () => {
-        expect(viewTitle(state('month', '2027-06-20'))).toEqual({
-            title: 'June 2027',
-            sub: 'Multimodal and Devices',
-        });
+        expect(viewTitle(state('month', '2027-06-20'))).toEqual({ title: 'June 2027' });
         expect(viewTitle(state('week', '2027-06-30'))).toEqual({ title: 'Jun 27 to Jul 3', sub: '2027' });
         expect(viewTitle(state('day', '2027-06-12'))).toEqual({ title: 'Saturday, June 12' });
         expect(viewTitle(state('schedule', '2027-06-12'))).toEqual({ title: 'From June 12' });

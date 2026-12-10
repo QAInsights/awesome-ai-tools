@@ -104,6 +104,12 @@ export function weekDays(iso: string): string[] {
     return Array.from({ length: 7 }, (_, index) => addDays(first, index));
 }
 
+export function weekPanelDate(week: string[], selected: string, datesWithEntries: string[]): string | null {
+    if (week.includes(selected)) return selected;
+    const populated = new Set(datesWithEntries);
+    return week.find((date) => populated.has(date)) ?? null;
+}
+
 function shiftTarget(state: ViewState, dir: -1 | 1): Date | null {
     const parts = dateParts(state.date);
     if (!parts) return null;
@@ -163,7 +169,7 @@ export function parseViewState(search: string, pageMonth: number, year: number, 
 export function viewTitle(state: ViewState): { title: string; sub?: string } {
     const year = dateYear(state.date);
     const month = MONTHS[dateMonth(state.date) - 1]!;
-    if (state.view === 'month') return { title: `${month.name} ${year}`, sub: month.theme };
+    if (state.view === 'month') return { title: `${month.name} ${year}` };
     if (state.view === 'schedule') return { title: `From ${displayDate(state.date, { month: 'long', day: 'numeric' })}` };
     if (state.view === 'day') {
         return { title: displayDate(state.date, { weekday: 'long', month: 'long', day: 'numeric' }) };
