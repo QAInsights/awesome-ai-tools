@@ -495,6 +495,7 @@ function searchDialog(
         options = [];
         activeIndex = -1;
         input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-expanded', 'false');
         empty.hidden = true;
         monthSection.hidden = true;
         if (!query) {
@@ -521,6 +522,7 @@ function searchDialog(
         }
         const total = eventCount + monthCount;
         count.textContent = `${total} ${total === 1 ? 'match' : 'matches'}`;
+        input.setAttribute('aria-expanded', String(options.length > 0));
         setActive(0);
     };
 
@@ -535,6 +537,7 @@ function searchDialog(
         options = [];
         activeIndex = -1;
         input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-expanded', 'false');
         count.textContent = '';
         entryList.replaceChildren();
         monthList.replaceChildren();
@@ -552,6 +555,7 @@ function searchDialog(
                     monthSection.hidden = true;
                     empty.hidden = false;
                     empty.textContent = 'Calendar search is unavailable right now.';
+                    input.setAttribute('aria-expanded', 'false');
                     count.textContent = '';
                 });
         }, 120);
@@ -559,7 +563,7 @@ function searchDialog(
 
     const open = () => {
         if (!dialog.open) dialog.showModal();
-        input.setAttribute('aria-expanded', 'true');
+        input.setAttribute('aria-expanded', 'false');
         triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'true'));
         input.focus();
         updateResults();
@@ -983,6 +987,24 @@ export function initCalendarPage(root: HTMLElement): void {
             event.altKey
         ) return;
         if (!(event.target instanceof Element)) return;
+        const searchHit = event.target.closest<HTMLAnchorElement>('a.cal-search-hit');
+        if (searchHit) {
+            const target = new URL(searchHit.href, window.location.href);
+            if (target.pathname === window.location.pathname) {
+                const dialog = root.querySelector<HTMLDialogElement>('[data-calendar-search-dialog]');
+                if (pageType === 'month' && target.search) {
+                    const next = parseViewState(target.search, pageMonth, year, today);
+                    if (Number(next.date.slice(5, 7)) === pageMonth) {
+                        event.preventDefault();
+                        dialog?.close();
+                        setState(next);
+                        return;
+                    }
+                }
+                dialog?.close();
+            }
+            return;
+        }
         const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
         const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
         if (dayMatch && selectDayFromHash(Number(dayMatch[1]), true)) {
