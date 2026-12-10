@@ -1,20 +1,42 @@
 import { describe, expect, test } from 'bun:test';
 import { FIREFLY, INK, MONTH_PALETTES, MONTHS, MORNING_FOG, PAPER } from './tokens';
 
-const linearChannel = (hex: string) => {
-    const value = Number.parseInt(hex, 16) / 255;
+const hexChannels = (hex: string) => hex.slice(1).match(/.{2}/g)!.map((channel) => Number.parseInt(channel, 16));
+
+const linearChannel = (channel: number) => {
+    const value = channel / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 };
 
+const luminanceOf = (channels: number[]) => {
+    const [red, green, blue] = channels.map((channel) => linearChannel(channel));
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+};
+
 const luminance = (hex: string) => {
-    const channels = hex.slice(1).match(/.{2}/g)!.map((channel) => linearChannel(channel));
-    return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+    const channels = hexChannels(hex);
+    return luminanceOf(channels);
+};
+
+const contrastRatio = (first: number, second: number) => {
+    const [lighter, darker] = [first, second].sort((a, b) => b - a);
+    return (lighter! + 0.05) / (darker! + 0.05);
 };
 
 const contrast = (first: string, second: string) => {
-    const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
-    return (lighter! + 0.05) / (darker! + 0.05);
+    return contrastRatio(luminance(first), luminance(second));
 };
+
+const contrastAtOpacity = (background: string, opacity: number) => {
+    const foregroundChannels = hexChannels(INK);
+    const backgroundChannels = hexChannels(background);
+    const compositedChannels = backgroundChannels.map((channel, index) =>
+        foregroundChannels[index]! * opacity + channel * (1 - opacity));
+    return contrastRatio(luminanceOf(compositedChannels), luminance(background));
+};
+
+// Palette-surface text opacities from the scoped selectors in calendar.css.
+const PALETTE_SURFACE_TEXT_OPACITIES = [0.77, 0.8, 1];
 
 describe('calendar color palettes', () => {
     test('matches the approved month and core colors', () => {
@@ -42,6 +64,16 @@ describe('calendar color palettes', () => {
             MORNING_FOG,
         ];
         expect(Math.min(...lightColors.map((color) => contrast(color, INK)))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test('keeps composited ink readable on palette surfaces at every used opacity', () => {
+        const paletteSurfaces = [
+            ...MONTH_PALETTES.flatMap(({ wash, chips, bigDay, accent }) => [wash, chips, bigDay, accent]),
+            FIREFLY,
+        ];
+        const ratios = PALETTE_SURFACE_TEXT_OPACITIES.flatMap((opacity) =>
+            paletteSurfaces.map((background) => contrastAtOpacity(background, opacity)));
+        expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
     });
 
     test('uses each month palette for its accent and hero colors', () => {
