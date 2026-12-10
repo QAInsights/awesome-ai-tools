@@ -4,6 +4,7 @@ import {
     canShift,
     eventDayInYear,
     eventsOnDay,
+    formatCalendarDateRange,
     monthSlugOf,
     parseViewState,
     scheduleGroups,
@@ -131,6 +132,12 @@ describe('calendar navigation helpers', () => {
         expect(viewTitle(state('week', '2027-06-30'))).toEqual({ title: 'Jun 27 to Jul 3', sub: '2027' });
         expect(viewTitle(state('day', '2027-06-12'))).toEqual({ title: 'Saturday, June 12' });
         expect(viewTitle(state('schedule', '2027-06-12'))).toEqual({ title: 'From June 12' });
+    });
+
+    test('formats same-month, cross-month, and cross-year event ranges', () => {
+        expect(formatCalendarDateRange('2027-06-01', '2027-06-05')).toBe('Jun 1 to 5');
+        expect(formatCalendarDateRange('2027-06-28', '2027-07-02')).toBe('Jun 28 to Jul 2');
+        expect(formatCalendarDateRange('2026-12-30', '2027-01-02')).toBe('Dec 30 to Jan 2');
     });
 
     test('maps historical anniversaries, dated events, and undated records into the year', () => {

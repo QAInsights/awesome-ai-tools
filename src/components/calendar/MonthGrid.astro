@@ -4,6 +4,7 @@ import { CONFIDENCE_LABEL, eventYear } from '../../lib/calendar/data';
 import type { MonthTheme } from '../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram } from '../../lib/calendar/art';
 import { heroColors } from '../../lib/calendar/colors';
+import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { calendarCopy } from '../../lib/calendar/seo';
 
 interface Props {
@@ -27,7 +28,10 @@ const lanesFor = (cell: DayCell) => weekLanes[weekIndexFor(cell)]!;
 const heroColor = heroColors(view, theme);
 const cardBg = (event: CalendarEvent) => heroColor.get(event.id) ?? '';
 const more = (cell: DayCell) => Math.max(cell.cards.length - 1, 0) + cell.strips.filter((s) => s.lane >= MAX_LANES).length;
-const stripRange = (strip: DayCell['strips'][number]) => `${theme.short} ${strip.from} to ${strip.to}`;
+const stripRange = (event: CalendarEvent) => event.date
+    ? formatCalendarDateRange(event.date, event.end_date ?? event.date)
+    : '';
+const hasStripRange = (event: CalendarEvent) => Boolean(event.date && event.date !== (event.end_date ?? event.date));
 const dayLabel = (cell: DayCell) => {
     const names = [...cell.cards, ...cell.strips.map((s) => s.event)].map((e) => calendarCopy(e.title));
     const date = `${theme.name} ${cell.day}`;
@@ -92,7 +96,7 @@ const Tag = print ? 'div' : 'a';
                                             {showLabel && (
                                                 <>
                                                     <span class="cal-strip-title">{calendarCopy(e.title)}</span>
-                                                    {strip.from !== strip.to && <span class="cal-strip-range">{stripRange(strip)}</span>}
+                                                    {hasStripRange(e) && <span class="cal-strip-range">{stripRange(e)}</span>}
                                                 </>
                                             )}
                                         </span>

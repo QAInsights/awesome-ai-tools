@@ -87,6 +87,19 @@ function displayDate(iso: string, options: Intl.DateTimeFormatOptions): string {
     return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(utcDate(...parts));
 }
 
+export function formatCalendarDateRange(startIso: string, endIso: string): string {
+    const start = dateParts(startIso);
+    const end = dateParts(endIso);
+    if (!start || !end) return `${startIso} to ${endIso}`;
+    const [startYear, startMonth, startDay] = start;
+    const [endYear, endMonth, endDay] = end;
+    const from = `${MONTHS[startMonth - 1]!.short} ${startDay}`;
+    const to = startYear === endYear && startMonth === endMonth
+        ? String(endDay)
+        : `${MONTHS[endMonth - 1]!.short} ${endDay}`;
+    return `${from} to ${to}`;
+}
+
 export function todayInYear(year: number, now: Date = new Date()): string {
     const month = now.getMonth() + 1;
     return clampedDate(year, month, now.getDate());
