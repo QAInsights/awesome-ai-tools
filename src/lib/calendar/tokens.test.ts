@@ -40,6 +40,7 @@ const contrastAtOpacity = (background: string, opacity: number) => {
 
 // Palette-surface text opacities from the scoped selectors in calendar.css.
 const PALETTE_SURFACE_TEXT_OPACITIES = [0.77, 0.8, 1];
+const MONTH_GRID_BORDER_OPACITY = 0.5;
 
 describe('calendar color palettes', () => {
     test('matches the approved month and core colors', () => {
@@ -85,6 +86,13 @@ describe('calendar color palettes', () => {
         const ratios = PALETTE_SURFACE_TEXT_OPACITIES.flatMap((opacity) =>
             paletteSurfaces.map((background) => contrastAtOpacity(background, opacity)));
         expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test('keeps web day-cell borders at least 3:1 on month washes and paper', () => {
+        const borderSurfaces = [...MONTH_PALETTES.map(({ wash }) => wash), PAPER];
+        borderSurfaces.forEach((background) => {
+            expect(contrastAtOpacity(background, MONTH_GRID_BORDER_OPACITY)).toBeGreaterThanOrEqual(3);
+        });
     });
 
     test('uses each month palette for its accent and hero colors', () => {
