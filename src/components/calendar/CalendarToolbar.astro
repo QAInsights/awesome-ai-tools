@@ -41,7 +41,7 @@ const viewLinks = [
         <div class="cal-toolbar-controls" role="toolbar" {...({ focusgroup: 'toolbar wrap' } as any)} aria-label="Calendar controls">
             <div class="cal-toolbar-heading">
                 <h2 data-toolbar-title aria-live="polite">{heading.title}</h2>
-                <p data-toolbar-sub>{heading.sub}</p>
+                <p data-toolbar-sub hidden={!heading.sub}>{heading.sub}</p>
             </div>
             <div class="cal-toolbar-shift" role="group" aria-label="Change calendar date" hidden={isYear}>
                 <a

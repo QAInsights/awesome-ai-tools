@@ -87,6 +87,19 @@ function displayDate(iso: string, options: Intl.DateTimeFormatOptions): string {
     return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(utcDate(...parts));
 }
 
+export function formatCalendarDateRange(startIso: string, endIso: string): string {
+    const start = dateParts(startIso);
+    const end = dateParts(endIso);
+    if (!start || !end) return `${startIso} to ${endIso}`;
+    const [startYear, startMonth, startDay] = start;
+    const [endYear, endMonth, endDay] = end;
+    const from = `${MONTHS[startMonth - 1]!.short} ${startDay}`;
+    const to = startYear === endYear && startMonth === endMonth
+        ? String(endDay)
+        : `${MONTHS[endMonth - 1]!.short} ${endDay}`;
+    return `${from} to ${to}`;
+}
+
 export function todayInYear(year: number, now: Date = new Date()): string {
     const month = now.getMonth() + 1;
     return clampedDate(year, month, now.getDate());
@@ -102,6 +115,12 @@ export function weekStart(iso: string): string {
 export function weekDays(iso: string): string[] {
     const first = weekStart(iso);
     return Array.from({ length: 7 }, (_, index) => addDays(first, index));
+}
+
+export function weekPanelDate(week: string[], selected: string, datesWithEntries: string[]): string | null {
+    if (week.includes(selected)) return selected;
+    const populated = new Set(datesWithEntries);
+    return week.find((date) => populated.has(date)) ?? null;
 }
 
 function shiftTarget(state: ViewState, dir: -1 | 1): Date | null {
@@ -163,7 +182,7 @@ export function parseViewState(search: string, pageMonth: number, year: number, 
 export function viewTitle(state: ViewState): { title: string; sub?: string } {
     const year = dateYear(state.date);
     const month = MONTHS[dateMonth(state.date) - 1]!;
-    if (state.view === 'month') return { title: `${month.name} ${year}`, sub: month.theme };
+    if (state.view === 'month') return { title: `${month.name} ${year}` };
     if (state.view === 'schedule') return { title: `From ${displayDate(state.date, { month: 'long', day: 'numeric' })}` };
     if (state.view === 'day') {
         return { title: displayDate(state.date, { weekday: 'long', month: 'long', day: 'numeric' }) };

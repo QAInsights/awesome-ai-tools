@@ -21,7 +21,7 @@ const qr = await qrSvg(`https://${onlineUrl}`);
 const predictionsQr = predictions.length ? await qrSvg(`https://${onlineUrl}#predictions`) : '';
 const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 6);
 const longest = Math.max(...theme.theme.split(/\s+/).map((w) => w.length));
-const style = `--month:${theme.color};--longest:${longest}`;
+const style = `--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips};--longest:${longest}`;
 const crewIdSuffix = (index: number) => `print-crew-${idSuffix ? `${idSuffix}-` : ''}${index}`;
 ---
 <main class:list={['cal-sheet', `is-${size}`, { 'is-year-print': yearPrint }]} style={style}>

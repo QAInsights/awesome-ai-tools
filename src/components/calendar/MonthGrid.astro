@@ -4,6 +4,7 @@ import { CONFIDENCE_LABEL, eventYear } from '../../lib/calendar/data';
 import type { MonthTheme } from '../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram } from '../../lib/calendar/art';
 import { heroColors } from '../../lib/calendar/colors';
+import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { calendarCopy } from '../../lib/calendar/seo';
 
 interface Props {
@@ -27,6 +28,10 @@ const lanesFor = (cell: DayCell) => weekLanes[weekIndexFor(cell)]!;
 const heroColor = heroColors(view, theme);
 const cardBg = (event: CalendarEvent) => heroColor.get(event.id) ?? '';
 const more = (cell: DayCell) => Math.max(cell.cards.length - 1, 0) + cell.strips.filter((s) => s.lane >= MAX_LANES).length;
+const stripRange = (event: CalendarEvent) => event.date
+    ? formatCalendarDateRange(event.date, event.end_date ?? event.date)
+    : '';
+const hasStripRange = (event: CalendarEvent) => Boolean(event.date && event.date !== (event.end_date ?? event.date));
 const dayLabel = (cell: DayCell) => {
     const names = [...cell.cards, ...cell.strips.map((s) => s.event)].map((e) => calendarCopy(e.title));
     const date = `${theme.name} ${cell.day}`;
@@ -40,11 +45,12 @@ const Tag = print ? 'div' : 'a';
         {view.days.map((cell) => {
             const top = cell.cards[0];
             const quiet = !cell.cards.length && !cell.strips.length;
+            const continuationOnly = !cell.cards.length && cell.strips.length > 0 && cell.strips.every((strip) => cell.day !== strip.from);
             const extra = more(cell);
             const lanes = lanesFor(cell);
             return (
                 <li
-                    class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top }]}
+                    class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top, 'is-strip-cont-only': continuationOnly }]}
                     style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', top ? `--cell-bg:${cardBg(top) || '#fff'}` : ''].filter(Boolean).join(';') || undefined}
                     data-day={cell.day}
                     data-week={weekIndexFor(cell)}
@@ -68,18 +74,32 @@ const Tag = print ? 'div' : 'a';
                                     }
                                     const e = strip.event;
                                     const showLabel = cell.day === strip.from || cell.weekday === 0;
+                                    const span = Math.min(strip.to - cell.day + 1, 7 - cell.weekday);
                                     return (
                                         <span
                                             class:list={['cal-strip', `is-${e.confidence}`, {
                                                 'is-from': cell.day === strip.from,
                                                 'is-to': cell.day === strip.to,
                                                 'is-cont': !showLabel,
+                                                'is-placeholder': !showLabel,
+                                                'is-bar': showLabel,
+                                                'is-week-start': showLabel && cell.day !== strip.from,
+                                                'is-segment-start': showLabel,
+                                                'is-segment-end': showLabel,
                                                 'is-overflow': !print && lane >= MAX_LANES,
                                             }]}
                                             data-lane={lane}
                                             data-region={e.region}
                                             data-open={String(e.open_weights === true)}
-                                        >{calendarCopy(e.title)}</span>
+                                            style={showLabel ? `--span:${span}` : undefined}
+                                        >
+                                            {showLabel && (
+                                                <>
+                                                    <span class="cal-strip-title">{calendarCopy(e.title)}</span>
+                                                    {hasStripRange(e) && <span class="cal-strip-range">{stripRange(e)}</span>}
+                                                </>
+                                            )}
+                                        </span>
                                     );
                                 })}
                             </span>

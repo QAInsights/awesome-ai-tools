@@ -12,6 +12,7 @@ import {
     viewHref,
     viewTitle,
     weekDays,
+    weekPanelDate,
     type CalView,
     type ScheduleEntry,
     type SearchHit,
@@ -356,7 +357,7 @@ function createWeekView(
 
     const header = makeElement('div', 'cal-week-head');
     for (const iso of days) {
-        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}${iso === today ? ' is-today' : ''}`);
         appendNodes(cell, makeElement('span', 'cal-week-dow', formatWeekday(iso, 'short')));
         const number = makeElement('span', 'cal-week-number', String(Number(iso.slice(8, 10))));
         appendNodes(cell, number);
@@ -391,9 +392,6 @@ function createWeekView(
         const cards = makeElement('div', 'cal-week-day-cards');
         for (const event of history) appendNodes(cards, createWeekCard(event, iso));
         appendNodes(cell, cards);
-        if (!history.length) {
-            appendNodes(cell, makeElement('p', 'cal-week-quiet', 'No AI history on this day.'));
-        }
         appendNodes(dayRows, cell);
     });
     appendNodes(week, dayRows);
@@ -870,10 +868,14 @@ export function initCalendarPage(root: HTMLElement): void {
     const monthNav = root.querySelector<HTMLElement>('.cal-months');
     const currentMonth = monthNav?.querySelector<HTMLElement>('[aria-current="page"]');
     if (monthNav && currentMonth) {
-        const navRect = monthNav.getBoundingClientRect();
-        const itemRect = currentMonth.getBoundingClientRect();
-        if (itemRect.left < navRect.left || itemRect.right > navRect.right) {
-            currentMonth.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (monthNav.scrollWidth > monthNav.clientWidth) {
+            const navRect = monthNav.getBoundingClientRect();
+            const itemRect = currentMonth.getBoundingClientRect();
+            if (itemRect.left < navRect.left || itemRect.right > navRect.right) {
+                const itemStart = monthNav.scrollLeft + itemRect.left - navRect.left;
+                const centered = itemStart - (monthNav.clientWidth - itemRect.width) / 2;
+                monthNav.scrollLeft = Math.max(0, Math.min(monthNav.scrollWidth - monthNav.clientWidth, centered));
+            }
         }
     }
 
@@ -945,9 +947,9 @@ export function initCalendarPage(root: HTMLElement): void {
         setViewLinks();
     };
 
-    const setSpotlight = (date: string, dayView: boolean) => {
+    const setSpotlight = (date: string | null, dayView: boolean) => {
         if (!spotsRoot) return false;
-        const selected = spotsRoot.querySelector<HTMLElement>(`#day-${Number(date.slice(8, 10))}`);
+        const selected = date ? spotsRoot.querySelector<HTMLElement>(`#day-${Number(date.slice(8, 10))}`) : null;
         spotsRoot.classList.toggle('is-day-view', dayView);
         for (const spot of Array.from(spotsRoot.querySelectorAll<HTMLElement>('.cal-spot'))) {
             spot.classList.toggle('is-view-day', dayView && spot === selected);
@@ -955,6 +957,14 @@ export function initCalendarPage(root: HTMLElement): void {
             if (pill) pill.hidden = !dayView || spot !== selected || date !== today;
         }
         return Boolean(selected);
+    };
+
+    const spotlightDates = () => {
+        if (!spotsRoot) return [];
+        return Array.from(spotsRoot.querySelectorAll<HTMLElement>('.cal-spot')).map((spot) => {
+            const day = Number(spot.id.slice(4));
+            return `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        });
     };
 
     const updateView = (events?: CalendarEvent[]) => {
@@ -965,7 +975,10 @@ export function initCalendarPage(root: HTMLElement): void {
         for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter="region"]'))) {
             button.disabled = state.view === 'month' && button.dataset.monthDisabled === 'true';
         }
-        const dayHasSpot = state.view === 'day' ? setSpotlight(state.date, true) : setSpotlight(state.date, false);
+        const panelDate = state.view === 'week'
+            ? weekPanelDate(weekDays(state.date), state.date, spotlightDates())
+            : state.date;
+        const dayHasSpot = setSpotlight(panelDate, state.view === 'day' || state.view === 'week');
         if (state.view === 'month') {
             grid.hidden = false;
             viewRoot.hidden = true;
@@ -1042,11 +1055,11 @@ export function initCalendarPage(root: HTMLElement): void {
     };
 
     const selectDayFromHash = (day: number, focus = false) => {
-        if (pageType !== 'month' || state.view !== 'day') return false;
+        if (pageType !== 'month' || (state.view !== 'day' && state.view !== 'week')) return false;
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
         if (!spot) return false;
         const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        if (state.date !== date) setState({ view: 'day', date });
+        if (state.date !== date) setState({ view: state.view, date });
         spot.scrollIntoView({ block: 'center', behavior: 'auto' });
         if (focus) {
             if (!spot.hasAttribute('tabindex')) spot.setAttribute('tabindex', '-1');

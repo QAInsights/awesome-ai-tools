@@ -6,7 +6,6 @@ import { DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../../lib/calend
 import { PRINT_SIZES as SIZES, MONTHS } from '../../../lib/calendar/tokens';
 import { qrSvg } from '../../../lib/calendar/art';
 import { calendarYearMonths, calendarYearSummary, calendarCopy } from '../../../lib/calendar/seo';
-import { eventsOnDay } from '../../../lib/calendar/nav';
 import eventsSource from '../../../../data/calendar/events.json?raw';
 import configSource from '../../../../calendar.config.json?raw';
 
@@ -17,17 +16,11 @@ export function getStaticPaths() {
 const sha256 = (source: string) => createHash('sha256').update(source).digest('hex');
 const calendarInputs = `${sha256(eventsSource)}:${sha256(configSource)}`;
 const size = Astro.params.size as keyof typeof SIZES;
-const months = calendarYearMonths(YEAR, EVENTS).map((month) => ({
-    ...month,
-    heat: month.view.weeks.flatMap((week) => week.map((cell) => {
-        if (!cell) return null;
-        const { running, history } = eventsOnDay(EVENTS, cell.iso);
-        return { iso: cell.iso, count: running.length + history.length };
-    })),
-}));
+const months = calendarYearMonths(YEAR, EVENTS);
 const answer = calendarYearSummary(YEAR, EVENTS, DATA_AS_OF);
 const qr = await qrSvg(`https://ai.dosa.dev/calendar/${YEAR}`, 'QR code linking to the year calendar online');
 const pageStyle = `@page { size: ${SIZES[size].page}; margin: 0; }`;
+const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 ---
 <CalendarLayout
     title={`Agentic Calendar ${YEAR} print | ${TITLE} ${YEAR}`}
@@ -45,24 +38,33 @@ const pageStyle = `@page { size: ${SIZES[size].page}; margin: 0; }`;
             <p class="cal-year-cover-answer">{answer}</p>
         </header>
         <div class="cal-year-cover-grid">
-            {months.map(({ theme, view, heat }) => (
-                <article class="cal-year-cover-tile" style={`--month:${theme.color}`}>
+            {months.map(({ theme, view }) => (
+                <article class="cal-year-cover-tile" style={`--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips}`}>
                     <p class="cal-year-month">{theme.name} {YEAR}</p>
                     <h2>{calendarCopy(theme.theme)}</h2>
                     <p class="cal-year-count">{view.entries.length} {view.entries.length === 1 ? 'entry' : 'entries'}</p>
-                    <div class="cal-year-heat" aria-hidden="true">
-                        {heat.map((day) => day
-                            ? (
-                                <span
-                                    class:list={[
-                                        'cal-year-heat-day',
-                                        day.count === 0 ? 'is-empty' : day.count === 1 ? 'is-one' : 'is-multiple',
-                                    ]}
-                                    data-iso={day.iso}
-                                    data-count={day.count}
-                                />
-                            )
-                            : <span class="cal-year-heat-pad" />)}
+                    <div class="cal-year-mini-calendar" role="group" aria-label={`${theme.name} ${YEAR} mini calendar`}>
+                        <div class="cal-year-mini-weekdays">
+                            {weekdays.map((weekday) => <span>{weekday}</span>)}
+                        </div>
+                        <div class="cal-year-mini-days">
+                            {view.weeks.flatMap((week) => week.map((cell) => cell
+                                ? (
+                                    <span
+                                        class:list={[
+                                            'cal-year-mini-day',
+                                            {
+                                                'has-entries': cell.cards.length > 0 || cell.strips.length > 0,
+                                                'is-hero': cell.cards.some((event) => event.tier === 'hero'),
+                                            },
+                                        ]}
+                                        aria-label={`${theme.name} ${YEAR} ${cell.day}`}
+                                    >
+                                        {cell.day}
+                                    </span>
+                                )
+                                : <span class="cal-year-mini-pad" aria-hidden="true" />))}
+                        </div>
                     </div>
                 </article>
             ))}
@@ -106,11 +108,11 @@ const pageStyle = `@page { size: ${SIZES[size].page}; margin: 0; }`;
     }
     .cal-year-cover-tile {
         display: grid;
-        align-content: start;
-        gap: 4px;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        gap: 2px;
         min-inline-size: 0;
         min-block-size: 0;
-        padding: 0.11in;
+        padding: 0.08in 0.11in;
         border: 1px solid var(--cal-line);
         border-block-start: 0.1in solid var(--month);
         border-radius: 10px;
@@ -119,8 +121,14 @@ const pageStyle = `@page { size: ${SIZES[size].page}; margin: 0; }`;
     .cal-year-cover-tile .cal-year-month { font: 700 7.5pt/1.1 var(--cal-display); }
     .cal-year-cover-tile h2 { font: 800 9.5pt/1.05 var(--cal-display); overflow-wrap: anywhere; }
     .cal-year-cover-tile .cal-year-count { font-size: 6.5pt; line-height: 1.1; }
-    .cal-year-cover-tile .cal-year-heat { grid-template-columns: repeat(7, 9px); grid-auto-rows: 9px; gap: 2px; margin-block-start: auto; }
-    .cal-year-cover-tile .cal-year-heat-day, .cal-year-cover-tile .cal-year-heat-pad { inline-size: 9px; block-size: 9px; border-radius: 2px; }
+    .cal-year-mini-calendar { display: grid; align-content: end; gap: 1px; justify-content: center; margin-block-start: auto; }
+    .cal-year-mini-weekdays, .cal-year-mini-days { display: grid; grid-template-columns: repeat(7, 0.175in); gap: 1px; }
+    .cal-year-mini-weekdays span { display: grid; min-block-size: 0.175in; place-items: center; font: 700 7.5pt/1 var(--cal-text); opacity: 1; }
+    .cal-year-mini-days { grid-auto-rows: 0.175in; }
+    .cal-year-mini-day, .cal-year-mini-pad { display: grid; inline-size: 0.175in; block-size: 0.175in; box-sizing: border-box; place-items: center; border-radius: 50%; }
+    .cal-year-mini-day { color: var(--cal-ink); font: 400 8pt/1 var(--cal-text); font-variant-numeric: tabular-nums; }
+    .cal-year-mini-day.has-entries { background: var(--month-chip); }
+    .cal-year-mini-day.is-hero { border: 1px solid var(--cal-ink); background: var(--month); font-weight: 700; }
     .cal-year-cover > footer { display: grid; grid-template-columns: 0.58in minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 7.5pt; line-height: 1.3; }
     .cal-year-cover > footer :global(svg) { inline-size: 0.55in; block-size: 0.55in; }
     .cal-year-cover > footer span:last-child { text-align: end; }
