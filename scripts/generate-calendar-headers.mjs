@@ -5,15 +5,21 @@ const { preview } = JSON.parse(readFileSync(resolve('calendar.config.json'), 'ut
 
 if (preview) {
     const headersPath = resolve('dist/client/_headers');
-    const calendarRule = '/calendar/*/*.md\n  X-Robots-Tag: noindex';
+    const calendarRules = [
+        '/calendar/*.md\n  X-Robots-Tag: noindex',
+        '/calendar/*/*.md\n  X-Robots-Tag: noindex',
+    ];
     const existing = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : '';
     const lines = existing.split(/\r?\n/);
-    const hasCalendarRule = lines.some((line, index) =>
-        line.trim() === '/calendar/*/*.md' && lines[index + 1]?.trim().toLowerCase() === 'x-robots-tag: noindex',
-    );
+    const missingRules = calendarRules.filter((rule) => {
+        const path = rule.split('\n')[0];
+        return !lines.some((line, index) =>
+            line.trim() === path && lines[index + 1]?.trim().toLowerCase() === 'x-robots-tag: noindex',
+        );
+    });
 
-    if (!hasCalendarRule) {
+    if (missingRules.length) {
         const separator = !existing ? '' : /\r?\n\r?\n$/.test(existing) ? '' : existing.endsWith('\n') ? '\n' : '\n\n';
-        writeFileSync(headersPath, `${existing}${separator}${calendarRule}\n`);
+        writeFileSync(headersPath, `${existing}${separator}${missingRules.join('\n\n')}\n`);
     }
 }

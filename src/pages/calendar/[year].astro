@@ -1,0 +1,119 @@
+---
+import CalendarLayout from '../../layouts/CalendarLayout.astro';
+import config from '../../../calendar.config.json';
+import { CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
+import { MONTHS } from '../../lib/calendar/tokens';
+import {
+    calendarCopy,
+    calendarYearFaq,
+    calendarYearJsonLd,
+    calendarYearMonths,
+    calendarYearSeo,
+    calendarYearSummary,
+    undatedExpectedEvents,
+} from '../../lib/calendar/seo';
+
+export function getStaticPaths() {
+    return [{ params: { year: String(YEAR) } }];
+}
+
+const year = Number(Astro.params.year);
+const seo = calendarYearSeo(year, EVENTS, DATA_AS_OF);
+const jsonLd = calendarYearJsonLd(year, EVENTS, DATA_AS_OF);
+const answer = calendarYearSummary(year, EVENTS, DATA_AS_OF);
+const faq = calendarYearFaq(year, EVENTS, DATA_AS_OF);
+const months = calendarYearMonths(year, EVENTS);
+const expected = undatedExpectedEvents(EVENTS);
+const style = '--month:#F2C040;--longest:9';
+---
+<CalendarLayout
+    title={seo.title}
+    description={seo.description}
+    canonical={seo.canonical}
+    markdownUrl={seo.markdownUrl}
+    jsonLd={jsonLd}
+    noindex={config.preview}
+>
+    <div class="cal-page cal-year-page" style={style}>
+        <header class="cal-top">
+            <a class="cal-brand" href="/"><b>ai.dosa.dev</b><span>{TITLE} {YEAR}</span></a>
+            <div class="cal-actions">
+                <span class="cal-pill is-year">{YEAR}</span>
+            </div>
+        </header>
+        <nav class="cal-months" aria-label="Months">
+            {MONTHS.map((month) => (
+                <a href={`/calendar/${YEAR}/${month.slug}`} style={`--c:${month.color}`}><i></i>{month.short}</a>
+            ))}
+        </nav>
+        <nav class="cal-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li aria-current="page">Agentic Calendar {YEAR}</li>
+            </ol>
+        </nav>
+
+        <main class="cal-year-main">
+            <header class="cal-year-intro">
+                <p class="cal-kicker">{TITLE} {YEAR}</p>
+                <h1 class="cal-h1">Agentic Calendar {YEAR}</h1>
+                <p class="cal-year-answer">{answer}</p>
+            </header>
+
+            <section class="cal-year-section" aria-labelledby="cal-year-months-h">
+                <h2 id="cal-year-months-h">Explore the months</h2>
+                <div class="cal-year-grid">
+                    {months.map(({ theme, view, highlights }) => (
+                        <article class="cal-year-tile" style={`--month:${theme.color}`}>
+                            <p class="cal-year-month">{theme.name} {YEAR}</p>
+                            <h3>{calendarCopy(theme.theme)}</h3>
+                            <p class="cal-year-count">{view.entries.length} {view.entries.length === 1 ? 'entry' : 'entries'}</p>
+                            <ul>
+                                {highlights.map((event) => <li>{calendarCopy(event.title)}</li>)}
+                                {!highlights.length && <li>No featured entries yet</li>}
+                            </ul>
+                            <div class="cal-year-links">
+                                <a class="is-primary" href={`/calendar/${YEAR}/${theme.slug}`}>{theme.name} calendar</a>
+                                <a href={`/calendar/${YEAR}/${theme.slug}/print-letter`}>{theme.short} Letter PDF</a>
+                                <a href={`/calendar/${YEAR}/${theme.slug}/print-a4`}>{theme.short} A4 PDF</a>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
+
+            <section class="cal-year-section cal-year-undated" aria-labelledby="cal-year-undated-h">
+                <h2 id="cal-year-undated-h">Dates to be announced</h2>
+                <ul>
+                    {expected.map((event) => (
+                        <li>
+                            <span class="cal-year-label">{CONFIDENCE_LABEL.expected}</span>
+                            <span>{calendarCopy(event.title)}</span>
+                            <a href={event.source_url} rel="noopener" target="_blank">Source ↗</a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section class="cal-year-section cal-year-predictions" aria-labelledby="cal-year-predictions-h">
+                <h2 id="cal-year-predictions-h">{YEAR} predictions</h2>
+                <p>Named sources have published forecasts for the year ahead. <a href={`/calendar/${YEAR}/december#predictions`}>Read the December predictions</a>.</p>
+            </section>
+
+            <section class="cal-faq" aria-labelledby="cal-year-faq-h">
+                <h2 id="cal-year-faq-h">Questions about the calendar</h2>
+                {faq.map(({ question, answer: response }) => (
+                    <article>
+                        <h3>{question}</h3>
+                        <p>{response}</p>
+                    </article>
+                ))}
+            </section>
+
+            <footer class="cal-foot">
+                <span>Data as of {formatDate(DATA_AS_OF)}. Every entry links to a primary source.</span>
+                <span>Names and logos belong to their owners and are used only to identify them.</span>
+            </footer>
+        </main>
+    </div>
+</CalendarLayout>

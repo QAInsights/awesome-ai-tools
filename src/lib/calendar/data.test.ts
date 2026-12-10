@@ -101,6 +101,37 @@ describe('buildMonth', () => {
         expect(month.days.every(({ cards, strips }) => cards.length === 0 && strips.length === 0)).toBe(true);
     });
 
+    test('builds every month with an entry count derived from the dataset', () => {
+        for (let monthNumber = 1; monthNumber <= 12; monthNumber++) {
+            const month = String(monthNumber).padStart(2, '0');
+            const start = `${YEAR}-${month}-01`;
+            const finalDay = new Date(Date.UTC(YEAR, monthNumber, 0)).getUTCDate();
+            const end = `${YEAR}-${month}-${String(finalDay).padStart(2, '0')}`;
+            const expected = EVENTS.filter((item) => {
+                if (!item.date) return false;
+                if (item.confidence === 'historical') return Number(item.date.slice(5, 7)) === monthNumber;
+                return item.date <= end && (item.end_date ?? item.date) >= start;
+            }).length;
+
+            expect(buildMonth(EVENTS, YEAR, monthNumber).entries.length).toBe(expected);
+        }
+    });
+
+    test('clips the ICML range to July and August and includes it in both months', () => {
+        const july = buildMonth(EVENTS, YEAR, 7);
+        const august = buildMonth(EVENTS, YEAR, 8);
+        const julyStrip = july.strips.find(({ event: item }) => item.id === 'icml-2027-in-rio-de-janeiro');
+        const augustStrip = august.strips.find(({ event: item }) => item.id === 'icml-2027-in-rio-de-janeiro');
+
+        expect(julyStrip).toMatchObject({ from: 31, to: 31 });
+        expect(augustStrip).toMatchObject({ from: 1, to: 6 });
+        expect(july.days[30]?.strips.map(({ event: item }) => item.id)).toContain('icml-2027-in-rio-de-janeiro');
+        expect(august.days[0]?.strips.map(({ event: item }) => item.id)).toContain('icml-2027-in-rio-de-janeiro');
+        expect(august.days[5]?.strips.map(({ event: item }) => item.id)).toContain('icml-2027-in-rio-de-janeiro');
+        expect(july.entries.some(({ day, event: item }) => day === 31 && item.id === 'icml-2027-in-rio-de-janeiro')).toBe(true);
+        expect(august.entries.some(({ day, event: item }) => day === 1 && item.id === 'icml-2027-in-rio-de-janeiro')).toBe(true);
+    });
+
     test('formats single dates and same- or cross-month ranges', () => {
         expect(formatRange(event('same-month', { date: '2027-02-15', end_date: '2027-02-18' }))).toBe('Feb 15 – 18');
         expect(formatRange(event('cross-month', { date: '2027-07-31', end_date: '2027-08-06' }))).toBe('Jul 31 – Aug 6');

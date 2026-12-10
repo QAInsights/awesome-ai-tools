@@ -202,12 +202,51 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-list .src { min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .cal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 0.78rem; margin-block-start: 28px; opacity: 0.85; }
 
+.cal-predictions { margin-block-start: 40px; }
+.cal-predictions h2 { font: 800 1.6rem/1.1 var(--cal-display); margin: 0 0 14px; }
+.cal-prediction-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 12px; }
+.cal-prediction-card { display: grid; align-content: start; gap: 10px; min-inline-size: 0; padding: 18px; border: 2px dotted var(--cal-ink); border-radius: 16px; background: repeating-linear-gradient(135deg, #fff 0 18px, #f8eedb 18px 20px); }
+.cal-prediction-card.is-out { display: none; }
+.cal-prediction-label { justify-self: start; padding: 4px 9px; border: 1px dotted var(--cal-ink); border-radius: 999px; background: #fff; font-size: 0.78rem; font-weight: 700; }
+.cal-prediction-card h3 { font: 800 1.2rem/1.15 var(--cal-display); overflow-wrap: anywhere; }
+.cal-prediction-card p { font-size: 0.95rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cal-prediction-card .cal-prediction-attribution { font-size: 0.875rem; font-weight: 700; }
+.cal-prediction-card a { display: inline-flex; align-items: center; min-block-size: 44px; font-size: 0.875rem; font-weight: 700; }
+
 .cal-faq { display: grid; gap: 18px; margin-block-start: 40px; }
 .cal-faq h2 { font: 800 1.6rem/1.1 var(--cal-display); }
 .cal-faq h3 { font: 700 1.1rem/1.25 var(--cal-display); margin-block-end: 5px; }
 .cal-faq p { font-size: 1rem; line-height: 1.55; max-inline-size: 72ch; white-space: pre-line; overflow-wrap: anywhere; }
 @media (width < 900px) {
     .cal-legend, .cal-filters h2, .cal-spot-head a, .cal-foot { font-size: 0.875rem; }
+}
+
+/* ---------- year index ---------- */
+.cal-year-page { --longest: 9; }
+.cal-year-main { display: grid; gap: 0; margin-block-start: 30px; min-inline-size: 0; }
+.cal-year-intro { container-type: inline-size; display: grid; gap: 14px; }
+.cal-year-intro .cal-h1 { --h1-max: 4.5rem; }
+.cal-year-answer { max-inline-size: 80ch; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+.cal-year-section { margin-block-start: 42px; min-inline-size: 0; }
+.cal-year-section > h2 { font: 800 1.7rem/1.1 var(--cal-display); margin-block-end: 16px; }
+.cal-year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 14px; }
+.cal-year-tile { display: grid; align-content: start; gap: 10px; min-inline-size: 0; padding: 18px; border: 1.5px solid var(--cal-line); border-block-start: 10px solid var(--month); border-radius: 16px; background: #fff; }
+.cal-year-month { font: 700 0.9rem/1.2 var(--cal-display); }
+.cal-year-tile h3 { font: 800 1.25rem/1.1 var(--cal-display); overflow-wrap: anywhere; }
+.cal-year-count { font-size: 0.9rem; font-weight: 700; opacity: 0.78; }
+.cal-year-tile ul { display: grid; gap: 6px; min-block-size: 2.6em; }
+.cal-year-tile li { font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.cal-year-links { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; margin-block-start: auto; }
+.cal-year-links a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding: 0 10px; border: 1.5px solid var(--cal-ink); border-radius: 999px; font-size: 0.78rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.cal-year-links .is-primary { background: var(--cal-ink); color: #fff; }
+.cal-year-undated ul { display: grid; gap: 8px; }
+.cal-year-undated li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--cal-line); border-radius: 12px; background: #fff; }
+.cal-year-label { padding: 4px 8px; border: 1px dashed var(--cal-ink); border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.cal-year-undated a, .cal-year-predictions a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; overflow-wrap: anywhere; }
+.cal-year-predictions p { max-inline-size: 72ch; line-height: 1.55; }
+@media (width < 560px) {
+    .cal-year-undated li { grid-template-columns: minmax(0, 1fr) auto; }
+    .cal-year-label { grid-column: 1 / -1; justify-self: start; }
 }
 
 /* ---------- print sheet ---------- */
@@ -245,11 +284,12 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-sheet .cal-strip { min-block-size: 11px; font-size: 5.25pt; line-height: 1; padding: 0 4px; }
 .cal-sheet .cal-strip.is-from { margin-inline-start: 4px; }
 .cal-sheet .cal-strip.is-to { margin-inline-end: 4px; }
-.cal-sheet .cal-card { gap: 2px; min-block-size: 0; }
+.cal-sheet .cal-card { flex: 0 1 auto; gap: 2px; min-block-size: 0; }
 .cal-sheet .cal-title { font-size: 7pt; line-height: 1.05; margin-block-start: 0; }
 .cal-sheet .cal-card.is-hero .cal-title { font-size: 7.5pt; line-height: 1.05; margin-block-start: 2px; }
 .cal-sheet .cal-sum { display: none; }
 .cal-sheet .cal-meta { font-size: 5.5pt; line-height: 1.1; gap: 3px; }
+.cal-sheet .cal-day-in:has(.cal-more:not(:empty)) .cal-meta { display: none; }
 .cal-sheet .cal-logo { inline-size: 8px; block-size: 8px; }
 .cal-sheet .cal-mono { inline-size: 10px; block-size: 10px; font-size: 5px; border-radius: 3px; }
 .cal-sheet .cal-mascot { inset-block-start: 7px; inset-inline-end: 7px; }
@@ -257,6 +297,34 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-sheet-foot { display: flex; align-items: center; gap: 12px; font-size: 7pt; line-height: 1.4; }
 .cal-sheet-foot svg { inline-size: 0.55in; block-size: 0.55in; flex: none; }
 .cal-sheet-foot .r { margin-inline-start: auto; text-align: end; }
+
+.cal-prediction-sheet {
+    inline-size: var(--page-w);
+    block-size: var(--page-h);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.18in;
+    padding: 0.38in 0.42in 0.28in;
+    break-before: page;
+    page-break-before: always;
+    background: var(--cal-paper);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+.cal-prediction-sheet.is-letter { --page-w: 11in; --page-h: 8.5in; }
+.cal-prediction-sheet.is-a4 { --page-w: 297mm; --page-h: 210mm; }
+.cal-prediction-sheet > header { display: grid; gap: 8px; }
+.cal-prediction-sheet h2 { font: 800 28pt/1 var(--cal-display); letter-spacing: -0.03em; }
+.cal-prediction-print-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0.12in; min-block-size: 0; }
+.cal-prediction-print-card { display: grid; align-content: start; gap: 5px; min-inline-size: 0; min-block-size: 0; padding: 0.12in; border: 1.5px dotted var(--cal-ink); border-radius: 11px; background: repeating-linear-gradient(135deg, #fff 0 16px, #f8eedb 16px 18px); }
+.cal-prediction-print-label { justify-self: start; padding: 2px 7px; border: 1px dotted var(--cal-ink); border-radius: 999px; background: #fff; font-size: 7pt; font-weight: 700; }
+.cal-prediction-print-card h3 { font: 800 10pt/1.05 var(--cal-display); overflow-wrap: anywhere; }
+.cal-prediction-print-card p { font-size: 7.4pt; line-height: 1.25; overflow-wrap: anywhere; }
+.cal-prediction-print-card .cal-prediction-print-attribution { font-size: 7pt; font-weight: 700; }
+.cal-prediction-print-host { font-size: 6.5pt; opacity: 0.75; overflow-wrap: anywhere; }
+.cal-prediction-print-foot { display: grid; grid-template-columns: 0.62in minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 7pt; line-height: 1.35; }
+.cal-prediction-print-foot svg { inline-size: 0.58in; block-size: 0.58in; }
+.cal-prediction-print-foot span:last-child { text-align: end; }
 
 @media print {
     .cal-body-print { background: none; }

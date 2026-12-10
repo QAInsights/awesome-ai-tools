@@ -1,5 +1,13 @@
 import { buildBreadcrumbList } from '../seo-jsonld';
-import { CONFIDENCE_LABEL, DATA_AS_OF, type CalendarEvent, type MonthView } from './data';
+import {
+    buildMonth,
+    CONFIDENCE_LABEL,
+    DATA_AS_OF,
+    EVENTS,
+    formatDate,
+    type CalendarEvent,
+    type MonthView,
+} from './data';
 import { MONTHS, type MonthTheme } from './tokens';
 
 const SITE = 'https://ai.dosa.dev';
@@ -29,6 +37,16 @@ export interface MonthSummary {
 export interface MonthFaqItem {
     question: string;
     answer: string;
+}
+
+export interface CalendarYearMonth {
+    theme: MonthTheme;
+    view: MonthView;
+    highlights: CalendarEvent[];
+}
+
+export interface MonthWithPredictions extends MonthView {
+    predictions: CalendarEvent[];
 }
 
 export function calendarCopy(value: string): string {
@@ -146,7 +164,163 @@ export function monthSeo(view: MonthView, theme: MonthTheme, year: number): Mont
     };
 }
 
-export function monthFaq(view: MonthView, theme: MonthTheme, year: number): MonthFaqItem[] {
+export function attachPredictions(view: MonthView, events: CalendarEvent[] = EVENTS): MonthWithPredictions {
+    return {
+        ...view,
+        predictions: view.month === 12
+            ? events.filter((event) => event.confidence === 'prediction' && event.date === null)
+            : [],
+    };
+}
+
+function viewPredictions(view: MonthView | MonthWithPredictions): CalendarEvent[] {
+    return 'predictions' in view ? view.predictions : attachPredictions(view).predictions;
+}
+
+export function calendarYearMonths(year: number, events: CalendarEvent[] = EVENTS): CalendarYearMonth[] {
+    return MONTHS.map((theme) => {
+        const view = buildMonth(events, year, theme.index + 1);
+        const strips = view.strips.map(({ event }) => event);
+        const heroAnniversaries = view.entries
+            .filter(({ event }) => event.confidence === 'historical' && event.tier === 'hero')
+            .map(({ event }) => event);
+        return { theme, view, highlights: [...strips, ...heroAnniversaries].slice(0, 2) };
+    });
+}
+
+export function undatedExpectedEvents(events: CalendarEvent[] = EVENTS): CalendarEvent[] {
+    return events.filter((event) => event.confidence === 'expected' && event.date === null);
+}
+
+const CONFIDENCES = ['historical', 'confirmed', 'announced', 'expected', 'prediction'] as const;
+
+function joinedList(items: string[]): string {
+    if (items.length < 2) return items.join('');
+    return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+export function calendarYearSummary(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): string {
+    const counts = CONFIDENCES.map((confidence) => {
+        const count = events.filter((event) => event.confidence === confidence).length;
+        const label = confidence === 'prediction' && count !== 1 ? 'predictions' : confidence;
+        return `${count} ${label}`;
+    });
+    return `The Agentic Calendar ${year} lists ${events.length} entries: ${joinedList(counts)}, as of ${formatDate(dataAsOf)}.`;
+}
+
+export function calendarYearSeo(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): MonthSeo {
+    const canonical = `${SITE}/calendar/${year}`;
+    const counts = CONFIDENCES.map((confidence) =>
+        `${events.filter((event) => event.confidence === confidence).length} ${confidence}${confidence === 'prediction' ? 's' : ''}`,
+    );
+    return {
+        title: `Agentic Calendar ${year} | AI Events and History`,
+        description: `Agentic Calendar ${year}: ${events.length} entries (${counts.join(', ')}). Data as of ${dataAsOf}.`,
+        canonical,
+        markdownUrl: `${canonical}.md`,
+    };
+}
+
+function datesCheckedAnswer(dataAsOf: string): string {
+    return `Dates are checked against primary sources.\nHistorical: Events from earlier years.\nConfirmed: The organizer has confirmed the date.\nAnnounced: A published date that may move.\nExpected: A recurring event without a published date.\nPrediction: A forecast from a named source, not pinned to a date.\nData as of ${dataAsOf}.`;
+}
+
+export function calendarYearFaq(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): MonthFaqItem[] {
+    return [
+        {
+            question: `What is the Agentic Calendar ${year}?`,
+            answer: `The Agentic Calendar ${year} brings together dated AI events and anniversaries, grouped by month with confidence labels and linked sources.`,
+        },
+        {
+            question: 'How many entries are in the calendar?',
+            answer: calendarYearSummary(year, events, dataAsOf),
+        },
+        {
+            question: 'How are the dates checked?',
+            answer: datesCheckedAnswer(dataAsOf),
+        },
+    ].map(({ question, answer }) => ({
+        question: calendarCopy(question),
+        answer,
+    }));
+}
+
+export function calendarYearJsonLd(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): string {
+    const seo = calendarYearSeo(year, events, dataAsOf);
+    const faq = calendarYearFaq(year, events, dataAsOf);
+    const items = MONTHS.map((theme, index) => {
+        const url = `${SITE}/calendar/${year}/${theme.slug}`;
+        return {
+            '@type': 'ListItem',
+            position: index + 1,
+            item: {
+                '@type': 'WebPage',
+                '@id': url,
+                url,
+                name: `${theme.name} ${year} AI Calendar`,
+            },
+        };
+    });
+    const breadcrumbs = buildBreadcrumbList([
+        { name: 'Home', item: SITE },
+        { name: `Agentic Calendar ${year}`, item: seo.canonical },
+    ]);
+
+    return JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'CollectionPage',
+                '@id': `${seo.canonical}#page`,
+                url: seo.canonical,
+                name: `Agentic Calendar ${year}`,
+                description: seo.description,
+                inLanguage: 'en',
+                dateModified: dataAsOf,
+                isPartOf: {
+                    '@type': 'WebSite',
+                    '@id': `${SITE}/#website`,
+                    url: SITE,
+                    name: 'ai.dosa.dev - Awesome AI Tools',
+                },
+                mainEntity: { '@id': `${seo.canonical}#months` },
+            },
+            { ...breadcrumbs, '@id': `${seo.canonical}#breadcrumb` },
+            {
+                '@type': 'ItemList',
+                '@id': `${seo.canonical}#months`,
+                numberOfItems: items.length,
+                itemListElement: items,
+            },
+            {
+                '@type': 'FAQPage',
+                mainEntity: faq.map(({ question, answer }) => ({
+                    '@type': 'Question',
+                    name: question,
+                    acceptedAnswer: { '@type': 'Answer', text: answer },
+                })),
+            },
+        ],
+    }).replace(/</g, '\\u003c');
+}
+
+export function monthFaq(view: MonthView | MonthWithPredictions, theme: MonthTheme, year: number): MonthFaqItem[] {
     const datedEvents = view.strips.map(({ event }) => {
         const location = eventLocationForCopy(event);
         return `${calendarCopy(event.title)} (${rangeLabel(event)}${location ? `, ${location}` : ''})`;
@@ -158,7 +332,8 @@ export function monthFaq(view: MonthView, theme: MonthTheme, year: number): Mont
         .filter(({ event }) => event.open_weights === true && event.license)
         .map(({ event }) => `${calendarCopy(event.title)} (${calendarCopy(event.license!)})`);
 
-    return [
+    const predictions = viewPredictions(view);
+    const faq = [
         {
             question: `What AI events happen in ${theme.name} ${year}?`,
             answer: datedEvents.length
@@ -179,9 +354,19 @@ export function monthFaq(view: MonthView, theme: MonthTheme, year: number): Mont
         },
         {
             question: 'How are these dates checked?',
-            answer: `Dates are checked against primary sources.\nHistorical: Events from earlier years.\nConfirmed: The organizer has confirmed the date.\nAnnounced: A published date that may move.\nExpected: A recurring event without a published date.\nPrediction: A forecast from a named source, not pinned to a date.\nData as of ${DATA_AS_OF}.`,
+            answer: datesCheckedAnswer(DATA_AS_OF),
         },
-    ].map(({ question, answer }) => ({
+    ];
+    if (predictions.length) {
+        faq.push({
+            question: `What do forecasters predict for AI in ${year}?`,
+            answer: `Named sources forecast: ${predictions.map((event) =>
+                `${calendarCopy(event.title)} (forecast by ${calendarCopy(event.attributed_to ?? 'a named source')})`,
+            ).join('; ')}.`,
+        });
+    }
+
+    return faq.map(({ question, answer }) => ({
         question: calendarCopy(question),
         answer: answer.replace(/\u2014/g, ':').trim(),
     }));
@@ -275,7 +460,48 @@ function markdownCell(value: string): string {
     return calendarCopy(value).replace(/\|/g, '\\|');
 }
 
-export function monthMarkdown(view: MonthView, theme: MonthTheme, year: number): string {
+export function calendarYearMarkdown(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): string {
+    const months = calendarYearMonths(year, events);
+    const monthRows = months.map(({ theme, view, highlights }) => {
+        const url = `${SITE}/calendar/${year}/${theme.slug}`;
+        const topEntries = highlights.length
+            ? highlights.map((event) => markdownCell(event.title)).join('; ')
+            : 'No featured entries';
+        return `| ${theme.name} | ${markdownCell(theme.theme)} | ${view.entries.length} | ${topEntries} | ${url} | ${url}/print-letter | ${url}/print-a4 |`;
+    });
+    const expected = undatedExpectedEvents(events).map((event) =>
+        `- **${markdownCell(event.title)}** (${CONFIDENCE_LABEL.expected}). [Source](${event.source_url})`,
+    );
+    const faq = calendarYearFaq(year, events, dataAsOf).flatMap(({ question, answer }) => [`### ${question}`, '', answer, '']);
+    const decemberUrl = `${SITE}/calendar/${year}/december#predictions`;
+
+    return [
+        `# Agentic Calendar ${year}`,
+        '',
+        calendarYearSummary(year, events, dataAsOf),
+        '',
+        `Data as of ${dataAsOf}.`,
+        '',
+        '| Month | Theme | Entries | Top entries | Web | Letter | A4 |',
+        '| --- | --- | ---: | --- | --- | --- | --- |',
+        ...monthRows,
+        '',
+        '## Dates to be announced',
+        '',
+        ...(expected.length ? expected : ['No undated expected events are listed.']),
+        '',
+        `December predictions: [${year} predictions from named sources](${decemberUrl})`,
+        '',
+        ...faq,
+        `Methodology: Dated records are grouped by calendar month. Historical anniversaries use their original month and day. Confidence labels follow the source evidence. Data as of ${dataAsOf}.`,
+    ].join('\n');
+}
+
+export function monthMarkdown(view: MonthView | MonthWithPredictions, theme: MonthTheme, year: number): string {
     const summary = monthSummaryText(view, theme, year);
     const rows = view.entries.map(({ day, event }) => {
         const historical = event.confidence === 'historical';
@@ -287,7 +513,22 @@ export function monthMarkdown(view: MonthView, theme: MonthTheme, year: number):
             : 'No';
         return `| ${markdownCell(date)} | ${markdownCell(event.title)} | ${historical ? 'anniversary' : `${year} event`} | ${markdownCell(CONFIDENCE_LABEL[event.confidence])} | ${markdownCell(event.region)} | ${markdownCell(openWeights)} | ${event.source_url} |`;
     });
+    const predictions = viewPredictions(view);
     const faq = monthFaq(view, theme, year).flatMap(({ question, answer }) => [`### ${question}`, '', answer, '']);
+    const predictionMarkdown = predictions.length
+        ? [
+            `## ${year} predictions from named sources`,
+            '',
+            ...predictions.flatMap((event) => [
+                `### ${markdownCell(event.title)}`,
+                '',
+                markdownCell(event.summary),
+                '',
+                `Forecast by ${markdownCell(event.attributed_to ?? 'a named source')}. [Source](${event.source_url})`,
+                '',
+            ]),
+        ]
+        : [];
 
     return [
         `# ${theme.name} ${year} AI Calendar`,
@@ -300,6 +541,7 @@ export function monthMarkdown(view: MonthView, theme: MonthTheme, year: number):
         '| --- | --- | --- | --- | --- | --- | --- |',
         ...rows,
         '',
+        ...predictionMarkdown,
         ...faq,
         `Methodology: Historical anniversaries use their original month and day. Dated events use published dates and linked sources. Confidence labels identify historical, confirmed, announced, expected and prediction records. Data as of ${DATA_AS_OF}.`,
     ].join('\n');
@@ -307,11 +549,17 @@ export function monthMarkdown(view: MonthView, theme: MonthTheme, year: number):
 
 export function calendarLlmsSection(preview: boolean, year: number, publishedMonths: string[]): string[] {
     if (preview) return [];
+    const yearUrl = `${SITE}/calendar/${year}`;
     const months = publishedMonths.flatMap((slug) => {
         const theme = MONTHS.find((month) => month.slug === slug);
         if (!theme) return [];
         const url = `${SITE}/calendar/${year}/${theme.slug}`;
         return [`- [${theme.name} ${year} AI Calendar](${url}) (Markdown: ${url}.md)`];
     });
-    return months.length ? [`## Agentic Calendar ${year}`, '', ...months] : [];
+    return [
+        `## Agentic Calendar ${year}`,
+        '',
+        `- [Agentic Calendar ${year}](${yearUrl}) (Markdown: ${yearUrl}.md)`,
+        ...months,
+    ];
 }

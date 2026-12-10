@@ -6,7 +6,7 @@ import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYea
 import { MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram, stickerSvg } from '../../../lib/calendar/art';
 import { heroColors } from '../../../lib/calendar/colors';
-import { calendarCopy, monthFaq, monthJsonLd, monthSeo, monthSummary } from '../../../lib/calendar/seo';
+import { attachPredictions, calendarCopy, monthFaq, monthJsonLd, monthSeo, monthSummary } from '../../../lib/calendar/seo';
 import { calendarMonthOg, pageOgUrl } from '../../../lib/page-og';
 
 export function getStaticPaths() {
@@ -19,6 +19,7 @@ const seo = monthSeo(view, theme, YEAR);
 const canonical = seo.canonical;
 const jsonLd = monthJsonLd(view, theme, YEAR, DATA_AS_OF);
 const faq = monthFaq(view, theme, YEAR);
+const predictions = attachPredictions(view).predictions;
 const answer = monthSummary(view, theme, YEAR);
 const ogCard = calendarMonthOg(theme, YEAR);
 const SOURCE_LABEL: Record<string, string> = {
@@ -33,7 +34,8 @@ const spots = view.days
 const defaultDay = (view.days.find((d) => d.cards[0]?.tier === 'hero') ?? spots[0]?.cell)?.day;
 const cardBg = heroColors(view, theme);
 const crew = [...new Set(view.entries.map((e) => calendarCopy(e.event.entity)))].slice(0, 8);
-const regionCounts = Object.keys(REGION_LABELS).map((r) => [r, view.entries.filter((e) => e.event.region === r).length] as const);
+const filterEvents = [...view.entries.map(({ event }) => event), ...predictions];
+const regionCounts = Object.keys(REGION_LABELS).map((r) => [r, filterEvents.filter((e) => e.region === r).length] as const);
 const weekday = (day: number) => new Date(Date.UTC(YEAR, theme.index, day)).toLocaleString('en-US', { weekday: 'long', timeZone: 'UTC' });
 const shortDate = (iso: string) => `${new Date(`${iso}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${Number(iso.slice(8, 10))}`;
 const endDateLabel = (start: string, end: string) => start.slice(5, 7) === end.slice(5, 7) ? String(Number(end.slice(8, 10))) : shortDate(end);
@@ -177,6 +179,23 @@ const published = new Set(config.published_months);
                     </ol>
                 </section>
 
+                {predictions.length > 0 && (
+                    <section class="cal-predictions" id="predictions" aria-labelledby="cal-predictions-h">
+                        <h2 id="cal-predictions-h">{YEAR} predictions from named sources</h2>
+                        <div class="cal-prediction-grid">
+                            {predictions.map((event) => (
+                                <article class="cal-prediction-card" data-region={event.region} data-open={String(event.open_weights === true)}>
+                                    <span class="cal-prediction-label">Prediction</span>
+                                    <h3>{calendarCopy(event.title)}</h3>
+                                    <p>{calendarCopy(event.summary)}</p>
+                                    <p class="cal-prediction-attribution">Forecast by {calendarCopy(event.attributed_to ?? 'a named source')}</p>
+                                    <a href={event.source_url} rel="noopener" target="_blank">Source ↗</a>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
                 <section class="cal-faq" aria-labelledby="cal-faq-h">
                     <h2 id="cal-faq-h">Questions about {theme.name} {YEAR}</h2>
                     {faq.map(({ question, answer: response }) => (
@@ -227,8 +246,8 @@ const published = new Set(config.published_months);
                 const more = day.querySelector<HTMLElement>('[data-more]');
                 if (more) more.textContent = cards.length > 1 ? `+${cards.length - 1} more` : '';
             }
-            const list = root.querySelectorAll('.cal-list li');
-            const shown = root.querySelectorAll('.cal-list li:not(.is-out)').length;
+            const list = root.querySelectorAll('.cal-list li, .cal-prediction-card');
+            const shown = Array.from(list).filter((item) => !item.classList.contains('is-out')).length;
             if (status) status.textContent = shown === list.length ? '' : `Showing ${shown} of ${list.length} entries.`;
         };
         root.addEventListener('click', (event) => {

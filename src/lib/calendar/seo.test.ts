@@ -1,7 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { EVENTS, YEAR, buildMonth, type CalendarEvent } from './data';
+import { DATA_AS_OF, EVENTS, YEAR, buildMonth, type CalendarEvent } from './data';
 import { MONTHS } from './tokens';
-import { calendarLlmsSection, monthFaq, monthJsonLd, monthMarkdown, monthSeo, monthSummaryText } from './seo';
+import {
+    attachPredictions,
+    calendarLlmsSection,
+    calendarYearFaq,
+    calendarYearJsonLd,
+    calendarYearMarkdown,
+    calendarYearMonths,
+    calendarYearSeo,
+    calendarYearSummary,
+    monthFaq,
+    monthJsonLd,
+    monthMarkdown,
+    monthSeo,
+    monthSummaryText,
+} from './seo';
 
 function event(id: string, overrides: Partial<CalendarEvent> = {}): CalendarEvent {
     return {
@@ -27,6 +41,18 @@ describe('monthSeo', () => {
         for (const theme of MONTHS) {
             const seo = monthSeo(buildMonth([], YEAR, theme.index + 1), theme, YEAR);
             expect(seo.title.length).toBeLessThanOrEqual(65);
+        }
+    });
+
+    test('builds unique descriptions of at most 155 characters for every month', () => {
+        const descriptions = MONTHS.map((theme) =>
+            monthSeo(buildMonth(EVENTS, YEAR, theme.index + 1), theme, YEAR).description,
+        );
+
+        expect(new Set(descriptions).size).toBe(12);
+        for (const description of descriptions) {
+            expect(description.length).toBeLessThanOrEqual(155);
+            expect(description).not.toContain('…');
         }
     });
 
@@ -94,6 +120,79 @@ describe('monthSeo', () => {
         expect(description).toBe(
             'February 2027 AI calendar: sourced AI events and anniversaries. Every entry links its source.',
         );
+    });
+});
+
+describe('calendar year helpers', () => {
+    test('builds concise title, description, canonical, and data-generated answer', () => {
+        const seo = calendarYearSeo(YEAR, EVENTS, DATA_AS_OF);
+        const summary = calendarYearSummary(YEAR, EVENTS, DATA_AS_OF);
+
+        expect(seo.title.length).toBeLessThanOrEqual(60);
+        expect(seo.description.length).toBeLessThanOrEqual(155);
+        expect(seo.title).toBe('Agentic Calendar 2027 | AI Events and History');
+        expect(seo.canonical).toBe('https://ai.dosa.dev/calendar/2027');
+        expect(seo.markdownUrl).toBe('https://ai.dosa.dev/calendar/2027.md');
+        expect(seo.description).not.toContain('…');
+        expect(summary).toContain(`${EVENTS.length} entries`);
+        for (const confidence of ['historical', 'confirmed', 'announced', 'expected', 'prediction']) {
+            const count = EVENTS.filter((item) => item.confidence === confidence).length;
+            expect(summary).toContain(`${count} ${confidence === 'prediction' && count !== 1 ? 'predictions' : confidence}`);
+        }
+        expect(summary).toContain(`as of ${new Date(`${DATA_AS_OF}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`);
+        expect(`${seo.title}${seo.description}${summary}`).not.toContain('\u2014');
+    });
+
+    test('builds a four-node year graph with twelve web pages and shared FAQ strings', () => {
+        const graph = JSON.parse(calendarYearJsonLd(YEAR, EVENTS, DATA_AS_OF))['@graph'] as Record<string, unknown>[];
+        const faq = calendarYearFaq(YEAR, EVENTS, DATA_AS_OF);
+        const structuredFaq = (graph.find((item) => item['@type'] === 'FAQPage')!.mainEntity as {
+            name: string;
+            acceptedAnswer: { text: string };
+        }[]).map(({ name, acceptedAnswer }) => ({ question: name, answer: acceptedAnswer.text }));
+        const itemList = graph.find((item) => item['@type'] === 'ItemList')!;
+        const monthItems = itemList.itemListElement as { item: Record<string, unknown> }[];
+
+        expect(graph.map((item) => item['@type'])).toEqual([
+            'CollectionPage',
+            'BreadcrumbList',
+            'ItemList',
+            'FAQPage',
+        ]);
+        expect(graph[0]).toMatchObject({
+            '@id': 'https://ai.dosa.dev/calendar/2027#page',
+            dateModified: DATA_AS_OF,
+            mainEntity: { '@id': 'https://ai.dosa.dev/calendar/2027#months' },
+        });
+        expect(itemList.numberOfItems).toBe(12);
+        expect(monthItems).toHaveLength(12);
+        expect(monthItems.every(({ item }) => item['@type'] === 'WebPage' && typeof item.url === 'string')).toBe(true);
+        expect((graph[1]?.itemListElement as { name: string }[]).map(({ name }) => name)).toEqual([
+            'Home',
+            'Agentic Calendar 2027',
+        ]);
+        expect(structuredFaq).toEqual(faq);
+        expect(faq.map(({ question }) => question)).toEqual([
+            'What is the Agentic Calendar 2027?',
+            'How many entries are in the calendar?',
+            'How are the dates checked?',
+        ]);
+        expect(faq[2]?.answer).toBe(monthFaq(buildMonth(EVENTS, YEAR, 2), MONTHS[1]!, YEAR)[3]?.answer);
+    });
+
+    test('renders all month tiles, undated expected events, and the December prediction link in Markdown', () => {
+        const months = calendarYearMonths(YEAR, EVENTS);
+        const markdown = calendarYearMarkdown(YEAR, EVENTS, DATA_AS_OF);
+
+        expect(months).toHaveLength(12);
+        expect(months.every(({ highlights }) => highlights.length <= 2)).toBe(true);
+        expect(markdown).toContain('# Agentic Calendar 2027');
+        expect(markdown).toContain('## Dates to be announced');
+        expect(markdown).toContain('NeurIPS 2027 in Europe');
+        expect(markdown).toContain('AJCAI 2027 in Sydney');
+        expect(markdown).toContain('/calendar/2027/december#predictions');
+        expect(markdown).toContain('| January | Chips and Compute |');
+        expect(markdown).toContain('| December | Year in Review and Predictions |');
     });
 });
 
@@ -242,6 +341,58 @@ describe('month JSON-LD and FAQ', () => {
     });
 });
 
+describe('month predictions', () => {
+    test('attaches undated predictions to December only', () => {
+        const predictions = [
+            event('forecast', {
+                date: null,
+                confidence: 'prediction',
+                attributed_to: 'Sample Report',
+            }),
+        ];
+        const december = attachPredictions(buildMonth(predictions, YEAR, 12), predictions);
+        const november = attachPredictions(buildMonth(predictions, YEAR, 11), predictions);
+
+        expect(december.predictions.map(({ id }) => id)).toEqual(['forecast']);
+        expect(november.predictions).toEqual([]);
+        expect(december.entries).toEqual([]);
+    });
+
+    test('adds prediction FAQ content whenever a month view carries predictions', () => {
+        const prediction = event('forecast', {
+            date: null,
+            confidence: 'prediction',
+            attributed_to: 'Sample Report',
+        });
+        const view = { ...buildMonth([], YEAR, 11), predictions: [prediction] };
+        const faq = monthFaq(view, MONTHS[10]!, YEAR);
+
+        expect(faq.at(-1)).toEqual({
+            question: 'What do forecasters predict for AI in 2027?',
+            answer: 'Named sources forecast: forecast (forecast by Sample Report).',
+        });
+    });
+
+    test('includes December forecasts in the FAQ and Markdown but not the JSON-LD ItemList', () => {
+        const theme = MONTHS[11]!;
+        const view = buildMonth(EVENTS, YEAR, 12);
+        const predictionFaq = monthFaq(view, theme, YEAR).find(({ question }) =>
+            question === 'What do forecasters predict for AI in 2027?',
+        );
+        const graph = JSON.parse(monthJsonLd(view, theme, YEAR, DATA_AS_OF))['@graph'] as Record<string, unknown>[];
+        const itemList = graph.find((item) => item['@type'] === 'ItemList')!;
+        const names = (itemList.itemListElement as { item: { name: string } }[]).map(({ item }) => item.name);
+        const markdown = monthMarkdown(view, theme, YEAR);
+
+        expect(predictionFaq?.answer).toContain('A US state law for consumer agents');
+        expect(predictionFaq?.answer).toContain('forecast by State of AI Report 2026');
+        expect(names).not.toContain('A US state law for consumer agents');
+        expect(markdown).toContain('## 2027 predictions from named sources');
+        expect(markdown).toContain('Forecast by State of AI Report 2026');
+        expect(markdown).toContain('https://www.stateof.ai/2026-explore/predictions');
+    });
+});
+
 describe('monthMarkdown and llms.txt', () => {
     test('renders the month summary, entry table, FAQ, and methodology', () => {
         const theme = MONTHS[1]!;
@@ -260,6 +411,7 @@ describe('monthMarkdown and llms.txt', () => {
         expect(calendarLlmsSection(false, YEAR, ['february'])).toEqual([
             '## Agentic Calendar 2027',
             '',
+            '- [Agentic Calendar 2027](https://ai.dosa.dev/calendar/2027) (Markdown: https://ai.dosa.dev/calendar/2027.md)',
             '- [February 2027 AI Calendar](https://ai.dosa.dev/calendar/2027/february) (Markdown: https://ai.dosa.dev/calendar/2027/february.md)',
         ]);
     });
