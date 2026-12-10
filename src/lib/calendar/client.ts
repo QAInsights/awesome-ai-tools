@@ -901,6 +901,24 @@ export function initCalendarPage(root: HTMLElement): void {
         updateView();
     };
 
+    const scrollCalendarDate = (date: string, view: 'day' | 'month') => {
+        if (pageType !== 'month' || Number(date.slice(5, 7)) !== pageMonth) return;
+        const day = Number(date.slice(8, 10));
+        const target = view === 'day'
+            ? root.querySelector<HTMLElement>(`#day-${day}`) ?? viewRoot
+            : root.querySelector<HTMLElement>(`.cal-day[data-day="${day}"]`);
+        target?.scrollIntoView({
+            block: 'center',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+    };
+
+    const goToToday = () => {
+        const view = state.view;
+        setState({ ...state, date: today });
+        if (view === 'day' || view === 'month') scrollCalendarDate(today, view);
+    };
+
     const selectDayFromHash = (day: number) => {
         if (pageType !== 'month' || state.view !== 'day') return false;
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
@@ -941,7 +959,7 @@ export function initCalendarPage(root: HTMLElement): void {
                 root.querySelector<HTMLElement>(`[data-year-month="${pageMonth}"]`)?.scrollIntoView({ block: 'start' });
                 return;
             }
-            setState({ ...state, date: button.dataset.dateTarget ?? today });
+            goToToday();
         });
     });
 
@@ -1042,7 +1060,7 @@ export function initCalendarPage(root: HTMLElement): void {
             if (pageType === 'year') {
                 root.querySelector<HTMLElement>(`[data-year-month="${pageMonth}"]`)?.scrollIntoView({ block: 'start' });
             } else {
-                setState({ ...state, date: today });
+                goToToday();
             }
             return;
         }
