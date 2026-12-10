@@ -967,6 +967,14 @@ export function initCalendarPage(root: HTMLElement): void {
     });
 
     root.addEventListener('click', (event) => {
+        if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) return;
         if (!(event.target instanceof Element)) return;
         const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
         const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
