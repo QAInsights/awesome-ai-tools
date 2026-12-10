@@ -44,6 +44,9 @@ function calendarPayload(year: number): Promise<CalendarPayload> {
         }).then(async (response) => {
             if (!response.ok) throw new Error(`Calendar data request failed with status ${response.status}`);
             return response.json() as Promise<CalendarPayload>;
+        }).catch((error: unknown) => {
+            calendarPayloadPromise = null;
+            throw error;
         });
     }
     return calendarPayloadPromise;
@@ -876,7 +879,7 @@ export function initCalendarPage(root: HTMLElement): void {
                 })
                 .catch(() => {
                     if (state.view === 'week' || state.view === 'schedule') {
-                        viewRoot.replaceChildren(makeElement('p', 'cal-view-error', 'Calendar views are unavailable right now.'));
+                        viewRoot.replaceChildren(makeElement('p', 'cal-view-error', "Couldn't load entries. Try again."));
                     }
                 });
             return;
