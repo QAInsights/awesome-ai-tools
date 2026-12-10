@@ -143,6 +143,7 @@ export function buildIcs(events, kind, { year, dataAsOf }) {
             `SUMMARY:${escapeIcsText(summary)}`,
             `DESCRIPTION:${escapeIcsText(description)}`,
             `URL:${escapeIcsText(eventUrl)}`,
+            'TRANSP:TRANSPARENT',
             `STATUS:${event.confidence === 'confirmed' ? 'CONFIRMED' : 'TENTATIVE'}`,
         );
         if (typeof event.location === 'string' && event.location.trim()) {

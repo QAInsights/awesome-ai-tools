@@ -79,6 +79,7 @@ describe('ICS formatting', () => {
         expect(ics).not.toMatch(/(?<!\r)\n|\r(?!\n)/);
         expect(ics).toContain(`DTSTAMP:${DATA_AS_OF.replaceAll('-', '')}T000000Z`);
         expect(ics).toContain('STATUS:CONFIRMED');
+        expect(ics).toContain('TRANSP:TRANSPARENT');
     });
 
     test('maps Feb 29 anniversaries to Feb 28 and excludes predictions and undated entries', () => {
@@ -97,6 +98,7 @@ describe('ICS formatting', () => {
         expect(historyIcs).toContain('DTSTART;VALUE=DATE:20270228');
         expect(historyIcs).toContain('DTEND;VALUE=DATE:20270301');
         expect(historyIcs).toContain('SUMMARY:On this day in 2020: Leap Day');
+        expect(historyIcs).toContain('TRANSP:TRANSPARENT');
         expect(historyIcs).not.toContain('prediction@ai.dosa.dev');
         expect(historyIcs).not.toContain('undated@ai.dosa.dev');
         expect(eventsIcs).not.toContain('leap-day@ai.dosa.dev');
