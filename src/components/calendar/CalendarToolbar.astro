@@ -78,10 +78,9 @@ const viewLinks = [
                         href={href}
                         data-calendar-view-link={view}
                         aria-current={current ? 'page' : undefined}
-                        aria-label={view === 'schedule' ? 'Schedule' : undefined}
                     >
                         {view === 'schedule'
-                            ? <><span class="cal-view-label-desktop">Schedule</span><span class="cal-view-label-mobile" aria-hidden="true">List</span></>
+                            ? <><span class="cal-view-label-desktop">Schedule</span><span class="cal-view-label-mobile">List</span></>
                             : label}
                     </a>
                 );
