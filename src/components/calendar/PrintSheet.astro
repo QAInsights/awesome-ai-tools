@@ -1,0 +1,73 @@
+---
+import MonthGrid from './MonthGrid.astro';
+import { buildMonth, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
+import { PRINT_SIZES as SIZES } from '../../lib/calendar/tokens';
+import { mascotSvg, qrSvg, stickerSvg } from '../../lib/calendar/art';
+import { attachPredictions, calendarCopy } from '../../lib/calendar/seo';
+import type { MonthTheme } from '../../lib/calendar/tokens';
+
+interface Props {
+    theme: MonthTheme;
+    size: keyof typeof SIZES;
+    idSuffix?: string;
+    yearPrint?: boolean;
+}
+
+const { theme, size, idSuffix = '', yearPrint = false } = Astro.props;
+const view = buildMonth(EVENTS, YEAR, theme.index + 1);
+const predictions = attachPredictions(view).predictions;
+const onlineUrl = `ai.dosa.dev/calendar/${YEAR}/${theme.slug}`;
+const qr = await qrSvg(`https://${onlineUrl}`);
+const predictionsQr = predictions.length ? await qrSvg(`https://${onlineUrl}#predictions`) : '';
+const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 6);
+const longest = Math.max(...theme.theme.split(/\s+/).map((w) => w.length));
+const style = `--month:${theme.color};--longest:${longest}`;
+const crewIdSuffix = (index: number) => `print-crew-${idSuffix ? `${idSuffix}-` : ''}${index}`;
+---
+<main class:list={['cal-sheet', `is-${size}`, { 'is-year-print': yearPrint }]} style={style}>
+    <aside class="cal-sheet-aside">
+        <p class="cal-kicker">{theme.name} {YEAR}</p>
+        <h1 class="cal-h1">{calendarCopy(theme.theme)}</h1>
+        <p class="cal-intro">{calendarCopy(theme.intro)}</p>
+        <div class="cal-crew" aria-hidden="true">{crew.map((name, index) => <span set:html={mascotSvg(name, 32, { idSuffix: crewIdSuffix(index) })} />)}</div>
+        <span class="cal-sticker" aria-hidden="true" set:html={stickerSvg(theme.sticker)} />
+        <div class="cal-legend">
+            <span><i class="lg-hero" style="background:#fff"></i>Big day in AI history</span>
+            <span><i class="lg-day"></i>On this day in AI history</span>
+            <span><i class="lg-confirmed"></i>{YEAR} event, date confirmed</span>
+            <span><i class="lg-announced"></i>{YEAR} event, date may change</span>
+        </div>
+    </aside>
+    <div class="cal-sheet-main">
+        <MonthGrid view={view} theme={theme} print />
+        <footer class="cal-sheet-foot">
+            <Fragment set:html={qr} />
+            <span><b>{onlineUrl}</b><br>Every entry has a source. Scan to see it.</span>
+            <span class="r">Data as of {formatDate(DATA_AS_OF)} · Names and logos belong to their owners.<br>{TITLE} {YEAR} · {SIZES[size].label}</span>
+        </footer>
+    </div>
+</main>
+{predictions.length > 0 && (
+    <section class:list={['cal-prediction-sheet', `is-${size}`, { 'is-year-print': yearPrint }]} style={style} aria-labelledby="cal-prediction-print-h">
+        <header>
+            <p class="cal-kicker">{theme.name} {YEAR}</p>
+            <h2 id="cal-prediction-print-h">{YEAR} predictions from named sources</h2>
+        </header>
+        <div class="cal-prediction-print-grid">
+            {predictions.map((event) => (
+                <article class="cal-prediction-print-card">
+                    <span class="cal-prediction-print-label">Prediction</span>
+                    <h3>{calendarCopy(event.title)}</h3>
+                    <p>{calendarCopy(event.summary)}</p>
+                    <p class="cal-prediction-print-attribution">Forecast by {calendarCopy(event.attributed_to ?? 'a named source')}</p>
+                    <span class="cal-prediction-print-host">{new URL(event.source_url).hostname.replace(/^www\./, '')}</span>
+                </article>
+            ))}
+        </div>
+        <footer class="cal-prediction-print-foot">
+            <Fragment set:html={predictionsQr} />
+            <span><b>{onlineUrl}#predictions</b><br>Scan for sources and forecast details.</span>
+            <span>Data as of {formatDate(DATA_AS_OF)}.<br>{TITLE} {YEAR} · {SIZES[size].label}</span>
+        </footer>
+    </section>
+)}

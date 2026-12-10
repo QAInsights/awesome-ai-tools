@@ -28,6 +28,9 @@ export const AD_STYLES = Object.freeze(['stickybox', 'fixedfooter']);
 export const BROWSE_GATE_SURFACES = Object.freeze(['wall', 'nudge']);
 export const OUTBOUND_TRIGGERS = Object.freeze(['tool_card', 'tool_detail', 'comparison', 'category', 'unknown']);
 export const NEWS_NEXT_STEP_TRIGGERS = Object.freeze(['tool_card', 'tool_alternatives', 'tool_pricing', 'tool_compare', 'next_brief', 'prev_brief']);
+export const CALENDAR_DOWNLOAD_TRIGGERS = Object.freeze(['pdf_letter', 'pdf_a4', 'ics_events', 'ics_history', 'csv', 'json', 'print_letter', 'print_a4']);
+export const CALENDAR_VIEW_TRIGGERS = Object.freeze(['day', 'week', 'month', 'year', 'schedule', 'today']);
+export const CALENDAR_SEARCH_TRIGGERS = Object.freeze(['results', 'no_results', 'selected']);
 export const ONBOARDING_TRIGGERS = Object.freeze(['inline', 'float', 'unknown']);
 export const ONBOARDING_STEP_SUBJECTS = Object.freeze(['favorites', 'follows', 'badge']);
 export const DIRECTORY_SHARE_SOURCES = Object.freeze({ tool: 'tool_share', category: 'category_share', switch: 'switch_share', drop: 'drop_share', compare: 'compare_share' });
@@ -53,6 +56,9 @@ export const EVENTS = Object.freeze({
     SWITCH_VOTE: 'switch_vote',
     OUTBOUND_CLICK: 'outbound_click',
     NEWS_NEXT_STEP_CLICK: 'news_next_step_click',
+    CALENDAR_DOWNLOAD: 'calendar_download',
+    CALENDAR_VIEW: 'calendar_view',
+    CALENDAR_SEARCH: 'calendar_search',
     COMPARE_BUILT: 'compare_built',
     ONBOARDING_SHOWN: 'onboarding_shown',
     ONBOARDING_DISMISSED: 'onboarding_dismissed',
@@ -88,6 +94,9 @@ export const EVENT_CATALOG = Object.freeze({
     [EVENTS.SWITCH_VOTE]: { client: true, triggers: ['alternatives'], subject: subjectPolicies.slug },
     [EVENTS.OUTBOUND_CLICK]: { client: true, triggers: OUTBOUND_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.NEWS_NEXT_STEP_CLICK]: { client: true, triggers: NEWS_NEXT_STEP_TRIGGERS, subject: subjectPolicies.slug },
+    [EVENTS.CALENDAR_DOWNLOAD]: { client: true, triggers: CALENDAR_DOWNLOAD_TRIGGERS, subject: subjectPolicies.slug },
+    [EVENTS.CALENDAR_VIEW]: { client: true, triggers: CALENDAR_VIEW_TRIGGERS, subject: subjectPolicies.slug },
+    [EVENTS.CALENDAR_SEARCH]: { client: true, triggers: CALENDAR_SEARCH_TRIGGERS, subject: subjectPolicies.none },
     [EVENTS.COMPARE_BUILT]: { client: true, triggers: ['comparison'], subject: subjectPolicies.comparison },
     [EVENTS.ONBOARDING_SHOWN]: { client: true, triggers: ONBOARDING_TRIGGERS, subject: subjectPolicies.none },
     [EVENTS.ONBOARDING_DISMISSED]: { client: true, triggers: ONBOARDING_TRIGGERS, subject: subjectPolicies.none },

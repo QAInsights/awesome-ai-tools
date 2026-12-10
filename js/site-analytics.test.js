@@ -4,12 +4,14 @@ import { analytics } from './analytics-client.js';
 // Module top-level touches window/document; stub them before importing.
 let handleClick;
 let handleAuxClick;
+let handleCalendarSearch;
 const clickSignIn = mock(() => {});
 globalThis.window = { location: { pathname: '/', search: '', hostname: 'ai.dosa.dev', href: 'https://ai.dosa.dev/' } };
 globalThis.document = {
     addEventListener(type, listener) {
         if (type === 'click') handleClick = listener;
         if (type === 'auxclick') handleAuxClick = listener;
+        if (type === 'calendar:search') handleCalendarSearch = listener;
     },
     getElementById(id) {
         if (id === 'signInTriggerBtn') return { click: clickSignIn };
@@ -70,6 +72,41 @@ test('counts middle-click next steps once and ignores right clicks and unrelated
         handleAuxClick({ target, button: 0, preventDefault });
         expect(calls).toHaveLength(2);
         expect(preventDefault).not.toHaveBeenCalled();
+    } finally {
+        analytics.track = track;
+    }
+});
+
+test('delegates calendar downloads and views for left and middle clicks', () => {
+    const track = analytics.track;
+    const calls = [];
+    analytics.track = (...args) => calls.push(args);
+    const download = { dataset: { calDownload: 'csv', calSubject: 'year' } };
+    const view = { dataset: { calView: 'month', calSubject: 'june' } };
+    const unknown = { dataset: { calDownload: 'unknown', calSubject: 'year' } };
+    const targetFor = item => ({ closest: selector => selector === '[data-cal-download], [data-cal-view]' ? item : null });
+    try {
+        handleClick({ target: targetFor(download), button: 0 });
+        handleClick({ target: targetFor(unknown), button: 0 });
+        handleClick({ target: targetFor(view), button: 1 });
+        handleAuxClick({ target: targetFor(view), button: 1 });
+        expect(calls).toEqual([
+            ['calendar_download', { trigger: 'csv', subject: 'year' }],
+            ['calendar_view', { trigger: 'month', subject: 'june' }],
+        ]);
+    } finally {
+        analytics.track = track;
+    }
+});
+
+test('tracks only the search outcome and never forwards search text', () => {
+    const track = analytics.track;
+    const calls = [];
+    analytics.track = (...args) => calls.push(args);
+    try {
+        handleCalendarSearch({ detail: { outcome: 'no_results', query: 'private query text' } });
+        handleCalendarSearch({ detail: { outcome: 'unknown', query: 'private query text' } });
+        expect(calls).toEqual([['calendar_search', { trigger: 'no_results' }]]);
     } finally {
         analytics.track = track;
     }

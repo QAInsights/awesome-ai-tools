@@ -1,0 +1,127 @@
+---
+import CalendarLayout from '../../../layouts/CalendarLayout.astro';
+import PrintSheet from '../../../components/calendar/PrintSheet.astro';
+import { DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../../lib/calendar/data';
+import { PRINT_SIZES as SIZES, MONTHS } from '../../../lib/calendar/tokens';
+import { qrSvg } from '../../../lib/calendar/art';
+import { calendarYearMonths, calendarYearSummary, calendarCopy } from '../../../lib/calendar/seo';
+import { eventsOnDay } from '../../../lib/calendar/nav';
+
+export function getStaticPaths() {
+    return Object.keys(SIZES).map((size) => ({ params: { year: String(YEAR), size } }));
+}
+
+const size = Astro.params.size as keyof typeof SIZES;
+const months = calendarYearMonths(YEAR, EVENTS).map((month) => ({
+    ...month,
+    heat: month.view.weeks.flatMap((week) => week.map((cell) => {
+        if (!cell) return null;
+        const { running, history } = eventsOnDay(EVENTS, cell.iso);
+        return { iso: cell.iso, count: running.length + history.length };
+    })),
+}));
+const answer = calendarYearSummary(YEAR, EVENTS, DATA_AS_OF);
+const qr = await qrSvg(`https://ai.dosa.dev/calendar/${YEAR}`, 'QR code linking to the year calendar online');
+const pageStyle = `@page { size: ${SIZES[size].page}; margin: 0; }`;
+---
+<CalendarLayout
+    title={`Agentic Calendar ${YEAR} print | ${TITLE} ${YEAR}`}
+    description={`Printable full-year Agentic Calendar ${YEAR}.`}
+    canonical={`https://ai.dosa.dev/calendar/${YEAR}`}
+    noindex
+    print
+>
+    <style is:inline set:html={pageStyle} />
+    <main class:list={['cal-year-cover', `is-${size}`]}>
+        <header>
+            <p class="cal-kicker">ai.dosa.dev</p>
+            <h1>Agentic Calendar {YEAR}</h1>
+            <p class="cal-year-cover-answer">{answer}</p>
+        </header>
+        <div class="cal-year-cover-grid">
+            {months.map(({ theme, view, heat }) => (
+                <article class="cal-year-cover-tile" style={`--month:${theme.color}`}>
+                    <p class="cal-year-month">{theme.name} {YEAR}</p>
+                    <h2>{calendarCopy(theme.theme)}</h2>
+                    <p class="cal-year-count">{view.entries.length} {view.entries.length === 1 ? 'entry' : 'entries'}</p>
+                    <div class="cal-year-heat" aria-hidden="true">
+                        {heat.map((day) => day
+                            ? (
+                                <span
+                                    class:list={[
+                                        'cal-year-heat-day',
+                                        day.count === 0 ? 'is-empty' : day.count === 1 ? 'is-one' : 'is-multiple',
+                                    ]}
+                                    data-iso={day.iso}
+                                    data-count={day.count}
+                                />
+                            )
+                            : <span class="cal-year-heat-pad" />)}
+                    </div>
+                </article>
+            ))}
+        </div>
+        <footer>
+            <Fragment set:html={qr} />
+            <span><b>ai.dosa.dev/calendar/{YEAR}</b><br>Every entry has a source.</span>
+            <span>Data as of {formatDate(DATA_AS_OF)}.</span>
+        </footer>
+    </main>
+    {MONTHS.map((theme) => (
+        <PrintSheet theme={theme} size={size} idSuffix={theme.slug} yearPrint />
+    ))}
+</CalendarLayout>
+
+<style>
+    .cal-year-cover {
+        inline-size: var(--page-w);
+        block-size: var(--page-h);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 0.18in;
+        padding: 0.38in 0.42in 0.28in;
+        background: var(--cal-paper);
+        color: var(--cal-ink);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    .cal-year-cover.is-letter { --page-w: 11in; --page-h: 8.5in; }
+    .cal-year-cover.is-a4 { --page-w: 297mm; --page-h: 210mm; }
+    .cal-year-cover > header { display: grid; gap: 5px; }
+    .cal-year-cover .cal-kicker { font: 800 9pt/1 var(--cal-display); letter-spacing: 0.08em; text-transform: uppercase; }
+    .cal-year-cover h1 { font: 800 30pt/1 var(--cal-display); letter-spacing: -0.04em; }
+    .cal-year-cover-answer { font-size: 8pt; line-height: 1.2; white-space: nowrap; }
+    .cal-year-cover-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: 0.12in;
+        min-block-size: 0;
+    }
+    .cal-year-cover-tile {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        min-inline-size: 0;
+        min-block-size: 0;
+        padding: 0.11in;
+        border: 1px solid var(--cal-line);
+        border-block-start: 0.1in solid var(--month);
+        border-radius: 10px;
+        background: #fff;
+    }
+    .cal-year-cover-tile .cal-year-month { font: 700 7.5pt/1.1 var(--cal-display); }
+    .cal-year-cover-tile h2 { font: 800 9.5pt/1.05 var(--cal-display); overflow-wrap: anywhere; }
+    .cal-year-cover-tile .cal-year-count { font-size: 6.5pt; line-height: 1.1; }
+    .cal-year-cover-tile .cal-year-heat { grid-template-columns: repeat(7, 9px); grid-auto-rows: 9px; gap: 2px; margin-block-start: auto; }
+    .cal-year-cover-tile .cal-year-heat-day, .cal-year-cover-tile .cal-year-heat-pad { inline-size: 9px; block-size: 9px; border-radius: 2px; }
+    .cal-year-cover > footer { display: grid; grid-template-columns: 0.58in minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 7.5pt; line-height: 1.3; }
+    .cal-year-cover > footer :global(svg) { inline-size: 0.55in; block-size: 0.55in; }
+    .cal-year-cover > footer span:last-child { text-align: end; }
+    .cal-year-cover,
+    :global(.cal-sheet.is-year-print),
+    :global(.cal-prediction-sheet.is-year-print) {
+        break-after: page;
+        page-break-after: always;
+    }
+</style>

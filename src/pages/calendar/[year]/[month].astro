@@ -68,10 +68,11 @@ const published = new Set(config.published_months);
             </button>
             <div class="cal-actions">
                 <span class="cal-pill is-year">{YEAR}</span>
-                <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}/print-letter`}>
+                <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}/print-letter`} data-cal-download="print_letter" data-cal-subject={theme.slug}>
                     <CalendarIcon name="printer" />
                     <span>Print this month</span>
                 </a>
+                <a class="cal-pill" href={`/calendar/${YEAR}#downloads`}>Download {YEAR}</a>
             </div>
         </header>
         <nav class="cal-months" aria-label="Months">

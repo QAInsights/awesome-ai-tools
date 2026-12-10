@@ -1,7 +1,29 @@
 import { describe, expect, test } from 'bun:test';
-import { EVENTS, normalizeClientEvent, sanitizeAuthTrigger } from './analytics-events.js';
+import {
+    CALENDAR_DOWNLOAD_TRIGGERS,
+    CALENDAR_SEARCH_TRIGGERS,
+    CALENDAR_VIEW_TRIGGERS,
+    EVENTS,
+    normalizeClientEvent,
+    sanitizeAuthTrigger,
+} from './analytics-events.js';
 
 describe('analytics event catalog', () => {
+    test('accepts calendar telemetry triggers and rejects unknown values', () => {
+        const definitions = [
+            [EVENTS.CALENDAR_DOWNLOAD, CALENDAR_DOWNLOAD_TRIGGERS, 'june'],
+            [EVENTS.CALENDAR_VIEW, CALENDAR_VIEW_TRIGGERS, 'year'],
+            [EVENTS.CALENDAR_SEARCH, CALENDAR_SEARCH_TRIGGERS, ''],
+        ];
+        for (const [event, triggers, subject] of definitions) {
+            expect(Object.isFrozen(triggers)).toBe(true);
+            for (const trigger of triggers) {
+                expect(normalizeClientEvent({ event, trigger, subject })).toMatchObject({ event, trigger, subject });
+            }
+            expect(normalizeClientEvent({ event, trigger: 'unknown', subject })).toMatchObject({ trigger: '', subject });
+        }
+    });
+
     test('normalizes switch timing and prefetch fields without coercing invalid values', () => {
         expect(normalizeClientEvent({ event: EVENTS.SWITCH_VOTE, token_ms: 0, request_ms: 501.2, token_prefetched: true, private: 'drop' })).toMatchObject({ token_ms: 0, request_ms: 501.2, token_prefetched: true });
         for (const value of [undefined, null, '12', NaN, Infinity]) {

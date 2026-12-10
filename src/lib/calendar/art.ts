@@ -57,7 +57,7 @@ export function stickerSvg(name: string): string {
     return STICKERS[name] ?? '';
 }
 
-export async function qrSvg(url: string): Promise<string> {
+export async function qrSvg(url: string, label = 'QR code linking to this month online'): Promise<string> {
     const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#FFFFFF' } });
-    return svg.replace('<svg ', '<svg role="img" aria-label="QR code linking to this month online" ');
+    return svg.replace('<svg ', `<svg role="img" aria-label="${label}" `);
 }

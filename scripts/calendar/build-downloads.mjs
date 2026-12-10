@@ -1,0 +1,87 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+import { buildCsv, buildIcs, buildJson } from './exports.js';
+import { DATA_AS_OF, EVENTS, YEAR } from '../../src/lib/calendar/data.ts';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const output = resolve(root, 'public/calendar', String(YEAR), 'downloads');
+const args = process.argv.slice(2);
+const generatePdf = args.includes('--pdf');
+const baseIndex = args.indexOf('--base');
+const base = baseIndex >= 0 ? args[baseIndex + 1] : 'http://localhost:4401';
+const dataPath = resolve(root, 'data/calendar/events.json');
+const configPath = resolve(root, 'calendar.config.json');
+const dataSource = readFileSync(dataPath);
+const configSource = readFileSync(configPath);
+
+function sha256(value) {
+    return createHash('sha256').update(value).digest('hex');
+}
+
+async function generatePdfs() {
+    const browser = await chromium.launch({
+        headless: true,
+        ...(process.env.CALENDAR_CHROME ? { executablePath: process.env.CALENDAR_CHROME } : {}),
+    });
+    try {
+        const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+        for (const size of ['letter', 'a4']) {
+            const url = new URL(`/calendar/${YEAR}/print-${size}/`, base).href;
+            const response = await page.goto(url, { waitUntil: 'networkidle' });
+            if (!response?.ok()) throw new Error(`Print route failed (${response?.status() ?? 'no response'}): ${url}`);
+            await page.evaluate(() => document.fonts.ready);
+            await page.pdf({
+                path: resolve(output, `agentic-calendar-${YEAR}-${size}.pdf`),
+                preferCSSPageSize: true,
+                printBackground: true,
+            });
+        }
+    } finally {
+        await browser.close();
+    }
+}
+
+mkdirSync(output, { recursive: true });
+
+const filenames = {
+    events: `agentic-calendar-${YEAR}-events.ics`,
+    history: `agentic-calendar-${YEAR}-on-this-day.ics`,
+    csv: `agentic-calendar-${YEAR}.csv`,
+    json: `agentic-calendar-${YEAR}.json`,
+};
+
+writeFileSync(resolve(output, filenames.events), buildIcs(EVENTS, 'events', { year: YEAR, dataAsOf: DATA_AS_OF }));
+writeFileSync(resolve(output, filenames.history), buildIcs(EVENTS, 'on-this-day', { year: YEAR, dataAsOf: DATA_AS_OF }));
+writeFileSync(resolve(output, filenames.csv), buildCsv(EVENTS, { year: YEAR }));
+writeFileSync(resolve(output, filenames.json), buildJson(EVENTS, { year: YEAR, dataAsOf: DATA_AS_OF }));
+
+if (generatePdf) await generatePdfs();
+
+const files = Object.fromEntries(
+    [
+        filenames.events,
+        filenames.history,
+        filenames.csv,
+        filenames.json,
+        `agentic-calendar-${YEAR}-letter.pdf`,
+        `agentic-calendar-${YEAR}-a4.pdf`,
+    ]
+        .filter((name) => existsSync(resolve(output, name)))
+        .map((name) => {
+            const path = resolve(output, name);
+            return [name, { bytes: statSync(path).size, sha256: sha256(readFileSync(path)) }];
+        }),
+);
+const manifest = {
+    year: YEAR,
+    data_as_of: DATA_AS_OF,
+    events_sha256: sha256(dataSource),
+    config_sha256: sha256(configSource),
+    files,
+};
+writeFileSync(resolve(output, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+writeFileSync(resolve(root, 'src/lib/calendar/downloads-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(`Generated ${Object.keys(files).length} calendar downloads in ${output}`);
