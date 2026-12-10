@@ -25,8 +25,14 @@ describe('calendar downloads', () => {
     test('manifest covers current data, configuration, and every generated download', () => {
         const manifest = JSON.parse(readDownload('manifest.json').toString());
         const buildManifest = JSON.parse(readFileSync(new URL('../../src/lib/calendar/downloads-manifest.json', import.meta.url), 'utf8'));
-        expect(manifest.events_sha256).toBe(sha256(readFileSync(new URL('../../data/calendar/events.json', import.meta.url))));
-        expect(manifest.config_sha256).toBe(sha256(readFileSync(new URL('../../calendar.config.json', import.meta.url))));
+        const eventsHash = sha256(readFileSync(new URL('../../data/calendar/events.json', import.meta.url)));
+        const configHash = sha256(readFileSync(new URL('../../calendar.config.json', import.meta.url)));
+        expect(manifest.events_sha256).toBe(eventsHash);
+        expect(manifest.config_sha256).toBe(configHash);
+        if (manifest.pdf_source?.events_sha256 !== eventsHash || manifest.pdf_source?.config_sha256 !== configHash) {
+            throw new Error('PDFs are stale for the current calendar inputs. Run `bun run calendar:downloads -- --pdf --base <preview>` to refresh them.');
+        }
+        expect(manifest.pdf_source).toEqual({ events_sha256: eventsHash, config_sha256: configHash });
         expect(buildManifest).toEqual(manifest);
         expect(manifest.year).toBe(YEAR);
         expect(manifest.data_as_of).toBe(DATA_AS_OF);

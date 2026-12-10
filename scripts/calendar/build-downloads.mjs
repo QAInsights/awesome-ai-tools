@@ -46,6 +46,14 @@ async function generatePdfs() {
 
 mkdirSync(output, { recursive: true });
 
+const manifestPath = resolve(output, 'manifest.json');
+const previousManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null;
+const inputHashes = {
+    events_sha256: sha256(dataSource),
+    config_sha256: sha256(configSource),
+};
+const pdfSource = generatePdf ? inputHashes : previousManifest?.pdf_source ?? null;
+
 const filenames = {
     events: `agentic-calendar-${YEAR}-events.ics`,
     history: `agentic-calendar-${YEAR}-on-this-day.ics`,
@@ -78,8 +86,8 @@ const files = Object.fromEntries(
 const manifest = {
     year: YEAR,
     data_as_of: DATA_AS_OF,
-    events_sha256: sha256(dataSource),
-    config_sha256: sha256(configSource),
+    ...inputHashes,
+    pdf_source: pdfSource,
     files,
 };
 writeFileSync(resolve(output, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
