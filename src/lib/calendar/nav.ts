@@ -298,15 +298,17 @@ function matchesMonthScope(event: CalendarEvent, year: number, month: number): b
     return event.date < nextMonth && (event.end_date ?? event.date) >= monthStart;
 }
 
-export function searchCalendar(
+export const SEARCH_RESULT_LIMIT = 8;
+
+export function searchCalendarWithTotal(
     events: CalendarEvent[],
     query: string,
     opts: { scope: SearchScope; pageMonth: number; year: number; limit?: number },
-): SearchHit[] {
+): { hits: SearchHit[]; total: number; eventResultsCapped: boolean } {
     const normalizedQuery = normalise(query.trim());
-    if (!normalizedQuery) return [];
+    if (!normalizedQuery) return { hits: [], total: 0, eventResultsCapped: false };
     const terms = normalizedQuery.split(/\s+/).filter(Boolean);
-    if (!terms.length) return [];
+    if (!terms.length) return { hits: [], total: 0, eventResultsCapped: false };
 
     const matchingEvents = events
         .filter((event) => {
@@ -324,29 +326,42 @@ export function searchCalendar(
             const dateA = eventDayInYear(a.event, opts.year) ?? a.event.date ?? '9999-99-99';
             const dateB = eventDayInYear(b.event, opts.year) ?? b.event.date ?? '9999-99-99';
             return dateA.localeCompare(dateB);
-        })
-        .slice(0, Math.max(0, opts.limit ?? 8))
-        .map(({ event, score }) => ({
-            kind: 'event' as const,
-            event,
-            href: eventHref(event, opts.year),
-            score,
-        }));
+        });
 
-    const monthHits = opts.scope === 'all' || opts.scope === 'month'
+    const matchingMonths = opts.scope === 'all' || opts.scope === 'month'
         ? MONTHS
             .filter((month) =>
                 (opts.scope !== 'month' || month.index + 1 === opts.pageMonth) &&
                 [month.name, month.theme].some((value) => normalise(value).includes(normalizedQuery)),
             )
-            .slice(0, 2)
-            .map((month) => ({
-                kind: 'month' as const,
-                month: month.index + 1,
-                href: `/calendar/${opts.year}/${month.slug}`,
-                score: 0,
-            }))
         : [];
 
-    return [...matchingEvents, ...monthHits];
+    const eventLimit = Math.max(0, opts.limit ?? SEARCH_RESULT_LIMIT);
+    const hits: SearchHit[] = [
+        ...matchingEvents.slice(0, eventLimit).map(({ event, score }) => ({
+            kind: 'event' as const,
+            event,
+            href: eventHref(event, opts.year),
+            score,
+        })),
+        ...matchingMonths.slice(0, 2).map((month) => ({
+            kind: 'month' as const,
+            month: month.index + 1,
+            href: `/calendar/${opts.year}/${month.slug}`,
+            score: 0,
+        })),
+    ];
+    return {
+        hits,
+        total: matchingEvents.length + matchingMonths.length,
+        eventResultsCapped: matchingEvents.length > eventLimit,
+    };
+}
+
+export function searchCalendar(
+    events: CalendarEvent[],
+    query: string,
+    opts: { scope: SearchScope; pageMonth: number; year: number; limit?: number },
+): SearchHit[] {
+    return searchCalendarWithTotal(events, query, opts).hits;
 }

@@ -7,7 +7,9 @@ import {
     monthSlugOf,
     parseViewState,
     scheduleGroups,
+    SEARCH_RESULT_LIMIT,
     searchCalendar,
+    searchCalendarWithTotal,
     shiftDate,
     todayInYear,
     viewHref,
@@ -235,6 +237,24 @@ describe('calendar search', () => {
         expect(ids('open')).toEqual(['june-open', 'july-open']);
         expect(ids('conference')).toEqual(['june-open']);
         expect(ids('history')).toEqual(['june-history']);
+    });
+
+    test('returns the uncapped total for open-scope results', () => {
+        const events = Array.from({ length: SEARCH_RESULT_LIMIT + 4 }, (_, index) =>
+            event(`open-${index}`, {
+                title: `Open model ${index}`,
+                date: `2027-06-${String(index + 1).padStart(2, '0')}`,
+                confidence: 'confirmed',
+                open_weights: true,
+            }),
+        );
+        const result = searchCalendarWithTotal(events, 'open', { ...options, scope: 'open' });
+
+        expect(result.total).toBeGreaterThan(SEARCH_RESULT_LIMIT);
+        expect(result.total).toBe(events.length);
+        expect(result.eventResultsCapped).toBe(true);
+        expect(result.hits).toHaveLength(SEARCH_RESULT_LIMIT);
+        expect(searchCalendar(events, 'open', { ...options, scope: 'open' })).toEqual(result.hits);
     });
 
     test('matches running events in overlapping months and predictions in December', () => {

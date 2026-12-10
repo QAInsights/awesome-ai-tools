@@ -4,7 +4,8 @@ import {
     eventDayInYear,
     eventsOnDay,
     parseViewState,
-    searchCalendar,
+    SEARCH_RESULT_LIMIT,
+    searchCalendarWithTotal,
     scheduleGroups,
     shiftDate,
     todayInYear,
@@ -504,7 +505,7 @@ function searchDialog(
             count.textContent = '';
             return;
         }
-        const hits = searchCalendar(events, query, { scope, pageMonth, year });
+        const { hits, total, eventResultsCapped } = searchCalendarWithTotal(events, query, { scope, pageMonth, year });
         let eventIndex = 0;
         let monthIndex = 0;
         for (const hit of hits) {
@@ -522,8 +523,9 @@ function searchDialog(
             empty.hidden = false;
             empty.textContent = `No entries match “${query}”.`;
         }
-        const total = eventCount + monthCount;
-        count.textContent = `${total} ${total === 1 ? 'match' : 'matches'}`;
+        count.textContent = `${total} ${total === 1 ? 'match' : 'matches'}${
+            eventResultsCapped ? ` · Showing first ${SEARCH_RESULT_LIMIT}` : ''
+        }`;
         input.setAttribute('aria-expanded', String(options.length > 0));
         setActive(0);
     };
