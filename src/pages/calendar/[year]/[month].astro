@@ -111,7 +111,7 @@ const published = new Set(config.published_months);
                         <h2 id="f-where">Where</h2>
                         <div class="cal-chips" role="group" aria-labelledby="f-where">
                             <button type="button" data-filter="region" data-value="all" aria-pressed="true">Everywhere</button>
-                            {regionCounts.map(([r, n]) => <button type="button" data-filter="region" data-value={r} aria-pressed="false" disabled={n === 0}>{REGION_LABELS[r]}<small>{n}</small></button>)}
+                            {regionCounts.map(([r, n]) => <button type="button" data-filter="region" data-value={r} data-month-disabled={String(n === 0)} aria-pressed="false" disabled={n === 0}>{REGION_LABELS[r]}<small>{n}</small></button>)}
                         </div>
                     </div>
                     <div>

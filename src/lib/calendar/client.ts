@@ -843,6 +843,9 @@ export function initCalendarPage(root: HTMLElement): void {
         if (events) loadedEvents = events;
         root.dataset.currentView = state.view;
         markToday(root, year, pageMonth, today);
+        for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter="region"]'))) {
+            button.disabled = state.view === 'month' && button.dataset.monthDisabled === 'true';
+        }
         const dayHasSpot = state.view === 'day' ? setSpotlight(state.date, true) : setSpotlight(state.date, false);
         if (state.view === 'month') {
             grid.hidden = false;
