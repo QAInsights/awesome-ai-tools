@@ -75,6 +75,25 @@ describe('calendar navigation helpers', () => {
         expect(canShift(state('month', '2027-01-01'), 1, 2027)).toBe(true);
     });
 
+    test('allows week shifts when the target week overlaps the year', () => {
+        const january = state('week', '2027-01-05');
+        const december = state('week', '2027-12-25');
+
+        expect(canShift(january, -1, 2027)).toBe(true);
+        expect(shiftDate(january, -1)).toBe('2027-01-01');
+        expect(weekDays(shiftDate(january, -1)).slice(5)).toEqual(['2027-01-01', '2027-01-02']);
+        expect(canShift(december, 1, 2027)).toBe(true);
+        expect(shiftDate(december, 1)).toBe('2027-12-31');
+        expect(weekDays(shiftDate(december, 1)).slice(0, 6)).toEqual([
+            '2027-12-26',
+            '2027-12-27',
+            '2027-12-28',
+            '2027-12-29',
+            '2027-12-30',
+            '2027-12-31',
+        ]);
+    });
+
     test('builds month and query-string view links', () => {
         expect(monthSlugOf('2027-06-12')).toBe('june');
         expect(viewHref(state('month', '2027-06-12'), 2027)).toBe('/calendar/2027/june');

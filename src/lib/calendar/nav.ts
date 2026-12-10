@@ -129,6 +129,12 @@ export function canShift(state: ViewState, dir: -1 | 1, year: number): boolean {
     if (dateYear(state.date) !== year) return false;
     const target = shiftTarget(state, dir);
     if (!target) return false;
+    if (state.view === 'week') {
+        const targetWeek = weekDays(isoFromDate(target));
+        const minimum = isoFromDate(utcDate(year, 1, 1));
+        const maximum = isoFromDate(utcDate(year, 12, 31));
+        return targetWeek[6]! >= minimum && targetWeek[0]! <= maximum;
+    }
     return target >= utcDate(year, 1, 1) && target <= utcDate(year, 12, 31);
 }
 
