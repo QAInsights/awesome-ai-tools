@@ -1035,7 +1035,9 @@ export function initCalendarPage(root: HTMLElement): void {
         const searchHit = event.target.closest<HTMLAnchorElement>('a.cal-search-hit');
         if (searchHit) {
             const target = new URL(searchHit.href, window.location.href);
-            if (target.pathname === window.location.pathname) {
+            const targetPath = target.pathname.replace(/\/+$/, '') || '/';
+            const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+            if (targetPath === currentPath) {
                 const dialog = root.querySelector<HTMLDialogElement>('[data-calendar-search-dialog]');
                 if (pageType === 'month' && target.search) {
                     const next = parseViewState(target.search, pageMonth, year, today);
