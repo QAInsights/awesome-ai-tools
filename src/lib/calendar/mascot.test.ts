@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { entityKind, mascotSvg } from './art';
+import { entityKind, mascotSvg } from './mascot';
 
 describe('calendar mascot art', () => {
     test('classifies labs and organizations', () => {
