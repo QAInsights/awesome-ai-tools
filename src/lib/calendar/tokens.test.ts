@@ -27,6 +27,9 @@ const contrast = (first: string, second: string) => {
     return contrastRatio(luminance(first), luminance(second));
 };
 
+const mixWithWhite = (color: string, weight: number) =>
+    hexChannels(color).map((channel) => channel * weight + 255 * (1 - weight));
+
 const contrastAtOpacity = (background: string, opacity: number) => {
     const foregroundChannels = hexChannels(INK);
     const backgroundChannels = hexChannels(background);
@@ -65,6 +68,14 @@ describe('calendar color palettes', () => {
             MORNING_FOG,
         ];
         expect(Math.min(...lightColors.map((color) => contrast(color, INK)))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test('keeps hover colors above 4.5:1 contrast', () => {
+        const hoverFallbacks = [...MONTH_PALETTES.map(({ accent }) => accent), FIREFLY];
+        const inkRatios = hoverFallbacks.map((color) =>
+            contrastRatio(luminanceOf(mixWithWhite(color, 0.35)), luminance(INK)));
+        expect(Math.min(...inkRatios)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast('#FFFFFF', '#3A3852')).toBeGreaterThanOrEqual(4.5);
     });
 
     test('keeps composited ink readable on palette surfaces at every used opacity', () => {

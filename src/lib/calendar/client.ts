@@ -745,8 +745,11 @@ function markToday(root: HTMLElement, year: number, pageMonth: number, today: st
 }
 
 function markYearToday(root: HTMLElement, today: string): void {
-    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-year-heat-day[data-iso]'))) {
-        day.classList.toggle('is-today', day.dataset.iso === today);
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-year-mini-day[data-iso]'))) {
+        const isToday = day.dataset.iso === today;
+        day.classList.toggle('is-today', isToday);
+        if (isToday) day.setAttribute('aria-current', 'date');
+        else day.removeAttribute('aria-current');
     }
 }
 
@@ -1055,7 +1058,19 @@ export function initCalendarPage(root: HTMLElement): void {
     };
 
     const selectDayFromHash = (day: number, focus = false) => {
-        if (pageType !== 'month' || (state.view !== 'day' && state.view !== 'week')) return false;
+        if (pageType !== 'month') return false;
+        if (state.view === 'month') {
+            const spot = root.querySelector<HTMLElement>(`#day-${day}`);
+            if (!spot) return false;
+            const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            if (state.date !== date) {
+                state = { view: 'month', date };
+                window.history.replaceState(historyStateForDate(date), '', window.location.href);
+                setToolbar();
+            }
+            return false;
+        }
+        if (state.view !== 'day' && state.view !== 'week') return false;
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
         if (!spot) return false;
         const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1146,7 +1161,7 @@ export function initCalendarPage(root: HTMLElement): void {
         }
         const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
         const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
-        if (dayMatch && selectDayFromHash(Number(dayMatch[1]), true)) {
+        if (dayMatch && state.view !== 'month' && selectDayFromHash(Number(dayMatch[1]), true)) {
             event.preventDefault();
             return;
         }

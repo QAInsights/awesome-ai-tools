@@ -15,6 +15,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import DirectoryShare from '../../../components/DirectoryShare.astro';
 import ToolNewsMentions from '../../../components/ToolNewsMentions.astro';
+import TopPickVote from '../../../components/TopPickVote.astro';
 import { formatDate, getAllTools, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
 import { robotsFor } from '../../../lib/indexing';
 import { getAlternativesPageTools, getComparisonsForTool, getRankedAlternativesFor, hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
@@ -246,7 +247,10 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                 <section class="fo-sec" id="glance" aria-labelledby="glance-heading">
                     <h2 class="fo-label" id="glance-heading"><em>{num('glance')}</em>Top {topFive.length} at a glance</h2>
                     <div class="fo-body">
-                        {glanceAnswer && <p class="mb-4 text-sm text-ink-secondary">{glanceAnswer}</p>}
+                        {glanceAnswer && <>
+                            <p class="text-sm text-ink-secondary">{glanceAnswer}</p>
+                            <TopPickVote sourceName={displayName} target={bestPick.slug} targetName={nameOf(bestPick)} />
+                        </>}
                         <table class="fo-glance">
                             <caption class="sr-only">Top {topFive.length} {displayName} alternatives: pricing, open source, category, and best for</caption>
                             <thead>
@@ -267,6 +271,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                                             <td class="no">{String(i + 1).padStart(2, '0')}</td>
                                             <td class="t">
                                                 <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
+                                                {!glanceAnswer && i === 0 && <TopPickVote sourceName={displayName} target={bestPick.slug} targetName={nameOf(bestPick)} />}
                                                 <small>{t.enriched?.company ?? t.company}</small>
                                                 {pairSlug
                                                     ? <small><a class="fo-link" href={`/compare/${pairSlug}`}>{displayName} vs {nameOf(t)}</a></small>

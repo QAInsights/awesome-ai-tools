@@ -22,6 +22,16 @@ describe('analytics client', () => {
             ['switch_vote', {}],
         ]);
     });
+    test('mirrors only the allowlisted top-pick vote variant to PostHog', () => {
+        const calls = [];
+        const capture = (...args) => calls.push(args);
+        mirrorClientEvent(EVENTS.SWITCH_VOTE, { variant: 'top_pick', action: 'set' }, capture);
+        mirrorClientEvent(EVENTS.SWITCH_VOTE, { variant: 'other', action: 'set' }, capture);
+        expect(calls).toEqual([
+            [EVENTS.SWITCH_VOTE, { variant: 'top_pick', action: 'set' }],
+            [EVENTS.SWITCH_VOTE, { action: 'set' }],
+        ]);
+    });
     test('mirrors news source paths with normalized fields, not arbitrary properties', () => {
         const calls = [];
         const capture = (...args) => calls.push(args);
