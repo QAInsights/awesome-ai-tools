@@ -16,7 +16,6 @@
     --cal-ink: #1B1A2E;
     --cal-paper: #FBF4E6;
     --cal-firefly: #FFE98F;
-    --cal-morning-fog: #E4ECF2;
     --cal-line: #E4D9C3;
     --cal-hatch: #F1E6CF;
     --cal-radius: 16px;
@@ -273,6 +272,20 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-year-month { font: 700 0.9rem/1.2 var(--cal-display); }
 .cal-year-tile h3 { min-block-size: 2.2em; font: 800 1.25rem/1.1 var(--cal-display); overflow-wrap: anywhere; }
 .cal-year-count { font-size: 0.9rem; font-weight: 700; opacity: 0.78; }
+.cal-year-page .cal-year-mini-calendar { display: grid; gap: 2px; inline-size: max-content; align-self: center; }
+.cal-year-page .cal-year-mini-weekdays,
+.cal-year-page .cal-year-mini-days { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; }
+.cal-year-page .cal-year-mini-weekdays span { display: grid; inline-size: 28px; block-size: 24px; place-items: center; color: var(--cal-ink); font: 700 0.7rem/1 var(--cal-text); }
+.cal-year-page .cal-year-mini-weekdays abbr { text-decoration: none; }
+.cal-year-page .cal-year-mini-days { grid-auto-rows: 28px; }
+.cal-year-page .cal-year-mini-day,
+.cal-year-page .cal-year-mini-pad { display: grid; inline-size: 28px; block-size: 28px; box-sizing: border-box; place-items: center; border-radius: 50%; }
+.cal-year-page .cal-year-mini-day { background: transparent; color: var(--cal-ink); font: 400 0.8rem/1 var(--cal-text); font-variant-numeric: tabular-nums; text-decoration: none; }
+.cal-year-page .cal-year-mini-day.has-entries { background: var(--month-chip); }
+.cal-year-page .cal-year-mini-day.is-hero { box-shadow: 0 0 0 1.5px var(--cal-ink); background: var(--month); font-weight: 700; }
+.cal-year-page .cal-year-mini-day.is-today { box-shadow: 0 0 0 1.5px var(--cal-ink); background: var(--cal-firefly); }
+.cal-year-page a.cal-year-mini-day:hover,
+.cal-year-page a.cal-year-mini-day:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: 2px; }
 .cal-year-tile ul { display: grid; gap: 6px; min-block-size: 2.6em; }
 .cal-year-tile li { font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
 .cal-year-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 6px; margin-block-start: auto; }
@@ -284,6 +297,14 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-year-label { padding: 4px 8px; border: 1px dashed var(--cal-ink); border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
 .cal-year-undated a, .cal-year-predictions a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; overflow-wrap: anywhere; }
 .cal-year-predictions p { max-inline-size: 72ch; line-height: 1.55; }
+@media (width < 680px) {
+    .cal-year-page .cal-year-mini-weekdays,
+    .cal-year-page .cal-year-mini-days { grid-template-columns: repeat(7, 34px); }
+    .cal-year-page .cal-year-mini-weekdays span { inline-size: 34px; }
+    .cal-year-page .cal-year-mini-days { grid-auto-rows: 34px; }
+    .cal-year-page .cal-year-mini-day,
+    .cal-year-page .cal-year-mini-pad { inline-size: 34px; block-size: 34px; }
+}
 @media (width < 560px) {
     .cal-year-undated li { grid-template-columns: minmax(0, 1fr) auto; }
     .cal-year-label { grid-column: 1 / -1; justify-self: start; }
@@ -458,14 +479,6 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-schedule-empty { padding: 20px; border: 1.5px dashed var(--cal-ink); border-radius: 14px; background: #fff; }
 .cal-body .cal-foot-link { color: #4A4855; font-weight: 500; text-decoration: none; }
 .cal-body .cal-foot-link:hover, .cal-body .cal-foot-link:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.cal-year-heat { display: grid; grid-template-columns: repeat(7, 13px); grid-template-rows: repeat(6, 13px); gap: 3px; inline-size: max-content; }
-.cal-year-heat-day, .cal-year-heat-pad { display: block; inline-size: 13px; block-size: 13px; border: 1.5px solid transparent; border-radius: 4px; }
-.cal-year-heat-pad { visibility: hidden; }
-.cal-year-heat-day.is-empty { background: var(--cal-morning-fog); }
-.cal-year-heat-day.is-one { background: var(--month-chip); }
-.cal-year-heat-day.is-multiple { border-color: var(--cal-ink); background: var(--month); }
-.cal-year-heat-day.is-today { border-color: var(--cal-ink); outline: 2px solid var(--cal-ink); outline-offset: 1px; background: var(--cal-ink); }
-
 .cal-search-dialog { inline-size: min(720px, calc(100% - 24px)); max-inline-size: none; max-block-size: min(88vh, 760px); max-block-size: min(88dvh, 760px); margin: auto; padding: 0; overflow: visible; border: 0; border-radius: 20px; background: transparent; color: var(--cal-ink); }
 .cal-search-dialog[open] { display: grid; }
 .cal-search-dialog:modal { overscroll-behavior: contain; }

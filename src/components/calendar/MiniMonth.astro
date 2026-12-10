@@ -1,46 +1,88 @@
 ---
-import type { MonthView } from '../../lib/calendar/data';
+import { EVENTS, type MonthView } from '../../lib/calendar/data';
+import { eventsOnDay } from '../../lib/calendar/nav';
 import type { MonthTheme } from '../../lib/calendar/tokens';
 
 interface Props {
     view: MonthView;
     theme: MonthTheme;
+    year: number;
+    print?: boolean;
 }
 
-const { view, theme } = Astro.props;
-const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const { view, theme, year, print = false } = Astro.props;
+const weekdays = [
+    { letter: 'S', label: 'Sunday' },
+    { letter: 'M', label: 'Monday' },
+    { letter: 'T', label: 'Tuesday' },
+    { letter: 'W', label: 'Wednesday' },
+    { letter: 'T', label: 'Thursday' },
+    { letter: 'F', label: 'Friday' },
+    { letter: 'S', label: 'Saturday' },
+];
+const weeks = print
+    ? view.weeks
+    : Array.from({ length: 6 }, (_, index) =>
+        view.weeks[index] ?? Array.from({ length: 7 }, () => null),
+    );
 ---
-
-<nav class="cal-mini-month" aria-label={`${theme.name} ${view.year} mini month`}>
-    <div class="cal-mini-weekdays" aria-hidden="true">
-        {weekdays.map((day) => <span>{day}</span>)}
+<div class:list={['cal-year-mini-calendar', { 'is-print': print }]} role="group" aria-label={`${theme.name} ${year} mini calendar`}>
+    <div class="cal-year-mini-weekdays">
+        {weekdays.map(({ letter, label }) => (
+            <span>{print ? letter : <abbr title={label}>{letter}</abbr>}</span>
+        ))}
     </div>
-    <ol class="cal-mini-days">
-        {view.weeks.flatMap((week) => week.map((cell) => {
-            if (!cell) return <li class="cal-mini-day is-empty" aria-hidden="true" />;
-            const hasEntries = cell.cards.length > 0 || cell.strips.length > 0;
+    <div class="cal-year-mini-days">
+        {weeks.flatMap((week) => week.map((cell) => {
+            if (!cell) return <span class="cal-year-mini-pad" aria-hidden="true" />;
+
+            const entries = print ? null : eventsOnDay(EVENTS, cell.iso);
+            const entryCount = entries ? entries.running.length + entries.history.length : 0;
+            const hasEntries = print
+                ? cell.cards.length > 0 || cell.strips.length > 0
+                : entryCount > 0;
+            const classes = [
+                'cal-year-mini-day',
+                {
+                    'has-entries': hasEntries,
+                    'is-hero': cell.cards.some((event) => event.tier === 'hero'),
+                },
+            ];
+
+            if (print) {
+                return (
+                    <span class:list={classes} data-iso={cell.iso} aria-label={`${theme.name} ${year} ${cell.day}`}>
+                        {cell.day}
+                    </span>
+                );
+            }
+            if (!entryCount) {
+                return <span class:list={classes} data-iso={cell.iso}>{cell.day}</span>;
+            }
+
             return (
-                <li
-                    class:list={['cal-mini-day', {
-                        'has-entries': hasEntries,
-                        'is-hero': cell.cards[0]?.tier === 'hero',
-                        'is-empty': !hasEntries,
-                    }]}
-                    data-mini-events={JSON.stringify([
-                        ...cell.cards.map(({ region, open_weights, tier }) => ({ kind: 'card', region, open: open_weights === true, tier })),
-                        ...cell.strips.map(({ event }) => ({ kind: 'strip', region: event.region, open: event.open_weights === true, tier: event.tier })),
-                    ])}
+                <a
+                    class:list={classes}
+                    href={`/calendar/${year}/${theme.slug}#day-${cell.day}`}
+                    data-iso={cell.iso}
+                    aria-label={`${theme.name} ${cell.day}, ${entryCount} ${entryCount === 1 ? 'entry' : 'entries'}`}
                 >
-                    {hasEntries
-                        ? (
-                            <a href={`#day-${cell.day}`} data-mini-iso={cell.iso} aria-label={`${theme.name} ${cell.day}, ${view.year}`}>
-                                <span class="cal-mini-number">{cell.day}</span>
-                                <i class="cal-mini-dot" aria-hidden="true" />
-                            </a>
-                        )
-                        : <span class="cal-mini-number" data-mini-iso={cell.iso}>{cell.day}</span>}
-                </li>
+                    {cell.day}
+                </a>
             );
         }))}
-    </ol>
-</nav>
+    </div>
+</div>
+
+<style>
+    .cal-year-mini-calendar.is-print { display: grid; align-content: end; gap: 1px; justify-content: center; margin-block-start: auto; }
+    .cal-year-mini-calendar.is-print .cal-year-mini-weekdays,
+    .cal-year-mini-calendar.is-print .cal-year-mini-days { display: grid; grid-template-columns: repeat(7, 0.175in); gap: 1px; }
+    .cal-year-mini-calendar.is-print .cal-year-mini-weekdays span { display: grid; min-block-size: 0.175in; place-items: center; font: 700 7.5pt/1 var(--cal-text); opacity: 1; }
+    .cal-year-mini-calendar.is-print .cal-year-mini-days { grid-auto-rows: 0.175in; }
+    .cal-year-mini-calendar.is-print .cal-year-mini-day,
+    .cal-year-mini-calendar.is-print .cal-year-mini-pad { display: grid; inline-size: 0.175in; block-size: 0.175in; box-sizing: border-box; place-items: center; border-radius: 50%; }
+    .cal-year-mini-calendar.is-print .cal-year-mini-day { color: var(--cal-ink); font: 400 8pt/1 var(--cal-text); font-variant-numeric: tabular-nums; }
+    .cal-year-mini-calendar.is-print .cal-year-mini-day.has-entries { background: var(--month-chip); }
+    .cal-year-mini-calendar.is-print .cal-year-mini-day.is-hero { border: 1px solid var(--cal-ink); background: var(--month); font-weight: 700; }
+</style>

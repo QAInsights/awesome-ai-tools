@@ -4,7 +4,7 @@ import MonthGrid from '../../../components/calendar/MonthGrid.astro';
 import CalendarIcon from '../../../components/calendar/CalendarIcon.astro';
 import CalendarSearch from '../../../components/calendar/CalendarSearch.astro';
 import CalendarToolbar from '../../../components/calendar/CalendarToolbar.astro';
-import MiniMonth from '../../../components/calendar/MiniMonth.astro';
+import MonthMiniNav from '../../../components/calendar/MonthMiniNav.astro';
 import config from '../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
 import { MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
@@ -89,7 +89,7 @@ const published = new Set(config.published_months);
             </ol>
         </nav>
         <CalendarToolbar year={YEAR} month={theme} />
-        <MiniMonth view={view} theme={theme} />
+        <MonthMiniNav view={view} theme={theme} />
 
         <div class="cal-main">
             <aside class="cal-aside">
