@@ -218,6 +218,31 @@ describe('calendar search', () => {
         expect(ids('history')).toEqual(['june-history']);
     });
 
+    test('matches running events in overlapping months and predictions in December', () => {
+        const events = [
+            event('colt', {
+                title: 'COLT open conference',
+                date: '2027-06-28',
+                end_date: '2027-07-02',
+                confidence: 'confirmed',
+            }),
+            event('december-prediction', {
+                title: 'Open model forecast',
+                date: null,
+                confidence: 'prediction',
+            }),
+        ];
+        const ids = (pageMonth: number) =>
+            searchCalendar(events, 'open', { ...options, scope: 'month', pageMonth })
+                .filter((hit) => hit.kind === 'event')
+                .map((hit) => hit.event?.id);
+
+        expect(ids(6)).toContain('colt');
+        expect(ids(7)).toContain('colt');
+        expect(ids(12)).toContain('december-prediction');
+        expect(ids(11)).not.toContain('december-prediction');
+    });
+
     test('keeps month-name matches inside the current month scope', () => {
         expect(searchCalendar([], 'open weights', { ...options, scope: 'month' })).toEqual([]);
     });

@@ -280,6 +280,18 @@ function eventHref(event: CalendarEvent, year: number): string {
     return date ? viewHref({ view: 'day', date }, year) : `/calendar/${year}`;
 }
 
+function matchesMonthScope(event: CalendarEvent, year: number, month: number): boolean {
+    if (event.confidence === 'prediction') return month === 12;
+    if (event.confidence === 'historical') {
+        const date = eventDayInYear(event, year);
+        return date !== null && dateMonth(date) === month;
+    }
+    if (!event.date || dateYear(event.date) !== year) return false;
+    const monthStart = isoFromDate(utcDate(year, month, 1));
+    const nextMonth = isoFromDate(utcDate(year, month + 1, 1));
+    return event.date < nextMonth && (event.end_date ?? event.date) >= monthStart;
+}
+
 export function searchCalendar(
     events: CalendarEvent[],
     query: string,
@@ -295,10 +307,7 @@ export function searchCalendar(
             if (opts.scope === 'open' && event.open_weights !== true) return false;
             if (opts.scope === 'conference' && event.category !== 'conference') return false;
             if (opts.scope === 'history' && event.confidence !== 'historical') return false;
-            if (opts.scope === 'month') {
-                const date = eventDayInYear(event, opts.year);
-                if (!date || dateMonth(date) !== opts.pageMonth) return false;
-            }
+            if (opts.scope === 'month' && !matchesMonthScope(event, opts.year, opts.pageMonth)) return false;
             const fields = eventFields(event);
             return terms.every((term) => fields.some((field) => field.includes(term)));
         })
