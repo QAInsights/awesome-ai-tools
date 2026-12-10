@@ -144,6 +144,14 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     .cal-mascot { position: static; grid-row: 1; justify-self: end; }
 }
 
+.cal-body:not(.cal-body-print) .cal-day:not(.is-out):not(.is-padding) .cal-day-in {
+    background: var(--cal-paper);
+    border: 1.5px solid color-mix(in srgb, var(--cal-ink) 50%, transparent);
+}
+.cal-body:not(.cal-body-print) .cal-day.is-hero .cal-day-in,
+.cal-body:not(.cal-body-print) .cal-day:not(.is-out):not(.is-padding) .cal-day-in:hover { border-color: var(--cal-ink); }
+.cal-body:not(.cal-body-print) .cal-day.is-today .cal-day-in { border-color: var(--cal-ink); background: var(--cal-firefly); }
+
 /* ---------- web page ---------- */
 .cal-page { max-inline-size: 1440px; margin-inline: auto; padding: 20px clamp(16px, 3vw, 40px) 40px; }
 .cal-page:not(.cal-year-page) { background: var(--month-wash); }
