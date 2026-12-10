@@ -2,11 +2,21 @@ import config from '../../../calendar.config.json';
 
 export const INK = '#1B1A2E';
 export const PAPER = '#FBF4E6';
-
-/** Month colors in calendar order; every one keeps navy ink text above 4.5:1 contrast. */
-export const MONTH_COLORS = [
-    '#8EC5FF', '#FF7A59', '#7FD8BE', '#FFC83D', '#C9A7FF', '#FF9EC4',
-    '#6FD3E8', '#FFB25B', '#F26D6D', '#9ED36A', '#B9B2FF', '#F2C040',
+export const FIREFLY = '#FFE98F';
+export const MORNING_FOG = '#E4ECF2';
+export const MONTH_PALETTES = [
+    { colorway: 'Glacier Dawn', wash: '#F1F5FB', chips: '#D2E2F6', bigDay: '#AFCBF1', accent: '#97B8EA' },
+    { colorway: 'Plum Blossom', wash: '#FDF0F3', chips: '#F9D3DD', bigDay: '#F3B3C6', accent: '#E99CB5' },
+    { colorway: 'Fiddlehead Fern', wash: '#F1F8E2', chips: '#D4EDAD', bigDay: '#AFDD84', accent: '#93CC6E' },
+    { colorway: 'Tulip Field', wash: '#FFF2DC', chips: '#FFD0A6', bigDay: '#FFA88B', accent: '#F7907D' },
+    { colorway: 'Lavender Hills', wash: '#F5F0FC', chips: '#DFD1F6', bigDay: '#C7B2EF', accent: '#B49DE6' },
+    { colorway: 'Lagoon Noon', wash: '#E8FAF8', chips: '#B8EEE7', bigDay: '#84DDD7', accent: '#66CCD1' },
+    { colorway: 'Mango Sunset', wash: '#FFF3D9', chips: '#FFD68D', bigDay: '#FFB56E', accent: '#FF9D73' },
+    { colorway: 'Sunflower Noon', wash: '#FFF7D3', chips: '#FFE67E', bigDay: '#FAD04B', accent: '#EDBE47' },
+    { colorway: 'Rice Terrace', wash: '#FBF4D4', chips: '#EEDD91', bigDay: '#CAD47D', accent: '#A3C78C' },
+    { colorway: 'Maple Ember', wash: '#FFEDDF', chips: '#FFC39A', bigDay: '#FB9D75', accent: '#F08868' },
+    { colorway: 'Misty Pine', wash: '#EEF3EF', chips: '#D1E2D8', bigDay: '#AFCDBF', accent: '#96BCAD' },
+    { colorway: 'Aurora Snow', wash: '#EDF7FF', chips: '#C2EAE5', bigDay: '#B8CBFF', accent: '#CBACF3' },
 ] as const;
 
 const SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'] as const;
@@ -45,6 +55,9 @@ export interface MonthTheme {
     short: string;
     theme: string;
     intro: string;
+    colorway: string;
+    wash: string;
+    chips: string;
     color: string;
     /** Background colors for big-day cards, used in turn. */
     heroColors: [string, string, string];
@@ -53,6 +66,7 @@ export interface MonthTheme {
 
 export const MONTHS: MonthTheme[] = SLUGS.map((slug, i) => {
     const name = new Date(Date.UTC(2000, i, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+    const palette = MONTH_PALETTES[i]!;
     return {
         index: i,
         slug,
@@ -60,8 +74,11 @@ export const MONTHS: MonthTheme[] = SLUGS.map((slug, i) => {
         short: name.slice(0, 3),
         theme: config.month_themes[i] ?? '',
         intro: INTROS[i]!,
-        color: MONTH_COLORS[i]!,
-        heroColors: [MONTH_COLORS[i]!, MONTH_COLORS[(i + 3) % 12]!, MONTH_COLORS[(i + 6) % 12]!],
+        colorway: palette.colorway,
+        wash: palette.wash,
+        chips: palette.chips,
+        color: palette.accent,
+        heroColors: [palette.bigDay, palette.accent, palette.chips],
         sticker: STICKERS[i]!,
     };
 });

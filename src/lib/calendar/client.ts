@@ -349,7 +349,7 @@ function createWeekView(
 
     const header = makeElement('div', 'cal-week-head');
     for (const iso of days) {
-        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}${iso === today ? ' is-today' : ''}`);
         appendNodes(cell, makeElement('span', 'cal-week-dow', formatWeekday(iso, 'short')));
         const number = makeElement('span', 'cal-week-number', String(Number(iso.slice(8, 10))));
         appendNodes(cell, number);

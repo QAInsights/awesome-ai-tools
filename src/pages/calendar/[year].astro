@@ -37,7 +37,7 @@ const months = calendarYearMonths(year, EVENTS).map((month) => ({
     ),
 }));
 const expected = undatedExpectedEvents(EVENTS);
-const style = '--month:#F2C040;--longest:9';
+const style = '--month:#FFCB45;--longest:9';
 ---
 <CalendarLayout
     title={seo.title}
@@ -81,7 +81,7 @@ const style = '--month:#F2C040;--longest:9';
                 <h2 id="cal-year-months-h">Explore the months</h2>
                 <div class="cal-year-grid">
                     {months.map(({ theme, view, highlights, heat }) => (
-                        <article class="cal-year-tile" style={`--month:${theme.color}`} data-year-month={theme.index + 1}>
+                        <article class="cal-year-tile" style={`--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips}`} data-year-month={theme.index + 1}>
                             <p class="cal-year-month">{theme.name} {YEAR}</p>
                             <h3>{calendarCopy(theme.theme)}</h3>
                             <p class="cal-year-count">{view.entries.length} {view.entries.length === 1 ? 'entry' : 'entries'}</p>
