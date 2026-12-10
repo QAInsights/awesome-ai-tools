@@ -693,29 +693,14 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
         animation: cal-mascot-float 4s ease-in-out infinite alternate;
         animation-delay: var(--cal-mascot-delay, 0ms);
     }
-    .cal-body:not(.cal-body-print) .cal-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-spot-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-crew svg * {
-        animation-play-state: paused;
-    }
-    .cal-body:not(.cal-body-print) .cal-day:hover .cal-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-day:focus-within .cal-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-entry:hover .cal-spot-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-entry:focus-within .cal-spot-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-week-card:hover .cal-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-week-card:focus-within .cal-mascot svg *,
-    .cal-body:not(.cal-body-print) .cal-crew > span:hover svg *,
-    .cal-body:not(.cal-body-print) .cal-crew > span:focus-within svg * {
-        animation-play-state: running;
-    }
     .cal-body:not(.cal-body-print) .cal-day.is-today .cal-num,
     .cal-body:not(.cal-body-print) .cal-week-heading.is-today .cal-week-number,
-    .cal-body:not(.cal-body-print) .cal-year-heat-day.is-today {
+    .cal-body:not(.cal-body-print) .cal-year-mini-day.is-today {
         position: relative;
     }
     .cal-body:not(.cal-body-print) .cal-day.is-today .cal-num::after,
     .cal-body:not(.cal-body-print) .cal-week-heading.is-today .cal-week-number::after,
-    .cal-body:not(.cal-body-print) .cal-year-heat-day.is-today::after,
+    .cal-body:not(.cal-body-print) .cal-year-mini-day.is-today::after,
     .cal-body:not(.cal-body-print) .cal-mini-day.is-today a::after {
         content: "";
         position: absolute;
@@ -725,41 +710,45 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
         pointer-events: none;
         animation: cal-today-pulse 2.4s ease-out infinite;
     }
-    .cal-body:not(.cal-body-print) .cal-year-heat-day.is-today::after { border-radius: 6px; }
     .cal-body:not(.cal-body-print) .cal-mini-day.is-today a::after { inset: 2px; border-radius: 11px; }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
-        .cal-body:not(.cal-body-print) .cal-year-heat-day {
+        .cal-body:not(.cal-body-print) .cal-year-mini-day {
             animation: cal-heat-fill 1s linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 30%;
         }
         @supports (animation-delay: calc(sibling-index() * 0.1s)) {
-            .cal-body:not(.cal-body-print) .cal-year-heat-day {
+            .cal-body:not(.cal-body-print) .cal-year-mini-day {
                 animation-delay: calc(min(sibling-index() - 1, 19) * 28ms);
             }
         }
         @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
-            .cal-body:not(.cal-body-print) .cal-year-heat-day {
+            .cal-body:not(.cal-body-print) .cal-year-mini-day {
                 animation-delay: calc(min(var(--i, 0), 19) * 28ms);
             }
         }
     }
 
     @media (hover: hover) {
+        html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-card.is-hero,
+        html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-week-card.is-hero,
+        html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-year-tile {
+            transition: none;
+        }
         .cal-body:not(.cal-body-print) .cal-card.is-hero,
         .cal-body:not(.cal-body-print) .cal-week-card.is-hero,
         .cal-body:not(.cal-body-print) .cal-year-tile {
             transition: translate 160ms ease, box-shadow 160ms ease;
         }
-        .cal-body:not(.cal-body-print) .cal-card.is-hero:hover,
-        .cal-body:not(.cal-body-print) .cal-card.is-hero:focus-within,
-        .cal-body:not(.cal-body-print) .cal-day-in:focus-visible .cal-card.is-hero,
-        .cal-body:not(.cal-body-print) .cal-day-in:focus-within .cal-card.is-hero,
-        .cal-body:not(.cal-body-print) .cal-week-card.is-hero:hover,
-        .cal-body:not(.cal-body-print) .cal-week-card.is-hero:focus-within,
-        .cal-body:not(.cal-body-print) .cal-year-tile:hover,
-        .cal-body:not(.cal-body-print) .cal-year-tile:focus-within {
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-card.is-hero:hover,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-card.is-hero:focus-within,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-day-in:focus-visible .cal-card.is-hero,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-day-in:focus-within .cal-card.is-hero,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-week-card.is-hero:hover,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-week-card.is-hero:focus-within,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-year-tile:hover,
+        html:not([data-cal-motion="paused"]) .cal-body:not(.cal-body-print) .cal-year-tile:focus-within {
             translate: 0 -2px;
             box-shadow: 0 5px 0 var(--cal-ink);
         }
@@ -771,11 +760,19 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-crew > span,
     html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-day.is-today .cal-num::after,
     html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-week-heading.is-today .cal-week-number::after,
-    html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-year-heat-day.is-today::after,
+    html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-year-mini-day.is-today::after,
     html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-mini-day.is-today a::after,
-    html[data-cal-motion="paused"] .cal-body svg,
-    html[data-cal-motion="paused"] .cal-body svg [class],
-    html[data-cal-motion="paused"] .cal-body svg * {
+    html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-year-mini-day {
         animation-play-state: paused !important;
+    }
+
+    .cal-body:not(.cal-body-print) .cal-day:not(:hover):not(:focus-within) .cal-mascot svg *,
+    .cal-body:not(.cal-body-print) .cal-entry:not(:hover):not(:focus-within) .cal-spot-mascot svg *,
+    .cal-body:not(.cal-body-print) .cal-week-card:not(:hover):not(:focus-within) .cal-mascot svg *,
+    .cal-body:not(.cal-body-print) .cal-crew > span:not(:hover):not(:focus-within) svg *,
+    html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-mascot svg *,
+    html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-spot-mascot svg *,
+    html[data-cal-motion="paused"] .cal-body:not(.cal-body-print) .cal-crew > span svg * {
+        animation: none !important;
     }
 }
