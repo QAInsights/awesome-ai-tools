@@ -1058,7 +1058,19 @@ export function initCalendarPage(root: HTMLElement): void {
     };
 
     const selectDayFromHash = (day: number, focus = false) => {
-        if (pageType !== 'month' || (state.view !== 'day' && state.view !== 'week')) return false;
+        if (pageType !== 'month') return false;
+        if (state.view === 'month') {
+            const spot = root.querySelector<HTMLElement>(`#day-${day}`);
+            if (!spot) return false;
+            const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            if (state.date !== date) {
+                state = { view: 'month', date };
+                window.history.replaceState(historyStateForDate(date), '', window.location.href);
+                setToolbar();
+            }
+            return false;
+        }
+        if (state.view !== 'day' && state.view !== 'week') return false;
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
         if (!spot) return false;
         const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
