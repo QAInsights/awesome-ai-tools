@@ -747,6 +747,32 @@ function applyMonthFilters(root: HTMLElement, filters: FilterState, maxLanes: nu
         if (more) more.textContent = extra > 0 ? `+${extra} more` : '';
     }
 
+    for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-mini-day[data-mini-events]'))) {
+        const entries = JSON.parse(day.dataset.miniEvents ?? '[]') as {
+            kind: 'card' | 'strip';
+            region: string;
+            open: boolean;
+            tier: string;
+        }[];
+        const visible = entries.filter((entry) =>
+            (filters.region === 'all' || entry.region === filters.region) &&
+            (filters.open !== 'open' || entry.open),
+        );
+        const hasEntries = visible.length > 0;
+        const topCard = visible.find((entry) => entry.kind === 'card');
+        day.classList.toggle('has-entries', hasEntries);
+        day.classList.toggle('is-hero', topCard?.tier === 'hero');
+        day.classList.toggle('is-empty', !hasEntries);
+        const link = day.querySelector<HTMLAnchorElement>('a[data-mini-iso]');
+        if (link) {
+            link.tabIndex = hasEntries ? 0 : -1;
+            if (hasEntries) link.removeAttribute('aria-disabled');
+            else link.setAttribute('aria-disabled', 'true');
+        }
+        const dot = day.querySelector<HTMLElement>('.cal-mini-dot');
+        if (dot) dot.hidden = !hasEntries;
+    }
+
     const list = Array.from(root.querySelectorAll<HTMLElement>('.cal-list li, .cal-prediction-card'));
     const shown = list.filter((item) => !item.classList.contains('is-out')).length;
     const status = root.querySelector<HTMLElement>('[data-status]');

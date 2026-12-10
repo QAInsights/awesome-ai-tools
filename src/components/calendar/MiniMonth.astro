@@ -20,11 +20,17 @@ const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
             if (!cell) return <li class="cal-mini-day is-empty" aria-hidden="true" />;
             const hasEntries = cell.cards.length > 0 || cell.strips.length > 0;
             return (
-                <li class:list={['cal-mini-day', {
-                    'has-entries': hasEntries,
-                    'is-hero': cell.cards[0]?.tier === 'hero',
-                    'is-empty': !hasEntries,
-                }]}>
+                <li
+                    class:list={['cal-mini-day', {
+                        'has-entries': hasEntries,
+                        'is-hero': cell.cards[0]?.tier === 'hero',
+                        'is-empty': !hasEntries,
+                    }]}
+                    data-mini-events={JSON.stringify([
+                        ...cell.cards.map(({ region, open_weights, tier }) => ({ kind: 'card', region, open: open_weights === true, tier })),
+                        ...cell.strips.map(({ event }) => ({ kind: 'strip', region: event.region, open: event.open_weights === true, tier: event.tier })),
+                    ])}
+                >
                     {hasEntries
                         ? (
                             <a href={`#day-${cell.day}`} data-mini-iso={cell.iso} aria-label={`${theme.name} ${cell.day}, ${view.year}`}>
