@@ -37,6 +37,14 @@ interface SearchOption {
     href: string;
 }
 
+interface SearchSession {
+    query: string;
+    total: number | null;
+    scope: SearchScope;
+    closed: boolean;
+    outcomeSent: boolean;
+}
+
 let calendarPayloadPromise: Promise<CalendarPayload> | null = null;
 
 function calendarPayload(year: number): Promise<CalendarPayload> {
@@ -475,6 +483,13 @@ function searchDialog(
     let scope: SearchScope = 'all';
     let options: SearchOption[] = [];
     let activeIndex = -1;
+    let session: SearchSession | null = null;
+
+    const dispatchOutcome = (activeSession: SearchSession, outcome: 'results' | 'no_results' | 'selected') => {
+        if (activeSession.outcomeSent) return;
+        activeSession.outcomeSent = true;
+        document.dispatchEvent(new CustomEvent('calendar:search', { detail: { outcome } }));
+    };
 
     const setActive = (index: number) => {
         activeIndex = options.length ? (index + options.length) % options.length : -1;
@@ -500,10 +515,20 @@ function searchDialog(
         empty.hidden = true;
         monthSection.hidden = true;
         if (!query) {
+            if (session) {
+                session.query = '';
+                session.total = 0;
+                session.scope = scope;
+            }
             count.textContent = '';
             return;
         }
         const { hits, total, eventResultsCapped } = searchCalendarWithTotal(events, query, { scope, pageMonth, year });
+        if (session) {
+            session.query = query;
+            session.total = total;
+            session.scope = scope;
+        }
         let eventIndex = 0;
         let monthIndex = 0;
         for (const hit of hits) {
@@ -536,6 +561,11 @@ function searchDialog(
 
     const updateResults = () => {
         window.clearTimeout(updateTimer);
+        if (session) {
+            session.query = input.value.trim();
+            session.total = session.query ? null : 0;
+            session.scope = scope;
+        }
         options = [];
         activeIndex = -1;
         input.removeAttribute('aria-activedescendant');
@@ -564,7 +594,10 @@ function searchDialog(
     };
 
     const open = () => {
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+            session = { query: input.value.trim(), total: null, scope, closed: false, outcomeSent: false };
+            dialog.showModal();
+        }
         input.setAttribute('aria-expanded', 'false');
         triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'true'));
         input.focus();
@@ -576,6 +609,35 @@ function searchDialog(
     dialog.addEventListener('close', () => {
         input.setAttribute('aria-expanded', 'false');
         triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'false'));
+        const closedSession = session;
+        if (!closedSession || !closedSession.query) return;
+        closedSession.closed = true;
+        if (closedSession.total !== null) {
+            dispatchOutcome(closedSession, closedSession.total > 0 ? 'results' : 'no_results');
+            return;
+        }
+        getCurrentEvents()
+            .then((events) => {
+                const { total } = searchCalendarWithTotal(events, closedSession.query, {
+                    scope: closedSession.scope,
+                    pageMonth,
+                    year,
+                });
+                closedSession.total = total;
+                if (closedSession.closed) {
+                    dispatchOutcome(closedSession, total > 0 ? 'results' : 'no_results');
+                }
+            })
+            .catch(() => {});
+    });
+    const selectSearchResult = (event: Event) => {
+        if (!(event.target instanceof Element)) return;
+        if (!event.target.closest('a.cal-search-hit')) return;
+        if (session?.query) dispatchOutcome(session, 'selected');
+    };
+    dialog.addEventListener('click', selectSearchResult);
+    dialog.addEventListener('auxclick', (event) => {
+        if (event.button === 1) selectSearchResult(event);
     });
 
     if (!('closedBy' in HTMLDialogElement.prototype)) {

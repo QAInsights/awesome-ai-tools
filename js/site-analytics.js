@@ -1,4 +1,11 @@
-import { EVENTS, REF_SOURCES, NEWS_NEXT_STEP_TRIGGERS } from '../src/lib/analytics-events.js';
+import {
+    CALENDAR_DOWNLOAD_TRIGGERS,
+    CALENDAR_SEARCH_TRIGGERS,
+    CALENDAR_VIEW_TRIGGERS,
+    EVENTS,
+    NEWS_NEXT_STEP_TRIGGERS,
+    REF_SOURCES,
+} from '../src/lib/analytics-events.js';
 import { analytics } from './analytics-client.js';
 import { authAttribution } from './auth-attribution.js';
 import { initializeDirectoryShare } from './directory-share.js';
@@ -111,12 +118,34 @@ function trackNewsNextStep(event) {
     }
 }
 
+function trackCalendarInteraction(event) {
+    const target = event.target.closest?.('[data-cal-download], [data-cal-view]');
+    if (!target) return;
+    if (target.dataset.calDownload !== undefined) {
+        const trigger = target.dataset.calDownload;
+        if (CALENDAR_DOWNLOAD_TRIGGERS.includes(trigger)) {
+            analytics.track(EVENTS.CALENDAR_DOWNLOAD, { trigger, subject: target.dataset.calSubject });
+        }
+        return;
+    }
+    const trigger = target.dataset.calView;
+    if (CALENDAR_VIEW_TRIGGERS.includes(trigger)) {
+        analytics.track(EVENTS.CALENDAR_VIEW, { trigger, subject: target.dataset.calSubject });
+    }
+}
+
 document.addEventListener('auxclick', event => {
-    if (event.button === 1) trackNewsNextStep(event);
+    if (event.button === 1) {
+        trackNewsNextStep(event);
+        trackCalendarInteraction(event);
+    }
 }, { capture: true });
 
 document.addEventListener('click', event => {
-    if ((event.button ?? 0) === 0) trackNewsNextStep(event);
+    if ((event.button ?? 0) === 0) {
+        trackNewsNextStep(event);
+        trackCalendarInteraction(event);
+    }
 
     const authTrigger = event.target.closest?.('[data-auth-trigger]');
     if (authTrigger && authTrigger.dataset.newsSubscribe === undefined) {
@@ -136,3 +165,10 @@ document.addEventListener('click', event => {
         ...properties,
     });
 }, { capture: true });
+
+document.addEventListener('calendar:search', event => {
+    const trigger = event.detail?.outcome;
+    if (CALENDAR_SEARCH_TRIGGERS.includes(trigger)) {
+        analytics.track(EVENTS.CALENDAR_SEARCH, { trigger });
+    }
+});

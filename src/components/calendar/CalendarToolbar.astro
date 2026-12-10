@@ -61,7 +61,7 @@ const viewLinks = [
                     title="Next month"
                 ><CalendarIcon name="caret-right" /></a>
             </div>
-            <button class="cal-toolbar-today" type="button" data-calendar-today data-date-target={pageDate}>Today</button>
+            <button class="cal-toolbar-today" type="button" data-calendar-today data-cal-view="today" data-cal-subject={month?.slug ?? 'year'} data-date-target={pageDate}>Today</button>
             <button class="cal-search-trigger" type="button" data-calendar-search-open aria-haspopup="dialog" aria-expanded="false">
                 <CalendarIcon name="magnifying-glass" />
                 <span>Search events, labs, models, places</span>
@@ -77,6 +77,8 @@ const viewLinks = [
                     <a
                         href={href}
                         data-calendar-view-link={view}
+                        data-cal-view={view}
+                        data-cal-subject={month?.slug ?? 'year'}
                         aria-current={current ? 'page' : undefined}
                     >
                         {view === 'schedule'
@@ -88,6 +90,6 @@ const viewLinks = [
         </nav>
     </div>
     <div class="cal-mobile-dock">
-        <button class="cal-toolbar-today" type="button" data-calendar-today data-date-target={pageDate}>Today</button>
+        <button class="cal-toolbar-today" type="button" data-calendar-today data-cal-view="today" data-cal-subject={month?.slug ?? 'year'} data-date-target={pageDate}>Today</button>
     </div>
 </div>
