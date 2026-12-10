@@ -42,11 +42,14 @@ function namespaceSvgIds(svg: string, suffix: string): string {
 export function mascotSvg(
     entity: string,
     size: number,
-    opts: { history?: boolean; idSuffix?: string } = {},
+    opts: { history?: boolean; idSuffix?: string; motion?: 'auto' | 'off' } = {},
 ): string {
     const kind = opts.history ? 'history' : entityKind(entity);
     const pool = kind === 'history' ? BLOOM_POOL : kind === 'org' ? DOODLES_POOL : BLOCKS_POOL;
     const variant = kind === 'history' ? 'bloom' : kind === 'org' ? 'doodles' : 'blocks';
-    const svg = renderSvgFromPool(pool, { name: entity, variant, size, colors: MASCOT_COLORS, motion: 'off', title: false });
-    return opts.idSuffix ? namespaceSvgIds(svg, opts.idSuffix) : svg;
+    const svg = renderSvgFromPool(pool, { name: entity, variant, size, colors: MASCOT_COLORS, motion: opts.motion ?? 'off', title: false });
+    const screenSvg = opts.motion === 'auto'
+        ? svg.replaceAll('@media (prefers-reduced-motion:no-preference)', '@media screen and (prefers-reduced-motion:no-preference)')
+        : svg;
+    return opts.idSuffix ? namespaceSvgIds(screenSvg, opts.idSuffix) : screenSvg;
 }

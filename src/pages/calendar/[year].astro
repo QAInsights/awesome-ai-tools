@@ -169,19 +169,20 @@ const yearDownloads = [
             <section class="cal-year-section" aria-labelledby="cal-year-months-h">
                 <h2 id="cal-year-months-h">Explore the months</h2>
                 <div class="cal-year-grid">
-                    {months.map(({ theme, view, highlights, heat }) => (
-                        <article class="cal-year-tile" style={`--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips}`} data-year-month={theme.index + 1}>
+                    {months.map(({ theme, view, highlights, heat }, monthIndex) => (
+                        <article class="cal-year-tile" style={`--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips};--i:${monthIndex}`} data-year-month={theme.index + 1}>
                             <p class="cal-year-month">{theme.name} {YEAR}</p>
                             <h3>{calendarCopy(theme.theme)}</h3>
                             <p class="cal-year-count">{view.entries.length} {view.entries.length === 1 ? 'entry' : 'entries'}</p>
                             <div class="cal-year-heat" aria-hidden="true">
-                                {heat.map((day) => day
+                                {heat.map((day, heatIndex) => day
                                     ? (
                                         <span
                                             class:list={[
                                                 'cal-year-heat-day',
                                                 day.count === 0 ? 'is-empty' : day.count === 1 ? 'is-one' : 'is-multiple',
                                             ]}
+                                            style={`--i:${heatIndex}`}
                                             data-iso={day.iso}
                                             data-count={day.count}
                                         />

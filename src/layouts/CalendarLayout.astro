@@ -35,6 +35,15 @@ const hideFromSearch = noindex || print;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {!print && <script is:inline>
+        try {
+            if (localStorage.getItem('cal-motion') === 'paused') {
+                document.documentElement.dataset.calMotion = 'paused';
+            }
+        } catch {
+            document.documentElement.removeAttribute('data-cal-motion');
+        }
+    </script>}
     <SEO
         title={title}
         description={description}

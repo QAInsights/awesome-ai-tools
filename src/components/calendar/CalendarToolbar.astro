@@ -62,6 +62,7 @@ const viewLinks = [
                 ><CalendarIcon name="caret-right" /></a>
             </div>
             <button class="cal-toolbar-today" type="button" data-calendar-today data-cal-view="today" data-cal-subject={month?.slug ?? 'year'} data-date-target={pageDate}>Today</button>
+            <button class="cal-pill cal-motion-toggle" type="button" data-calendar-motion-toggle>Pause motion</button>
             <button class="cal-search-trigger" type="button" data-calendar-search-open aria-haspopup="dialog" aria-expanded="false">
                 <CalendarIcon name="magnifying-glass" />
                 <span>Search events, labs, models, places</span>

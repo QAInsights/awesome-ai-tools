@@ -377,6 +377,7 @@ function createWeekView(
         const running = cellData.running.filter((event) => matchesFilters(event, filters));
         const history = cellData.history.filter((event) => matchesFilters(event, filters));
         const cell = makeElement('section', `cal-week-day${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        cell.style.setProperty('--i', String(index));
         const heading = makeElement('h3', 'cal-week-day-head cal-sr');
         appendNodes(heading,
             makeElement('span', 'cal-week-day-name', formatWeekday(iso, 'short')),
@@ -442,8 +443,9 @@ function createScheduleView(
     let rendered = 0;
     const appendNext = () => {
         const next = days.slice(rendered, rendered + 30);
-        for (const day of next) {
+        for (const [index, day] of next.entries()) {
             const group = makeElement('section', 'cal-schedule-day');
+            group.style.setProperty('--i', String(rendered + index));
             const heading = makeElement('h3', 'cal-schedule-date', formatLongDate(day.iso));
             if (day.iso === today) appendNodes(heading, createTodayPill());
             appendNodes(group, heading);
@@ -856,6 +858,24 @@ export function initCalendarPage(root: HTMLElement): void {
     const pageType = toolbar.dataset.pageType === 'year' ? 'year' : 'month';
     let pageMonth = Number(toolbar.dataset.pageMonth);
     const today = todayInYear(year);
+    const motionToggle = root.querySelector<HTMLButtonElement>('[data-calendar-motion-toggle]');
+    if (motionToggle) {
+        const syncMotionLabel = () => {
+            motionToggle.textContent = document.documentElement.dataset.calMotion === 'paused' ? 'Play motion' : 'Pause motion';
+        };
+        syncMotionLabel();
+        motionToggle.addEventListener('click', () => {
+            const paused = document.documentElement.dataset.calMotion !== 'paused';
+            if (paused) document.documentElement.dataset.calMotion = 'paused';
+            else delete document.documentElement.dataset.calMotion;
+            try {
+                localStorage.setItem('cal-motion', paused ? 'paused' : 'running');
+            } catch {
+                syncMotionLabel();
+            }
+            syncMotionLabel();
+        });
+    }
     for (const button of Array.from(root.querySelectorAll<HTMLElement>('[data-calendar-today]'))) {
         button.dataset.dateTarget = today;
     }
@@ -905,6 +925,16 @@ export function initCalendarPage(root: HTMLElement): void {
     const viewRoot = root.querySelector<HTMLElement>('[data-view-root]');
     const spotsRoot = root.querySelector<HTMLElement>('.cal-spots');
     let loadedEvents: CalendarEvent[] | null = null;
+    let panelEntranceEnd: ((event: AnimationEvent) => void) | null = null;
+    const panelViewsShown = new Set<CalView>();
+
+    const clearPanelEntrance = () => {
+        if (panelEntranceEnd) {
+            viewRoot?.removeEventListener('animationend', panelEntranceEnd);
+            panelEntranceEnd = null;
+        }
+        viewRoot?.removeAttribute('data-cal-entrance');
+    };
 
     const setViewLinks = () => {
         const baseDate = pageType === 'year' ? today : state.date;
@@ -969,6 +999,7 @@ export function initCalendarPage(root: HTMLElement): void {
 
     const updateView = (events?: CalendarEvent[]) => {
         if (pageType !== 'month' || !viewRoot || !grid) return;
+        clearPanelEntrance();
         if (events) loadedEvents = events;
         root.dataset.currentView = state.view;
         markToday(root, year, pageMonth, today);
@@ -1018,22 +1049,60 @@ export function initCalendarPage(root: HTMLElement): void {
             : createScheduleView(records, state, today, filters, year);
         viewRoot.replaceChildren(rendered);
         viewRoot.hidden = false;
+        const enteringView = state.view === 'week' || state.view === 'schedule' ? state.view : null;
+        if (enteringView && !panelViewsShown.has(enteringView)) {
+            panelViewsShown.add(enteringView);
+            if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+                const animatedItems = enteringView === 'week'
+                    ? rendered.querySelectorAll<HTMLElement>('.cal-week-days > .cal-week-day')
+                    : rendered.querySelectorAll<HTMLElement>('.cal-schedule-groups > .cal-schedule-day');
+                if (animatedItems.length) {
+                    viewRoot.dataset.calEntrance = enteringView;
+                    let remaining = animatedItems.length;
+                    panelEntranceEnd = (event) => {
+                        if (event.animationName !== 'cal-rise') return;
+                        remaining -= 1;
+                        if (remaining === 0) clearPanelEntrance();
+                    };
+                    viewRoot.addEventListener('animationend', panelEntranceEnd);
+                }
+            }
+        }
     };
 
-    const setState = (next: ViewState, replace = false) => {
-        state = next;
-        const href = viewHref(state, year);
-        const url = new URL(href, window.location.origin);
-        const nextRouteMonth = Number(state.date.slice(5, 7));
-        if (pageType !== 'month' || nextRouteMonth !== pageMonth) {
-            window.location.assign(`${url.pathname}${url.search}`);
-            return;
+    const runViewTransition = (update: () => void): Promise<void> => {
+        const startViewTransition = (document as unknown as {
+            startViewTransition?: (callback: () => void) => { updateCallbackDone: Promise<void> };
+        }).startViewTransition;
+        if (startViewTransition && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            try {
+                return startViewTransition.call(document, update).updateCallbackDone;
+            } catch {
+                update();
+                return Promise.resolve();
+            }
         }
-        if (hasMonthState && replace) window.history.replaceState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
-        else if (hasMonthState) window.history.pushState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
-        hasMonthState = true;
-        setToolbar();
-        updateView();
+        update();
+        return Promise.resolve();
+    };
+
+    const setState = (next: ViewState, replace = false): Promise<void> => {
+        const href = viewHref(next, year);
+        const url = new URL(href, window.location.origin);
+        const nextRouteMonth = Number(next.date.slice(5, 7));
+        if (pageType !== 'month' || nextRouteMonth !== pageMonth) {
+            state = next;
+            window.location.assign(`${url.pathname}${url.search}`);
+            return Promise.resolve();
+        }
+        return runViewTransition(() => {
+            state = next;
+            if (hasMonthState && replace) window.history.replaceState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
+            else if (hasMonthState) window.history.pushState(historyStateForDate(state.date), '', `${url.pathname}${url.search}`);
+            hasMonthState = true;
+            setToolbar();
+            updateView();
+        });
     };
 
     const scrollCalendarDate = (date: string, view: 'day' | 'month') => {
@@ -1050,8 +1119,9 @@ export function initCalendarPage(root: HTMLElement): void {
 
     const goToToday = () => {
         const view = state.view;
-        setState({ ...state, date: today });
-        if (view === 'day' || view === 'month') scrollCalendarDate(today, view);
+        void setState({ ...state, date: today }).then(() => {
+            if (view === 'day' || view === 'month') scrollCalendarDate(today, view);
+        });
     };
 
     const selectDayFromHash = (day: number, focus = false) => {
@@ -1059,12 +1129,14 @@ export function initCalendarPage(root: HTMLElement): void {
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
         if (!spot) return false;
         const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        if (state.date !== date) setState({ view: state.view, date });
-        spot.scrollIntoView({ block: 'center', behavior: 'auto' });
-        if (focus) {
-            if (!spot.hasAttribute('tabindex')) spot.setAttribute('tabindex', '-1');
-            spot.focus({ preventScroll: true });
-        }
+        const update = state.date !== date ? setState({ view: state.view, date }) : Promise.resolve();
+        void update.then(() => {
+            spot.scrollIntoView({ block: 'center', behavior: 'auto' });
+            if (focus) {
+                if (!spot.hasAttribute('tabindex')) spot.setAttribute('tabindex', '-1');
+                spot.focus({ preventScroll: true });
+            }
+        });
         return true;
     };
 
@@ -1203,9 +1275,11 @@ export function initCalendarPage(root: HTMLElement): void {
             window.location.replace(`${url.pathname}${url.search}`);
             return;
         }
-        state = next;
-        setToolbar();
-        updateView();
+        void runViewTransition(() => {
+            state = next;
+            setToolbar();
+            updateView();
+        });
     });
 
     document.addEventListener('keydown', (event) => {

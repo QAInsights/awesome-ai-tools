@@ -26,9 +26,18 @@ describe('calendar mascot art', () => {
         expect(mascotSvg('OpenAI', 48, { history: true })).toBe(mascotSvg('OpenAI', 48, { history: true }));
     });
 
+    test('enables reduced-motion-aware idle animation only when requested', () => {
+        const still = mascotSvg('OpenAI', 48, { motion: 'off' });
+        const animated = mascotSvg('OpenAI', 48, { motion: 'auto' });
+
+        expect(still).not.toMatch(/@keyframes|animation\s*:/i);
+        expect(animated).toContain('@media screen and (prefers-reduced-motion:no-preference)');
+        expect(animated).toMatch(/@keyframes/);
+    });
+
     test('suffixes SVG ids and their local references per rendered instance', () => {
-        const first = mascotSvg('Government of India', 48, { history: true, idSuffix: 'first' });
-        const second = mascotSvg('Government of India', 48, { history: true, idSuffix: 'second' });
+        const first = mascotSvg('Government of India', 48, { history: true, motion: 'auto', idSuffix: 'first' });
+        const second = mascotSvg('Government of India', 48, { history: true, motion: 'auto', idSuffix: 'second' });
         const ids = (svg: string) => [...svg.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]);
 
         expect(ids(first).length).toBeGreaterThan(1);
