@@ -474,7 +474,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     .cal-mini-days { grid-auto-rows: 44px; }
     .cal-mini-weekdays { color: var(--cal-ink); font-size: 0.68rem; font-weight: 700; text-align: center; opacity: 0.68; }
     .cal-mini-day { display: grid; min-inline-size: 0; }
-    .cal-mini-day a { position: relative; display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; border-radius: 11px; color: var(--cal-ink); text-decoration: none; }
+    .cal-mini-day a { position: relative; display: grid; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; box-sizing: border-box; place-items: center; border-radius: 11px; color: var(--cal-ink); text-decoration: none; }
     .cal-mini-day.is-empty a { pointer-events: none; }
     .cal-mini-day.is-hero a { border: 1.5px solid var(--cal-ink); background: var(--month); }
     .cal-mini-number { display: grid; min-inline-size: 28px; min-block-size: 28px; place-items: center; border-radius: 999px; font: 700 0.88rem/1 var(--cal-display); }
