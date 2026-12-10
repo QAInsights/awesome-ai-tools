@@ -641,6 +641,12 @@ function installToolbarFocus(root: HTMLElement): void {
     };
     const first = focusables()[0];
     if (first) setTabStop(first);
+    const mobileBreakpoint = window.matchMedia('(width < 680px)');
+    mobileBreakpoint.addEventListener('change', () => {
+        const visible = focusables();
+        const current = allControls().find((item) => item.tabIndex === 0);
+        if (visible.length && (!current || !visible.includes(current))) setTabStop(visible[0]!);
+    });
     toolbar.addEventListener('focusin', (event) => {
         if (event.target instanceof HTMLElement && focusables().includes(event.target)) setTabStop(event.target);
     });
