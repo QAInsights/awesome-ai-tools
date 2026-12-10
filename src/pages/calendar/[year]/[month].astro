@@ -47,7 +47,7 @@ const sources = (e: CalendarEvent) => [{ url: e.source_url, type: e.source_type 
 const title = seo.title;
 const description = seo.description;
 const longest = Math.max(...theme.theme.split(/\s+/).map((w) => w.length));
-const style = `--month:${theme.color};--longest:${longest}`;
+const style = `--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips};--longest:${longest}`;
 const published = new Set(config.published_months);
 ---
 <CalendarLayout
@@ -129,6 +129,7 @@ const published = new Set(config.published_months);
                     <span><i class="lg-confirmed"></i>{YEAR} event, date confirmed</span>
                     <span><i class="lg-announced"></i>{YEAR} event, date may change</span>
                 </div>
+                <p class="cal-colorway">Colorway: {theme.colorway}</p>
             </aside>
 
             <div>

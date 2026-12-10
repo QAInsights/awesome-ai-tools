@@ -348,7 +348,7 @@ function createWeekView(
 
     const header = makeElement('div', 'cal-week-head');
     for (const iso of days) {
-        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        const cell = makeElement('div', `cal-week-heading${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}${iso === today ? ' is-today' : ''}`);
         appendNodes(cell, makeElement('span', 'cal-week-dow', formatWeekday(iso, 'short')));
         const number = makeElement('span', 'cal-week-number', String(Number(iso.slice(8, 10))));
         appendNodes(cell, number);
@@ -367,7 +367,8 @@ function createWeekView(
         const cellData = byDay[index]!;
         const running = cellData.running.filter((event) => matchesFilters(event, filters));
         const history = cellData.history.filter((event) => matchesFilters(event, filters));
-        const cell = makeElement('section', `cal-week-day${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}`);
+        const isEmpty = !running.length && !history.length;
+        const cell = makeElement('section', `cal-week-day${Number(iso.slice(5, 7)) === pageMonth ? '' : ' is-outside'}${isEmpty ? ' is-empty' : ''}`);
         const heading = makeElement('h3', 'cal-week-day-head cal-sr');
         appendNodes(heading,
             makeElement('span', 'cal-week-day-name', formatWeekday(iso, 'short')),
