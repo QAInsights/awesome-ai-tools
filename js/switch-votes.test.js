@@ -176,7 +176,7 @@ test('renders empty and voted states, top-five bars, button selection and share 
     expect(selectors['[data-switch-total]'].textContent).toBe('6 votes');
 });
 
-function switchDom(options = {}) {
+function switchDom(options = {}, topPick) {
     const selectors = Object.fromEntries(['results', 'total', 'status', 'retry', 'share', 'undo', 'other', 'other-vote'].map(key => [`[data-switch-${key}]`, element()]));
     selectors['[data-switch-other]'].options = [{ value: '' }, { value: 'zed' }];
     const widget = element({ switchVotes: 'cursor' });
@@ -187,12 +187,60 @@ function switchDom(options = {}) {
         element({ switchTarget: 'cline', switchName: 'Cline' }),
         element({ switchTarget: 'zed', switchName: 'Zed' }),
     ];
-    const controller = initializeSwitchVotes({ querySelector: () => widget, querySelectorAll: () => buttons }, {
+    const topPickStatus = element();
+    if (topPick) buttons.push(topPick);
+    const controller = initializeSwitchVotes({
+        querySelector: selector => selector === '[data-switch-votes]' ? widget : topPick && topPickStatus,
+        querySelectorAll: () => buttons,
+    }, {
         authManager: { onAuthChange() {} }, getToken: async () => 'token', track() {},
         request: async (_url, options) => response(data(options.method ? JSON.parse(options.body).target : null)), ...options,
     });
-    return { controller, buttons, widget, selectors };
+    return { controller, buttons, widget, selectors, topPickStatus };
 }
+
+test('top pick changes a shared vote, rolls back on failure, and cannot undo on repeat click', async () => {
+    const topPick = element({ switchTarget: 'cline', switchName: 'Cline', switchLabel: 'I switched from Cursor to Cline', switchSurface: 'top_pick' });
+    const posts = [], events = [];
+    let finishPost;
+    const { controller, buttons, selectors, topPickStatus } = switchDom({
+        track: (...args) => events.push(args),
+        request: async (_url, options) => {
+            if (!options.method) return response(data('zed'));
+            posts.push(JSON.parse(options.body));
+            return new Promise(resolve => { finishPost = resolve; });
+        },
+    }, topPick);
+    await controller.ready;
+    expect(topPick.textContent).toBe('I switched from Cursor to Cline');
+    const failed = topPick.listeners.click();
+    expect(topPickStatus.textContent).toBe('Saving…');
+    expect(await topPick.listeners.click()).toBe(false);
+    expect(buttons[0].attributes['aria-pressed']).toBe('true');
+    await Promise.resolve();
+    finishPost(new Response(JSON.stringify({ error: 'turnstile_failed' }), { status: 403 }));
+    expect(await failed).toBe(false);
+    expect(topPickStatus.textContent).toBe('Security check failed. Please retry.');
+    expect(buttons[2].attributes['aria-pressed']).toBe('true');
+    expect(events).toHaveLength(0);
+
+    const saved = topPick.listeners.click();
+    await Promise.resolve();
+    finishPost(response(data('cline')));
+    expect(await saved).toBe(true);
+    expect(topPick.textContent).toBe('Already voted');
+    expect(topPick.attributes['aria-disabled']).toBe('true');
+    expect(topPickStatus.textContent).toBe('Your pick: Cline.');
+    expect(selectors['[data-switch-results]'].children[0].children[0].textContent).toBe('Cline · 1 vote · 100%');
+    expect(await topPick.listeners.click()).toBe(false);
+    expect(posts).toEqual([
+        { tool: 'cursor', target: 'cline', token: 'token' },
+        { tool: 'cursor', target: 'cline', token: 'token' },
+    ]);
+    expect(events).toHaveLength(1);
+    expect(events[0][0]).toBe('switch_vote');
+    expect(events[0][1]).toMatchObject({ subject: 'cursor', target: 'cline', action: 'change', variant: 'top_pick' });
+});
 
 test('Other selection changes only enable an explicit Vote button, never save on arrow-key changes', async () => {
     const posts = [];

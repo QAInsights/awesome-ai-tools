@@ -1,0 +1,16 @@
+---
+interface Props {
+    sourceName: string;
+    target: string;
+    targetName: string;
+}
+
+const { sourceName, target, targetName } = Astro.props;
+const label = `I switched from ${sourceName} to ${targetName}`;
+---
+<div class="my-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <button type="button" disabled data-switch-target={target} data-switch-name={targetName} data-switch-label={label} data-switch-surface="top_pick" class="min-h-11 rounded-full border border-gold/50 bg-gold/10 px-4 py-2 text-sm text-gold hover:bg-gold/20 disabled:opacity-50 aria-disabled:opacity-70">
+        {label}
+    </button>
+    <span data-switch-top-pick-status role="status" class="text-sm text-ink-secondary"></span>
+</div>

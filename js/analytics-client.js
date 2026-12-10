@@ -23,6 +23,7 @@ export function mirrorClientEvent(event, fields, captureEvent = capture) {
     if (event === 'switch_vote') {
         if (normalized.target) props.target = normalized.target;
         if (normalized.action) props.action = normalized.action;
+        if (normalized.variant === 'top_pick') props.variant = normalized.variant;
         for (const key of ['token_ms', 'request_ms', 'token_prefetched']) if (normalized[key] !== undefined) props[key] = normalized[key];
         if (typeof fields.source_path === 'string') props.source_path = fields.source_path;
     }
