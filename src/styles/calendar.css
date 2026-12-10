@@ -321,7 +321,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-year-count { font-size: 0.9rem; font-weight: 700; opacity: 0.78; }
 .cal-year-page .cal-year-mini-calendar { display: grid; gap: 2px; inline-size: max-content; align-self: center; }
 .cal-year-page .cal-year-mini-weekdays,
-.cal-year-page .cal-year-mini-days { display: grid; grid-template-columns: repeat(7, 28px); gap: 2px; }
+.cal-year-page .cal-year-mini-days { display: grid; grid-template-columns: repeat(7, 28px); gap: 6px; }
 .cal-year-page .cal-year-mini-weekdays span { display: grid; inline-size: 28px; block-size: 24px; place-items: center; color: var(--cal-ink); font: 700 0.7rem/1 var(--cal-text); }
 .cal-year-page .cal-year-mini-weekdays abbr { text-decoration: none; }
 .cal-year-page .cal-year-mini-days { grid-auto-rows: 28px; }
@@ -332,7 +332,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-year-page .cal-year-mini-day.is-hero { box-shadow: 0 0 0 1.5px var(--cal-ink); background: var(--month); font-weight: 700; }
 .cal-year-page .cal-year-mini-day.is-today { box-shadow: 0 0 0 1.5px var(--cal-ink); background: var(--cal-firefly); }
 .cal-year-page a.cal-year-mini-day:hover,
-.cal-year-page a.cal-year-mini-day:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: 2px; }
+.cal-year-page a.cal-year-mini-day:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: 1px; }
 .cal-year-tile ul { display: grid; gap: 6px; min-block-size: 2.6em; }
 .cal-year-tile li { font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
 .cal-year-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 6px; margin-block-start: auto; }
