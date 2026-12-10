@@ -174,6 +174,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-spots { margin-block-start: 20px; }
 .cal-spot { display: none; scroll-margin-block-start: 24px; border-radius: 20px; border: 1.5px solid var(--cal-ink); box-shadow: 0 4px 0 var(--cal-ink); background: var(--spot, #fff); padding: 22px 24px; gap: 18px; }
 .cal-spot:target, .cal-spots:not(:has(.cal-spot:target)) .cal-spot.is-default { display: grid; }
+.cal-spot-empty { margin: 0; }
 .cal-spot-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .cal-spot-head h2 { font: 800 1rem/1.2 var(--cal-display); }
 .cal-spot-head a { font-size: 0.85rem; font-weight: 600; }

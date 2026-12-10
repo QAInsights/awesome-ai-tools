@@ -129,6 +129,7 @@ const published = new Set(config.published_months);
                                 <h2 id={`day-${cell.day}-h`}><time datetime={cell.iso}>{weekday(cell.day)}, {theme.name} {cell.day}</time></h2>
                                 <a href="#month-list">All of {theme.name}</a>
                             </div>
+                            <p class="cal-spot-empty" hidden>Nothing on {theme.name} {cell.day} matches this filter.</p>
                             {events.map((e) => (
                                 <div class="cal-entry" data-region={e.region} data-open={String(e.open_weights === true)}>
                                     <div class="cal-entry-art" aria-hidden="true">
@@ -230,11 +231,24 @@ const published = new Set(config.published_months);
         const state = { region: 'all', open: 'all' };
         const status = root.querySelector<HTMLElement>('[data-status]');
         const items = Array.from(root.querySelectorAll<HTMLElement>('[data-region]'));
+        const spots = Array.from(root.querySelectorAll<HTMLElement>('.cal-spot'));
+        const spotColors = new Map<HTMLElement, string>();
+        for (const spot of spots) spotColors.set(spot, spot.style.getPropertyValue('--spot'));
         const maxLanes = Number(root.querySelector<HTMLElement>('.cal-grid')?.dataset.maxLanes);
         const apply = () => {
             for (const el of items) {
                 const out = (state.region !== 'all' && el.dataset.region !== state.region) || (state.open === 'open' && el.dataset.open !== 'true');
                 el.classList.toggle('is-out', out);
+            }
+            for (const spot of spots) {
+                const entries = Array.from(spot.querySelectorAll<HTMLElement>('.cal-entry'));
+                const empty = entries.length > 0 && entries.every((entry) => entry.classList.contains('is-out'));
+                const message = spot.querySelector<HTMLElement>('.cal-spot-empty');
+                if (message) message.hidden = !empty;
+                const originalColor = spotColors.get(spot);
+                if (empty) spot.style.setProperty('--spot', '#fff');
+                else if (originalColor) spot.style.setProperty('--spot', originalColor);
+                else spot.style.removeProperty('--spot');
             }
             const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-day'));
             const weeks = new Map<number, HTMLElement[]>();
