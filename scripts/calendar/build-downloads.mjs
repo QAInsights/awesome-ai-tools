@@ -27,12 +27,22 @@ async function generatePdfs() {
         ...(process.env.CALENDAR_CHROME ? { executablePath: process.env.CALENDAR_CHROME } : {}),
     });
     try {
-        const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+        const pages = [];
         for (const size of ['letter', 'a4']) {
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
             const url = new URL(`/calendar/${YEAR}/print-${size}/`, base).href;
             const response = await page.goto(url, { waitUntil: 'networkidle' });
             if (!response?.ok()) throw new Error(`Print route failed (${response?.status() ?? 'no response'}): ${url}`);
+            const previewInputs = await page.locator('meta[name="calendar-inputs"]').getAttribute('content');
+            const expectedInputs = `${inputHashes.events_sha256}:${inputHashes.config_sha256}`;
+            if (previewInputs !== expectedInputs) {
+                throw new Error(`Preview at ${base} was built from different calendar inputs; rebuild (bun run build) and restart the preview first.`);
+            }
             await page.evaluate(() => document.fonts.ready);
+            pages.push({ page, size });
+        }
+        mkdirSync(output, { recursive: true });
+        for (const { page, size } of pages) {
             await page.pdf({
                 path: resolve(output, `agentic-calendar-${YEAR}-${size}.pdf`),
                 preferCSSPageSize: true,
@@ -43,8 +53,6 @@ async function generatePdfs() {
         await browser.close();
     }
 }
-
-mkdirSync(output, { recursive: true });
 
 const manifestPath = resolve(output, 'manifest.json');
 const previousManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null;
@@ -61,12 +69,19 @@ const filenames = {
     json: `agentic-calendar-${YEAR}.json`,
 };
 
-writeFileSync(resolve(output, filenames.events), buildIcs(EVENTS, 'events', { year: YEAR, dataAsOf: DATA_AS_OF }));
-writeFileSync(resolve(output, filenames.history), buildIcs(EVENTS, 'on-this-day', { year: YEAR, dataAsOf: DATA_AS_OF }));
-writeFileSync(resolve(output, filenames.csv), buildCsv(EVENTS, { year: YEAR }));
-writeFileSync(resolve(output, filenames.json), buildJson(EVENTS, { year: YEAR, dataAsOf: DATA_AS_OF }));
+const exportContents = {
+    [filenames.events]: buildIcs(EVENTS, 'events', { year: YEAR, dataAsOf: DATA_AS_OF }),
+    [filenames.history]: buildIcs(EVENTS, 'on-this-day', { year: YEAR, dataAsOf: DATA_AS_OF }),
+    [filenames.csv]: buildCsv(EVENTS, { year: YEAR }),
+    [filenames.json]: buildJson(EVENTS, { year: YEAR, dataAsOf: DATA_AS_OF }),
+};
 
 if (generatePdf) await generatePdfs();
+
+mkdirSync(output, { recursive: true });
+for (const [name, contents] of Object.entries(exportContents)) {
+    writeFileSync(resolve(output, name), contents);
+}
 
 const files = Object.fromEntries(
     [

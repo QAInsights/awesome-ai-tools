@@ -1,4 +1,5 @@
 ---
+import { createHash } from 'node:crypto';
 import CalendarLayout from '../../../layouts/CalendarLayout.astro';
 import PrintSheet from '../../../components/calendar/PrintSheet.astro';
 import { DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../../lib/calendar/data';
@@ -6,11 +7,15 @@ import { PRINT_SIZES as SIZES, MONTHS } from '../../../lib/calendar/tokens';
 import { qrSvg } from '../../../lib/calendar/art';
 import { calendarYearMonths, calendarYearSummary, calendarCopy } from '../../../lib/calendar/seo';
 import { eventsOnDay } from '../../../lib/calendar/nav';
+import eventsSource from '../../../../data/calendar/events.json?raw';
+import configSource from '../../../../calendar.config.json?raw';
 
 export function getStaticPaths() {
     return Object.keys(SIZES).map((size) => ({ params: { year: String(YEAR), size } }));
 }
 
+const sha256 = (source: string) => createHash('sha256').update(source).digest('hex');
+const calendarInputs = `${sha256(eventsSource)}:${sha256(configSource)}`;
 const size = Astro.params.size as keyof typeof SIZES;
 const months = calendarYearMonths(YEAR, EVENTS).map((month) => ({
     ...month,
@@ -31,6 +36,7 @@ const pageStyle = `@page { size: ${SIZES[size].page}; margin: 0; }`;
     noindex
     print
 >
+    <meta name="calendar-inputs" content={calendarInputs} />
     <style is:inline set:html={pageStyle} />
     <main class:list={['cal-year-cover', `is-${size}`]}>
         <header>
