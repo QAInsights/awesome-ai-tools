@@ -361,7 +361,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-search-trigger kbd { margin-inline-start: auto; padding: 3px 7px; border: 1px solid var(--cal-line); border-radius: 6px; background: var(--cal-paper); font: 600 0.75rem/1 var(--cal-text); }
 .cal-view-switcher { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1.5px solid var(--cal-line); border-radius: 999px; background: #fff; }
 .cal-view-switcher a { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; border: 1.5px solid transparent; border-radius: 999px; font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.cal-view-switcher a[aria-current="true"] { border-color: var(--cal-ink); background: var(--month); box-shadow: 0 2px 0 var(--cal-ink); }
+.cal-view-switcher a[aria-current]:not([aria-current="false"]) { border-color: var(--cal-ink); background: var(--month); box-shadow: 0 2px 0 var(--cal-ink); }
 .cal-view-label-mobile { display: none; }
 .cal-view-switcher a:focus-visible, .cal-toolbar-arrow:focus-visible, .cal-search-trigger:focus-visible { outline-offset: 2px; }
 .cal-day.is-today .cal-day-in { border-color: var(--cal-ink); }
