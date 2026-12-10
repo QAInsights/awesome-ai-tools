@@ -119,6 +119,20 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-card.is-hero .cal-year { opacity: 0.77; }
 .cal-more { font-size: 0.875rem; font-weight: 700; }
 .cal-more:empty { display: none; }
+.cal-body:not(.cal-body-print) .cal-decor {
+    display: block;
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline-end: 10px;
+    inline-size: 30px;
+    block-size: 30px;
+    color: var(--cal-ink);
+    opacity: 0.16;
+    transform: rotate(var(--cal-decor-rotation));
+    pointer-events: none;
+}
+.cal-body:not(.cal-body-print) .cal-decor svg { display: block; inline-size: 100%; block-size: 100%; }
+.cal-body-print .cal-decor { display: none; }
 
 /* Narrow screens: the month becomes a list of the days that have something on them. */
 @container cal-grid (inline-size < 680px) {
@@ -138,6 +152,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     .cal-strip-range { display: block; margin-block-start: 2px; font-size: 0.78rem; font-weight: 600; opacity: 0.82; }
     .cal-strip.is-placeholder, .cal-strip.is-week-start { display: none; }
     .cal-mascot { position: static; grid-row: 1; justify-self: end; }
+    .cal-body:not(.cal-body-print) .cal-decor { display: none; }
 }
 
 /* ---------- web page ---------- */
