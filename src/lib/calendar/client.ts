@@ -901,6 +901,21 @@ export function initCalendarPage(root: HTMLElement): void {
         updateView();
     };
 
+    const selectDayFromHash = (day: number) => {
+        if (pageType !== 'month' || state.view !== 'day') return false;
+        const spot = root.querySelector<HTMLElement>(`#day-${day}`);
+        if (!spot) return false;
+        const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (state.date !== date) setState({ view: 'day', date });
+        spot.scrollIntoView({ block: 'center', behavior: 'auto' });
+        return true;
+    };
+
+    const selectHashDay = () => {
+        const match = window.location.hash.match(/^#day-(\d+)$/);
+        if (match) selectDayFromHash(Number(match[1]));
+    };
+
     if (pageType === 'month') {
         const pageSlug = MONTHS[pageMonth - 1]?.slug;
         state = parseViewState(window.location.search, pageMonth, year, today);
@@ -916,6 +931,9 @@ export function initCalendarPage(root: HTMLElement): void {
         setViewLinks();
     }
 
+    window.addEventListener('hashchange', selectHashDay);
+    selectHashDay();
+
     const dateControls = root.querySelectorAll<HTMLElement>('[data-calendar-today]');
     dateControls.forEach((button) => {
         button.addEventListener('click', () => {
@@ -929,6 +947,12 @@ export function initCalendarPage(root: HTMLElement): void {
 
     root.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;
+        const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
+        const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
+        if (dayMatch && selectDayFromHash(Number(dayMatch[1]))) {
+            event.preventDefault();
+            return;
+        }
         const filterButton = event.target.closest<HTMLButtonElement>('button[data-filter]');
         if (filterButton) {
             const key = filterButton.dataset.filter;
