@@ -993,11 +993,11 @@ export function initCalendarPage(root: HTMLElement): void {
     };
 
     const selectDayFromHash = (day: number, focus = false) => {
-        if (pageType !== 'month' || state.view !== 'day') return false;
+        if (pageType !== 'month' || (state.view !== 'day' && state.view !== 'week')) return false;
         const spot = root.querySelector<HTMLElement>(`#day-${day}`);
         if (!spot) return false;
         const date = `${year}-${String(pageMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        if (state.date !== date) setState({ view: 'day', date });
+        if (state.date !== date) setState({ view: state.view, date });
         spot.scrollIntoView({ block: 'center', behavior: 'auto' });
         if (focus) {
             if (!spot.hasAttribute('tabindex')) spot.setAttribute('tabindex', '-1');
