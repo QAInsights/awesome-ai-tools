@@ -22,21 +22,26 @@ const countLabel = (count: number) => `${count} ${count === 1 ? 'entry' : 'entri
                     const first = days.find((day) => day.month === month.index + 1 && day.day === 1)!;
                     return <span class="cal-heat-month" style={`grid-column:${first.week + 1}`} aria-hidden="true">{month.short}</span>;
                 })}
-                {days.map((day) => (
-                    <a
-                        class="cal-heat-cell"
-                        href={`/calendar/${YEAR}/${MONTHS[day.month - 1]!.slug}#day-${day.day}`}
-                        style={`--c:${MONTHS[day.month - 1]!.color};grid-area:${day.weekday + 2}/${day.week + 1}`}
-                        data-level={Math.min(day.count, 4)}
-                        data-date={day.iso}
-                        data-count={day.count}
-                        aria-label={`${MONTHS[day.month - 1]!.name} ${day.day}: ${countLabel(day.count)}`}
-                        aria-describedby="cal-year-heat-tooltip"
-                        tabindex={day.iso === initialDate ? 0 : -1}
-                    >
-                        {day.hero && <i class="cal-heat-hero" aria-hidden="true"></i>}
-                    </a>
-                ))}
+                {days.map((day) => {
+                    const slug = MONTHS[day.month - 1]!.slug;
+                    return (
+                        <a
+                            class="cal-heat-cell"
+                            href={day.count
+                                ? `/calendar/${YEAR}/${slug}#day-${day.day}`
+                                : `/calendar/${YEAR}/${slug}?view=day&date=${day.iso}`}
+                            style={`--c:${MONTHS[day.month - 1]!.color};grid-area:${day.weekday + 2}/${day.week + 1}`}
+                            data-level={Math.min(day.count, 4)}
+                            data-date={day.iso}
+                            data-count={day.count}
+                            aria-label={`${MONTHS[day.month - 1]!.name} ${day.day}: ${countLabel(day.count)}`}
+                            aria-describedby="cal-year-heat-tooltip"
+                            tabindex={day.iso === initialDate ? 0 : -1}
+                        >
+                            {day.hero && <i class="cal-heat-hero" aria-hidden="true"></i>}
+                        </a>
+                    );
+                })}
             </div>
         </div>
         <div class="cal-heat-tooltip" id="cal-year-heat-tooltip" role="tooltip" hidden aria-hidden="true"></div>
