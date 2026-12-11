@@ -1,0 +1,54 @@
+---
+import landUrl from '../../assets/calendar/world-land.svg?url';
+import { EVENTS, YEAR } from '../../lib/calendar/data';
+import { INK, REGION_LABELS } from '../../lib/calendar/tokens';
+import { mapPins, MAP_H, MAP_W } from '../../lib/calendar/visuals';
+
+const { pins, unpinned } = mapPins(EVENTS, YEAR);
+const regions = [...new Set(pins.map((pin) => pin.region))]
+    .sort((a, b) => Object.keys(REGION_LABELS).indexOf(a) - Object.keys(REGION_LABELS).indexOf(b));
+const total = pins.reduce((sum, pin) => sum + pin.entries.length, 0);
+const safeJson = JSON.stringify({ pins: pins.map(({ city, region, entries }) => ({ city, region, entries })) })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+---
+
+<section class="cal-year-section cal-year-map" aria-labelledby="cal-year-map-h" data-year-map data-year={YEAR}>
+    <h2 id="cal-year-map-h">Where AI happens</h2>
+    <div class="cal-year-visual-card cal-map-card">
+        <div class="cal-map-controls">
+            <label class="cal-map-month-label" for="cal-map-month">Month <output data-map-month>All year</output></label>
+            <input id="cal-map-month" type="range" min="0" max="12" value="0" step="1" data-map-slider aria-label="Filter map by month">
+            <button class="cal-map-play" type="button" data-map-play aria-pressed="false">Play</button>
+        </div>
+        <div class="cal-map-regions" role="group" aria-label="Filter map by region" data-map-regions>
+            <button type="button" data-region="all" aria-pressed="true">Everywhere</button>
+            {regions.map((region) => <button type="button" data-region={region} aria-pressed="false">{REGION_LABELS[region] ?? region}</button>)}
+        </div>
+        <p class="cal-map-status" role="status" data-map-status>Showing {total} entries in {pins.length} cities</p>
+        <div class="cal-map-visual" style={`--map-width:${MAP_W};--map-height:${MAP_H}`}>
+            <img src={landUrl} alt="" aria-hidden="true" loading="lazy" decoding="async">
+            {pins.map((pin) => {
+                const count = pin.entries.length;
+                return (
+                    <button
+                        class="cal-pin"
+                        type="button"
+                        data-city={pin.city}
+                        data-region={pin.region}
+                        data-counts={pin.counts.join(',')}
+                        aria-label={`${pin.city}: ${count} entries`}
+                        aria-pressed="false"
+                        style={`left:${pin.x / 10}%;top:${pin.y / 3.92}%;--n:${count};--pin-size:${Math.round(10 + Math.sqrt(count) * 3)}px;--pin-color:${INK}`}
+                    >{count}</button>
+                );
+            })}
+        </div>
+        <div class="cal-map-panel" data-map-panel role="region" aria-labelledby="cal-map-panel-title" hidden></div>
+        <p class="cal-map-footnote">{unpinned} entries have no city listed. Labs are pinned at their home city; Bay Area cities share one pin.</p>
+        <script type="application/json" data-map-pins set:html={safeJson}></script>
+    </div>
+</section>

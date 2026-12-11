@@ -23,12 +23,7 @@ import { MONTHS } from './tokens';
 import { confettiPieces } from './motion';
 import { calendarCopy } from './seo';
 import { countdown, pickSurprise, swipeDirection, tickParts, yearProgress } from './live';
-
-interface CalendarPayload {
-    year: number;
-    data_as_of: string;
-    events: CalendarEvent[];
-}
+import { calendarPayload } from './payload';
 
 interface FilterState {
     region: string;
@@ -48,23 +43,6 @@ interface SearchSession {
     scope: SearchScope;
     closed: boolean;
     outcomeSent: boolean;
-}
-
-let calendarPayloadPromise: Promise<CalendarPayload> | null = null;
-
-function calendarPayload(year: number): Promise<CalendarPayload> {
-    if (!calendarPayloadPromise) {
-        calendarPayloadPromise = fetch(`/calendar/${year}/events.json`, {
-            headers: { accept: 'application/json' },
-        }).then(async (response) => {
-            if (!response.ok) throw new Error(`Calendar data request failed with status ${response.status}`);
-            return response.json() as Promise<CalendarPayload>;
-        }).catch((error: unknown) => {
-            calendarPayloadPromise = null;
-            throw error;
-        });
-    }
-    return calendarPayloadPromise;
 }
 
 function makeElement<K extends keyof HTMLElementTagNameMap>(
@@ -1000,7 +978,10 @@ export function initCalendarPage(root: HTMLElement): void {
 
     const openSearch = searchDialog(root, year, pageMonth);
     installToolbarFocus(root);
-    if (pageType === 'year') markYearToday(root, today);
+    if (pageType === 'year') {
+        markYearToday(root, today);
+        void import('./year-visuals').then(({ initYearVisuals }) => initYearVisuals(root));
+    }
 
     const filters: FilterState = { region: 'all', open: 'all', category: 'all', entity: 'all' };
     const grid = root.querySelector<HTMLElement>('.cal-grid');

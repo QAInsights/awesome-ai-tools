@@ -127,6 +127,16 @@ describe('calendar navigation helpers', () => {
             .toEqual({ view: 'month', date: '2027-12-10' });
     });
 
+    test('ignores topic when parsing state and rewrites view links normally', () => {
+        const month = parseViewState('?topic=conference', 6, 2027, '2027-06-10');
+        expect(month).toEqual({ view: 'month', date: '2027-06-10' });
+        expect(viewHref(month, 2027)).toBe('/calendar/2027/june');
+
+        const week = parseViewState('?topic=conference&view=week&date=2027-06-10', 6, 2027, '2027-12-10');
+        expect(week).toEqual({ view: 'week', date: '2027-06-10' });
+        expect(viewHref(week, 2027)).toBe('/calendar/2027/june?view=week&date=2027-06-10');
+    });
+
     test('formats month, cross-month week, day, and schedule titles', () => {
         expect(viewTitle(state('month', '2027-06-20'))).toEqual({ title: 'June 2027' });
         expect(viewTitle(state('week', '2027-06-30'))).toEqual({ title: 'Jun 27 to Jul 3', sub: '2027' });
