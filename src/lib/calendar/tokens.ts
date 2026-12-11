@@ -48,6 +48,21 @@ export const REGION_LABELS: Record<string, string> = {
     Global: 'Global',
 };
 
+export const CATEGORY_LABELS: Record<string, string> = {
+    conference: 'Conferences',
+    'model-release': 'Model releases',
+    'safety-policy': 'Safety & policy',
+    research: 'Research',
+    'chips-compute': 'Chips & compute',
+    agents: 'Agents',
+    'multimodal-devices': 'Devices & multimodal',
+    robotics: 'Robotics',
+    reasoning: 'Reasoning',
+    company: 'Companies',
+    'dev-tools': 'Dev tools',
+    evals: 'Evals',
+};
+
 export interface MonthTheme {
     index: number; // 0-11
     slug: string;

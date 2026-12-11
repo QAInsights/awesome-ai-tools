@@ -7,7 +7,7 @@ import CalendarToolbar from '../../../components/calendar/CalendarToolbar.astro'
 import MonthMiniNav from '../../../components/calendar/MonthMiniNav.astro';
 import config from '../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
-import { MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
+import { CATEGORY_LABELS, MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram, stickerSvg } from '../../../lib/calendar/art';
 import { heroColors } from '../../../lib/calendar/colors';
 import { attachPredictions, calendarCopy, monthFaq, monthJsonLd, monthSeo, monthSummary } from '../../../lib/calendar/seo';
@@ -37,9 +37,11 @@ const spots = view.days
     .filter((s) => s.events.length);
 const defaultDay = (view.days.find((d) => d.cards[0]?.tier === 'hero') ?? spots[0]?.cell)?.day;
 const cardBg = heroColors(view, theme);
-const crew = [...new Set(view.entries.map((e) => e.event.entity))].slice(0, 8);
+const crew = [...new Set(view.entries.map((e) => calendarCopy(e.event.entity)))].slice(0, 8);
 const filterEvents = [...view.entries.map(({ event }) => event), ...predictions];
 const regionCounts = Object.keys(REGION_LABELS).map((r) => [r, filterEvents.filter((e) => e.region === r).length] as const);
+const categoryCounts = [...new Set(filterEvents.map((event) => event.category))]
+    .map((category) => [category, filterEvents.filter((event) => event.category === category).length] as const);
 const weekday = (day: number) => new Date(Date.UTC(YEAR, theme.index, day)).toLocaleString('en-US', { weekday: 'long', timeZone: 'UTC' });
 const shortDate = (iso: string) => `${new Date(`${iso}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${Number(iso.slice(8, 10))}`;
 const endDateLabel = (start: string, end: string) => start.slice(5, 7) === end.slice(5, 7) ? String(Number(end.slice(8, 10))) : shortDate(end);
@@ -68,6 +70,10 @@ const published = new Set(config.published_months);
                 <CalendarIcon name="magnifying-glass" />
             </button>
             <div class="cal-actions">
+                <button class="cal-pill cal-surprise" type="button" data-calendar-surprise data-cal-view="surprise" data-cal-subject={theme.slug} aria-label="Surprise me: jump to a random day in AI history">
+                    <CalendarIcon name="dice" />
+                    <span>Surprise me</span>
+                </button>
                 <span class="cal-pill is-year">{YEAR}</span>
                 <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}/print-letter`} data-cal-download="print_letter" data-cal-subject={theme.slug}>
                     <CalendarIcon name="printer" />
@@ -99,7 +105,11 @@ const published = new Set(config.published_months);
                 </div>
                 <p class="cal-intro cal-aside-intro">{calendarCopy(theme.intro)}</p>
                 <div class="cal-aside-crew">
-                    <div class="cal-crew" aria-hidden="true">{crew.map((name, index) => <span title={name} set:html={mascotSvg(name, 44, { motion: 'hover', idSuffix: `crew-${index}` })} />)}</div>
+                    <div class="cal-crew" role="group" aria-label="Labs this month">{crew.map((name, index) => (
+                        <button type="button" data-filter="entity" data-value={name} data-label={name} aria-pressed="false" aria-label={`Highlight ${name}`} title={name}>
+                            <Fragment set:html={mascotSvg(name, 44, { motion: 'hover', idSuffix: `crew-${index}` })} />
+                        </button>
+                    ))}</div>
                     <p class="cal-crewcap">Every lab and organization gets its own mascot, drawn from its name.</p>
                 </div>
                 <div class="cal-filters">
@@ -117,7 +127,19 @@ const published = new Set(config.published_months);
                             <button type="button" data-filter="open" data-value="open" aria-pressed="false">Open weights only</button>
                         </div>
                     </div>
-                    <p class="cal-status" role="status" data-status></p>
+                    <div>
+                        <h2 id="f-what">What</h2>
+                        <div class="cal-chips" role="group" aria-labelledby="f-what">
+                            <button type="button" data-filter="category" data-value="all" aria-pressed="true">All topics<small>{filterEvents.length}</small></button>
+                            {categoryCounts.map(([category, count]) => (
+                                <button type="button" data-filter="category" data-value={category} data-label={CATEGORY_LABELS[category] ?? category} aria-pressed="false">{CATEGORY_LABELS[category] ?? category}<small>{count}</small></button>
+                            ))}
+                        </div>
+                    </div>
+                    <div class="cal-filter-status">
+                        <p class="cal-status" role="status" data-status></p>
+                        <button type="button" class="cal-highlight-clear" data-highlight-clear hidden>Clear highlight</button>
+                    </div>
                 </div>
                 <div class="cal-legend cal-aside-legend">
                     <span><i class="lg-hero"></i>Big day in AI history</span>
@@ -144,7 +166,7 @@ const published = new Set(config.published_months);
                             </div>
                             <p class="cal-spot-empty" hidden>Nothing on {theme.name} {cell.day} matches this filter.</p>
                             {events.map((e) => (
-                                <div class="cal-entry" data-region={e.region} data-open={String(e.open_weights === true)}>
+                                <div class="cal-entry" data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>
                                     <div class="cal-entry-art" aria-hidden="true">
                                         {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(e.entity, 88, { history: true, motion: 'hover', idSuffix: `spot-${cell.day}-${e.id}` })} /> : <span class="cal-plain">{YEAR}</span>}
                                     </div>
@@ -153,6 +175,7 @@ const published = new Set(config.published_months);
                                             {e.confidence === 'historical'
                                                 ? <>{CONFIDENCE_LABEL[e.confidence]} in <time datetime={e.date!}>{eventYear(e)}</time></>
                                                 : <><time datetime={e.date!}>{shortDate(e.date!)}</time>{e.end_date && <> to <time datetime={e.end_date}>{endDateLabel(e.date!, e.end_date)}</time></>} · {CONFIDENCE_LABEL[e.confidence]}</>}
+                                            {e.confidence !== 'historical' && e.date && <span class="cal-countdown" data-countdown data-start={e.date} data-end={e.end_date ?? e.date} hidden></span>}
                                         </p>
                                         <h3>{calendarCopy(e.title)}</h3>
                                         <p>{calendarCopy(e.summary)}</p>
@@ -181,7 +204,7 @@ const published = new Set(config.published_months);
                     <h2 id="month-list-h">Everything in {theme.name}</h2>
                     <ol>
                         {view.entries.map(({ day, event: e }) => (
-                            <li data-region={e.region} data-open={String(e.open_weights === true)}>
+                            <li data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>
                                 <a class="d" href={`#day-${day}`}><time datetime={view.days[day - 1]!.iso}>{theme.short} {day}</time></a>
                                 <div>
                                     <span class="t">{calendarCopy(e.title)}</span>
@@ -204,7 +227,7 @@ const published = new Set(config.published_months);
                         <h2 id="cal-predictions-h">{YEAR} predictions from named sources</h2>
                         <div class="cal-prediction-grid">
                             {predictions.map((event) => (
-                                <article class="cal-prediction-card" data-region={event.region} data-open={String(event.open_weights === true)}>
+                                <article class="cal-prediction-card" data-region={event.region} data-open={String(event.open_weights === true)} data-category={event.category} data-entity={calendarCopy(event.entity)}>
                                     <span class="cal-prediction-label">Prediction</span>
                                     <h3>{calendarCopy(event.title)}</h3>
                                     <p>{calendarCopy(event.summary)}</p>

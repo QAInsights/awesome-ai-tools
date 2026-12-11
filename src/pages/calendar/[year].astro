@@ -5,9 +5,11 @@ import CalendarSearch from '../../components/calendar/CalendarSearch.astro';
 import CalendarToolbar from '../../components/calendar/CalendarToolbar.astro';
 import MiniMonth from '../../components/calendar/MiniMonth.astro';
 import config from '../../../calendar.config.json';
-import { CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
+import { daysInMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
 import downloadsManifest from '../../lib/calendar/downloads-manifest.json';
 import { MONTHS } from '../../lib/calendar/tokens';
+import { formatCalendarDateRange } from '../../lib/calendar/nav';
+import { localIso, yearProgress } from '../../lib/calendar/live';
 import {
     calendarCopy,
     calendarYearFaq,
@@ -29,6 +31,18 @@ const answer = calendarYearSummary(year, EVENTS, DATA_AS_OF);
 const faq = calendarYearFaq(year, EVENTS, DATA_AS_OF);
 const months = calendarYearMonths(year, EVENTS);
 const expected = undatedExpectedEvents(EVENTS);
+const yearMonths = MONTHS.map((month) => ({ ...month, days: daysInMonth(year, month.index + 1) }));
+const progressAtBuild = yearProgress(year, new Date());
+const buildDate = localIso(new Date());
+const nextUp = EVENTS
+    .filter((event) => event.confidence !== 'historical' && event.date?.startsWith(`${YEAR}-`))
+    .sort((a, b) => a.date!.localeCompare(b.date!) || (a.end_date ?? a.date!).localeCompare(b.end_date ?? b.date!));
+const initiallyVisibleNextUp = new Set(
+    nextUp
+        .filter((event) => (event.end_date ?? event.date!) >= buildDate)
+        .slice(0, 5)
+        .map((event) => event.id),
+);
 const style = '--month:#FFCB45;--longest:9';
 const downloadsDirectory = `/calendar/${YEAR}/downloads`;
 const downloadFiles = downloadsManifest.files as Record<string, { bytes: number; sha256: string }>;
@@ -109,6 +123,10 @@ const yearDownloads = [
                 <CalendarIcon name="magnifying-glass" />
             </button>
             <div class="cal-actions">
+                <button class="cal-pill cal-surprise" type="button" data-calendar-surprise data-cal-view="surprise" data-cal-subject="year" aria-label="Surprise me: jump to a random day in AI history">
+                    <CalendarIcon name="dice" />
+                    <span>Surprise me</span>
+                </button>
                 <span class="cal-pill is-year">{YEAR}</span>
             </div>
         </header>
@@ -131,6 +149,54 @@ const yearDownloads = [
                 <h1 class="cal-h1">Agentic Calendar {YEAR}</h1>
                 <p class="cal-year-answer">{answer}</p>
             </header>
+
+            <section class="cal-year-section cal-year-live" aria-labelledby="cal-year-live-h">
+                <h2 id="cal-year-live-h">The year, live</h2>
+                <div class="cal-year-live-card" data-year-progress data-year={YEAR} style={`--progress:${progressAtBuild.percent}%`}>
+                    <p class="cal-year-progress-label" data-year-progress-label>Agentic Calendar {YEAR}</p>
+                    <div class="cal-year-progress-track" role="group" aria-label={`Months across ${YEAR}`}>
+                        <div class="cal-year-progress-base" aria-hidden="true">
+                            {yearMonths.map((month) => <span style={`--days:${month.days};--month-color:${month.color}`} />)}
+                        </div>
+                        <div class="cal-year-progress-fill" aria-hidden="true">
+                            {yearMonths.map((month) => <span style={`--days:${month.days};--month-color:${month.color}`} />)}
+                        </div>
+                        <div class="cal-year-progress-segments">
+                            {yearMonths.map((month) => (
+                                <a
+                                    href={`/calendar/${YEAR}/${month.slug}`}
+                                    aria-label={`${month.name} ${YEAR}`}
+                                    style={`--days:${month.days}`}
+                                >{month.short}</a>
+                            ))}
+                        </div>
+                        <span class="cal-year-progress-now" data-progress-marker aria-hidden="true" hidden={progressAtBuild.state !== 'during'}></span>
+                    </div>
+                </div>
+                <h3 class="cal-year-next-heading">Next up</h3>
+                <ol class="cal-year-next-up" data-next-up>
+                    {nextUp.map((event) => {
+                        const monthNumber = Number(event.date!.slice(5, 7));
+                        const month = MONTHS[monthNumber - 1]!;
+                        const end = event.end_date ?? event.date!;
+                        return (
+                            <li
+                                data-start={event.date}
+                                data-end={end}
+                                style={`--next-month:${month.color}`}
+                                hidden={!initiallyVisibleNextUp.has(event.id)}
+                            >
+                                <a class="cal-year-next-link" href={`/calendar/${YEAR}/${month.slug}#day-${Number(event.date!.slice(8, 10))}`}>
+                                    <span class="cal-year-next-title">{calendarCopy(event.title)}</span>
+                                    <span class="cal-year-next-meta">{calendarCopy(event.entity)} · {formatCalendarDateRange(event.date!, end)}</span>
+                                </a>
+                                <span class="cal-countdown" data-countdown data-start={event.date} data-end={end} hidden></span>
+                                <span class="cal-year-next-ticker" data-ticker aria-hidden="true" hidden></span>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </section>
 
             <section class="cal-year-section cal-year-downloads" id="downloads" aria-labelledby="cal-year-downloads-h">
                 <div class="cal-year-download-strip">
