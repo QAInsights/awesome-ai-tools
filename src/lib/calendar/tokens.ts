@@ -63,6 +63,21 @@ export const CATEGORY_LABELS: Record<string, string> = {
     evals: 'Evals',
 };
 
+export const CATEGORY_COLORS: Record<string, string> = {
+    conference: '#7FA7E8',
+    'model-release': '#E98FB0',
+    'safety-policy': '#FF9D5C',
+    research: '#6FC3A0',
+    'chips-compute': '#5B6B8C',
+    agents: '#93CC6E',
+    'multimodal-devices': '#66CCD1',
+    robotics: '#F07060',
+    reasoning: '#EDBE47',
+    company: '#B49DE6',
+    'dev-tools': '#C98A5A',
+    evals: '#B5AFA6',
+};
+
 export interface MonthTheme {
     index: number; // 0-11
     slug: string;
