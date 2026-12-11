@@ -590,6 +590,35 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     from { opacity: 0; transform: translate(-50%, -50%) scale(0); }
     to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
+.cal-download-menu { position: relative; display: block; flex: none; }
+.cal-download-menu > summary { list-style: none; white-space: nowrap; }
+.cal-download-menu > summary::-webkit-details-marker { display: none; }
+.cal-download-menu > summary::marker { content: ""; }
+.cal-download-caret { transform: rotate(0); }
+.cal-download-menu[open] .cal-download-caret { transform: rotate(90deg); }
+.cal-download-menu:not([open]) > .cal-download-panel { display: none; }
+.cal-top:has(.cal-download-menu[open]) { position: relative; z-index: 26; }
+.cal-download-panel { position: absolute; z-index: 25; inset-block-start: calc(100% + 8px); inset-inline-end: 0; display: grid; box-sizing: border-box; gap: 10px; inline-size: min(360px, calc(100vw - 32px)); max-inline-size: min(360px, calc(100vw - 32px)); padding: 12px; border: 1.5px solid var(--cal-ink); border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgb(27 26 46 / 20%); }
+.cal-download-panel > p { margin: 0; font-size: 0.8rem; line-height: 1.35; }
+.cal-download-panel nav { display: grid; gap: 6px; }
+.cal-download-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-block-size: 44px; padding: 7px 9px; border: 1.5px solid var(--cal-ink); border-radius: 10px; background: #fff; color: var(--cal-ink); text-decoration: none; }
+.cal-download-item.has-icon { grid-template-columns: 20px minmax(0, 1fr) auto; }
+.cal-download-item > span { min-inline-size: 0; font-size: 0.82rem; font-weight: 700; }
+.cal-download-item > small { font-size: 0.69rem; white-space: nowrap; opacity: 0.7; }
+.cal-download-item.is-dark { background: var(--cal-ink); color: #fff; }
+.cal-download-item.is-dark > small { color: inherit; opacity: 0.78; }
+@media (width < 560px) {
+    .cal-download-menu > summary { padding-inline: 12px; font-size: 0.82rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .cal-body:not(.cal-body-print) .cal-download-caret { transition: transform 120ms ease-out; }
+    .cal-body:not(.cal-body-print) .cal-download-panel { animation: cal-download-in 150ms ease-out both; }
+}
+@keyframes cal-download-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 /* ---------- print sheet ---------- */
 .cal-body-print { background: #fff; }
 .cal-sheet {

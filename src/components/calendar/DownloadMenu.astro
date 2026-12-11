@@ -1,0 +1,103 @@
+---
+import CalendarIcon from './CalendarIcon.astro';
+import downloadsManifest from '../../lib/calendar/downloads-manifest.json';
+import { EVENTS, YEAR } from '../../lib/calendar/data';
+import { MONTHS } from '../../lib/calendar/tokens';
+
+interface Props {
+    subject: string;
+}
+
+interface DownloadEntry {
+    label: string;
+    name: string;
+    trigger: string;
+    title: string;
+    icon?: 'printer';
+    dark?: boolean;
+}
+
+const { subject } = Astro.props;
+const directory = `/calendar/${YEAR}/downloads`;
+const files = downloadsManifest.files as Record<string, { bytes: number; sha256: string }>;
+const eventCount = EVENTS.filter((event) =>
+    ['confirmed', 'announced', 'expected'].includes(event.confidence) && event.date?.startsWith(`${YEAR}-`),
+).length;
+const historyCount = EVENTS.filter((event) => event.confidence === 'historical' && event.date).length;
+const formatDownloadSize = (name: string) => {
+    const bytes = files[name]?.bytes;
+    if (typeof bytes !== 'number' || bytes <= 0) return 'Size pending';
+    if (bytes < 1024) return `${bytes} B`;
+    const units = ['KB', 'MB', 'GB'];
+    let value = bytes / 1024;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+        value /= 1024;
+        unit++;
+    }
+    return `${value.toFixed(1)} ${units[unit]}`;
+};
+const downloads: DownloadEntry[] = [
+    {
+        label: 'Year PDF · Letter',
+        name: `agentic-calendar-${YEAR}-letter.pdf`,
+        trigger: 'pdf_letter',
+        title: `Year PDF, US Letter, ${MONTHS.length + 2} pages`,
+        icon: 'printer',
+        dark: true,
+    },
+    {
+        label: 'Year PDF · A4',
+        name: `agentic-calendar-${YEAR}-a4.pdf`,
+        trigger: 'pdf_a4',
+        title: `Year PDF, A4, ${MONTHS.length + 2} pages`,
+    },
+    {
+        label: 'Add to calendar',
+        name: `agentic-calendar-${YEAR}-events.ics`,
+        trigger: 'ics_events',
+        title: `Google or Apple Calendar file, ${eventCount} events, ${YEAR} dates`,
+    },
+    {
+        label: 'On this day .ics',
+        name: `agentic-calendar-${YEAR}-on-this-day.ics`,
+        trigger: 'ics_history',
+        title: `${historyCount} AI anniversaries as a calendar file`,
+    },
+    {
+        label: 'CSV',
+        name: `agentic-calendar-${YEAR}.csv`,
+        trigger: 'csv',
+        title: `All ${EVENTS.length} entries as CSV`,
+    },
+    {
+        label: 'JSON',
+        name: `agentic-calendar-${YEAR}.json`,
+        trigger: 'json',
+        title: `All ${EVENTS.length} entries as JSON`,
+    },
+];
+---
+
+<details class="cal-download-menu" id="downloads" data-download-menu name="calendar-download">
+    <summary class="cal-pill"><span>Download {YEAR}</span><CalendarIcon name="caret-right" className="cal-download-caret" /></summary>
+    <div class="cal-download-panel">
+        <p>Print it, add it to your calendar, or use the data.</p>
+        <nav aria-label={`Download files for ${YEAR}`}>
+            {downloads.map(({ label, name, trigger, title, icon, dark }) => (
+                <a
+                    class:list={['cal-download-item', { 'is-dark': dark, 'has-icon': Boolean(icon) }]}
+                    href={`${directory}/${name}`}
+                    download={name}
+                    title={title}
+                    data-cal-download={trigger}
+                    data-cal-subject={subject}
+                >
+                    {icon === 'printer' && <CalendarIcon name="printer" />}
+                    <span>{label}</span>
+                    <small>{formatDownloadSize(name)}</small>
+                </a>
+            ))}
+        </nav>
+    </div>
+</details>

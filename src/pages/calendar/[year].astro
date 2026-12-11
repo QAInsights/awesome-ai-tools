@@ -8,9 +8,9 @@ import YearHeatmap from '../../components/calendar/YearHeatmap.astro';
 import YearMap from '../../components/calendar/YearMap.astro';
 import YearTimeline from '../../components/calendar/YearTimeline.astro';
 import YearCategoryChart from '../../components/calendar/YearCategoryChart.astro';
+import DownloadMenu from '../../components/calendar/DownloadMenu.astro';
 import config from '../../../calendar.config.json';
 import { daysInMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
-import downloadsManifest from '../../lib/calendar/downloads-manifest.json';
 import { MONTHS } from '../../lib/calendar/tokens';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { localIso, yearProgress } from '../../lib/calendar/live';
@@ -48,69 +48,6 @@ const initiallyVisibleNextUp = new Set(
         .map((event) => event.id),
 );
 const style = '--month:#FFCB45;--longest:9';
-const downloadsDirectory = `/calendar/${YEAR}/downloads`;
-const downloadFiles = downloadsManifest.files as Record<string, { bytes: number; sha256: string }>;
-const eventConfidences = new Set(['confirmed', 'announced', 'expected']);
-const yearEventCount = EVENTS.filter((event) =>
-    eventConfidences.has(event.confidence) && typeof event.date === 'string' && event.date.startsWith(`${YEAR}-`),
-).length;
-const historyEventCount = EVENTS.filter((event) =>
-    event.confidence === 'historical' && typeof event.date === 'string',
-).length;
-const pdfPageCount = MONTHS.length + 2;
-const formatDownloadSize = (name: string) => {
-    const bytes = downloadFiles[name]?.bytes;
-    if (typeof bytes !== 'number' || bytes <= 0) return 'Size pending';
-    if (bytes < 1024) return `${bytes} B`;
-    const units = ['KB', 'MB', 'GB'];
-    let size = bytes / 1024;
-    let unit = 0;
-    while (size >= 1024 && unit < units.length - 1) {
-        size /= 1024;
-        unit++;
-    }
-    return `${size.toFixed(1)} ${units[unit]}`;
-};
-const yearDownloads = [
-    {
-        label: 'Year PDF · Letter',
-        name: `agentic-calendar-${YEAR}-letter.pdf`,
-        trigger: 'pdf_letter',
-        title: `Year PDF, US Letter, ${pdfPageCount} pages`,
-        className: 'is-dark',
-        icon: 'printer',
-    },
-    {
-        label: 'Year PDF · A4',
-        name: `agentic-calendar-${YEAR}-a4.pdf`,
-        trigger: 'pdf_a4',
-        title: `Year PDF, A4, ${pdfPageCount} pages`,
-    },
-    {
-        label: 'Add to calendar',
-        name: `agentic-calendar-${YEAR}-events.ics`,
-        trigger: 'ics_events',
-        title: `Google or Apple Calendar file, ${yearEventCount} events, ${YEAR} dates`,
-    },
-    {
-        label: 'On this day .ics',
-        name: `agentic-calendar-${YEAR}-on-this-day.ics`,
-        trigger: 'ics_history',
-        title: `${historyEventCount} AI anniversaries as a calendar file`,
-    },
-    {
-        label: 'CSV',
-        name: `agentic-calendar-${YEAR}.csv`,
-        trigger: 'csv',
-        title: `All ${EVENTS.length} entries as CSV`,
-    },
-    {
-        label: 'JSON',
-        name: `agentic-calendar-${YEAR}.json`,
-        trigger: 'json',
-        title: `All ${EVENTS.length} entries as JSON`,
-    },
-] as const;
 ---
 <CalendarLayout
     title={seo.title}
@@ -132,6 +69,7 @@ const yearDownloads = [
                     <span>Surprise me</span>
                 </button>
                 <span class="cal-pill is-year">{YEAR}</span>
+                <DownloadMenu subject="year" />
             </div>
         </header>
         <nav class="cal-months" aria-label="Months">
@@ -208,30 +146,6 @@ const yearDownloads = [
             <YearMap />
             <YearTimeline />
             <YearCategoryChart />
-            <section class="cal-year-section cal-year-downloads" id="downloads" aria-labelledby="cal-year-downloads-h">
-                <div class="cal-year-download-strip">
-                    <div class="cal-year-download-copy">
-                        <h2 id="cal-year-downloads-h">Take the whole year home</h2>
-                        <p>Print it, add it to your calendar, or use the data.</p>
-                    </div>
-                    <div class="cal-year-download-actions">
-                        {yearDownloads.map(({ label, name, trigger, title, className, icon }) => (
-                            <a
-                                class:list={['cal-pill', className]}
-                                href={`${downloadsDirectory}/${name}`}
-                                download={name}
-                                title={title}
-                                data-cal-download={trigger}
-                                data-cal-subject="year"
-                            >
-                                {icon === 'printer' && <CalendarIcon name="printer" />}
-                                {label}
-                                <small>{formatDownloadSize(name)}</small>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
             <section class="cal-year-section" aria-labelledby="cal-year-months-h">
                 <h2 id="cal-year-months-h">Explore the months</h2>
@@ -297,33 +211,6 @@ const yearDownloads = [
         <CalendarSearch year={YEAR} pageMonth={1} />
     </div>
 </CalendarLayout>
-
-<style>
-    .cal-year-downloads { scroll-margin-block-start: 1rem; }
-    .cal-year-download-strip {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px 20px;
-        min-inline-size: 0;
-        padding: 16px 18px;
-        border: 1.5px solid var(--cal-line);
-        border-block-start: 10px solid var(--month);
-        border-radius: 16px;
-        background: #fff;
-    }
-    .cal-year-download-copy { min-inline-size: 0; }
-    .cal-year-download-copy h2 { margin: 0; font: 800 1.25rem/1.1 var(--cal-display); }
-    .cal-year-download-copy p { margin: 8px 0 0; font-size: 0.88rem; opacity: 0.75; }
-    .cal-year-download-actions { display: flex; flex-wrap: wrap; gap: 8px; min-inline-size: 0; }
-    .cal-year-download-actions .cal-pill { min-block-size: 44px; }
-    .cal-year-download-actions .cal-pill small { font-size: 0.72rem; font-weight: 600; opacity: 0.65; }
-    .cal-year-download-actions .cal-pill.is-dark small { color: inherit; opacity: 0.75; }
-    @media (max-width: 560px) {
-        .cal-year-download-strip { flex-direction: column; align-items: stretch; }
-    }
-</style>
 
 <script>
     import { initCalendarPage } from '../../lib/calendar/client';
