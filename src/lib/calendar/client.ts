@@ -685,7 +685,7 @@ function searchDialog(
     triggers.forEach((trigger) => {
         trigger.addEventListener('click', open);
         trigger.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !dialog.open) trigger.blur();
+            if (event.key === 'Escape' && !event.repeat && !dialog.open) trigger.blur();
         });
     });
 
