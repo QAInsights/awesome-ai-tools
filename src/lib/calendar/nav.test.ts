@@ -215,6 +215,19 @@ describe('calendar navigation helpers', () => {
 describe('calendar search', () => {
     const options = { scope: 'all' as const, pageMonth: 6, year: 2027 };
 
+    test('links dated confirmed and announced search results to their event pages', () => {
+        const events = [
+            event('confirmed-page', { date: '2027-06-12', confidence: 'confirmed' }),
+            event('announced-page', { date: '2027-06-13', confidence: 'announced' }),
+        ];
+        const hits = searchCalendar(events, 'page', options);
+
+        expect(hits.map((hit) => hit.href)).toEqual([
+            '/calendar/2027/events/confirmed-page',
+            '/calendar/2027/events/announced-page',
+        ]);
+    });
+
     test('normalises diacritics and ranks title, entity, and other-field matches', () => {
         const events = [
             event('title-start', { title: 'Open Atlas', date: '2027-06-12', confidence: 'confirmed' }),
@@ -321,7 +334,7 @@ describe('calendar search', () => {
 
         expect(hits.some((hit) => hit.kind === 'month' && hit.month === 2)).toBe(true);
         expect(eventHits.find((hit) => hit.event?.id === 'dated')?.href)
-            .toBe('/calendar/2027/june?view=day&date=2027-06-12');
+            .toBe('/calendar/2027/events/dated');
         expect(eventHits.find((hit) => hit.event?.id === 'prediction')?.href)
             .toBe('/calendar/2027/december#predictions');
         expect(eventHits.find((hit) => hit.event?.id === 'expected')?.href)

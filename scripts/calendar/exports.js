@@ -1,4 +1,5 @@
 import { calendarCopy } from '../../src/lib/calendar/seo.ts';
+import { eventPagePath, hasEventPage } from '../../src/lib/calendar/event-pages.ts';
 import { MONTHS, monthBySlug } from '../../src/lib/calendar/tokens.ts';
 
 export const EVENT_FIELDS = Object.freeze([
@@ -48,6 +49,7 @@ function mappedDate(event, year) {
 }
 
 function pageUrl(event, year) {
+    if (hasEventPage(event, year)) return `${SITE}${eventPagePath(event, year)}`;
     const date = mappedDate(event, year);
     const month = date && monthForIndex(date.month);
     return month && date && date.day >= 1 && date.day <= 31
@@ -130,7 +132,9 @@ export function buildIcs(events, kind, { year, dataAsOf }) {
         const mapped = mappedDate(kind === 'events' ? { ...event, date: start } : event, year);
         const month = mapped && monthForIndex(mapped.month);
         if (!month) continue;
-        const eventUrl = `${SITE}/calendar/${year}/${month.slug}#day-${Number(start.slice(8, 10))}`;
+        const eventUrl = hasEventPage(event, year)
+            ? `${SITE}${eventPagePath(event, year)}`
+            : `${SITE}/calendar/${year}/${month.slug}#day-${Number(start.slice(8, 10))}`;
         const summary = eventSummary(event, kind);
         const description = `${calendarCopy(event.summary ?? '')}\nSource: ${event.source_url ?? ''}`;
 
@@ -171,7 +175,7 @@ export function buildJson(events, { year, dataAsOf }) {
     const payload = {
         year,
         data_as_of: dataAsOf,
-        events: events.map(copiedEvent),
+        events: events.map((event) => ({ ...copiedEvent(event), page_url: pageUrl(event, year) })),
     };
     return `${JSON.stringify(payload, null, 2)}\n`;
 }

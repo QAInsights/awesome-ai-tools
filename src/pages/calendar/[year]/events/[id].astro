@@ -1,0 +1,217 @@
+---
+import CalendarLayout from '../../../../layouts/CalendarLayout.astro';
+import DownloadMenu from '../../../../components/calendar/DownloadMenu.astro';
+import ThemeToggle from '../../../../components/calendar/ThemeToggle.astro';
+import config from '../../../../../calendar.config.json';
+import { buildMonth, CONFIDENCE_LABEL, EVENTS, TITLE, YEAR, type CalendarEvent } from '../../../../lib/calendar/data';
+import { MONTHS, REGION_LABELS } from '../../../../lib/calendar/tokens';
+import { logoSvg, mascotSvg, monogram } from '../../../../lib/calendar/art';
+import { calendarCopy, eventLocation } from '../../../../lib/calendar/seo';
+import { buildBreadcrumbList } from '../../../../lib/seo-jsonld';
+import {
+    endDateLabel,
+    eventPageEvents,
+    eventPagePath,
+    eventPageSchemaItem,
+    googleCalendarUrl,
+    hasEventPage,
+    outlookCalendarUrl,
+    shortDate,
+} from '../../../../lib/calendar/event-pages';
+import { pageOgUrl } from '../../../../lib/page-og';
+
+export function getStaticPaths() {
+    return eventPageEvents(EVENTS, YEAR).map((event) => ({
+        params: { year: String(YEAR), id: event.id },
+    }));
+}
+
+const event: CalendarEvent = EVENTS.find((item) => item.id === Astro.params.id && hasEventPage(item, YEAR))!;
+const startDate = event.date!;
+const monthNumber = Number(startDate.slice(5, 7));
+const day = Number(startDate.slice(8, 10));
+const theme = MONTHS[monthNumber - 1]!;
+const monthView = buildMonth(EVENTS, YEAR, monthNumber);
+const dayCell = monthView.days[day - 1]!;
+const sameDayEvents = [...new Map(
+        [...dayCell.cards, ...dayCell.strips.map((strip) => strip.event)]
+            .filter((item) => item.id !== event.id)
+        .map((item) => [item.id, item] as const),
+).values()];
+const eventList = eventPageEvents(EVENTS, YEAR);
+const eventIndex = eventList.findIndex((item) => item.id === event.id);
+const previous = eventList[eventIndex - 1];
+const next = eventList[eventIndex + 1];
+const canonical = `https://ai.dosa.dev${eventPagePath(event, YEAR)}`;
+const pagePath = eventPagePath(event, YEAR);
+const endDate = event.end_date ?? startDate;
+const location = eventLocation(event);
+const seoItem = eventPageSchemaItem(event, YEAR);
+if (!seoItem) throw new Error(`Event page schema is unavailable for ${event.id}`);
+const pageTitle = `${calendarCopy(event.title)} | Agentic Calendar ${YEAR}`;
+const description = calendarCopy(event.summary);
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        seoItem,
+        buildBreadcrumbList([
+            { name: 'Home', item: 'https://ai.dosa.dev' },
+            { name: `${TITLE} ${YEAR}`, item: `https://ai.dosa.dev/calendar/${YEAR}` },
+            { name: theme.name, item: `https://ai.dosa.dev/calendar/${YEAR}/${theme.slug}` },
+            { name: calendarCopy(event.title), item: canonical },
+        ]),
+    ],
+}).replace(/</g, '\\u003c');
+const sourceLabels: Record<string, string> = {
+    'official-blog': 'official blog', 'model-card': 'model card', paper: 'paper', 'github-release': 'GitHub release',
+    'event-site': 'event site', government: 'government', 'press-release': 'press release', report: 'report', news: 'news',
+};
+const sources = [{ url: event.source_url, type: event.source_type }, ...(event.extra_sources ?? [])];
+const style = `--month:${theme.color};--month-wash:${theme.wash};--month-chip:${theme.chips}`;
+const published = new Set(config.published_months);
+const ogImage = pageOgUrl(`calendar/${YEAR}/events/${event.id}`);
+---
+<CalendarLayout
+    title={pageTitle}
+    description={description}
+    canonical={canonical}
+    jsonLd={jsonLd}
+    ogImage={ogImage}
+    ogImageAlt={`${calendarCopy(event.title)} — Agentic Calendar ${YEAR}`}
+    noindex={config.preview}
+    monthWash={theme.wash}
+>
+    <div class="cal-page cal-event-page" style={style} data-cal>
+        <header class="cal-top">
+            <a class="cal-brand" href="/"><b>ai.dosa.dev</b><span>{TITLE} {YEAR}</span></a>
+            <div class="cal-actions">
+                <a class="cal-pill is-year" href={`/calendar/${YEAR}`}>{YEAR}</a>
+                <ThemeToggle />
+                <DownloadMenu subject={theme.slug} />
+            </div>
+        </header>
+        <nav class="cal-months" aria-label="Months">
+            {MONTHS.map((month) => published.has(month.slug)
+                ? <a href={`/calendar/${YEAR}/${month.slug}`} style={`--c:${month.color}`}><i></i>{month.short}</a>
+                : <span style={`--c:${month.color}`} aria-disabled="true" title="Coming soon"><i></i>{month.short}</span>)}
+        </nav>
+        <nav class="cal-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href={`/calendar/${YEAR}`}>{TITLE} {YEAR}</a></li>
+                <li><a href={`/calendar/${YEAR}/${theme.slug}`}>{theme.name}</a></li>
+                <li aria-current="page">{calendarCopy(event.title)}</li>
+            </ol>
+        </nav>
+
+        <main class="cal-event-main">
+            <article class="cal-event-hero" aria-labelledby="cal-event-title">
+                <div class="cal-event-art">
+                    <span class="cal-event-mascot" aria-hidden="true" set:html={mascotSvg(event.entity, 120, { motion: 'hover' })} />
+                    <p class="cal-event-date">
+                        <time datetime={startDate}>{shortDate(startDate)}</time>
+                        {event.end_date && event.end_date !== startDate && <> to <time datetime={event.end_date}>{endDateLabel(startDate, event.end_date)}</time></>}
+                    </p>
+                    <span class="cal-event-confidence">{CONFIDENCE_LABEL[event.confidence]}</span>
+                    <span class="cal-countdown" data-countdown data-start={startDate} data-end={endDate} hidden></span>
+                </div>
+                <div class="cal-event-copy">
+                    <h1 id="cal-event-title">{calendarCopy(event.title)}</h1>
+                    <p class="cal-event-summary">{calendarCopy(event.summary)}</p>
+                    {event.note && <p class="cal-note">Note: {calendarCopy(event.note)}</p>}
+                    <div class="cal-badges">
+                        <span class="cal-badge">
+                            {logoSvg(event.entity)
+                                ? <Fragment set:html={logoSvg(event.entity)!} />
+                                : <span class="cal-mono" aria-hidden="true">{monogram(event.entity)}</span>}
+                            {calendarCopy(event.entity)}
+                        </span>
+                        {event.model && <span class="cal-badge">Model: {calendarCopy(event.model)}</span>}
+                        {event.open_weights && <span class="cal-badge">Open weights · {calendarCopy(event.license ?? '')}</span>}
+                        <span class="cal-badge">{REGION_LABELS[event.region]}</span>
+                        {location && <span class="cal-badge">Location: {location}</span>}
+                        {sources.map((source) => (
+                            <a class="cal-badge" href={source.url} rel="noopener noreferrer" target="_blank">
+                                Source: {sourceLabels[source.type] ?? 'source'} ↗
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </article>
+
+            <div class="cal-event-actions" data-share-controls>
+                <button
+                    class="cal-pill"
+                    type="button"
+                    data-event-share
+                    data-share-url={pagePath}
+                    data-share-title={calendarCopy(event.title)}
+                    data-share-text={calendarCopy(event.summary)}
+                >Share</button>
+                <button
+                    class="cal-pill"
+                    type="button"
+                    data-event-copy
+                    data-share-url={pagePath}
+                >Copy link</button>
+                <details class="cal-download-menu cal-event-calendar-menu">
+                    <summary class="cal-pill">Add to calendar</summary>
+                    <div class="cal-download-panel">
+                        <nav aria-label={`Add ${calendarCopy(event.title)} to calendar`}>
+                            <a class="cal-download-item" href={`${pagePath}.ics`} download={`${event.id}.ics`}>
+                                <span>Apple / iCal (.ics)</span>
+                            </a>
+                            <a class="cal-download-item" href={googleCalendarUrl(event)} rel="noopener noreferrer" target="_blank">
+                                <span>Google Calendar</span>
+                            </a>
+                            <a class="cal-download-item" href={outlookCalendarUrl(event)} rel="noopener noreferrer" target="_blank">
+                                <span>Outlook</span>
+                            </a>
+                        </nav>
+                    </div>
+                </details>
+                <p class="cal-event-share-status" role="status" aria-live="polite" data-share-status></p>
+                <input class="cal-event-share-fallback" type="text" data-share-fallback value={canonical} readonly hidden aria-label="Event page link" />
+            </div>
+
+            <section class="cal-event-more" aria-label={`More about ${calendarCopy(event.title)}`}>
+                <div class="cal-event-also">
+                    <h2>Also on {theme.name} {day}</h2>
+                    {sameDayEvents.length
+                        ? <ul>{sameDayEvents.map((item) => (
+                            <li>
+                                <a href={hasEventPage(item, YEAR)
+                                    ? eventPagePath(item, YEAR)
+                                    : `/calendar/${YEAR}/${theme.slug}#day-${day}`}
+                                >{calendarCopy(item.title)} <span>→</span></a>
+                            </li>
+                        ))}</ul>
+                        : <p>No other entries fall on this day.</p>}
+                </div>
+                <nav class="cal-event-neighbors" aria-label="Other dated 2027 events">
+                    <h2>More 2027 events</h2>
+                    {previous && <a class="cal-event-neighbor" href={eventPagePath(previous, YEAR)}>
+                        <span>← Previous</span>
+                        <b>{calendarCopy(previous.title)}</b>
+                    </a>}
+                    {next && <a class="cal-event-neighbor" href={eventPagePath(next, YEAR)}>
+                        <span>Next →</span>
+                        <b>{calendarCopy(next.title)}</b>
+                    </a>}
+                </nav>
+                <p class="cal-event-month-link">
+                    <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}`}>See {theme.name} {YEAR}</a>
+                </p>
+            </section>
+        </main>
+        <footer class="cal-foot">
+            <span>Every entry links to a primary source.</span>
+            <a class="cal-foot-link" href={`https://ai.dosa.dev/calendar/${YEAR}`}>ai.dosa.dev/calendar/{YEAR}</a>
+        </footer>
+    </div>
+</CalendarLayout>
+
+<script>
+    import { initCalendarPage } from '../../../../lib/calendar/client';
+    document.querySelectorAll<HTMLElement>('[data-cal]').forEach(initCalendarPage);
+</script>

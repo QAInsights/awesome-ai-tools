@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { DATA_AS_OF, EVENTS, YEAR, buildMonth, type CalendarEvent } from './data';
 import { MONTHS } from './tokens';
+import { eventPageEvents, eventPagePath, eventPageSchemaItem, hasEventPage } from './event-pages';
 import {
     attachPredictions,
     calendarLlmsSection,
@@ -124,6 +125,16 @@ describe('monthSeo', () => {
 });
 
 describe('calendar year helpers', () => {
+    test('uses event-page URLs in event schema while preserving the primary source', () => {
+        const item = eventPageEvents(EVENTS, YEAR).find((event) => hasEventPage(event, YEAR))!;
+
+        expect(eventPageSchemaItem(item, YEAR)).toMatchObject({
+            '@type': 'Event',
+            url: `https://ai.dosa.dev${eventPagePath(item, YEAR)}`,
+            sameAs: item.source_url,
+        });
+    });
+
     test('builds concise title, description, canonical, and data-generated answer', () => {
         const seo = calendarYearSeo(YEAR, EVENTS, DATA_AS_OF);
         const summary = calendarYearSummary(YEAR, EVENTS, DATA_AS_OF);

@@ -441,7 +441,6 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     .cal-months { display: flex; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; padding-block: 2px 5px; }
     .cal-months > * { flex: 0 0 72px; scroll-snap-align: start; }
 }
-
 .cal-breadcrumb { margin-block-start: 14px; font-size: 0.875rem; line-height: 1.5; }
 .cal-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 0; list-style: none; margin: 0; padding: 0; }
 .cal-brand { min-block-size: 44px; }
@@ -508,6 +507,9 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-entry:not(:first-of-type) h3 { font-size: 1.35rem; }
 .cal-entry p { font-size: 1.02rem; line-height: 1.45; max-inline-size: 60ch; overflow-wrap: anywhere; }
 .cal-entry .cal-note { font-size: 0.875rem; margin-block-start: 6px; }
+.cal-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: 12px; }
+.cal-entry-actions .cal-pill { min-block-size: 44px; }
+.cal-entry-actions .cal-event-share-status { font-size: 0.8rem; }
 .cal-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 12px; }
 .cal-badge { min-block-size: 44px; max-inline-size: 100%; padding: 0 11px; border-radius: 99px; background: var(--cal-surface); border: 1.5px solid var(--cal-ink); font-size: 0.875rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; overflow-wrap: anywhere; }
 a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
@@ -525,6 +527,46 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-list .s { font-size: 0.88rem; opacity: 0.82; overflow-wrap: anywhere; }
 .cal-list .src { min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .cal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 0.78rem; margin-block-start: 28px; opacity: 0.85; }
+
+/* Dated event detail pages */
+.cal-event-main { max-inline-size: 1100px; min-inline-size: 0; margin: 28px auto 0; }
+.cal-event-hero { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); align-items: start; gap: clamp(18px, 4vw, 44px); padding: clamp(20px, 4vw, 40px); border: 1.5px solid var(--cal-ink); border-block-start: 9px solid var(--month); border-radius: 24px; background: color-mix(in srgb, var(--month-wash) 32%, var(--cal-surface)); box-shadow: 0 4px 0 var(--cal-ink); }
+.cal-event-art { display: grid; align-content: start; justify-items: start; gap: 12px; min-inline-size: 0; }
+.cal-event-mascot, .cal-event-mascot svg { display: block; inline-size: 120px; block-size: 120px; }
+.cal-event-mascot svg { border: 1.5px solid var(--cal-ink); border-radius: 22%; }
+.cal-event-date { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-weight: 700; }
+.cal-event-confidence { display: inline-flex; align-items: center; min-block-size: 32px; padding: 4px 10px; border: 1.5px solid var(--cal-ink); border-radius: 999px; background: color-mix(in srgb, var(--month-chip) 35%, var(--cal-surface)); font-size: 0.78rem; font-weight: 700; }
+.cal-event-copy { min-inline-size: 0; }
+.cal-event-copy h1 { font: 800 clamp(2rem, 5vw, 4.75rem)/0.98 var(--cal-display); letter-spacing: -0.04em; text-wrap: balance; overflow-wrap: anywhere; }
+.cal-event-summary { max-inline-size: 66ch; margin-block-start: 16px; font-size: 1.1rem; line-height: 1.55; overflow-wrap: anywhere; }
+.cal-event-copy .cal-note { margin-block-start: 10px; }
+.cal-event-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 20px 30px; }
+.cal-event-actions .cal-pill, .cal-event-calendar-menu > summary { min-block-size: 44px; }
+.cal-event-calendar-menu { position: relative; }
+.cal-event-calendar-menu > summary { cursor: pointer; }
+.cal-event-calendar-menu[open] > summary { border-color: var(--month); box-shadow: 0 3px 0 var(--month); }
+.cal-event-share-status { flex-basis: 100%; margin: 0; font-weight: 600; }
+.cal-event-share-status:empty { display: none; }
+.cal-event-share-fallback { flex-basis: 100%; max-inline-size: 100%; min-block-size: 44px; padding: 8px 12px; border: 1.5px solid var(--cal-ink); border-radius: 10px; background: var(--cal-surface); color: var(--cal-ink); font: inherit; }
+.cal-event-more { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: 16px; }
+.cal-event-also, .cal-event-neighbors { min-inline-size: 0; padding: 20px; border: 1.5px solid var(--cal-line); border-radius: 18px; background: var(--cal-surface); }
+.cal-event-also h2, .cal-event-neighbors h2 { margin-block-end: 12px; font: 800 1.2rem/1.1 var(--cal-display); }
+.cal-event-also ul { display: grid; gap: 4px; }
+.cal-event-also li a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 44px; padding: 6px 8px; border-radius: 10px; text-decoration: none; overflow-wrap: anywhere; }
+.cal-event-neighbors { display: grid; align-content: start; gap: 10px; }
+.cal-event-neighbor { display: grid; gap: 3px; min-block-size: 44px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--month-wash) 24%, var(--cal-surface)); color: var(--cal-ink); text-decoration: none; }
+.cal-event-neighbor span { font-size: 0.8rem; opacity: 0.72; }
+.cal-event-neighbor b { font-size: 0.92rem; overflow-wrap: anywhere; }
+.cal-event-month-link { grid-column: 1 / -1; margin-block-start: 6px; }
+@media (width < 700px) {
+    .cal-event-hero { grid-template-columns: minmax(0, 1fr); }
+    .cal-event-art { grid-template-columns: 120px minmax(0, 1fr); align-items: center; }
+    .cal-event-mascot { grid-row: span 3; }
+    .cal-event-calendar-menu { position: static; }
+    .cal-event-calendar-menu .cal-download-panel { inset-inline: 0; inline-size: auto; }
+    .cal-event-more { grid-template-columns: minmax(0, 1fr); }
+    .cal-event-month-link { grid-column: auto; }
+}
 
 .cal-predictions { margin-block-start: 40px; }
 .cal-predictions h2 { font: 800 1.6rem/1.1 var(--cal-display); margin: 0 0 14px; }

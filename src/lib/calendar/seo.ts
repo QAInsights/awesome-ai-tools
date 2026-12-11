@@ -69,7 +69,7 @@ function rangeLabel(event: CalendarEvent): string {
     return `${monthDay(event.date)} to ${end}`;
 }
 
-function eventLocation(event: CalendarEvent): string | undefined {
+export function eventLocation(event: CalendarEvent): string | undefined {
     const location = event.location?.trim();
     return location ? calendarCopy(location) : undefined;
 }
@@ -372,7 +372,7 @@ export function monthFaq(view: MonthView | MonthWithPredictions, theme: MonthThe
     }));
 }
 
-function schemaItem(event: CalendarEvent): Record<string, unknown> | undefined {
+export function schemaItem(event: CalendarEvent): Record<string, unknown> | undefined {
     if (event.confidence === 'historical' && event.date) {
         const organization = { '@type': 'Organization', name: event.entity };
         return {
