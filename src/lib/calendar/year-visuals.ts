@@ -105,6 +105,86 @@ function initHeatmap(root: HTMLElement, year: number): void {
     }
 }
 
+function initExploreTabs(root: HTMLElement): void {
+    const explore = root.querySelector<HTMLElement>('[data-year-explore]');
+    const tablist = explore?.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = Array.from(tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+    const panels = Array.from(explore?.querySelectorAll<HTMLElement>('[role="tabpanel"]') ?? []);
+    if (!explore || !tablist || !tabs.length || tabs.length !== panels.length) return;
+
+    const hasFocusgroup = Object.hasOwn(HTMLElement.prototype, 'focusGroup');
+    const selectedTab = () => tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]!;
+    const panelFor = (tab: HTMLButtonElement) => panels.find((panel) => panel.getAttribute('aria-labelledby') === tab.id);
+    const keepTabVisible = (tab: HTMLButtonElement) => {
+        const tabRect = tab.getBoundingClientRect();
+        const listRect = tablist.getBoundingClientRect();
+        if (tabRect.left < listRect.left) tablist.scrollLeft -= listRect.left - tabRect.left;
+        else if (tabRect.right > listRect.right) tablist.scrollLeft += tabRect.right - listRect.right;
+    };
+    const selectPanel = (selectedPanel: HTMLElement, focusTab = false) => {
+        const selected = tabs.find((tab) => panelFor(tab) === selectedPanel);
+        if (!selected) return;
+
+        for (const tab of tabs) {
+            const isSelected = tab === selected;
+            tab.setAttribute('aria-selected', String(isSelected));
+            tab.toggleAttribute('focusgroupstart', isSelected);
+            if (!hasFocusgroup) tab.tabIndex = isSelected ? 0 : -1;
+        }
+        for (const panel of panels) {
+            if (panel === selectedPanel) {
+                panel.removeAttribute('hidden');
+                panel.tabIndex = 0;
+            } else {
+                panel.setAttribute('hidden', 'until-found');
+                panel.removeAttribute('tabindex');
+            }
+        }
+        keepTabVisible(selected);
+        if (focusTab) selected.focus();
+    };
+
+    for (const panel of panels) {
+        panel.addEventListener('beforematch', () => selectPanel(panel));
+    }
+    for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+            const panel = panelFor(tab);
+            if (panel) selectPanel(panel);
+        });
+    }
+    if (!hasFocusgroup) {
+        tablist.addEventListener('keydown', (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const current = tabs.indexOf(event.target as HTMLButtonElement);
+            if (current < 0) return;
+            let next: number;
+            if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+            else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            tabs[next]!.focus();
+        });
+    }
+
+    const selectPanelForHash = () => {
+        if (!window.location.hash) return;
+        let id = window.location.hash.slice(1);
+        try {
+            id = decodeURIComponent(id);
+        } catch {}
+        const target = document.getElementById(id);
+        const panel = target?.closest<HTMLElement>('[role="tabpanel"]');
+        if (panel && explore.contains(panel)) selectPanel(panel);
+    };
+    window.addEventListener('hashchange', selectPanelForHash);
+    selectPanelForHash();
+    const initialPanel = panelFor(selectedTab());
+    if (initialPanel) selectPanel(initialPanel);
+}
+
 interface MapPayload {
     pins: {
         city: string;
@@ -294,6 +374,7 @@ function initTimeline(root: HTMLElement): void {
     scrubber.addEventListener('input', () => { scroll.scrollLeft = Number(scrubber.value); });
     scroll.addEventListener('scroll', updateControls, { passive: true });
     window.addEventListener('resize', updateControls);
+    new ResizeObserver(updateControls).observe(scroll);
     updateControls();
 
     const today = localIso(new Date());
@@ -399,12 +480,212 @@ function initCategoryChart(root: HTMLElement): void {
     observeOnce(chart, 'is-in');
 }
 
+function initPredictionCarousel(root: HTMLElement): void {
+    const carousel = root.querySelector<HTMLElement>('[data-prediction-carousel]');
+    const track = carousel?.querySelector<HTMLElement>('[data-prediction-track]');
+    const controls = carousel?.querySelector<HTMLElement>('[data-carousel-controls]');
+    const markersContainer = carousel?.querySelector<HTMLElement>('[data-carousel-markers]');
+    const status = carousel?.querySelector<HTMLElement>('[data-carousel-status]');
+    const slides = Array.from(track?.querySelectorAll<HTMLElement>('[data-prediction-slide]') ?? []);
+    const markers = Array.from(markersContainer?.querySelectorAll<HTMLButtonElement>('[data-carousel-marker]') ?? []);
+    const previous = controls?.querySelector<HTMLButtonElement>('[data-carousel-direction="previous"]');
+    const next = controls?.querySelector<HTMLButtonElement>('[data-carousel-direction="next"]');
+    if (!carousel || !track || !controls || !markersContainer || !status || !previous || !next || !slides.length || slides.length !== markers.length) return;
+
+    if (!CSS.supports('order: sibling-count()')) {
+        track.style.setProperty('--children-count', String(slides.length));
+    }
+
+    let liveIndex = 0;
+    let lastAnnouncedIndex = 0;
+    let pending: { index: number; from: number; destination: number; version: number } | null = null;
+    let markerTrip = false;
+    let compensating = false;
+    let queuedMarker: number | null = null;
+    const queuedDirections: number[] = [];
+    let requestVersion = 0;
+    let liveFrame = 0;
+    let settleTimer = 0;
+    let jumpToMarker: (index: number) => void = () => {};
+    let navigate: (direction: number) => void = () => {};
+    const hasScrollEnd = 'onscrollend' in track;
+    const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    const startOf = (slide: HTMLElement): number => {
+        const trackRect = track.getBoundingClientRect();
+        return track.scrollLeft + slide.getBoundingClientRect().left - trackRect.left - track.clientLeft;
+    };
+    const nearestIndex = (): number => {
+        let index = 0;
+        let distance = Number.POSITIVE_INFINITY;
+        for (let i = 0; i < slides.length; i++) {
+            const nextDistance = Math.abs(startOf(slides[i]!) - track.scrollLeft);
+            if (nextDistance < distance) {
+                index = i;
+                distance = nextDistance;
+            }
+        }
+        return index;
+    };
+    const visualSlides = (): HTMLElement[] => [...slides].sort((a, b) => startOf(a) - startOf(b));
+    const setMarker = (index: number): void => {
+        if (index === liveIndex) return;
+        liveIndex = index;
+        markers.forEach((marker, markerIndex) => {
+            if (markerIndex === index) marker.setAttribute('aria-current', 'true');
+            else marker.removeAttribute('aria-current');
+        });
+    };
+    const finishCompensation = (lock: boolean, done: () => void): void => {
+        track.style.removeProperty('scroll-snap-type');
+        track.style.removeProperty('scroll-behavior');
+        if (lock) {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                track.style.removeProperty('overflow-x');
+                compensating = false;
+                done();
+            }));
+        } else {
+            requestAnimationFrame(() => {
+                compensating = false;
+                done();
+            });
+        }
+    };
+    const changeParking = (value: string, anchorIndex: number, lock: boolean, done: () => void = () => {}): void => {
+        const anchor = slides[anchorIndex]!;
+        const before = startOf(anchor);
+        compensating = true;
+        track.style.scrollSnapType = 'none';
+        track.style.scrollBehavior = 'auto';
+        if (lock) track.style.overflowX = 'hidden';
+        track.style.setProperty('--current', value);
+        const delta = startOf(anchor) - before;
+        if (Math.abs(delta) < 0.5) {
+            track.style.removeProperty('scroll-snap-type');
+            track.style.removeProperty('scroll-behavior');
+            if (lock) track.style.removeProperty('overflow-x');
+            compensating = false;
+            done();
+            return;
+        }
+        track.scrollLeft += delta;
+        finishCompensation(lock, done);
+    };
+    const resumeQueued = (): void => {
+        if (compensating || markerTrip) return;
+        if (queuedMarker !== null) {
+            const index = queuedMarker;
+            queuedMarker = null;
+            jumpToMarker(index);
+            return;
+        }
+        const directions = queuedDirections.splice(0);
+        for (const direction of directions) navigate(direction);
+    };
+    const settle = (): void => {
+        if (compensating) return;
+        if (pending && Math.abs(track.scrollLeft - pending.from) < 0.5
+            && Math.abs(pending.destination - pending.from) >= 0.5) return;
+
+        const oldIndex = lastAnnouncedIndex;
+        const index = nearestIndex();
+        pending = null;
+        markerTrip = false;
+        setMarker(index);
+        changeParking(String(index), index, true, resumeQueued);
+        if (oldIndex !== index) {
+            status.textContent = `Slide ${index + 1} of ${slides.length}`;
+            lastAnnouncedIndex = index;
+        }
+    };
+    const requestSlide = (index: number): void => {
+        const from = track.scrollLeft;
+        const destination = Math.max(0, Math.min(track.scrollWidth - track.clientWidth, startOf(slides[index]!)));
+        const version = ++requestVersion;
+        pending = { index, from, destination, version };
+        setMarker(index);
+        track.scrollTo({ left: destination, behavior: smooth ? 'smooth' : 'auto' });
+        if (Math.abs(destination - from) < 0.5) {
+            window.setTimeout(() => {
+                if (pending?.version === version) settle();
+            }, 0);
+        }
+    };
+    jumpToMarker = (index: number): void => {
+        if (compensating) {
+            queuedMarker = index;
+            return;
+        }
+        if (index === nearestIndex() && !pending && !markerTrip) return;
+        pending = null;
+        markerTrip = true;
+        const anchorIndex = nearestIndex();
+        setMarker(index);
+        changeParking('initial', anchorIndex, false);
+        requestSlide(index);
+    };
+    navigate = (direction: number): void => {
+        if (compensating || markerTrip) {
+            queuedDirections.push(direction);
+            return;
+        }
+        const fromIndex = pending?.index ?? nearestIndex();
+        const order = visualSlides();
+        const position = order.indexOf(slides[fromIndex]!);
+        const nextPosition = position + direction;
+        const wraps = nextPosition < 0 || nextPosition >= order.length;
+        if (wraps) {
+            const parkedAt = Number(track.style.getPropertyValue('--current'));
+            const ready = direction > 0 ? parkedAt >= slides.length - 2 : parkedAt <= 1;
+            if (!ready) {
+                queuedDirections.push(direction);
+                return;
+            }
+        }
+        const target = order[(nextPosition + order.length) % order.length]!;
+        requestSlide(slides.indexOf(target));
+    };
+
+    previous.addEventListener('click', () => navigate(-1));
+    next.addEventListener('click', () => navigate(1));
+    markers.forEach((marker, index) => marker.addEventListener('click', () => jumpToMarker(index)));
+    track.addEventListener('scroll', () => {
+        if (!pending && !compensating && !liveFrame) {
+            liveFrame = requestAnimationFrame(() => {
+                liveFrame = 0;
+                if (!pending && !compensating) setMarker(nearestIndex());
+            });
+        }
+        if (!hasScrollEnd) {
+            window.clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(settle, 120);
+        }
+    }, { passive: true });
+    if (hasScrollEnd) {
+        track.addEventListener('scrollend', () => {
+            const version = requestVersion;
+            requestAnimationFrame(() => {
+                if (version === requestVersion) settle();
+            });
+        });
+    }
+
+    track.style.setProperty('--current', '0');
+    setMarker(0);
+    changeParking('0', 0, true, resumeQueued);
+    controls.hidden = false;
+    markersContainer.hidden = false;
+}
+
 export function initYearVisuals(root: HTMLElement): void {
     const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
     if (toolbar?.dataset.pageType !== 'year') return;
     const year = Number(toolbar.dataset.year);
+    initExploreTabs(root);
     initHeatmap(root, year);
     initMap(root);
     initTimeline(root);
     initCategoryChart(root);
+    initPredictionCarousel(root);
 }

@@ -17,8 +17,8 @@ const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStri
 });
 ---
 
-<section class="cal-year-section cal-year-timeline" aria-labelledby="cal-year-timeline-h" data-year-timeline data-year={YEAR}>
-    <h2 id="cal-year-timeline-h">AI history, lab by lab</h2>
+<div class="cal-explore-visual cal-year-section cal-year-timeline" data-year-timeline data-year={YEAR}>
+    <h3 id="cal-year-timeline-h">AI history, lab by lab</h3>
     <div class="cal-year-visual-card cal-timeline-card" data-timeline data-timeline-width={timeline.width}>
         <div class="cal-timeline-controls">
             <label for="cal-timeline-scrubber">Timeline position</label>
@@ -60,4 +60,4 @@ const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStri
             </div>
         </div>
     </div>
-</section>
+</div>

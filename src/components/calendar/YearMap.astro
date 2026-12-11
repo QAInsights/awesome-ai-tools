@@ -16,8 +16,8 @@ const safeJson = JSON.stringify({ pins: pins.map(({ city, region, entries }) => 
     .replace(/\u2029/g, '\\u2029');
 ---
 
-<section class="cal-year-section cal-year-map" aria-labelledby="cal-year-map-h" data-year-map data-year={YEAR}>
-    <h2 id="cal-year-map-h">Where AI happens</h2>
+<div class="cal-explore-visual cal-year-section cal-year-map" data-year-map data-year={YEAR}>
+    <h3 id="cal-year-map-h">Where AI happens</h3>
     <div class="cal-year-visual-card cal-map-card">
         <div class="cal-map-controls">
             <label class="cal-map-month-label" for="cal-map-month">Month <output data-map-month>All year</output></label>
@@ -51,4 +51,4 @@ const safeJson = JSON.stringify({ pins: pins.map(({ city, region, entries }) => 
         <p class="cal-map-footnote">{unpinned} entries have no city listed. Labs are pinned at their home city; Bay Area cities share one pin.</p>
         <script type="application/json" data-map-pins set:html={safeJson}></script>
     </div>
-</section>
+</div>
