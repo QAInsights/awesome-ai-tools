@@ -452,6 +452,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
         animation: rb-blink var(--cal-blink, 4.8s) infinite, rb-bob 2.4s ease-in-out infinite;
         animation-delay: var(--cal-idle-delay, 0s);
     }
+    .cal-body:not(.cal-body-print) [data-crew-paused] [data-wf-motion="idle"] :is(.rb-body, .rb-eyes) { animation: none; }
     @keyframes rb-bob {
         0%, 100% { translate: 0 0; }
         50% { translate: 0 -6px; }
@@ -464,6 +465,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 @media (prefers-reduced-motion: reduce) {
     .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-hover) 85%, var(--cal-ink)); }
     .cal-body:not(.cal-body-print) :is(.cal-pill.is-dark, .cal-chips button[aria-pressed="true"], .cal-toolbar-today):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-ink) 88%, var(--cal-paper)); color: var(--cal-on-ink); }
+    .cal-crew-motion-toggle { display: none !important; }
 }
 @media (width < 900px) {
     .cal-months { display: flex; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; padding-block: 2px 5px; }
@@ -680,7 +682,10 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-year-intro .cal-h1 { --h1-max: 4.5rem; }
 .cal-year-answer { max-inline-size: 80ch; font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
 .cal-crew-wall { display: none; }
-.cal-crew-wall h2 { margin: 0; font: 800 1.1rem/1.1 var(--cal-display); }
+.cal-crew-wall-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-inline-size: 0; }
+.cal-crew-wall-heading h2 { margin: 0; font: 800 1.1rem/1.1 var(--cal-display); }
+.cal-crew-motion-toggle { flex: none; padding-inline: 12px; font-size: 0.78rem; }
+.cal-crew-motion-toggle[hidden] { display: none; }
 .cal-crew-wall ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .cal-crew-wall li { min-inline-size: 0; }
 .cal-crew-wall a { position: relative; z-index: 0; display: grid; inline-size: 100%; aspect-ratio: 1; place-items: center; border-radius: 12px; color: inherit; text-decoration: none; }
@@ -1000,6 +1005,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 @media print {
     .cal-body-print { background: none; }
     .cal-crew-wall { display: none; }
+    .cal-crew-motion-toggle { display: none !important; }
     .cal-body [data-mascot] :is(.rb-body, .rb-eyes) { animation: none !important; }
 }
 

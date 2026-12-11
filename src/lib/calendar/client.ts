@@ -26,6 +26,7 @@ import { countdown, pickSurprise, swipeDirection, tickParts, yearProgress } from
 import { calendarPayload } from './payload';
 import { initThemeToggle } from './theme';
 import { initPredictionFlips } from './prediction-flips';
+import { initCrewMotion } from './crew-motion';
 
 interface FilterState {
     region: string;
@@ -1030,6 +1031,7 @@ function initEventShare(root: HTMLElement): void {
 export function initCalendarPage(root: HTMLElement): void {
     initThemeToggle(root);
     initPredictionFlips(root);
+    initCrewMotion(root);
     initDownloadMenus(root);
     initCountdowns(root);
     initEventShare(root);
