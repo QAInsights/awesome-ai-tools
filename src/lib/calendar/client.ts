@@ -1002,6 +1002,13 @@ export function initCalendarPage(root: HTMLElement): void {
     const popover = pageType === 'month' && grid ? makeElement('div', 'cal-popover') : null;
     let popoverTimer = 0;
     let visibleStrip: HTMLElement | null = null;
+    let pointerMoveFrame = 0;
+    let latestPointer: { x: number; y: number } | null = null;
+    const cancelPointerMove = () => {
+        latestPointer = null;
+        if (pointerMoveFrame) window.cancelAnimationFrame(pointerMoveFrame);
+        pointerMoveFrame = 0;
+    };
     if (popover) {
         popover.setAttribute('aria-hidden', 'true');
         popover.hidden = true;
@@ -1010,6 +1017,7 @@ export function initCalendarPage(root: HTMLElement): void {
 
     const hidePopover = () => {
         if (!popover) return;
+        cancelPointerMove();
         visibleStrip = null;
         window.clearTimeout(popoverTimer);
         popover.classList.remove('is-visible');
@@ -1063,9 +1071,9 @@ export function initCalendarPage(root: HTMLElement): void {
     if (pageType === 'month' && hoverAvailable && grid) {
         const barAtPoint = (x: number, y: number) => {
             const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('.cal-strip.is-bar[data-event-id]');
-            if (target && grid.contains(target)) return target;
+            if (target && !target.classList.contains('is-out') && grid.contains(target)) return target;
             return Array.from(root.querySelectorAll<HTMLElement>('.cal-strip.is-bar[data-event-id]')).find((strip) => {
-                if (getComputedStyle(strip).visibility === 'hidden') return false;
+                if (strip.classList.contains('is-out')) return false;
                 const rect = strip.getBoundingClientRect();
                 return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
             }) ?? null;
@@ -1079,9 +1087,16 @@ export function initCalendarPage(root: HTMLElement): void {
             });
         }
         grid.addEventListener('pointermove', (event) => {
-            const strip = barAtPoint(event.clientX, event.clientY);
-            if (strip) showPopover(strip);
-            else if (visibleStrip) hidePopover();
+            latestPointer = { x: event.clientX, y: event.clientY };
+            if (pointerMoveFrame) return;
+            pointerMoveFrame = window.requestAnimationFrame(() => {
+                pointerMoveFrame = 0;
+                const point = latestPointer;
+                if (!point || state.view !== 'month' || grid.hidden) return;
+                const strip = barAtPoint(point.x, point.y);
+                if (strip) showPopover(strip);
+                else if (visibleStrip) hidePopover();
+            });
         });
         grid.addEventListener('pointerleave', hidePopover);
         window.addEventListener('scroll', hidePopover, true);
@@ -1107,8 +1122,21 @@ export function initCalendarPage(root: HTMLElement): void {
         }
     }
 
-    const burstConfetti = (rect: DOMRect, day: number) => {
+    const isInViewport = (rect: DOMRect) =>
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.right > 0 &&
+        rect.bottom > 0 &&
+        rect.left < window.innerWidth &&
+        rect.top < window.innerHeight;
+
+    const burstConfetti = (element: Element, fallback: Element, day: number) => {
         if (reducedMotion.matches) return;
+        let rect = element.getBoundingClientRect();
+        if (!isInViewport(rect)) {
+            rect = fallback.getBoundingClientRect();
+            if (!isInViewport(rect)) return;
+        }
         const layer = makeElement('div', 'cal-confetti');
         const colors = ['var(--month)', 'var(--month-chip)', 'var(--cal-ink)', 'var(--cal-firefly)'];
         layer.setAttribute('aria-hidden', 'true');
@@ -1342,7 +1370,10 @@ export function initCalendarPage(root: HTMLElement): void {
             const spot = root.querySelector<HTMLElement>(`.cal-spot#day-${day}`);
             if (cell && spot) {
                 const hero = cell.classList.contains('is-hero');
-                const cellRect = cell.getBoundingClientRect();
+                const burstAtSpot = () => {
+                    const mascot = spot.querySelector<HTMLElement>('.cal-spot-mascot');
+                    burstConfetti(mascot ?? spot, cell, day);
+                };
                 const canExpand = !reducedMotion.matches &&
                     window.matchMedia('(min-width: 900px)').matches &&
                     typeof document.startViewTransition === 'function';
@@ -1357,18 +1388,22 @@ export function initCalendarPage(root: HTMLElement): void {
                         });
                         const finish = () => {
                             spot.style.viewTransitionName = '';
-                            if (hero) burstConfetti(cellRect, day);
+                            if (hero) burstAtSpot();
                         };
                         void transition.finished.then(finish, finish);
                     } catch {
                         cell.style.viewTransitionName = '';
                         spot.style.viewTransitionName = '';
                         window.location.hash = dayLink.hash;
-                        if (hero) burstConfetti(cellRect, day);
+                        if (hero) burstAtSpot();
                     }
                     return;
                 }
-                if (hero && !reducedMotion.matches) burstConfetti(cellRect, day);
+                if (hero && !reducedMotion.matches) {
+                    window.requestAnimationFrame(() => {
+                        window.requestAnimationFrame(burstAtSpot);
+                    });
+                }
             }
         }
         if (dayMatch && state.view !== 'month' && selectDayFromHash(Number(dayMatch[1]), true)) {
