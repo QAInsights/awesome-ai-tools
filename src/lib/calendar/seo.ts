@@ -194,6 +194,10 @@ export function undatedExpectedEvents(events: CalendarEvent[] = EVENTS): Calenda
 
 const CONFIDENCES = ['historical', 'confirmed', 'announced', 'expected', 'prediction'] as const;
 
+export function historyDayCount(events: CalendarEvent[]): number {
+    return new Set(events.filter((event) => event.confidence === 'historical' && event.date).map((event) => event.date!.slice(5))).size;
+}
+
 export function calendarYearSummary(
     year: number,
     events: CalendarEvent[] = EVENTS,
@@ -203,9 +207,24 @@ export function calendarYearSummary(
         (event.confidence === 'confirmed' || event.confidence === 'announced')
         && event.date?.startsWith(`${year}-`),
     ).length;
-    const history = events.filter((event) => event.confidence === 'historical').length;
+    const history = historyDayCount(events);
     const predictions = events.filter((event) => event.confidence === 'prediction').length;
     return `${dated} dated events in ${year}, ${history} days of AI history and ${predictions} predictions. Updated ${formatDate(dataAsOf)}.`;
+}
+
+export function calendarYearEntriesAnswer(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): string {
+    const dated = events.filter((event) =>
+        (event.confidence === 'confirmed' || event.confidence === 'announced')
+        && event.date?.startsWith(`${year}-`),
+    ).length;
+    const historical = events.filter((event) => event.confidence === 'historical').length;
+    const undated = events.filter((event) => event.confidence === 'expected').length;
+    const predictions = events.filter((event) => event.confidence === 'prediction').length;
+    return `The calendar has ${events.length} entries: ${dated} dated events in ${year}, ${historical} anniversaries from AI history, ${undated} events with no date yet and ${predictions} predictions. Updated ${formatDate(dataAsOf)}.`;
 }
 
 export function calendarYearSeo(
@@ -241,7 +260,7 @@ export function calendarYearFaq(
         },
         {
             question: 'How many entries are in the calendar?',
-            answer: calendarYearSummary(year, events, dataAsOf),
+            answer: calendarYearEntriesAnswer(year, events, dataAsOf),
         },
         {
             question: 'How are the dates checked?',
