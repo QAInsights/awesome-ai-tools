@@ -70,7 +70,7 @@ const Tag = print ? 'div' : 'a';
                         <span class="cal-day-head">
                             <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
                             {!print && cell.cards.map((e) => (
-                                <span class="cal-mascot-slot" data-region={e.region} data-open={String(e.open_weights === true)}>{e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { history: true, motion: 'hover', idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}</span>
+                                <span class="cal-mascot-slot" data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>{e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { history: true, motion: 'hover', idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}</span>
                             ))}
                             {print && top?.tier === 'hero' && top.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(top.entity, 30, { history: true, idSuffix: `print-${view.year}-${view.month}-${cell.day}-${top.id}` })} />}
                         </span>
@@ -106,6 +106,8 @@ const Tag = print ? 'div' : 'a';
                                             data-event-id={e.id}
                                             data-region={e.region}
                                             data-open={String(e.open_weights === true)}
+                                            data-category={e.category}
+                                            data-entity={calendarCopy(e.entity)}
                                             {...(showLabel && !print ? {
                                                 'data-event-title': calendarCopy(e.title),
                                                 'data-event-range': calendarCopy(stripRange(e)),
@@ -113,6 +115,8 @@ const Tag = print ? 'div' : 'a';
                                                 'data-event-where': calendarCopy(e.location || REGION_LABELS[e.region] || e.region),
                                                 'data-event-entity': calendarCopy(e.entity),
                                                 'data-event-summary': calendarCopy(e.summary),
+                                                'data-event-start': e.date!,
+                                                'data-event-end': e.end_date ?? e.date!,
                                             } : {})}
                                             style={showLabel ? `--span:${span}` : undefined}
                                         >
@@ -128,7 +132,7 @@ const Tag = print ? 'div' : 'a';
                             </span>
                         )}
                         {cell.cards.map((e) => (
-                            <span class:list={['cal-card', `is-${e.tier}`]} data-region={e.region} data-open={String(e.open_weights === true)} data-bg={cardBg(e)}>
+                            <span class:list={['cal-card', `is-${e.tier}`]} data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)} data-bg={cardBg(e)}>
                                 <span class="cal-title">{calendarCopy(e.title)}</span>
                                 {e.tier !== 'minor' && <span class="cal-sum">{calendarCopy(e.summary)}</span>}
                                 <span class="cal-meta">
