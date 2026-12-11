@@ -1962,11 +1962,6 @@ function initDownloadMenus(root: HTMLElement): void {
             link.addEventListener('click', () => { menu.open = false; });
         }
     }
-    const tip = root.querySelector<HTMLElement>('[data-download-tip]');
-    tip?.querySelector<HTMLButtonElement>('.cal-download-tip-dismiss')?.addEventListener('click', () => {
-        markDownloadTipSeen();
-        tip.closest('.cal-download-wrap')?.querySelector<HTMLElement>('.cal-download-menu > summary')?.focus({ preventScroll: true });
-    });
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Node)) return;
         for (const menu of menus) {
