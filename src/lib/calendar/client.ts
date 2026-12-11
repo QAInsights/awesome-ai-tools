@@ -1362,19 +1362,21 @@ export function initCalendarPage(root: HTMLElement): void {
         if (
             pageType === 'month' &&
             state.view === 'month' &&
-            dayMatch &&
-            dayLink?.matches('a.cal-day-in[href^="#day-"]')
+            dayLink &&
+            dayMatch
         ) {
             const day = Number(dayMatch[1]);
-            const cell = dayLink.closest<HTMLElement>('.cal-day');
+            const cell = root.querySelector<HTMLElement>(`.cal-day[data-day="${day}"]`);
             const spot = root.querySelector<HTMLElement>(`.cal-spot#day-${day}`);
             if (cell && spot) {
                 const hero = cell.classList.contains('is-hero');
                 const burstAtSpot = () => {
                     const mascot = spot.querySelector<HTMLElement>('.cal-spot-mascot');
-                    burstConfetti(mascot ?? spot, cell, day);
+                    burstConfetti(mascot ?? spot, spot, day);
                 };
-                const canExpand = !reducedMotion.matches &&
+                const canExpand = dayLink.matches('a.cal-day-in[href^="#day-"]') &&
+                    cell.contains(dayLink) &&
+                    !reducedMotion.matches &&
                     window.matchMedia('(min-width: 900px)').matches &&
                     typeof document.startViewTransition === 'function';
                 if (canExpand) {
