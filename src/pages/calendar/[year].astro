@@ -14,6 +14,7 @@ import { MONTHS } from '../../lib/calendar/tokens';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { eventPagePath, hasEventPage } from '../../lib/calendar/event-pages';
 import { localIso, yearProgress } from '../../lib/calendar/live';
+import { pageOgUrl } from '../../lib/page-og';
 import {
     calendarCopy,
     calendarYearFaq,
@@ -54,6 +55,8 @@ const style = '--month:#FFCB45;--longest:9';
 <CalendarLayout
     title={seo.title}
     description={seo.description}
+    ogImage={pageOgUrl(`calendar/${YEAR}`)}
+    ogImageAlt={`${TITLE} ${YEAR}: every AI launch, conference and deadline of ${YEAR}`}
     canonical={seo.canonical}
     markdownUrl={seo.markdownUrl}
     jsonLd={jsonLd}

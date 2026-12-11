@@ -27,6 +27,7 @@ import { endDateLabel, eventPageEvents, shortDate } from '../src/lib/calendar/ev
 import { calendarCopy, eventLocation } from '../src/lib/calendar/seo.ts';
 import { EVENTS, YEAR } from '../src/lib/calendar/data.ts';
 import { mascotSvg } from '../src/lib/calendar/mascot.ts';
+import { dayDensity } from '../src/lib/calendar/visuals.ts';
 import { MONTHS, monthBySlug } from '../src/lib/calendar/tokens.ts';
 
 const ROOT = process.cwd();
@@ -174,6 +175,191 @@ async function renderCalendarEventCard(event, theme) {
     return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
 }
 
+function mixColorWithWhite(color, percent) {
+    const amount = percent / 100;
+    const hex = color.replace('#', '');
+    const channels = [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16));
+    return `#${channels.map((channel) => Math.round(255 + (channel - 255) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function renderCalendarYearCard(density, dated, history) {
+    const gap = 3;
+    const monthBlocks = MONTHS.map((theme) => {
+        const days = density.filter((day) => day.month === theme.index + 1);
+        const firstColumn = Math.min(...days.map((day) => day.column));
+        const weeks = Math.max(...days.map((day) => day.column)) - firstColumn + 1;
+        return { theme, days, firstColumn, weeks };
+    });
+    const totalWeeks = monthBlocks.reduce((sum, month) => sum + month.weeks, 0);
+    const innerWidth = 1200 - 64 * 2;
+    const cellSize = (innerWidth - gap * (totalWeeks - 1)) / totalWeeks;
+    const intensity = [0, 35, 60, 85, 100];
+    const months = monthBlocks.map(({ theme, days, firstColumn, weeks }) => {
+        const cellsByPosition = new Map(days.map((day) => [`${day.column - firstColumn}:${day.weekday}`, day]));
+        const weekColumns = Array.from({ length: weeks }, (_, week) => ({
+            type: 'div',
+            props: {
+                style: { display: 'flex', flexDirection: 'column', gap: `${gap}px`, flexShrink: 0 },
+                children: Array.from({ length: 7 }, (_, weekday) => {
+                    const day = cellsByPosition.get(`${week}:${weekday}`);
+                    const level = Math.min(day?.count ?? 0, 4);
+                    const background = !day
+                        ? 'transparent'
+                        : level === 0
+                            ? '#FFFFFF'
+                            : mixColorWithWhite(theme.color, intensity[level]);
+                    const border = day && level === 0
+                        ? '1px solid #1B1A2E1F'
+                        : '1px solid transparent';
+                    return {
+                        type: 'div',
+                        props: {
+                            style: {
+                                width: `${cellSize}px`,
+                                height: `${cellSize}px`,
+                                flexShrink: 0,
+                                boxSizing: 'border-box',
+                                borderRadius: '2px',
+                                background,
+                                border,
+                            },
+                        },
+                    };
+                }),
+            },
+        }));
+        const monthWidth = weeks * cellSize + gap * (weeks - 1);
+        return {
+            type: 'div',
+            props: {
+                style: {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '8px',
+                    width: `${monthWidth}px`,
+                    flexShrink: 0,
+                },
+                children: [
+                    {
+                        type: 'div',
+                        props: {
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '100%',
+                                height: '20px',
+                                fontSize: '16px',
+                                fontWeight: 600,
+                            },
+                            children: theme.short,
+                        },
+                    },
+                    {
+                        type: 'div',
+                        props: { style: { display: 'flex', gap: `${gap}px` }, children: weekColumns },
+                    },
+                ],
+            },
+        };
+    });
+    const card = {
+        type: 'div',
+        props: {
+            style: {
+                width: '1200px',
+                height: '630px',
+                display: 'flex',
+                flexDirection: 'column',
+                background: '#FBF3E4',
+                color: '#1B1A2E',
+                fontFamily: 'Inter',
+            },
+            children: [
+                {
+                    type: 'div',
+                    props: {
+                        style: { display: 'flex', height: '18px', flexShrink: 0 },
+                        children: MONTHS.map((month) => ({
+                            type: 'div',
+                            props: { style: { flex: 1, background: month.color } },
+                        })),
+                    },
+                },
+                {
+                    type: 'div',
+                    props: {
+                        style: {
+                            display: 'flex',
+                            flex: 1,
+                            minHeight: 0,
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            padding: '26px 64px',
+                            boxSizing: 'border-box',
+                        },
+                        children: [
+                            {
+                                type: 'div',
+                                props: {
+                                    style: {
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        fontSize: '24px',
+                                        fontWeight: 600,
+                                        whiteSpace: 'nowrap',
+                                    },
+                                    children: [
+                                        { type: 'div', props: { children: 'ai.dosa.dev' } },
+                                        { type: 'div', props: { children: `${dated} dated events · ${history} days of AI history` } },
+                                    ],
+                                },
+                            },
+                            {
+                                type: 'div',
+                                props: {
+                                    style: { display: 'flex', flexDirection: 'column', gap: '8px' },
+                                    children: [
+                                        {
+                                            type: 'div',
+                                            props: {
+                                                style: {
+                                                    display: 'flex',
+                                                    fontSize: '84px',
+                                                    fontWeight: 700,
+                                                    lineHeight: 1.02,
+                                                    letterSpacing: '-0.03em',
+                                                },
+                                                children: `Agentic Calendar ${YEAR}`,
+                                            },
+                                        },
+                                        {
+                                            type: 'div',
+                                            props: {
+                                                style: { display: 'flex', fontSize: '30px', lineHeight: 1.2 },
+                                                children: `Every AI launch, conference and deadline of ${YEAR}, month by month.`,
+                                            },
+                                        },
+                                    ],
+                                },
+                            },
+                            { type: 'div', props: { style: { display: 'flex', gap: `${gap}px` }, children: months } },
+                            {
+                                type: 'div',
+                                props: { style: { display: 'flex', fontSize: '20px', fontWeight: 600 }, children: `ai.dosa.dev/calendar/${YEAR}` },
+                            },
+                        ],
+                    },
+                },
+            ],
+        },
+    };
+    const svg = await satori(card, { width: 1200, height: 630, fonts });
+    return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
+}
+
 function parseFrontmatter(src) {
     const body = src.match(/^---\s*\n([\s\S]*?)\n---/);
     const frontmatter = body?.[1] ?? '';
@@ -284,6 +470,27 @@ async function generatePageCards(posts) {
         eventWritten++;
     }
     console.log(`OG calendar event cards: ${eventWritten} generated, ${eventCards.length - eventWritten} up-to-date`);
+
+    const density = dayDensity(EVENTS, YEAR);
+    const dated = eventPageEvents(EVENTS, YEAR).length;
+    const history = EVENTS.filter((event) => event.confidence === 'historical').length;
+    const key = `calendar/${YEAR}`;
+    const contentKey = hash(JSON.stringify([
+        'calendar-year-v1',
+        density.map((day) => day.count),
+        MONTHS.map((month) => month.color),
+        dated,
+        history,
+    ]));
+    const outPath = join(PAGE_OUT_DIR, `${key}.png`);
+    const hashPath = join(PAGE_OUT_DIR, `${key}.hash`);
+    const upToDate = existsSync(outPath) && existsSync(hashPath) && readFileSync(hashPath, 'utf-8') === contentKey;
+    if (!upToDate) {
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, await renderCalendarYearCard(density, dated, history));
+        writeFileSync(hashPath, contentKey);
+    }
+    console.log(`OG calendar year card: ${upToDate ? '0 generated, up-to-date' : '1 generated'}`);
 }
 
 async function main() {
