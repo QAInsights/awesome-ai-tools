@@ -916,9 +916,61 @@ function applyMonthFilters(root: HTMLElement, filters: FilterState, maxLanes: nu
     updateFilterStatus(root, filters);
 }
 
+const LIST_PREVIEW = 5;
+
+function foldMonthList(root: HTMLElement): void {
+    const list = root.querySelector<HTMLElement>('[data-list-fold]');
+    const button = list?.querySelector<HTMLButtonElement>('[data-list-more]');
+    if (!list || !button) return;
+    const expanded = list.dataset.listFold === 'open';
+    let shown = 0;
+    for (const row of Array.from(list.querySelectorAll<HTMLElement>('ol > li'))) {
+        const visible = !row.classList.contains('is-out');
+        if (visible && !expanded && shown >= LIST_PREVIEW) row.setAttribute('hidden', 'until-found');
+        else row.removeAttribute('hidden');
+        if (visible) shown++;
+    }
+    button.hidden = shown <= LIST_PREVIEW;
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? 'Show fewer' : `Show all ${shown} entries`;
+}
+
+function initDisclosures(root: HTMLElement): void {
+    const list = root.querySelector<HTMLElement>('[data-list-fold]');
+    if (list) {
+        list.addEventListener('beforematch', () => {
+            list.dataset.listFold = 'open';
+            foldMonthList(root);
+        });
+        list.querySelector<HTMLButtonElement>('[data-list-more]')?.addEventListener('click', (event) => {
+            const collapsing = list.dataset.listFold === 'open';
+            list.dataset.listFold = collapsing ? '' : 'open';
+            foldMonthList(root);
+            if (collapsing) (event.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest' });
+        });
+        foldMonthList(root);
+    }
+    for (const faq of Array.from(root.querySelectorAll<HTMLElement>('[data-faq]'))) {
+        faq.addEventListener('click', (event) => {
+            const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-faq-toggle]') : null;
+            const answer = button ? document.getElementById(button.getAttribute('aria-controls') ?? '') : null;
+            if (!button || !answer) return;
+            const opening = button.getAttribute('aria-expanded') !== 'true';
+            if (opening) answer.removeAttribute('hidden');
+            else answer.setAttribute('hidden', 'until-found');
+            button.setAttribute('aria-expanded', String(opening));
+        });
+        faq.addEventListener('beforematch', (event) => {
+            if (!(event.target instanceof HTMLElement) || !event.target.id) return;
+            faq.querySelector(`[aria-controls="${CSS.escape(event.target.id)}"]`)?.setAttribute('aria-expanded', 'true');
+        });
+    }
+}
+
 export function initCalendarPage(root: HTMLElement): void {
     const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
     if (!toolbar) return;
+    initDisclosures(root);
     const year = Number(toolbar.dataset.year);
     const pageType = toolbar.dataset.pageType === 'year' ? 'year' : 'month';
     let pageMonth = Number(toolbar.dataset.pageMonth);
@@ -1203,6 +1255,7 @@ export function initCalendarPage(root: HTMLElement): void {
         hidePopover();
         applyMonthFilters(root, filters, maxLanes);
         applyHighlight(root, filters);
+        foldMonthList(root);
     };
 
     const resetHighlights = () => {
