@@ -4,6 +4,7 @@ import TodayPromos from './TodayPromos.astro';
 import houseAds from '../data/house-ads.json';
 import { t, localePrefix } from '../i18n/zh';
 import { localizedHref } from '../lib/i18n-urls';
+import calendarConfig from '../../calendar.config.json';
 
 /**
  * Site navigation "island": a pill pinned top-centre on desktop (bottom on
@@ -26,6 +27,7 @@ const ICONS: Record<string, string> = {
     grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     bookmark: '<path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.75L6 21V4.75Z"/>',
     news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
     trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
     award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
     compare: '<path d="M16 3h5v5M8 21H3v-5M21 3l-7 7M3 21l7-7"/>',
@@ -50,6 +52,7 @@ const browse: NavItem[] = [
     { key: 'directory', href: '/', label: 'Directory', desc: 'Every curated AI coding tool', icon: 'grid' },
     { key: 'favorites', href: '/favorites', label: 'Favorites', desc: 'Your bookmarked tools', icon: 'bookmark' },
     { key: 'news', href: '/news', label: 'Today in AI', desc: 'Daily model and tooling briefs', icon: 'news' },
+    { key: 'calendar', href: `/calendar/${calendarConfig.year}`, label: `Agentic Calendar ${calendarConfig.year}`, desc: 'Every AI launch and conference of the year', icon: 'calendar' },
     { key: 'new', href: '/new', label: 'Fresh Drops', desc: 'Tools added to the catalog by day', icon: 'sparkles' },
     { key: 'trending', href: '/trending', label: 'Trending this week', desc: 'Most-zapped tools right now', icon: 'trend' },
     { key: 'ship-100', href: '/ship-100/10', label: 'Ship 100', desc: 'Top AI coding tools, ranked', icon: 'award' },
@@ -85,6 +88,7 @@ const more: NavItem[] = [
 const SECTION_PREFIXES: [string, string][] = [
     ['/favorites', 'favorites'],
     ['/news', 'news'],
+    ['/calendar', 'calendar'],
     ['/new', 'new'],
     ['/trending', 'trending'],
     ['/ship-100', 'ship-100'],
