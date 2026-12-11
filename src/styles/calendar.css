@@ -535,7 +535,6 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-mobile-search, .cal-mobile-dock { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
     .cal-body:not(.cal-body-print) .cal-top { view-transition-name: cal-top; }
     .cal-body:not(.cal-body-print) .cal-months { view-transition-name: cal-months; }
     .cal-body:not(.cal-body-print) .cal-main,
