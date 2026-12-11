@@ -80,14 +80,21 @@ describe('prediction votes', () => {
             disabled: true,
             dataset: {},
             attributes: {},
+            listeners: {},
             style: {},
-            addEventListener() {},
+            addEventListener(name, listener) { this.listeners[name] = listener; },
             setAttribute(name, value) { this.attributes[name] = value; },
+            removeAttribute(name) { delete this.attributes[name]; },
         });
         const yes = button();
         yes.dataset.vote = 'yes';
         const no = button();
         no.dataset.vote = 'no';
+        const group = {
+            attributes: {},
+            setAttribute(name, value) { this.attributes[name] = value; },
+            removeAttribute(name) { delete this.attributes[name]; },
+        };
         const result = { hidden: true };
         const summary = { textContent: '' };
         const splitYes = { style: {} };
@@ -102,6 +109,7 @@ describe('prediction votes', () => {
                 return ({
                     '[data-vote="yes"]': yes,
                     '[data-vote="no"]': no,
+                    '[role="group"]': group,
                     '[data-vote-result]': result,
                     '[data-vote-summary]': summary,
                     '[data-vote-yes]': splitYes,
@@ -121,22 +129,48 @@ describe('prediction votes', () => {
         const request = async (_url, options = {}) => {
             if (options.method === 'POST') {
                 const body = JSON.parse(options.body);
+                await new Promise(resolve => {
+                    resolvePost = resolve;
+                    startPost();
+                });
                 server = optimisticPredictionVote(server, body.prediction, body.vote);
             }
             return { ok: true, json: async () => structuredClone(server) };
         };
+        let postCount = 0;
+        let resolvePost;
+        let startPost;
+        const postStarted = new Promise(resolve => { startPost = resolve; });
+        const trackedRequest = async (...args) => {
+            if (args[1]?.method === 'POST') postCount += 1;
+            return request(...args);
+        };
         const controller = initializePredictionVotes(root, {
-            request,
+            request: trackedRequest,
             getToken: async () => ({ token: 'test-token' }),
             track: () => {},
         });
         await controller.ready;
         expect(result.hidden).toBe(true);
-        await controller.vote('p', 'yes');
+        expect(group.attributes['aria-busy']).toBeUndefined();
+        const pendingVote = yes.listeners.click();
+        await postStarted;
+        expect(yes.disabled).toBe(false);
+        expect(yes.attributes['aria-disabled']).toBe('true');
+        expect(no.disabled).toBe(false);
+        expect(no.attributes['aria-disabled']).toBe('true');
+        expect(group.attributes['aria-busy']).toBe('true');
+        expect(no.listeners.click()).toBeUndefined();
+        expect(postCount).toBe(1);
+        resolvePost();
+        await pendingVote;
         expect(result.hidden).toBe(false);
         expect(summary.textContent).toBe('100% yes · 1 vote');
         expect(yes.disabled).toBe(false);
         expect(yes.attributes['aria-pressed']).toBe('true');
+        expect(yes.attributes['aria-disabled']).toBeUndefined();
+        expect(no.attributes['aria-disabled']).toBeUndefined();
+        expect(group.attributes['aria-busy']).toBeUndefined();
     });
 
     test('keeps voting and bets controls hidden when the votes API is unavailable', async () => {
@@ -146,6 +180,7 @@ describe('prediction votes', () => {
             attributes: {},
             addEventListener() {},
             setAttribute(name, value) { this.attributes[name] = value; },
+            removeAttribute(name) { delete this.attributes[name]; },
         });
         const yes = button();
         yes.dataset.vote = 'yes';

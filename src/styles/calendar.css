@@ -1232,7 +1232,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-prediction-vote [role="group"] { display: flex; flex-wrap: wrap; gap: 7px; }
 .cal-prediction-vote [data-vote] { min-inline-size: 64px; min-block-size: 36px; padding: 7px 13px; border: 1.5px solid var(--cal-ink); border-radius: 999px; background: var(--cal-surface); color: var(--cal-ink); font: 700 0.82rem/1 var(--cal-text); cursor: pointer; touch-action: manipulation; }
 .cal-prediction-vote [data-vote][aria-pressed="true"] { background: var(--cal-ink); color: var(--cal-on-ink); }
-.cal-prediction-vote [data-vote]:disabled { cursor: wait; opacity: 0.65; }
+.cal-prediction-vote [data-vote][aria-disabled="true"] { cursor: wait; opacity: 0.65; }
 .cal-prediction-vote [data-vote]:focus-visible,
 .cal-bets-open:focus-visible,
 .cal-bets-dialog button:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: 3px; }

@@ -306,11 +306,18 @@ export function initializePredictionVotes(root = document, options = {}) {
             for (const { id, widget } of cards) {
                 const mine = state.data.mine[id] ?? null;
                 const counts = state.data.counts[id] ?? { yes: 0, no: 0 };
+                const group = widget.querySelector('[role="group"]');
+                if (group) {
+                    if (state.busy) group.setAttribute('aria-busy', 'true');
+                    else group.removeAttribute('aria-busy');
+                }
                 const yesButton = widget.querySelector('[data-vote="yes"]');
                 const noButton = widget.querySelector('[data-vote="no"]');
                 for (const [button, vote] of [[yesButton, 'yes'], [noButton, 'no']]) {
                     if (!button) continue;
-                    button.disabled = state.busy || !state.loaded;
+                    button.disabled = !state.loaded;
+                    if (state.busy) button.setAttribute('aria-disabled', 'true');
+                    else button.removeAttribute('aria-disabled');
                     button.setAttribute('aria-pressed', String(mine === vote));
                 }
                 widget.hidden = !state.loaded;
@@ -338,7 +345,10 @@ export function initializePredictionVotes(root = document, options = {}) {
 
     for (const { id, widget } of cards) {
         for (const button of widget.querySelectorAll('[data-vote]')) {
-            button.addEventListener('click', () => { void controller.vote(id, button.dataset.vote); });
+            button.addEventListener('click', () => {
+                if (controller.state.busy || !controller.state.loaded) return;
+                return controller.vote(id, button.dataset.vote);
+            });
             for (const event of ['pointerenter', 'focus']) button.addEventListener(event, () => {
                 if (!controller.state.busy) void controller.prefetch();
             });
