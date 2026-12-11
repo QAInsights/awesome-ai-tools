@@ -82,7 +82,7 @@ const { event } = Astro.props;
             const useNext = next.checked;
             const event = { id, title };
             html.value = embedIframeSnippet({ event, theme: selectedTheme, next: useNext });
-            markdown.value = embedMarkdownSnippet(event);
+            markdown.value = embedMarkdownSnippet(event, { next: useNext });
             if (setPreview) {
                 const path = useNext ? 'next' : encodeURIComponent(id);
                 const query = selectedTheme === 'auto' ? '' : `?theme=${selectedTheme}`;

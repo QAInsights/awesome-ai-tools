@@ -36,4 +36,10 @@ describe('calendar countdown embed helpers', () => {
             '[![AI \\[research\\] brief countdown](https://ai.dosa.dev/calendar/2027/events/research-brief/countdown.svg)](https://ai.dosa.dev/calendar/2027/events/research-brief)',
         );
     });
+
+    test('builds a linked Markdown badge for the next 2027 event', () => {
+        expect(embedMarkdownSnippet({ id: 'research-brief', title: 'AI research brief' }, { next: true })).toBe(
+            '[![Next 2027 AI event countdown](https://ai.dosa.dev/calendar/2027/countdown.svg)](https://ai.dosa.dev/calendar/2027)',
+        );
+    });
 });

@@ -43,7 +43,13 @@ export function embedIframeSnippet(options: {
     return `<iframe src="https://ai.dosa.dev/calendar/embed/${path}${query}" width="${EMBED_WIDTH}" height="${EMBED_HEIGHT}" style="border:0;border-radius:16px" title="Countdown to ${escapeHtmlAttribute(title)}" loading="lazy"></iframe>`;
 }
 
-export function embedMarkdownSnippet(event: Pick<CalendarEvent, 'id' | 'title'>): string {
+export function embedMarkdownSnippet(
+    event: Pick<CalendarEvent, 'id' | 'title'>,
+    { next = false }: { next?: boolean } = {},
+): string {
+    if (next) {
+        return `[![Next 2027 AI event countdown](https://ai.dosa.dev/calendar/2027/countdown.svg)](https://ai.dosa.dev/calendar/2027)`;
+    }
     const title = escapeMarkdownLabel(event.title);
     const path = `https://ai.dosa.dev/calendar/2027/events/${encodeURIComponent(event.id)}`;
     return `[![${title} countdown](${path}/countdown.svg)](${path})`;
