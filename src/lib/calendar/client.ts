@@ -21,6 +21,8 @@ import {
 } from './nav';
 import { MONTHS } from './tokens';
 import { confettiPieces } from './motion';
+import { calendarCopy } from './seo';
+import { countdown, pickSurprise, swipeDirection, tickParts, yearProgress } from './live';
 
 interface CalendarPayload {
     year: number;
@@ -31,6 +33,8 @@ interface CalendarPayload {
 interface FilterState {
     region: string;
     open: 'all' | 'open';
+    category: string;
+    entity: string;
 }
 
 interface SearchOption {
@@ -171,6 +175,8 @@ function createEventOption(hit: SearchHit, query: string, year: number, id: stri
     option.href = hit.href;
     option.dataset.eventRegion = event.region;
     option.dataset.eventOpen = String(event.open_weights === true);
+    option.dataset.eventCategory = event.category;
+    option.dataset.eventEntity = calendarCopy(event.entity);
     option.tabIndex = -1;
     option.setAttribute('role', 'option');
     option.setAttribute('aria-selected', 'false');
@@ -263,6 +269,8 @@ function createWeekCard(event: CalendarEvent, date: string): HTMLElement {
     const card = makeElement('article', `cal-week-card is-${event.tier}`);
     card.dataset.region = event.region;
     card.dataset.open = String(event.open_weights === true);
+    card.dataset.category = event.category;
+    card.dataset.entity = calendarCopy(event.entity);
     const title = makeElement('h4');
     const titleLink = makeElement('a', undefined, event.title);
     titleLink.href = event.source_url;
@@ -326,6 +334,8 @@ function createWeekBar(bar: RunningBar, year: number): HTMLAnchorElement {
     element.style.gridRow = String(bar.lane + 1);
     element.dataset.region = event.region;
     element.dataset.open = String(event.open_weights === true);
+    element.dataset.category = event.category;
+    element.dataset.entity = calendarCopy(event.entity);
     element.setAttribute('aria-label', `${event.title}, ${shortDate(bar.from)} to ${shortDate(bar.to)}, ${event.region}`);
     const title = makeElement('span', 'cal-week-bar-title', event.title);
     const region = makeElement('span', 'cal-week-bar-region', event.region);
@@ -338,6 +348,8 @@ function createRunningChip(event: CalendarEvent, iso: string, year: number): HTM
     chip.href = eventDayHref(event, iso, year);
     chip.dataset.region = event.region;
     chip.dataset.open = String(event.open_weights === true);
+    chip.dataset.category = event.category;
+    chip.dataset.entity = calendarCopy(event.entity);
     chip.textContent = event.title;
     return chip;
 }
@@ -404,6 +416,8 @@ function createScheduleRow(entry: ScheduleEntry, iso: string, year: number, runn
     const row = makeElement('li', `cal-schedule-row${running ? ' is-running' : ' is-history'}`);
     row.dataset.region = event.region;
     row.dataset.open = String(event.open_weights === true);
+    row.dataset.category = event.category;
+    row.dataset.entity = calendarCopy(event.entity);
     const kicker = running
         ? `${entry.continues ? `Continues to ${shortDate(event.end_date ?? event.date!)}` : eventDateLabel(event, year)} · ${CONFIDENCE_LABEL[event.confidence]}`
         : `On this day in ${event.date!.slice(0, 4)}`;
@@ -754,6 +768,53 @@ function markYearToday(root: HTMLElement, today: string): void {
     }
 }
 
+function applyHighlight(root: HTMLElement, filters: FilterState): void {
+    const active = filters.category !== 'all' || filters.entity !== 'all';
+    for (const element of Array.from(root.querySelectorAll<HTMLElement>('[data-category]'))) {
+        const dim = active &&
+            (filters.category !== 'all' && element.dataset.category !== filters.category ||
+                filters.entity !== 'all' && element.dataset.entity !== filters.entity);
+        element.classList.toggle('is-dim', dim);
+    }
+    if (active) root.dataset.highlight = 'true';
+    else delete root.dataset.highlight;
+}
+
+function updateFilterStatus(root: HTMLElement, filters: FilterState): void {
+    const entries = Array.from(root.querySelectorAll<HTMLElement>('.cal-list li, .cal-prediction-card'));
+    const passesRegionOpen = (item: HTMLElement) =>
+        (filters.region === 'all' || item.dataset.region === filters.region) &&
+        (filters.open === 'all' || item.dataset.open === 'true');
+    const visible = entries.filter(passesRegionOpen).length;
+    const highlighted = filters.category !== 'all' || filters.entity !== 'all';
+    const labels = [
+        filters.category !== 'all'
+            ? Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter="category"]'))
+                .find((button) => button.dataset.value === filters.category)?.dataset.label ?? filters.category
+            : '',
+        filters.entity !== 'all'
+            ? Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter="entity"]'))
+                .find((button) => button.dataset.value === filters.entity)?.dataset.label ?? filters.entity
+            : '',
+    ].filter(Boolean);
+    const parts: string[] = [];
+    if (highlighted) {
+        const matches = entries.filter((item) =>
+            passesRegionOpen(item) &&
+            (filters.category === 'all' || item.dataset.category === filters.category) &&
+            (filters.entity === 'all' || item.dataset.entity === filters.entity),
+        ).length;
+        parts.push(`Highlighting ${labels.join(' + ')}: ${matches} of ${entries.length} entries`);
+    }
+    if ((filters.region !== 'all' || filters.open !== 'all') && visible !== entries.length) {
+        parts.push(`Showing ${visible} of ${entries.length} entries.`);
+    }
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    if (status) status.textContent = parts.join(' · ');
+    const clear = root.querySelector<HTMLButtonElement>('[data-highlight-clear]');
+    if (clear) clear.hidden = !highlighted;
+}
+
 function applyMonthFilters(root: HTMLElement, filters: FilterState, maxLanes: number): void {
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-region]'));
     for (const element of items) {
@@ -847,10 +908,7 @@ function applyMonthFilters(root: HTMLElement, filters: FilterState, maxLanes: nu
         if (dot) dot.hidden = !hasEntries;
     }
 
-    const list = Array.from(root.querySelectorAll<HTMLElement>('.cal-list li, .cal-prediction-card'));
-    const shown = list.filter((item) => !item.classList.contains('is-out')).length;
-    const status = root.querySelector<HTMLElement>('[data-status]');
-    if (status) status.textContent = shown === list.length ? '' : `Showing ${shown} of ${list.length} entries.`;
+    updateFilterStatus(root, filters);
 }
 
 export function initCalendarPage(root: HTMLElement): void {
@@ -887,7 +945,7 @@ export function initCalendarPage(root: HTMLElement): void {
     installToolbarFocus(root);
     if (pageType === 'year') markYearToday(root, today);
 
-    const filters: FilterState = { region: 'all', open: 'all' };
+    const filters: FilterState = { region: 'all', open: 'all', category: 'all', entity: 'all' };
     const grid = root.querySelector<HTMLElement>('.cal-grid');
     const maxLanes = Number(grid?.dataset.maxLanes ?? 0);
     let state: ViewState = { view: 'month', date: today };
@@ -911,6 +969,114 @@ export function initCalendarPage(root: HTMLElement): void {
     let loadedEvents: CalendarEvent[] | null = null;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const hoverAvailable = window.matchMedia('(hover: hover)').matches;
+    const refreshCountdowns = (now: Date) => {
+        for (const element of Array.from(root.querySelectorAll<HTMLElement>('[data-countdown]'))) {
+            const start = element.dataset.start;
+            if (!start) continue;
+            const result = countdown(start, element.dataset.end, now);
+            element.textContent = result.label;
+            element.dataset.state = result.state;
+            element.hidden = false;
+        }
+    };
+    const refreshYearProgress = (now: Date) => {
+        const progressElement = root.querySelector<HTMLElement>('[data-year-progress]');
+        const label = progressElement?.querySelector<HTMLElement>('[data-year-progress-label]');
+        if (!progressElement || !label) return;
+        const progress = yearProgress(year, now);
+        progressElement.style.setProperty('--progress', `${progress.percent}%`);
+        label.textContent = progress.state === 'before'
+            ? `${year} starts in ${progress.daysUntil} days`
+            : progress.state === 'during'
+                ? `Day ${progress.dayOfYear} of ${progress.totalDays} · ${progress.percent.toFixed(1)}% of ${year} done`
+                : `${year} is complete`;
+        const marker = progressElement.querySelector<HTMLElement>('[data-progress-marker]');
+        if (marker) marker.hidden = progress.state !== 'during';
+    };
+    const refreshNextUp = (now: Date) => {
+        const items = Array.from(root.querySelectorAll<HTMLElement>('[data-next-up] > li'));
+        let shown = 0;
+        for (const item of items) {
+            const start = item.dataset.start;
+            if (!start) {
+                item.hidden = true;
+                continue;
+            }
+            const result = countdown(start, item.dataset.end, now);
+            item.hidden = result.state === 'past' || shown >= 5;
+            if (!item.hidden) shown++;
+        }
+    };
+    const refreshNextTicker = (now: Date) => {
+        const items = Array.from(root.querySelectorAll<HTMLElement>('[data-next-up] > li'));
+        const first = items.find((item) => !item.hidden);
+        for (const item of items) {
+            const ticker = item.querySelector<HTMLElement>('[data-ticker]');
+            if (!ticker) continue;
+            ticker.hidden = item !== first;
+            if (item !== first) continue;
+            const start = item.dataset.start;
+            if (!start) continue;
+            const result = countdown(start, item.dataset.end, now);
+            if (result.state === 'live') {
+                ticker.textContent = 'Happening now';
+                continue;
+            }
+            const parts = tickParts(start, now);
+            ticker.textContent = parts
+                ? `${parts.d}d ${String(parts.h).padStart(2, '0')}h ${String(parts.m).padStart(2, '0')}m ${String(parts.s).padStart(2, '0')}s`
+                : '';
+        }
+    };
+    const refreshLiveContent = () => {
+        const now = new Date();
+        refreshCountdowns(now);
+        refreshYearProgress(now);
+        refreshNextUp(now);
+        refreshNextTicker(now);
+    };
+    refreshLiveContent();
+    window.setInterval(refreshLiveContent, 60_000);
+    if (root.querySelector('[data-next-up]')) {
+        window.setInterval(() => refreshNextTicker(new Date()), 1000);
+    }
+    if (pageType === 'month') {
+        for (const surface of [grid, viewRoot]) {
+            if (!surface) continue;
+            let pointerStart: { id: number; x: number; y: number; time: number } | null = null;
+            surface.addEventListener('pointerdown', (event) => {
+                if (event.pointerType !== 'touch') return;
+                if (event.target instanceof Element && event.target.closest('.cal-chips, .cal-months')) {
+                    pointerStart = null;
+                    return;
+                }
+                pointerStart = {
+                    id: event.pointerId,
+                    x: event.clientX,
+                    y: event.clientY,
+                    time: window.performance.now(),
+                };
+            });
+            surface.addEventListener('pointerup', (event) => {
+                if (!pointerStart || event.pointerType !== 'touch' || pointerStart.id !== event.pointerId) {
+                    pointerStart = null;
+                    return;
+                }
+                const direction = swipeDirection(
+                    event.clientX - pointerStart.x,
+                    event.clientY - pointerStart.y,
+                    window.performance.now() - pointerStart.time,
+                );
+                pointerStart = null;
+                if (!direction) return;
+                const shift = root.querySelector<HTMLAnchorElement>(`a[data-calendar-shift="${direction}"]`);
+                if (!shift || shift.getAttribute('aria-disabled') === 'true') return;
+                event.preventDefault();
+                shift.click();
+            });
+            surface.addEventListener('pointercancel', () => { pointerStart = null; });
+        }
+    }
 
     const setViewLinks = () => {
         const baseDate = pageType === 'year' ? today : state.date;
@@ -1031,6 +1197,20 @@ export function initCalendarPage(root: HTMLElement): void {
     const applyFilters = () => {
         hidePopover();
         applyMonthFilters(root, filters, maxLanes);
+        applyHighlight(root, filters);
+    };
+
+    const resetHighlights = () => {
+        filters.category = 'all';
+        filters.entity = 'all';
+        for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-filter="category"], button[data-filter="entity"]'))) {
+            button.setAttribute('aria-pressed', String(button.dataset.filter === 'category' && button.dataset.value === 'all'));
+            delete button.dataset.wfActive;
+            for (const mascot of Array.from(button.querySelectorAll<SVGElement>('[data-wf-motion="hover"]'))) {
+                delete mascot.dataset.wfActive;
+            }
+        }
+        applyFilters();
     };
 
     const showPopover = (strip: HTMLElement) => {
@@ -1050,11 +1230,16 @@ export function initCalendarPage(root: HTMLElement): void {
         const summary = strip.dataset.eventSummary ?? '';
         const entity = strip.dataset.eventEntity ?? '';
         const where = strip.dataset.eventWhere ?? '';
+        const start = strip.dataset.eventStart;
+        const end = strip.dataset.eventEnd;
         const meta = makeElement('p', 'cal-popover-meta', `${status}${status && range ? ' · ' : ''}${range}`);
         const heading = makeElement('h3', 'cal-popover-title', title);
         const details = makeElement('p', 'cal-popover-summary', summary);
         const attribution = makeElement('p', 'cal-popover-attribution', `${entity}${entity && where ? ' · ' : ''}${where}`);
-        popover.replaceChildren(meta, heading, details, attribution);
+        const countdownLine = start
+            ? makeElement('p', 'cal-popover-countdown', countdown(start, end, new Date()).label)
+            : null;
+        popover.replaceChildren(...[meta, heading, details, attribution, ...(countdownLine ? [countdownLine] : [])]);
         popover.hidden = false;
         popover.classList.add('is-visible');
 
@@ -1160,9 +1345,26 @@ export function initCalendarPage(root: HTMLElement): void {
         window.setTimeout(() => layer.remove(), 800);
     };
 
+    const revealSurprise = (day: number) => {
+        if (reducedMotion.matches) return;
+        const cell = root.querySelector<HTMLElement>(`.cal-day[data-day="${day}"]`);
+        const spot = root.querySelector<HTMLElement>(`.cal-spot#day-${day}`);
+        if (!cell || !spot) return;
+        const animation = spot.animate(
+            [{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(0deg)' }],
+            { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        );
+        void animation.finished.then(() => {
+            if (!cell.classList.contains('is-hero')) return;
+            const mascot = spot.querySelector<HTMLElement>('.cal-spot-mascot');
+            burstConfetti(mascot ?? spot, spot, day);
+        }, () => {});
+    };
+
     const syncViewVisuals = () => {
         syncSelectedDay();
         syncSpotlightMascots();
+        applyHighlight(root, filters);
         if (state.view !== 'month') hidePopover();
     };
 
@@ -1314,6 +1516,55 @@ export function initCalendarPage(root: HTMLElement): void {
     window.addEventListener('hashchange', selectHashDay);
     selectHashDay();
 
+    for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>('[data-calendar-surprise]'))) {
+        button.addEventListener('click', async () => {
+            if (button.disabled) return;
+            button.disabled = true;
+            try {
+                let excludeId: string | null = null;
+                try {
+                    excludeId = window.sessionStorage.getItem('cal-surprise-last');
+                } catch {}
+                const { events } = await calendarPayload(year);
+                const surprise = pickSurprise(events, year, excludeId);
+                if (!surprise) return;
+                const month = MONTHS[surprise.month - 1];
+                if (!month) return;
+                const day = String(surprise.day).padStart(2, '0');
+                const date = `${year}-${String(surprise.month).padStart(2, '0')}-${day}`;
+                try {
+                    window.sessionStorage.setItem('cal-surprise-last', surprise.id);
+                    window.sessionStorage.setItem('cal-surprise-reveal', '1');
+                } catch {}
+                if (pageType === 'month' && surprise.month === pageMonth) {
+                    if (state.view !== 'month') setState({ view: 'month', date });
+                    window.location.hash = `#day-${surprise.day}`;
+                    selectHashDay();
+                    try {
+                        window.sessionStorage.removeItem('cal-surprise-reveal');
+                    } catch {}
+                    revealSurprise(surprise.day);
+                } else {
+                    window.location.assign(`/calendar/${year}/${month.slug}#day-${surprise.day}`);
+                }
+            } catch {
+                return;
+            } finally {
+                button.disabled = false;
+            }
+        });
+    }
+
+    let revealOnLoad = false;
+    try {
+        revealOnLoad = window.sessionStorage.getItem('cal-surprise-reveal') === '1';
+        if (revealOnLoad) window.sessionStorage.removeItem('cal-surprise-reveal');
+    } catch {}
+    if (revealOnLoad && pageType === 'month') {
+        const match = window.location.hash.match(/^#day-(\d+)$/);
+        if (match) revealSurprise(Number(match[1]));
+    }
+
     const dateControls = root.querySelectorAll<HTMLElement>('[data-calendar-today]');
     dateControls.forEach((button) => {
         button.addEventListener('click', () => {
@@ -1349,10 +1600,13 @@ export function initCalendarPage(root: HTMLElement): void {
                         dialog?.close();
                         const eventRegion = searchHit.dataset.eventRegion;
                         const matchesFilters = (filters.region === 'all' || eventRegion === filters.region) &&
-                            (filters.open !== 'open' || searchHit.dataset.eventOpen === 'true');
+                            (filters.open !== 'open' || searchHit.dataset.eventOpen === 'true') &&
+                            (filters.category === 'all' || searchHit.dataset.eventCategory === filters.category) &&
+                            (filters.entity === 'all' || searchHit.dataset.eventEntity === filters.entity);
                         if (eventRegion !== undefined && !matchesFilters) {
                             root.querySelector<HTMLButtonElement>('button[data-filter="region"][data-value="all"]')?.click();
                             root.querySelector<HTMLButtonElement>('button[data-filter="open"][data-value="all"]')?.click();
+                            resetHighlights();
                         }
                         setState(next);
                         return;
@@ -1417,13 +1671,36 @@ export function initCalendarPage(root: HTMLElement): void {
             event.preventDefault();
             return;
         }
+        const clearHighlight = event.target.closest<HTMLButtonElement>('[data-highlight-clear]');
+        if (clearHighlight) {
+            resetHighlights();
+            if (state.view === 'week' || state.view === 'schedule') updateView();
+            return;
+        }
         const filterButton = event.target.closest<HTMLButtonElement>('button[data-filter]');
         if (filterButton) {
             const key = filterButton.dataset.filter;
             if (key === 'region') filters.region = filterButton.dataset.value ?? 'all';
             if (key === 'open') filters.open = (filterButton.dataset.value === 'open' ? 'open' : 'all');
+            if (key === 'category') filters.category = filterButton.dataset.value ?? 'all';
+            if (key === 'entity') {
+                filters.entity = filterButton.getAttribute('aria-pressed') === 'true'
+                    ? 'all'
+                    : filterButton.dataset.value ?? 'all';
+            }
             for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>(`button[data-filter="${key}"]`))) {
-                button.setAttribute('aria-pressed', String(button === filterButton));
+                const pressed = key === 'entity'
+                    ? filters.entity !== 'all' && button.dataset.value === filters.entity
+                    : button === filterButton;
+                button.setAttribute('aria-pressed', String(pressed));
+                if (key === 'entity') {
+                    if (pressed) button.dataset.wfActive = 'true';
+                    else delete button.dataset.wfActive;
+                    for (const mascot of Array.from(button.querySelectorAll<SVGElement>('[data-wf-motion="hover"]'))) {
+                        if (pressed) mascot.dataset.wfActive = 'true';
+                        else delete mascot.dataset.wfActive;
+                    }
+                }
             }
             applyFilters();
             if (state.view === 'week' || state.view === 'schedule') updateView();
@@ -1488,6 +1765,42 @@ export function initCalendarPage(root: HTMLElement): void {
             target.closest('[contenteditable="true"]') ||
             target.closest('dialog[open]')
         ) return;
+        if (root.querySelector('[data-calendar-search-dialog][open]')) return;
+
+        if (
+            pageType === 'month' &&
+            state.view === 'month' &&
+            !event.shiftKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey
+        ) {
+            const dayLink = target.closest<HTMLAnchorElement>('.cal-grid a.cal-day-in[href^="#day-"]');
+            const day = dayLink?.closest<HTMLElement>('.cal-day[data-day]');
+            const dayNumber = Number(day?.dataset.day);
+            const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-grid .cal-day[data-day]'));
+            let targetDay: number | null = null;
+            if (dayLink && day && Number.isInteger(dayNumber)) {
+                if (event.key === 'ArrowLeft') targetDay = dayNumber - 1;
+                else if (event.key === 'ArrowRight') targetDay = dayNumber + 1;
+                else if (event.key === 'ArrowUp') targetDay = dayNumber - 7;
+                else if (event.key === 'ArrowDown') targetDay = dayNumber + 7;
+                else if (event.key === 'Home' || event.key === 'End') {
+                    const week = day.dataset.week;
+                    const row = days.filter((item) => item.dataset.week === week);
+                    if (row.length) targetDay = Number((event.key === 'Home' ? row[0] : row.at(-1))?.dataset.day);
+                }
+            }
+            if (targetDay !== null) {
+                const bounded = Math.max(1, Math.min(days.length, targetDay));
+                const next = root.querySelector<HTMLAnchorElement>(`.cal-grid .cal-day[data-day="${bounded}"] a.cal-day-in`);
+                if (next && next !== dayLink) {
+                    event.preventDefault();
+                    next.focus();
+                    return;
+                }
+            }
+        }
 
         const key = event.key.toLowerCase();
         if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 'k') {
