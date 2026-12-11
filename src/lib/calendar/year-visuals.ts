@@ -267,6 +267,10 @@ function initTimeline(root: HTMLElement): void {
         width: Number(item.dataset.width),
     }));
     const width = Number(timeline.dataset.timelineWidth ?? 0);
+    const dots = Array.from(timeline.querySelectorAll<HTMLAnchorElement>('.cal-tl-dot'))
+        .map((dot, index) => ({ dot, index, x: Number.parseFloat(dot.style.getPropertyValue('--x')) || 0 }))
+        .sort((a, b) => a.x - b.x || a.index - b.index)
+        .map(({ dot }) => dot);
     const updateControls = () => {
         const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
         scrubber.max = String(max);
@@ -275,6 +279,16 @@ function initTimeline(root: HTMLElement): void {
         const center = Math.max(0, Math.min(width, scroll.scrollLeft + scroll.clientWidth / 2 - labelWidth));
         const activeYear = years.find((item) => center < item.x + item.width) ?? years.at(-1);
         output.textContent = String(activeYear?.year ?? 2014);
+        if (!dots.includes(document.activeElement as HTMLAnchorElement)) {
+            const target = dots.find((dot) =>
+                (Number.parseFloat(dot.style.getPropertyValue('--x')) || 0) >= scroll.scrollLeft)
+                ?? dots.at(-1);
+            if (target) {
+                const current = dots.find((dot) => dot.tabIndex === 0);
+                if (current && current !== target) current.tabIndex = -1;
+                target.tabIndex = 0;
+            }
+        }
     };
     scrubber.addEventListener('input', () => { scroll.scrollLeft = Number(scrubber.value); });
     scroll.addEventListener('scroll', updateControls, { passive: true });
@@ -295,10 +309,6 @@ function initTimeline(root: HTMLElement): void {
         todayLine.title = `${MONTHS[month - 1]!.name} ${day}, ${year}`;
     }
 
-    const dots = Array.from(timeline.querySelectorAll<HTMLAnchorElement>('.cal-tl-dot'))
-        .map((dot, index) => ({ dot, index, x: Number.parseFloat(dot.style.getPropertyValue('--x')) || 0 }))
-        .sort((a, b) => a.x - b.x || a.index - b.index)
-        .map(({ dot }) => dot);
     scroll.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         if (!dots.length) return;
