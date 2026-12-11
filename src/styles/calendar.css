@@ -828,15 +828,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 }
 @media (prefers-reduced-motion: no-preference) {
     .cal-body:not(.cal-body-print) .cal-pin { transition: transform 180ms ease-out, opacity 180ms ease-out, filter 180ms ease-out, background-color 180ms ease-out; }
-    .cal-body:not(.cal-body-print) .cal-chart-segment { transform-origin: bottom; transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease-out, filter 160ms ease-out; }
-    .cal-body:not(.cal-body-print) .cal-chart-card:not(.is-in) .cal-chart-segment { transform: scaleY(0); }
     .cal-body:not(.cal-body-print) .cal-chart-segment.is-dim { transition: opacity 160ms ease-out, filter 160ms ease-out; }
-    .cal-body:not(.cal-body-print) .cal-timeline-card:not(.is-in) .cal-tl-dot { opacity: 0; transform: translate(-50%, -50%) scale(0); }
-    .cal-body:not(.cal-body-print) .cal-timeline-card.is-in .cal-tl-dot { animation: cal-tl-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 8ms); }
-}
-@keyframes cal-tl-pop {
-    from { opacity: 0; transform: translate(-50%, -50%) scale(0); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 .cal-download-wrap { position: relative; z-index: 24; display: block; flex: none; }
 .cal-download-menu { display: block; }
@@ -1041,7 +1033,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-body:not(.cal-body-print) [data-category] { transition: opacity 200ms ease-out, filter 200ms ease-out; }
     .cal-body:not(.cal-body-print) .cal-countdown[data-state="live"]::before { animation: cal-countdown-pulse 1.3s ease-in-out infinite; }
     .cal-body:not(.cal-body-print) .cal-day.is-today .cal-num { position: relative; }
-    .cal-body:not(.cal-body-print) .cal-day.is-today .cal-num::after { content: ""; position: absolute; inset: -4px; border: 1.5px solid var(--cal-ink); border-radius: inherit; pointer-events: none; animation: cal-today-ring 1.8s ease-out infinite; }
+    .cal-body:not(.cal-body-print) .cal-day.is-today .cal-num::after { content: ""; position: absolute; inset: -4px; border: 1.5px solid var(--cal-ink); border-radius: inherit; pointer-events: none; animation: cal-today-ring 1.8s ease-out 1; }
     .cal-body:not(.cal-body-print) .cal-spots { perspective: 1000px; }
     @keyframes cal-countdown-pulse { 50% { opacity: 0.4; transform: scale(0.72); } }
     @keyframes cal-today-ring { from { opacity: 0.65; transform: scale(0.8); } to { opacity: 0; transform: scale(1.55); } }
@@ -1192,62 +1184,4 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-search-art { inline-size: 44px; block-size: 44px; }
     .cal-search-date { grid-column: 2; justify-self: start; }
     .cal-search-footer { justify-content: space-between; gap: 6px; padding-inline: 10px; }
-}
-
-@supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @media (prefers-reduced-motion: no-preference) {
-        .cal-body:not(.cal-body-print) .cal-aside-heading {
-            view-timeline-name: --cal-aside-heading;
-            view-timeline-axis: block;
-        }
-        .cal-body:not(.cal-body-print) .cal-aside-heading .cal-h1 {
-            animation: cal-aside-heading-exit 1s linear both;
-            animation-timeline: --cal-aside-heading;
-            animation-range: exit 0% exit 100%;
-        }
-        .cal-body:not(.cal-body-print) .cal-aside-heading .cal-h1::after {
-            transform-origin: left;
-            animation: cal-aside-bar-exit 1s linear both;
-            animation-timeline: --cal-aside-heading;
-            animation-range: exit 0% exit 100%;
-        }
-        .cal-body:not(.cal-body-print) .cal-aside-heading .cal-sticker {
-            animation: cal-aside-sticker-exit 1s linear both;
-            animation-timeline: --cal-aside-heading;
-            animation-range: exit 0% exit 100%;
-        }
-        .cal-body:not(.cal-body-print) .cal-aside-intro {
-            animation: cal-aside-intro-reveal 1s linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 60%;
-        }
-        .cal-body:not(.cal-body-print) .cal-year-page .cal-year-main > :is(.cal-year-explore, .cal-year-predictions),
-        .cal-body:not(.cal-body-print) .cal-year-page .cal-year-main > .cal-faq,
-        .cal-body:not(.cal-body-print) .cal-year-page .cal-year-tile {
-            animation: cal-year-scroll-reveal 1s linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 60%;
-        }
-    }
-
-    @keyframes cal-aside-heading-exit {
-        from { opacity: 1; transform: translateY(0); }
-        to { opacity: 0.65; transform: translateY(-14px); }
-    }
-    @keyframes cal-aside-bar-exit {
-        from { transform: scaleX(1); }
-        to { transform: scaleX(1.8); }
-    }
-    @keyframes cal-aside-sticker-exit {
-        from { translate: 0 0; rotate: -8deg; scale: 1; }
-        to { translate: 0 48px; rotate: 10deg; scale: 0.9; }
-    }
-    @keyframes cal-aside-intro-reveal {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes cal-year-scroll-reveal {
-        from { opacity: 0; transform: translateY(24px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
 }

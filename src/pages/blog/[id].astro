@@ -209,7 +209,7 @@ const articleMarkdownJson = safeJsonForScript({ markdown: postMarkdown(entry) })
         {/* Compact, collapsible table of contents at the top of the content */}
         {showToc && (
           <details class="group mb-10 rounded-xl border border-[#222] bg-white/[0.02]">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[13px] font-mono uppercase tracking-widest text-[#8a8a8a] hover:text-white transition-colors">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[13px] font-medium text-[#a3a3a3] hover:text-white transition-colors">
               <span>In this {isNewsPost ? 'brief' : 'article'} · {tocHeadings.length} sections</span>
               <svg class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
@@ -251,7 +251,7 @@ const articleMarkdownJson = safeJsonForScript({ markdown: postMarkdown(entry) })
         {/* Share and AI actions, after the story */}
         <div class="mt-12 pt-8 border-t border-[#222] space-y-6">
           <div>
-            <p class="text-[13px] font-mono uppercase tracking-widest text-[#8a8a8a] mb-3">Share</p>
+            <p class="text-[13px] font-medium text-[#a3a3a3] mb-3">Share</p>
             <div class="flex flex-wrap items-center gap-2">
               {shareLinks.map((link) => (
                 <a
@@ -281,7 +281,7 @@ const articleMarkdownJson = safeJsonForScript({ markdown: postMarkdown(entry) })
           </div>
 
           <div>
-            <p class="text-[13px] font-mono uppercase tracking-widest text-[#8a8a8a] mb-3">Discuss with AI</p>
+            <p class="text-[13px] font-medium text-[#a3a3a3] mb-3">Discuss with AI</p>
             <div class="flex flex-wrap items-center gap-2">
               {aiTargets.map((target) => (
                 <a

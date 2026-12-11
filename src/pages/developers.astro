@@ -108,9 +108,6 @@ const jsonLd = JSON.stringify({
         <main class="max-w-5xl w-full mx-auto px-4 md:px-8 py-10 md:py-14 space-y-12">
             <!-- Hero -->
             <header class="space-y-4 border-b border-border pb-8">
-                <p class="font-mono text-xs uppercase tracking-[0.2em] text-gold-soft">
-                    Developer Portal · OpenAPI 3.1 · CORS-Enabled
-                </p>
                 <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-white">
                     AI Dosa API &amp; Developer Portal
                 </h1>
@@ -144,20 +141,20 @@ const jsonLd = JSON.stringify({
                 </p>
                 <div class="grid gap-4 md:grid-cols-2">
                     <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
-                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">cURL — Search Catalog</div>
+                        <div class="text-[12px] text-ink-muted">cURL — Search catalog</div>
                         <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>curl -sS "https://ai.dosa.dev/api/v1/tools?q=terminal&amp;pricing=open-source&amp;limit=5"</code></pre>
                     </div>
                     <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
-                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">cURL — Markdown Negotiation</div>
+                        <div class="text-[12px] text-ink-muted">cURL — Markdown negotiation</div>
                         <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>curl -sS -H "Accept: text/markdown" "https://ai.dosa.dev/tools/claude-code"</code></pre>
                     </div>
                     <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
-                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">JavaScript / TypeScript</div>
+                        <div class="text-[12px] text-ink-muted">JavaScript / TypeScript</div>
                         <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>{`const res = await fetch('https://ai.dosa.dev/api/v1/tools?category=cli-agents&limit=10');
 const { total, tools } = await res.json();`}</code></pre>
                     </div>
                     <div class="rounded-2xl border border-border bg-white/[0.02] p-4 space-y-2">
-                        <div class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">Python</div>
+                        <div class="text-[12px] text-ink-muted">Python</div>
                         <pre class="overflow-x-auto text-xs font-mono text-[#e5e5e5] leading-relaxed"><code>{`import requests
 r = requests.get("https://ai.dosa.dev/api/v1/tools", params={"slug": "claude-code"})
 tool = r.json()["tool"]`}</code></pre>
@@ -174,18 +171,18 @@ tool = r.json()["tool"]`}</code></pre>
                 <form id="apiSandboxForm" class="rounded-2xl border border-border bg-white/[0.02] p-5 space-y-4">
                     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <label class="space-y-1 text-xs">
-                            <span class="font-mono uppercase tracking-wider text-ink-muted">q (search)</span>
+                            <span class="font-mono text-ink-muted">q (search)</span>
                             <input name="q" type="text" placeholder="e.g. claude, terminal" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none" />
                         </label>
                         <label class="space-y-1 text-xs">
-                            <span class="font-mono uppercase tracking-wider text-ink-muted">category</span>
+                            <span class="font-mono text-ink-muted">category</span>
                             <select name="category" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none">
                                 <option value="">Any category</option>
                                 {categories.map(cat => <option value={cat.slug}>{cat.name}</option>)}
                             </select>
                         </label>
                         <label class="space-y-1 text-xs">
-                            <span class="font-mono uppercase tracking-wider text-ink-muted">pricing</span>
+                            <span class="font-mono text-ink-muted">pricing</span>
                             <select name="pricing" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none">
                                 <option value="">Any pricing</option>
                                 <option value="free">free</option>
@@ -195,7 +192,7 @@ tool = r.json()["tool"]`}</code></pre>
                             </select>
                         </label>
                         <label class="space-y-1 text-xs">
-                            <span class="font-mono uppercase tracking-wider text-ink-muted">limit (1–{MAX_LIMIT})</span>
+                            <span class="font-mono text-ink-muted">limit (1–{MAX_LIMIT})</span>
                             <input name="limit" type="number" min="1" max={MAX_LIMIT} value="3" class="w-full rounded-xl border border-border bg-black px-3 py-2 text-sm text-white focus:border-gold focus:outline-none" />
                         </label>
                     </div>
@@ -219,7 +216,7 @@ tool = r.json()["tool"]`}</code></pre>
                 <h2 class="text-xl md:text-2xl font-semibold text-white">Endpoints</h2>
                 <div class="overflow-x-auto rounded-2xl border border-border">
                     <table class="w-full text-left text-sm border-collapse">
-                        <thead class="border-b border-border bg-white/[0.02] font-mono text-xs uppercase text-ink-muted">
+                        <thead class="border-b border-border bg-white/[0.02] text-xs text-ink-muted">
                             <tr>
                                 <th class="px-4 py-3">Method</th>
                                 <th class="px-4 py-3">Path</th>
@@ -265,7 +262,7 @@ tool = r.json()["tool"]`}</code></pre>
                 </div>
                 <div class="overflow-x-auto rounded-2xl border border-border">
                     <table class="w-full text-left text-sm border-collapse">
-                        <thead class="border-b border-border bg-white/[0.02] font-mono text-xs uppercase text-ink-muted">
+                        <thead class="border-b border-border bg-white/[0.02] text-xs text-ink-muted">
                             <tr>
                                 <th class="px-4 py-3">Scope</th>
                                 <th class="px-4 py-3">Permission</th>

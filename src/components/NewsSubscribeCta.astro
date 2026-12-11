@@ -15,13 +15,11 @@ const {
   showRss = false,
 } = Astro.props;
 
-const eyebrow = isNewsPost ? 'Daily AI Brief' : 'Stay in the Loop';
+const eyebrow = 'Stay in the Loop';
 const heading = isNewsPost
   ? 'Get Today in AI in your inbox'
   : 'Get the daily AI brief for builders';
-const copy = isNewsPost
-  ? 'One-click email subscription for model releases, tooling updates, and funding moves, delivered when a new edition lands.'
-  : 'Receive our daily Today in AI brief and new deep-dive posts by email. Unsubscribe anytime.';
+const copy = 'Receive our daily Today in AI brief and new deep-dive posts by email. Unsubscribe anytime.';
 ---
 
 <aside
@@ -34,16 +32,11 @@ const copy = isNewsPost
 >
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div class="min-w-0 flex-1">
-      <div class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest text-[#22d3ee] mb-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#22d3ee]"></span>
-        {eyebrow}
-      </div>
+      {!isNewsPost && <div class="text-[12px] text-[#22d3ee] mb-1">{eyebrow}</div>}
       <h2 class="text-base sm:text-lg font-semibold text-white tracking-tight">
         {heading}
       </h2>
-      <p class="text-[14px] text-[#a3a3a3] leading-relaxed mt-1 max-w-xl">
-        {copy}
-      </p>
+      {!isNewsPost && <p class="text-[14px] text-[#a3a3a3] leading-relaxed mt-1 max-w-xl">{copy}</p>}
     </div>
 
     <div class="flex flex-col sm:items-end gap-1.5 min-w-0 sm:max-w-[50%] sm:shrink-0">
@@ -51,7 +44,7 @@ const copy = isNewsPost
         type="button"
         data-news-subscribe
         data-auth-trigger="news_cta"
-        data-subscribe-default="Get daily brief by email"
+        data-subscribe-default="Subscribe"
         data-subscribe-active="Subscribed to daily brief"
         data-subscribe-subject={subject}
         aria-pressed="false"
@@ -61,7 +54,7 @@ const copy = isNewsPost
           <rect x="2" y="4" width="20" height="16" rx="2" />
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
         </svg>
-        <span data-subscribe-label>Get daily brief by email</span>
+        <span data-subscribe-label>Subscribe</span>
       </button>
       {showRss && <a href="/news/rss.xml" class="text-[13px] text-gold hover:text-gold-soft transition-colors">Or follow via RSS →</a>}
     </div>

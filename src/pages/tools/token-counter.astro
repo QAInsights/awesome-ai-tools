@@ -26,7 +26,7 @@ const jsonLd = JSON.stringify({
             "featureList": [
                 "Token counting for GPT-4o", "Token counting for Claude 3.5",
                 "Token counting for Gemini 1.5", "Token counting for Llama 3",
-                "Cost per request estimate", "100% client-side - no data sent to servers"
+                "Cost per request estimate"
             ],
             "isPartOf": { "@type": "WebSite", "@id": "https://ai.dosa.dev/#website" }
         },
@@ -62,7 +62,7 @@ const jsonLd = JSON.stringify({
                             <svg class="w-5 h-5 md:w-6 md:h-6 text-[#a78bfa] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12h6M8 15h4"/></svg>
                             Token Counter
                         </h1>
-                        <p class="text-[#737373] text-sm leading-snug">Live model data from <a href="https://models.dev" target="_blank" rel="noopener" class="text-[#a3a3a3] hover:text-white transition-colors underline underline-offset-2">models.dev</a>. Your text never leaves your browser.</p>
+                        <p class="text-[#737373] text-sm leading-snug">Live model data from <a href="https://models.dev" target="_blank" rel="noopener" class="text-[#a3a3a3] hover:text-white transition-colors underline underline-offset-2">models.dev</a>.</p>
                         <div id="modelCount" class="mt-1 text-[11px] font-mono text-[#525252]"></div>
                     </div>
                     <!-- Desktop: buttons inline with title -->
@@ -92,7 +92,7 @@ const jsonLd = JSON.stringify({
 
             <!-- Input Area -->
             <div>
-                <div class="section-label">Your Prompt</div>
+                <label for="promptInput" class="section-label">Your prompt</label>
                 <textarea id="promptInput" placeholder="Paste your prompt or text here…" spellcheck="false" autocomplete="off"></textarea>
                 <!-- Stats row -->
                 <div class="flex items-center gap-2 mt-3 flex-wrap">
@@ -105,7 +105,7 @@ const jsonLd = JSON.stringify({
 
             <!-- Family Filter Tabs -->
             <div>
-                <div class="section-label">Filter by Provider</div>
+                <div class="section-label">Provider</div>
                 <div class="tc-tabs-wrapper">
                     <div id="familyTabs"></div>
                 </div>
@@ -137,7 +137,7 @@ const jsonLd = JSON.stringify({
             </div>
 
             <p class="text-[11px] text-[#525252] font-mono mt-auto pb-2">
-                ✦ All processing is done locally in your browser. No text is transmitted anywhere. Token counts are estimates (~±5% vs tiktoken). Model data sourced from <a href="https://models.dev" target="_blank" rel="noopener" class="hover:text-[#a3a3a3] transition-colors">models.dev</a> and cached for 6 hours.
+                Token counts are estimates (~±5% vs tiktoken). Model data sourced from <a href="https://models.dev" target="_blank" rel="noopener" class="hover:text-[#a3a3a3] transition-colors">models.dev</a> and cached for 6 hours.
             </p>
         </div>
     </main>
@@ -239,7 +239,7 @@ const jsonLd = JSON.stringify({
     .action-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .action-btn.success { color: #4ade80; border-color: #166534; background: rgba(74,222,128,0.05); }
 
-    .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #525252; margin-bottom: 10px; }
+    .section-label { display: block; font-family: Inter, system-ui, sans-serif; font-size: 12px; color: #a3a3a3; margin-bottom: 10px; }
 
     .empty-hint { text-align: center; padding: 40px 24px; color: #525252; font-size: 14px; }
     #emptyState svg, #errorState svg { margin: 0 auto 16px; display: block; opacity: 0.3; }

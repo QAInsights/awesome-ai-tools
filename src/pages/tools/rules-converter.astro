@@ -2,8 +2,8 @@
 /**
  * Agent Rules & Config Converter (/tools/rules-converter).
  *
- * 100% client-side conversion between CLAUDE.md, Cursor .mdc,
- * .cursorrules, AGENTS.md, .windsurfrules, and Copilot instructions.
+ * Conversion between CLAUDE.md, Cursor .mdc, .cursorrules, AGENTS.md,
+ * .windsurfrules, and Copilot instructions.
  */
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import { RULE_FORMATS } from '../../../js/rules-converter.js';
@@ -16,7 +16,7 @@ const jsonLd = JSON.stringify({
       "@id": "https://ai.dosa.dev/tools/rules-converter#app",
       "name": "AI Agent Rules & Config Converter",
       "url": "https://ai.dosa.dev/tools/rules-converter",
-      "description": "Convert AI coding rules between CLAUDE.md, Cursor .mdc, .cursorrules, .windsurfrules, AGENTS.md, and GitHub Copilot instructions. 100% client-side.",
+      "description": "Convert AI coding rules between CLAUDE.md, Cursor .mdc, .cursorrules, .windsurfrules, AGENTS.md, and GitHub Copilot instructions.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -26,7 +26,6 @@ const jsonLd = JSON.stringify({
         "Auto-detection of rules format",
         "1-click starter templates (Astro, Next.js, FastAPI, Clean Code)",
         "Download formatted config files directly to disk",
-        "100% client-side conversion: your rules stay in your browser unless you choose Email me this"
       ],
       "isPartOf": { "@type": "WebSite", "@id": "https://ai.dosa.dev/#website" }
     },
@@ -54,7 +53,7 @@ const jsonLd = JSON.stringify({
           "name": "Does the converter upload my project rules to a server?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The rules converter runs completely inside your browser using client-side JavaScript. Your text and project guidelines are only sent if you choose Email me this, which delivers the converted file to your own inbox."
+            "text": "The converted file is emailed to your inbox only if you choose Email me this."
           }
         }
       ]
@@ -72,7 +71,7 @@ const jsonLd = JSON.stringify({
 
 <DashboardLayout
   title="AI Agent Rules & Config Converter: Cursor, Claude Code, Windsurf, Copilot | ai.dosa.dev"
-  description="Convert AI coding instructions between CLAUDE.md, Cursor .mdc, .cursorrules, .windsurfrules, AGENTS.md, and Copilot instructions. 100% client-side with starter templates."
+  description="Convert AI coding instructions between CLAUDE.md, Cursor .mdc, .cursorrules, .windsurfrules, AGENTS.md, and Copilot instructions with starter templates."
   canonical="https://ai.dosa.dev/tools/rules-converter"
   activeNav="rules-converter"
 >
@@ -86,13 +85,12 @@ const jsonLd = JSON.stringify({
         <div>
           <div class="flex items-center gap-2 mb-2">
             <span class="rc-badge">Free Developer Utility</span>
-            <span class="rc-badge-sub">Runs in your browser</span>
           </div>
           <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-[#f4f4f2] flex items-center gap-2.5">
             AI Agent Rules &amp; Config Converter
           </h1>
           <p class="text-[#a3a3a3] text-sm leading-relaxed mt-1.5 max-w-[72ch]">
-            Seamlessly translate project instructions and agent guardrails between
+            Translate project instructions and agent guardrails between
             <strong class="text-[#f4f4f2] font-medium">Claude Code</strong>,
             <strong class="text-[#f4f4f2] font-medium">Cursor</strong>,
             <strong class="text-[#f4f4f2] font-medium">Windsurf</strong>,
@@ -109,7 +107,7 @@ const jsonLd = JSON.stringify({
 
       <!-- Starter Templates bar -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-mono uppercase tracking-wider text-[#737373] mr-1">Starter Presets:</span>
+        <span class="text-[13px] text-[#a3a3a3] mr-1">Starter presets:</span>
         <button type="button" data-starter-tpl="astro-cf" class="rc-chip active">Astro + Cloudflare</button>
         <button type="button" data-starter-tpl="next-ts" class="rc-chip">Next.js 15 App Router</button>
         <button type="button" data-starter-tpl="python-fastapi" class="rc-chip">Python + FastAPI</button>
@@ -123,7 +121,7 @@ const jsonLd = JSON.stringify({
         <section class="rc-panel flex flex-col gap-3">
           <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-              <label for="sourceFormatSelect" class="text-xs font-mono uppercase text-[#a3a3a3]">From:</label>
+              <label for="sourceFormatSelect" class="text-[13px] text-[#a3a3a3]">From:</label>
               <select id="sourceFormatSelect" class="rc-select" aria-label="Source rules format">
                 {RULE_FORMATS.map(f => (
                   <option value={f.id}>{f.label} ({f.toolName})</option>
@@ -158,7 +156,7 @@ const jsonLd = JSON.stringify({
         <section class="rc-panel flex flex-col gap-3">
           <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-              <label for="targetFormatSelect" class="text-xs font-mono uppercase text-[#a3a3a3]">To:</label>
+              <label for="targetFormatSelect" class="text-[13px] text-[#a3a3a3]">To:</label>
               <select id="targetFormatSelect" class="rc-select" aria-label="Target rules format">
                 {RULE_FORMATS.map(f => (
                   <option value={f.id}>{f.label} ({f.toolName})</option>
@@ -176,11 +174,11 @@ const jsonLd = JSON.stringify({
           <!-- Contextual Cursor MDC options -->
           <div id="mdcOptionsPanel" style="display:none" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-lg bg-[#14120e] border border-[#30271c] text-xs">
             <div class="sm:col-span-6 flex flex-col gap-1">
-              <label for="mdcDescriptionInput" class="text-[10px] font-mono uppercase text-[#c8a96a]">Rule Description</label>
+              <label for="mdcDescriptionInput" class="text-[12px] text-[#c8a96a]">Rule description</label>
               <input id="mdcDescriptionInput" type="text" placeholder="e.g. Next.js 15 TypeScript guidelines" class="rc-sub-input" />
             </div>
             <div class="sm:col-span-3 flex flex-col gap-1">
-              <label for="mdcGlobsInput" class="text-[10px] font-mono uppercase text-[#c8a96a]">File Globs</label>
+              <label for="mdcGlobsInput" class="text-[12px] text-[#c8a96a]">File globs</label>
               <input id="mdcGlobsInput" type="text" value="*" class="rc-sub-input font-mono" />
             </div>
             <div class="sm:col-span-3 flex items-center justify-start sm:justify-end gap-2 pt-1 sm:pt-4">
@@ -236,7 +234,6 @@ const jsonLd = JSON.stringify({
 <style is:inline>
   .rc-panel { background: rgba(255, 255, 255, 0.02); border: 1px solid #222; border-radius: 14px; padding: 18px; }
   .rc-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.12em; background: #211c16; border: 1px solid #4c4030; color: #e2c48a; }
-  .rc-badge-sub { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.12em; background: #141414; border: 1px solid #2a2a2a; color: #8b8b88; }
   .rc-action-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 15px; border-radius: 999px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #dcdcd9; background: #111; border: 1px solid #2c2c2b; cursor: pointer; transition: all 0.2s; }
   .rc-action-btn:hover { color: #fff; border-color: #4c4030; background: #191612; }
   .rc-action-btn:disabled { opacity: .6; cursor: progress; }

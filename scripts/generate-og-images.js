@@ -24,7 +24,7 @@ import { workflowGuides } from '../src/data/workflow-guides.ts';
 import calendarConfig from '../calendar.config.json';
 import { NEWS_PAGE_SIZE, calendarMonthOg, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
 import { endDateLabel, eventPageEvents, shortDate } from '../src/lib/calendar/event-pages.ts';
-import { calendarCopy, eventLocation } from '../src/lib/calendar/seo.ts';
+import { calendarCopy, eventLocation, historyDayCount } from '../src/lib/calendar/seo.ts';
 import { EVENTS, YEAR } from '../src/lib/calendar/data.ts';
 import { mascotSvg } from '../src/lib/calendar/mascot.ts';
 import { dayDensity } from '../src/lib/calendar/visuals.ts';
@@ -473,7 +473,7 @@ async function generatePageCards(posts) {
 
     const density = dayDensity(EVENTS, YEAR);
     const dated = eventPageEvents(EVENTS, YEAR).length;
-    const history = EVENTS.filter((event) => event.confidence === 'historical').length;
+    const history = historyDayCount(EVENTS);
     const key = `calendar/${YEAR}`;
     const contentKey = hash(JSON.stringify([
         'calendar-year-v1',

@@ -145,7 +145,6 @@ const faqs = [
 >
     <div class="max-w-[1400px] mx-auto w-full flex flex-col grow shrink-0 p-6 md:p-8">
         <div class="max-w-2xl">
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-3">Sponsorship</p>
             <h1 class="text-2xl md:text-3xl font-semibold text-ink mb-4 leading-tight">
                 Put your AI tool in front of developers choosing their stack.
             </h1>
@@ -156,30 +155,30 @@ const faqs = [
 
             <!-- Stats -->
             <div class="mb-8">
-                <div class="font-mono text-[11px] uppercase text-ink-muted mb-3 tracking-widest">Directory</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="text-[13px] font-medium text-ink-muted mb-3">Directory</div>
+                <dl class="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
                     {directoryStats.map(stat => (
-                        <div class="border border-border bg-white/[0.02] rounded-md px-5 py-4">
-                            <div class="text-2xl font-semibold text-ink font-mono">{stat.value}</div>
-                            <div class="text-[13px] text-ink-muted mt-1">{stat.label}</div>
+                        <div class="grid gap-1">
+                            <dt class="row-start-2 text-[13px] text-ink-muted">{stat.label}</dt>
+                            <dd class="row-start-1 m-0 text-2xl font-semibold text-ink font-mono">{stat.value}</dd>
                         </div>
                     ))}
-                </div>
+                </dl>
             </div>
 
-            <div class="mb-10">
-                <div class="font-mono text-[11px] uppercase text-ink-muted mb-3 tracking-widest">Reach</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="mb-10 border-t border-border pt-6">
+                <div class="text-[13px] font-medium text-ink-muted mb-3">Reach</div>
+                <dl class="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
                     {reachStats.map(stat => {
                         const display = formatReachStat(resolvePath(siteStats, stat.path));
                         return (
-                            <div class="border border-border bg-white/[0.02] rounded-md px-5 py-4">
-                                <div class="text-2xl font-semibold text-ink font-mono" title={display.title || undefined}>{display.text}</div>
-                                <div class="text-[13px] text-ink-muted mt-1">{stat.label}</div>
+                            <div class="grid gap-1">
+                                <dt class="row-start-2 text-[13px] text-ink-muted">{stat.label}</dt>
+                                <dd class="row-start-1 m-0 text-2xl font-semibold text-ink font-mono" title={display.title || undefined}>{display.text}</dd>
                             </div>
                         );
                     })}
-                </div>
+                </dl>
                 <p class="text-[12px] text-ink-disabled mt-2">
                     {reachNote}
                 </p>
@@ -188,7 +187,7 @@ const faqs = [
             {(hasTrafficDetail || hasStarHistory) && (
                 <section id="reach-dashboard" class="mb-10" aria-labelledby="reach-dashboard-title">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                        <h2 id="reach-dashboard-title" class="font-mono text-[11px] uppercase text-ink-muted tracking-widest">Reach dashboard</h2>
+                        <h2 id="reach-dashboard-title" class="text-[13px] font-medium text-ink-muted">Reach dashboard</h2>
                         <div class="flex flex-wrap gap-2">
                             <div role="group" aria-label="Date range" class="inline-flex divide-x divide-border border border-border rounded-md overflow-hidden">
                                 {rangeOptions.map(option => (
@@ -272,9 +271,9 @@ const faqs = [
 
             <!-- Placement preview -->
             <div class="mb-10">
-                <div class="font-mono text-[11px] uppercase text-ink-muted mb-3 tracking-widest">The placement</div>
+                <div class="text-[13px] font-medium text-ink-muted mb-3">The placement</div>
                 <div class="p-4 border border-dashed border-border rounded-md bg-white/[0.01] max-w-xs">
-                    <div class="font-mono text-[11px] uppercase text-ink-muted mb-1.5 tracking-wide">Featured</div>
+                    <div class="text-[12px] text-ink-muted mb-1.5">Featured</div>
                     <div class="text-[13px] text-ink-secondary leading-relaxed">
                         Your headline and one sentence, here.
                         <br />
@@ -289,7 +288,7 @@ const faqs = [
 
             <!-- Pricing -->
             <div class="mb-10">
-                <div class="font-mono text-[11px] uppercase text-ink-muted mb-3 tracking-widest">Pricing</div>
+                <div class="text-[13px] font-medium text-ink-muted mb-3">Pricing</div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {pricingTiers.map(tier => (
                         <div class:list={[
@@ -297,7 +296,7 @@ const faqs = [
                             tier.highlight ? 'border-gold/60 bg-gold/[0.06]' : 'border-border bg-white/[0.02]',
                         ]}>
                             {tier.highlight && (
-                                <span class="absolute -top-2 left-4 font-mono text-[10px] uppercase tracking-widest bg-gold text-black px-1.5 py-0.5 rounded-sm">Limited</span>
+                                <span class="absolute -top-2 left-4 text-[11px] bg-gold text-black px-1.5 py-0.5 rounded-sm">Limited</span>
                             )}
                             <div class="text-[13px] text-ink-secondary font-medium">{tier.name}</div>
                             <div class="mt-2 flex items-baseline gap-1">
@@ -330,7 +329,7 @@ const faqs = [
             </div>
 
             <!-- FAQ -->
-            <div class="font-mono text-[11px] uppercase text-ink-muted mb-4 tracking-widest">Questions</div>
+            <div class="text-[13px] font-medium text-ink-muted mb-4">Questions</div>
             <div class="flex flex-col gap-4">
                 {faqs.map(f => (
                     <details class="border border-border bg-white/[0.02] rounded-md group">

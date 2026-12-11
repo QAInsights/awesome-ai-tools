@@ -61,7 +61,6 @@ const jsonLd = JSON.stringify({
     <div class="max-w-[1220px] mx-auto w-full flex flex-col grow shrink-0 p-4 md:p-8 gap-6">
         <header class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
             <div class="min-w-0 max-w-2xl">
-                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Live Pricing · Side-by-Side Specs</p>
                 <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-white m-0">Compare LLM Models</h1>
                 <p class="text-ink-secondary text-[14px] md:text-[15px] mt-2 mb-0">
                     Pick a provider at the top of each column to filter its models below. Live specs, context limits, and tiered pricing update across all 4 columns.
@@ -78,19 +77,19 @@ const jsonLd = JSON.stringify({
 
         <section aria-label="Workload settings" class="rounded-2xl border border-border bg-white/[0.02] p-4 md:p-5 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             <label class="block">
-                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Requests / day</span>
+                <span class="block text-[12px] text-ink-muted mb-1.5">Requests / day</span>
                 <input id="mcRpd" type="number" min="1" max="1000000" value="100" class="w-full min-h-[44px] rounded-xl border border-border bg-black px-3 py-2 font-mono text-[14px] text-white outline-none focus:border-gold/60" />
             </label>
             <label class="block">
-                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Input tokens / req</span>
+                <span class="block text-[12px] text-ink-muted mb-1.5">Input tokens / req</span>
                 <input id="mcIn" type="number" min="1" max="2000000" value="4000" class="w-full min-h-[44px] rounded-xl border border-border bg-black px-3 py-2 font-mono text-[14px] text-white outline-none focus:border-gold/60" />
             </label>
             <label class="block">
-                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Output tokens / req</span>
+                <span class="block text-[12px] text-ink-muted mb-1.5">Output tokens / req</span>
                 <input id="mcOut" type="number" min="1" max="500000" value="1000" class="w-full min-h-[44px] rounded-xl border border-border bg-black px-3 py-2 font-mono text-[14px] text-white outline-none focus:border-gold/60" />
             </label>
             <label class="block">
-                <span class="block font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-1.5">Cache hit %</span>
+                <span class="block text-[12px] text-ink-muted mb-1.5">Cache hit %</span>
                 <input id="mcCache" type="number" min="0" max="100" value="30" class="w-full min-h-[44px] rounded-xl border border-border bg-black px-3 py-2 font-mono text-[14px] text-white outline-none focus:border-gold/60" />
             </label>
         </section>
@@ -278,7 +277,7 @@ const jsonLd = JSON.stringify({
 
         function makePill(text, cls) {
             const span = document.createElement('span');
-            span.className = `rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide ${cls}`;
+            span.className = `rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${cls}`;
             span.textContent = text;
             return span;
         }
@@ -332,7 +331,7 @@ const jsonLd = JSON.stringify({
                 const provWrap = document.createElement('label');
                 provWrap.className = 'block space-y-1';
                 const provLbl = document.createElement('span');
-                provLbl.className = 'block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted';
+                provLbl.className = 'block text-[12px] text-ink-muted';
                 provLbl.textContent = 'Provider';
                 const provSel = document.createElement('select');
                 provSel.setAttribute('aria-label', `Column ${idx + 1} provider`);
@@ -359,7 +358,7 @@ const jsonLd = JSON.stringify({
                 const modWrap = document.createElement('label');
                 modWrap.className = 'block space-y-1';
                 const modLbl = document.createElement('span');
-                modLbl.className = 'block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted';
+                modLbl.className = 'block text-[12px] text-ink-muted';
                 modLbl.textContent = 'Model';
                 const modSel = document.createElement('select');
                 modSel.setAttribute('aria-label', `Column ${idx + 1} model`);

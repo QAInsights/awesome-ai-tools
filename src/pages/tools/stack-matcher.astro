@@ -3,8 +3,7 @@
  * AI Coding Stack Matcher - /tools/stack-matcher
  *
  * 4-question quiz that recommends a 3-tool stack (primary environment +
- * companion agent + review/QA). 100% client-side matching; optional
- * sign-in to save the result to My Stacks.
+ * companion agent + review/QA), with optional sign-in to save the result.
  */
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import { getAllTools } from '../../lib/tools';
@@ -36,7 +35,7 @@ const jsonLd = JSON.stringify({
       name: 'AI Coding Stack Matcher',
       url: 'https://ai.dosa.dev/tools/stack-matcher',
       description:
-        'Interactive 4-question quiz that recommends a 3-tool AI coding stack: primary editor or agent, companion agent, and review/QA, with cost estimates, rules config export, and 1-click save to My Stacks. 100% client-side.',
+        'Interactive 4-question quiz that recommends a 3-tool AI coding stack: primary editor or agent, companion agent, and review/QA, with cost estimates, rules config export, and 1-click save to My Stacks.',
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Any',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -62,10 +61,10 @@ const jsonLd = JSON.stringify({
         },
         {
           '@type': 'Question',
-          name: 'Does the matcher upload anything to a server?',
+          name: 'Can I save the recommended stack?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'No. Matching runs entirely in your browser, so your answers never leave the page. The only server call happens if you choose to save the recommended stack to My Stacks, which requires signing in.',
+            text: 'Yes. Save the recommended stack to My Stacks when you are signed in.',
           },
         },
         {
@@ -104,7 +103,6 @@ const jsonLd = JSON.stringify({
       <!-- Editorial Header -->
       <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#1d1d1c]">
         <div class="min-w-0">
-          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#d6b77a] mb-2">Interactive Utility · 100% Client-Side</p>
           <h1 class="text-2xl md:text-3xl font-semibold tracking-tight flex items-center gap-2.5 text-[#f4f4f2]">
             <svg class="w-5 h-5 md:w-6 md:h-6 text-[#d6b77a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -212,7 +210,7 @@ const jsonLd = JSON.stringify({
   .sm-panel { background: rgba(255, 255, 255, 0.02); border: 1px solid #222; border-radius: 14px; padding: 20px; }
   fieldset.sm-panel { margin: 0; }
   .sm-panel-featured { background: linear-gradient(180deg, rgba(33, 28, 22, 0.42) 0%, rgba(10, 10, 10, 0.9) 100%); border-color: #4c4030; }
-  .sm-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #a3a3a3; font-weight: 600; }
+  .sm-label { font-family: Inter, system-ui, sans-serif; font-size: 12px; color: #a3a3a3; font-weight: 600; }
   legend.sm-label { padding: 0 4px; }
   .sm-action-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #dcdcd9; background: #111; border: 1px solid #2c2c2b; cursor: pointer; transition: all 0.2s; }
   .sm-action-btn:hover { color: #fff; border-color: #4c4030; background: #191612; }
@@ -233,7 +231,7 @@ const jsonLd = JSON.stringify({
   .sm-slot { padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid #1d1d1c; }
   .sm-slot-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
   .sm-slot-step { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #c8a96a; padding-top: 2px; }
-  .sm-slot-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #8b8b88; }
+  .sm-slot-label { font-family: Inter, system-ui, sans-serif; font-size: 12px; color: #8b8b88; }
   .sm-slot-blurb { font-size: 10px; color: #737373; margin-top: 1px; }
   .sm-slot-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .sm-slot-name { font-size: 14px; font-weight: 600; color: #f4f4f2; text-decoration: none; }

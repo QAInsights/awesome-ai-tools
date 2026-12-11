@@ -23,7 +23,7 @@ const pillars = [
 ---
 
 <header class="flex flex-col gap-5 pb-8 border-b border-border">
-    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">Ship {tier} &middot; {data.edition} edition &middot; Data as of <time datetime={data.dataAsOf}>{asOf}</time></p>
+    <p class="font-mono text-[11px] text-ink-muted m-0">Ship {tier} &middot; {data.edition} edition &middot; Data as of <time datetime={data.dataAsOf}>{asOf}</time></p>
     <div class="flex flex-col gap-3">
         <h1 class="text-4xl sm:text-6xl font-semibold text-white tracking-tight m-0 leading-none">Ship <span class="text-gold">{tier}</span></h1>
         <p class="text-ink-secondary text-[15px] sm:text-[16px] leading-relaxed m-0 max-w-[68ch]">
@@ -34,8 +34,8 @@ const pillars = [
         </p>
     </div>
     <nav aria-label="Ship 100 tiers" class="flex items-center gap-1 p-1 border border-border rounded-full w-fit bg-white/[0.02]">
-        <a href="/ship-100/10" aria-current={tier === 10 ? 'page' : undefined} class:list={['px-4 py-1.5 rounded-full font-mono text-[12px] uppercase tracking-widest transition-colors', tier === 10 ? 'bg-gold text-black' : 'text-ink-secondary hover:text-white']}>Ship 10</a>
-        <a href="/ship-100/50" aria-current={tier === 50 ? 'page' : undefined} class:list={['px-4 py-1.5 rounded-full font-mono text-[12px] uppercase tracking-widest transition-colors', tier === 50 ? 'bg-gold text-black' : 'text-ink-secondary hover:text-white']}>Ship 50</a>
+        <a href="/ship-100/10" aria-current={tier === 10 ? 'page' : undefined} class:list={['px-4 py-1.5 rounded-full font-mono text-[12px] transition-colors', tier === 10 ? 'bg-gold text-black' : 'text-ink-secondary hover:text-white']}>Ship 10</a>
+        <a href="/ship-100/50" aria-current={tier === 50 ? 'page' : undefined} class:list={['px-4 py-1.5 rounded-full font-mono text-[12px] transition-colors', tier === 50 ? 'bg-gold text-black' : 'text-ink-secondary hover:text-white']}>Ship 50</a>
     </nav>
 </header>
 
@@ -47,21 +47,21 @@ const pillars = [
                 <article class:list={['relative flex flex-col gap-5 border rounded-xl p-6 overflow-hidden', entry.rank === 1 ? 'border-gold/40 bg-gold/[0.04]' : 'border-border bg-white/[0.02]']}>
                     <span aria-hidden="true" class="absolute -right-2 -top-6 font-semibold text-[120px] leading-none text-white/[0.04] select-none">{entry.rank}</span>
                     <div class="flex items-center justify-between">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-lo">No. {entry.rank}</span>
-                        <span class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">{getShortCategory(entry.category)}</span>
+                        <span class="font-mono text-[11px] text-gold-lo">No. {entry.rank}</span>
+                        <span class="text-[12px] text-ink-muted">{getShortCategory(entry.category)}</span>
                     </div>
                     <div class="flex flex-col gap-1">
                         {href ? <a href={href} class="text-[22px] font-semibold text-white hover:text-gold-soft transition-colors">{entry.name}</a> : <span class="text-[22px] font-semibold text-white">{entry.name}</span>}
-                        <span class="font-mono text-[11px] uppercase tracking-wide text-ink-muted">{entry.company}</span>
+                        <span class="text-[12px] text-ink-muted">{entry.company}</span>
                     </div>
                     <div class="flex items-baseline gap-2">
                         <span class="font-mono text-[34px] text-gold-soft leading-none">{entry.score.toFixed(1)}</span>
-                        <span class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">Ship Score</span>
+                        <span class="text-[12px] text-ink-muted">Ship score</span>
                     </div>
                     <dl class="flex flex-col gap-2 m-0">
                         {pillars.map(p => (
                             <div class="grid grid-cols-[88px_1fr_28px] items-center gap-3">
-                                <dt class="font-mono text-[10px] uppercase tracking-widest text-ink-muted">{p.label}</dt>
+                                <dt class="text-[12px] text-ink-muted">{p.label}</dt>
                                 <dd class="m-0 h-1 rounded-full bg-white/[0.06] overflow-hidden"><span class="block h-full bg-gold-soft" style={`width:${entry[p.key]}%`}></span></dd>
                                 <dd class="m-0 font-mono text-[11px] text-ink-secondary text-right">{entry[p.key]}</dd>
                             </div>
@@ -76,11 +76,11 @@ const pillars = [
 <section aria-labelledby="ranking-heading" class="flex flex-col gap-3">
     <div class="flex items-baseline justify-between gap-4">
         <h2 id="ranking-heading" class="text-[18px] font-semibold text-white m-0">{tier === 10 ? 'Ranks 4 to 10' : 'The full ranking'}</h2>
-        <span class="font-mono text-[11px] uppercase tracking-widest text-ink-muted">Score out of 100</span>
+        <span class="text-[12px] text-ink-muted">Score out of <span class="font-mono">100</span></span>
     </div>
     <div class="overflow-x-auto border border-border rounded-xl">
         <table class="w-full text-left text-[14px]">
-            <thead class="font-mono text-[11px] uppercase tracking-widest text-ink-muted border-b border-border">
+            <thead class="text-[12px] text-ink-muted border-b border-border">
                 <tr>
                     <th scope="col" class="px-4 py-3 w-12">#</th>
                     <th scope="col" class="px-4 py-3">Product</th>
@@ -98,9 +98,9 @@ const pillars = [
                             <td class:list={['px-4 py-3 font-mono text-[12px]', entry.rank <= 10 ? 'text-gold-lo' : 'text-ink-disabled']}>{String(entry.rank).padStart(2, '0')}</td>
                             <td class="px-4 py-3">
                                 {href ? <a href={href} class="font-medium text-white hover:text-gold-soft transition-colors">{entry.name}</a> : <span class="font-medium text-white">{entry.name}</span>}
-                                <div class="font-mono text-[10px] uppercase tracking-wide text-ink-muted mt-0.5">{entry.company}</div>
+                                <div class="text-[12px] text-ink-muted mt-0.5">{entry.company}</div>
                             </td>
-                            <td class="px-4 py-3 hidden md:table-cell font-mono text-[11px] uppercase tracking-wide text-ink-secondary">{getShortCategory(entry.category)}</td>
+                            <td class="px-4 py-3 hidden md:table-cell text-[13px] text-ink-secondary">{getShortCategory(entry.category)}</td>
                             {pillars.map(p => (
                                 <td class="px-4 py-3 hidden sm:table-cell">
                                     <div class="flex items-center gap-2">
@@ -123,7 +123,7 @@ const pillars = [
 
 <section aria-labelledby="method-heading" class="flex flex-col gap-5 border-t border-border pt-8">
     <div class="flex flex-col gap-2">
-        <h2 id="method-heading" class="text-[13px] font-mono uppercase tracking-widest text-ink-secondary m-0">How the Ship Score works</h2>
+        <h2 id="method-heading" class="text-[14px] font-medium text-ink-secondary m-0">How the Ship Score works</h2>
         <p class="font-mono text-[14px] text-white m-0">Ship Score = (0.5 &times; Reach + 0.3 &times; Commitment + 0.2 &times; Momentum) &times; Evidence factor</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -145,13 +145,13 @@ const pillars = [
 
 <section class="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-border pt-8">
     <div aria-labelledby="limits-heading" class="flex flex-col gap-3">
-        <h2 id="limits-heading" class="text-[13px] font-mono uppercase tracking-widest text-ink-secondary m-0">Limits</h2>
+        <h2 id="limits-heading" class="text-[14px] font-medium text-ink-secondary m-0">Limits</h2>
         <ul class="flex flex-col gap-2 pl-5 m-0 text-[13px] text-ink-muted leading-relaxed">
             {data.limits.map(limit => <li>{limit}</li>)}
         </ul>
     </div>
     <div aria-labelledby="sources-heading" class="flex flex-col gap-3">
-        <h2 id="sources-heading" class="text-[13px] font-mono uppercase tracking-widest text-ink-secondary m-0">Sources</h2>
+        <h2 id="sources-heading" class="text-[14px] font-medium text-ink-secondary m-0">Sources</h2>
         <ul class="flex flex-col gap-2 pl-5 m-0 text-[13px] text-ink-muted leading-relaxed">
             {data.sources.map(source => <li>{source}</li>)}
         </ul>

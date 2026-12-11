@@ -165,10 +165,10 @@ const jsonLd = JSON.stringify({
                             <div class="flex items-center gap-3 md:w-[260px] shrink-0">
                                 <span class="text-[16px] font-medium text-white group-hover:bg-gradient-to-r group-hover:from-[#a78bfa] group-hover:via-[#22d3ee] group-hover:to-[#a78bfa] group-hover:bg-clip-text group-hover:text-transparent transition-all">{t.name}</span>
                                 {t.enriched?.pricing && (
-                                    <span class="font-mono text-[10px] uppercase tracking-wide px-2 py-0.5 border border-[#222] rounded-full text-[#737373]">{humanizePricing(t.enriched.pricing)}</span>
+                                    <span class="text-[11px] px-2 py-0.5 border border-[#222] rounded-full text-[#737373]">{humanizePricing(t.enriched.pricing)}</span>
                                 )}
                             </div>
-                            <span class="md:w-[160px] shrink-0 font-mono text-[12px] text-[#737373] uppercase tracking-wide">{t.company}</span>
+                            <span class="md:w-[160px] shrink-0 text-[13px] text-[#737373]">{t.company}</span>
                             <span class="grow text-[14px] text-[#a3a3a3] leading-relaxed line-clamp-2">{t.enriched?.description ?? t.notes}</span>
                         </a>
                     ))}
@@ -176,7 +176,7 @@ const jsonLd = JSON.stringify({
 
                 <!-- FAQ (AEO: mirrors FAQPage JSON-LD) -->
                 <section aria-label="Frequently asked questions" class="flex flex-col gap-4 pt-4">
-                    <div class="font-mono text-[11px] uppercase text-[#525252] tracking-[0.2em]">{t(lang, 'cat.faqLabel', 'FAQ')}</div>
+                    <div class="text-[13px] text-[#a3a3a3]">{t(lang, 'cat.faqLabel', 'FAQ')}</div>
                     {faqs.map(f => (
                         <details class="border border-[#222] bg-white/[0.02] rounded-md group">
                             <summary class="cursor-pointer px-5 py-4 text-[15px] font-medium text-white list-none flex items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors rounded-md">
@@ -190,7 +190,7 @@ const jsonLd = JSON.stringify({
 
                 {alternativesGuides.length > 0 && (
                     <nav aria-label={`${category.short} alternatives guides`} class="pt-4">
-                        <div class="font-mono text-[11px] uppercase text-[#525252] tracking-[0.2em] mb-4">{t(lang, 'cat.altGuides', 'Alternatives guides')}</div>
+                        <div class="text-[13px] text-[#a3a3a3] mb-4">{t(lang, 'cat.altGuides', 'Alternative guides')}</div>
                         <div class="flex flex-wrap gap-2">
                             {alternativesGuides.map(alt => (
                                 <a href={`/tools/${alt.slug}/alternatives`} class="inline-flex items-center gap-2 px-3 py-1.5 border border-[#222] rounded-full bg-white/5 font-mono text-[12px] text-[#a3a3a3] tracking-wide hover:text-white hover:border-[#444] transition-colors">
@@ -203,7 +203,7 @@ const jsonLd = JSON.stringify({
 
                 {comparisons.length > 0 && (
                     <nav aria-label={comparisonsLabel} class="pt-4">
-                        <div class="font-mono text-[11px] uppercase text-[#a3a3a3] tracking-[0.2em] mb-4">{comparisonsLabel}</div>
+                        <div class="text-[13px] text-[#a3a3a3] mb-4">{comparisonsLabel}</div>
                         <div class="flex flex-wrap gap-2">
                             {comparisons.map(c => (
                                 <a href={`/compare/${c.slug}`} class="inline-flex items-center gap-2 px-3 py-1.5 border border-[#222] rounded-full bg-white/5 font-mono text-[12px] text-[#a3a3a3] tracking-wide hover:text-white hover:border-[#444] transition-colors">
@@ -216,7 +216,7 @@ const jsonLd = JSON.stringify({
 
                 <!-- Sibling categories -->
                 <nav aria-label="Other categories" class="pt-4 pb-8">
-                    <div class="font-mono text-[11px] uppercase text-[#525252] tracking-[0.2em] mb-4">{t(lang, 'cat.browseOther', 'Browse other categories')}</div>
+                    <div class="text-[13px] text-[#a3a3a3] mb-4">{t(lang, 'cat.browseOther', 'Browse other categories')}</div>
                     <div class="flex flex-wrap gap-2">
                         {siblings.map(c => (
                             <a href={`${p}/category/${c.slug}`} class="inline-flex items-center gap-2 px-3 py-1.5 border border-[#222] rounded-full bg-white/5 font-mono text-[12px] text-[#a3a3a3] tracking-wide hover:text-white hover:border-[#444] transition-colors">

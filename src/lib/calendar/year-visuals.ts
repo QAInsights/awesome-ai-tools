@@ -3,19 +3,6 @@ import { eventsOnDay } from './nav';
 import { localIso } from './live';
 import { MONTHS } from './tokens';
 
-function observeOnce(element: HTMLElement, className: string): void {
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches || !('IntersectionObserver' in window)) {
-        element.classList.add(className);
-        return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        element.classList.add(className);
-        observer.disconnect();
-    }, { threshold: 0.12 });
-    observer.observe(element);
-}
-
 function initHeatmap(root: HTMLElement, year: number): void {
     const heatmap = root.querySelector<HTMLElement>('[data-year-heatmap]');
     if (!heatmap) return;
@@ -440,7 +427,6 @@ function initTimeline(root: HTMLElement): void {
         event.stopPropagation();
         ignoreClick = false;
     }, true);
-    observeOnce(timeline, 'is-in');
 }
 
 function initCategoryChart(root: HTMLElement): void {
@@ -477,7 +463,6 @@ function initCategoryChart(root: HTMLElement): void {
         });
     }
     update();
-    observeOnce(chart, 'is-in');
 }
 
 function initPredictionCarousel(root: HTMLElement): void {

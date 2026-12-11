@@ -6,11 +6,13 @@ import {
     attachPredictions,
     calendarLlmsSection,
     calendarYearFaq,
+    calendarYearEntriesAnswer,
     calendarYearJsonLd,
     calendarYearMarkdown,
     calendarYearMonths,
     calendarYearSeo,
     calendarYearSummary,
+    historyDayCount,
     monthFaq,
     monthJsonLd,
     monthMarkdown,
@@ -145,13 +147,38 @@ describe('calendar year helpers', () => {
         expect(seo.canonical).toBe('https://ai.dosa.dev/calendar/2027');
         expect(seo.markdownUrl).toBe('https://ai.dosa.dev/calendar/2027.md');
         expect(seo.description).not.toContain('…');
-        expect(summary).toContain(`${EVENTS.length} entries`);
-        for (const confidence of ['historical', 'confirmed', 'announced', 'expected', 'prediction']) {
-            const count = EVENTS.filter((item) => item.confidence === confidence).length;
-            expect(summary).toContain(`${count} ${confidence === 'prediction' && count !== 1 ? 'predictions' : confidence}`);
-        }
-        expect(summary).toContain(`as of ${new Date(`${DATA_AS_OF}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`);
+        const dated = EVENTS.filter((item) =>
+            (item.confidence === 'confirmed' || item.confidence === 'announced')
+            && item.date?.startsWith(`${YEAR}-`),
+        ).length;
+        const history = new Set(EVENTS.filter((item) => item.confidence === 'historical' && item.date).map((item) => item.date!.slice(5))).size;
+        const predictions = EVENTS.filter((item) => item.confidence === 'prediction').length;
+        const updated = new Date(`${DATA_AS_OF}T00:00:00Z`).toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+        });
+        expect(history).toBe(133);
+        expect(historyDayCount(EVENTS)).toBe(history);
+        expect(summary).toBe(`${dated} dated events in ${YEAR}, ${history} days of AI history and ${predictions} predictions. Updated ${updated}.`);
+        expect(summary).not.toContain('expected');
         expect(`${seo.title}${seo.description}${summary}`).not.toContain('\u2014');
+    });
+
+    test('keeps the year FAQ total and confidence counts', () => {
+        const dated = EVENTS.filter((item) =>
+            (item.confidence === 'confirmed' || item.confidence === 'announced')
+            && item.date?.startsWith(`${YEAR}-`),
+        ).length;
+        const historical = EVENTS.filter((item) => item.confidence === 'historical').length;
+        const undated = EVENTS.filter((item) => item.confidence === 'expected').length;
+        const predictions = EVENTS.filter((item) => item.confidence === 'prediction').length;
+        const answer = calendarYearEntriesAnswer(YEAR, EVENTS, DATA_AS_OF);
+
+        expect(dated + historical + undated + predictions).toBe(EVENTS.length);
+        expect(answer).toBe('The calendar has 219 entries: 45 dated events in 2027, 163 anniversaries from AI history, 2 events with no date yet and 9 predictions. Updated December 9, 2026.');
+        expect(calendarYearFaq(YEAR, EVENTS, DATA_AS_OF).find(({ question }) => question === 'How many entries are in the calendar?')?.answer).toBe(answer);
     });
 
     test('builds a four-node year graph with twelve web pages and shared FAQ strings', () => {

@@ -106,7 +106,7 @@ const jsonLd = JSON.stringify({
             </div>
             {[...groups.entries()].map(([group, pairs]) => (
                 <section aria-label={`${group} comparisons`}>
-                    <div class="font-mono text-[11px] uppercase text-[#525252] tracking-[0.2em] mb-3">{group}</div>
+                    <div class="text-[13px] text-[#a3a3a3] mb-3">{group}</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                         {pairs.map(c => (
                             <a href={`/compare/${c.slug}`} class="group flex items-center justify-between gap-3 px-4 py-3 border border-[#222] rounded-md bg-white/[0.02] hover:border-[#444] hover:bg-white/[0.04] transition-colors">

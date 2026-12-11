@@ -77,7 +77,7 @@ const jsonLd = JSON.stringify({
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <section class="lg:col-span-7 flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
-                    <label for="piiInput" class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Prompt or log snippet</label>
+                    <label for="piiInput" class="text-[13px] text-ink-muted">Prompt or log snippet</label>
                     <button id="piiClearBtn" type="button" class="font-mono text-[11px] text-ink-muted hover:text-white transition-colors cursor-pointer">Clear</button>
                 </div>
                 <textarea
@@ -91,7 +91,7 @@ const jsonLd = JSON.stringify({
 
                 <div class="rounded-xl border border-border bg-white/[0.02] p-4">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">Redacted output preview</span>
+                        <span class="text-[13px] text-ink-muted">Redacted output preview</span>
                         <span id="piiCopyStatus" role="status" class="font-mono text-[11px] text-gold"></span>
                     </div>
                     <pre class="m-0 max-h-56 overflow-auto"><code id="piiRedacted" data-ph-mask class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-words">Paste text above to preview safe redacted output.</code></pre>
@@ -100,7 +100,7 @@ const jsonLd = JSON.stringify({
 
             <aside class="lg:col-span-5 flex flex-col gap-4">
                 <div id="piiSummaryCard" class="rounded-xl border border-border bg-panel p-5">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Scan summary</p>
+                    <p class="text-[13px] text-ink-muted mb-2">Scan summary</p>
                     <div class="flex items-baseline justify-between gap-3">
                         <span id="piiRiskLabel" class="text-xl font-semibold text-emerald-400">Ready to scan</span>
                         <span id="piiCounts" class="font-mono text-[12px] text-ink-muted">0 critical · 0 warning</span>
@@ -108,7 +108,7 @@ const jsonLd = JSON.stringify({
                 </div>
 
                 <div class="rounded-xl border border-border bg-white/[0.02] p-5 flex-1">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-3">Detected findings</p>
+                    <p class="text-[13px] text-ink-muted mb-3">Detected findings</p>
                     <ul id="piiFindingsList" data-ph-mask class="m-0 p-0 list-none flex flex-col gap-2 text-[13px]">
                         <li class="text-ink-muted">No secrets or PII detected yet.</li>
                     </ul>
@@ -198,8 +198,8 @@ const jsonLd = JSON.stringify({
 
                     const badge = document.createElement('span');
                     badge.className = f.severity === 'critical'
-                        ? 'shrink-0 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-rose-300'
-                        : 'shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-amber-300';
+                        ? 'shrink-0 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-0.5 text-[11px] text-rose-300'
+                        : 'shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] text-amber-300';
                     badge.textContent = f.severity;
                     li.append(left, badge);
                     findingsList.appendChild(li);

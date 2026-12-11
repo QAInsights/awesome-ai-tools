@@ -194,9 +194,8 @@ export function undatedExpectedEvents(events: CalendarEvent[] = EVENTS): Calenda
 
 const CONFIDENCES = ['historical', 'confirmed', 'announced', 'expected', 'prediction'] as const;
 
-function joinedList(items: string[]): string {
-    if (items.length < 2) return items.join('');
-    return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+export function historyDayCount(events: CalendarEvent[]): number {
+    return new Set(events.filter((event) => event.confidence === 'historical' && event.date).map((event) => event.date!.slice(5))).size;
 }
 
 export function calendarYearSummary(
@@ -204,12 +203,28 @@ export function calendarYearSummary(
     events: CalendarEvent[] = EVENTS,
     dataAsOf: string = DATA_AS_OF,
 ): string {
-    const counts = CONFIDENCES.map((confidence) => {
-        const count = events.filter((event) => event.confidence === confidence).length;
-        const label = confidence === 'prediction' && count !== 1 ? 'predictions' : confidence;
-        return `${count} ${label}`;
-    });
-    return `The Agentic Calendar ${year} lists ${events.length} entries: ${joinedList(counts)}, as of ${formatDate(dataAsOf)}.`;
+    const dated = events.filter((event) =>
+        (event.confidence === 'confirmed' || event.confidence === 'announced')
+        && event.date?.startsWith(`${year}-`),
+    ).length;
+    const history = historyDayCount(events);
+    const predictions = events.filter((event) => event.confidence === 'prediction').length;
+    return `${dated} dated events in ${year}, ${history} days of AI history and ${predictions} predictions. Updated ${formatDate(dataAsOf)}.`;
+}
+
+export function calendarYearEntriesAnswer(
+    year: number,
+    events: CalendarEvent[] = EVENTS,
+    dataAsOf: string = DATA_AS_OF,
+): string {
+    const dated = events.filter((event) =>
+        (event.confidence === 'confirmed' || event.confidence === 'announced')
+        && event.date?.startsWith(`${year}-`),
+    ).length;
+    const historical = events.filter((event) => event.confidence === 'historical').length;
+    const undated = events.filter((event) => event.confidence === 'expected').length;
+    const predictions = events.filter((event) => event.confidence === 'prediction').length;
+    return `The calendar has ${events.length} entries: ${dated} dated events in ${year}, ${historical} anniversaries from AI history, ${undated} events with no date yet and ${predictions} predictions. Updated ${formatDate(dataAsOf)}.`;
 }
 
 export function calendarYearSeo(
@@ -245,7 +260,7 @@ export function calendarYearFaq(
         },
         {
             question: 'How many entries are in the calendar?',
-            answer: calendarYearSummary(year, events, dataAsOf),
+            answer: calendarYearEntriesAnswer(year, events, dataAsOf),
         },
         {
             question: 'How are the dates checked?',

@@ -61,7 +61,6 @@ const jsonLd = JSON.stringify({
     <div class="max-w-[1150px] mx-auto w-full flex flex-col grow shrink-0 p-4 md:p-8 gap-6">
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0 max-w-2xl">
-                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">100% Client-Side · Segmented Fill Bars</p>
                 <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-white m-0">Context Window Visualizer</h1>
                 <p class="text-ink-secondary text-[14px] md:text-[15px] mt-2 mb-0">
                     Measure how much of each LLM's context window your system prompt, code context, chat history, and reserved output consume.
@@ -80,7 +79,7 @@ const jsonLd = JSON.stringify({
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <section class="lg:col-span-5 flex flex-col gap-4">
                 <label class="block">
-                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-cyan-300 mb-1.5">
+                    <span class="flex justify-between text-[12px] text-cyan-300 mb-1.5">
                         <span>System prompt</span>
                         <span id="cvSystemTok" class="text-ink-muted">0 tok</span>
                     </span>
@@ -88,7 +87,7 @@ const jsonLd = JSON.stringify({
                 </label>
 
                 <label class="block">
-                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-violet-300 mb-1.5">
+                    <span class="flex justify-between text-[12px] text-violet-300 mb-1.5">
                         <span>Code / Attached files</span>
                         <span id="cvCodeTok" class="text-ink-muted">0 tok</span>
                     </span>
@@ -96,7 +95,7 @@ const jsonLd = JSON.stringify({
                 </label>
 
                 <label class="block">
-                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-amber-300 mb-1.5">
+                    <span class="flex justify-between text-[12px] text-amber-300 mb-1.5">
                         <span>Conversation history</span>
                         <span id="cvHistoryTok" class="text-ink-muted">0 tok</span>
                     </span>
@@ -104,7 +103,7 @@ const jsonLd = JSON.stringify({
                 </label>
 
                 <label class="block rounded-xl border border-border bg-white/[0.02] p-4">
-                    <span class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-emerald-300 mb-2">
+                    <span class="flex justify-between text-[12px] text-emerald-300 mb-2">
                         <span>Reserved output tokens</span>
                         <span id="cvOutputVal" class="text-white">4,096 tok</span>
                     </span>
@@ -115,7 +114,7 @@ const jsonLd = JSON.stringify({
             <section class="lg:col-span-7 flex flex-col gap-4">
                 <div class="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">Total context budget</p>
+                        <p class="text-[13px] text-ink-muted m-0">Total context budget</p>
                         <p id="cvTotalLabel" class="text-2xl font-semibold font-mono text-white m-0 mt-1">4,096 tokens</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-secondary">

@@ -50,14 +50,13 @@ const jsonLd = JSON.stringify({
 >
     <div class="max-w-[1100px] mx-auto w-full flex flex-col grow shrink-0 p-6 md:p-8">
         <header class="mb-7 max-w-3xl">
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-2">Maker growth kit</p>
             <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">Featured on ai.dosa.dev</h1>
             <p class="text-ink-secondary text-[15px] mt-2">Listed in the directory? Pick your tool to grab README badges (dark, light, or compact pill), ready-to-post launch copy, and your social preview card.</p>
         </header>
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <label for="badgeTool" class="block font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">1. Select your tool</label>
+                <label for="badgeTool" class="block text-[13px] text-ink-muted">1. Select your tool</label>
                 <span id="badgeToolCount" class="font-mono text-[11px] text-ink-muted">{tools.length} tools</span>
             </div>
             <input
@@ -81,7 +80,7 @@ const jsonLd = JSON.stringify({
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">2. Badge style &amp; preview</p>
+                <p class="text-[13px] text-ink-muted m-0">2. Badge style &amp; preview</p>
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Badge style">
                     {variants.map((variant, index) => (
                         <button
@@ -102,11 +101,11 @@ const jsonLd = JSON.stringify({
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="border border-border rounded-xl p-5 bg-panel">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">On Dark</p>
+                    <p class="text-[13px] text-ink-muted mb-4">On dark</p>
                     <img id="badgePreviewDark" src="/badge/featured.svg" width="212" height="44" alt="Featured on ai.dosa.dev" />
                 </div>
                 <div class="border border-border rounded-xl p-5 bg-white">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">On Light</p>
+                    <p class="text-[13px] text-ink-muted mb-4">On light</p>
                     <img id="badgePreviewLight" src="/badge/featured.svg" width="212" height="44" alt="Featured on ai.dosa.dev" />
                 </div>
             </div>
@@ -115,21 +114,21 @@ const jsonLd = JSON.stringify({
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
             <section class="border border-border bg-white/[0.02] rounded-xl p-5">
                 <div class="flex items-center justify-between gap-3 mb-4">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">Markdown (README)</p>
+                    <p class="text-[13px] text-ink-muted m-0">Markdown (README)</p>
                     <button type="button" data-copy-target="badgeMd" class="rounded-full border border-border px-4 py-1.5 text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors active:scale-[0.98]">Copy</button>
                 </div>
                 <pre class="m-0"><code id="badgeMd" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultSnippets.markdown}</code></pre>
             </section>
             <section class="border border-border bg-white/[0.02] rounded-xl p-5">
                 <div class="flex items-center justify-between gap-3 mb-4">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">HTML</p>
+                    <p class="text-[13px] text-ink-muted m-0">HTML</p>
                     <button type="button" data-copy-target="badgeHtml" class="rounded-full border border-border px-4 py-1.5 text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors active:scale-[0.98]">Copy</button>
                 </div>
                 <pre class="m-0"><code id="badgeHtml" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultSnippets.html}</code></pre>
             </section>
             <section class="border border-border bg-white/[0.02] rounded-xl p-5">
                 <div class="flex items-center justify-between gap-3 mb-4">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">reStructuredText</p>
+                    <p class="text-[13px] text-ink-muted m-0">reStructuredText</p>
                     <button type="button" data-copy-target="badgeRst" class="rounded-full border border-border px-4 py-1.5 text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors active:scale-[0.98]">Copy</button>
                 </div>
                 <pre class="m-0"><code id="badgeRst" class="font-mono text-[12px] text-ink-secondary whitespace-pre-wrap break-all">{defaultSnippets.rst}</code></pre>
@@ -138,7 +137,7 @@ const jsonLd = JSON.stringify({
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5 mb-7">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted m-0">3. Launch share kit &amp; listing updates</p>
+                <p class="text-[13px] text-ink-muted m-0">3. Launch share kit &amp; listing updates</p>
                 <div class="flex flex-wrap items-center gap-2">
                     <a id="badgeShareX" href={defaultKit.xUrl} target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors no-underline">Post on X</a>
                     <a id="badgeShareLi" href={defaultKit.linkedInUrl} target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-3.5 py-1.5 font-mono text-[12px] text-ink-secondary hover:text-white hover:border-[#444] transition-colors no-underline">Share on LinkedIn</a>
@@ -156,7 +155,7 @@ const jsonLd = JSON.stringify({
         </section>
 
         <section class="border border-border bg-white/[0.02] rounded-xl p-5">
-            <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted mb-4">Guidelines</p>
+                <p class="text-[13px] text-ink-muted mb-4">Guidelines</p>
             <ul class="list-disc pl-5 flex flex-col gap-2 text-[14px] text-ink-secondary">
                 <li>Keep the badge unmodified: no recolouring or stretching.</li>
                 <li>Keep at least 8px of clear space around it.</li>

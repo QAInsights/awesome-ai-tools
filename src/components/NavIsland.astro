@@ -155,7 +155,6 @@ const linkAttrs = (item: NavItem) => ({
             <span>{pillLabel}</span>
         </span>
         <span class="ni-div" aria-hidden="true"></span>
-        <span class="ni-live" aria-hidden="true"></span>
         <span class="ni-tick" aria-hidden="true" data-ni-ticker>
             {latestNews && <span class="ni-tick-item is-on"><b class="text-danger">{t(lang, 'nav.news', 'Today in AI')}</b>{latestNews.data.title}</span>}
             {houseAds.map(ad => <span class="ni-tick-item" data-ni-tick-ad={ad.id}><b class="text-[#a8e86f]">Ad</b>{ad.name}: {ad.tagline}</span>)}
@@ -320,23 +319,21 @@ const linkAttrs = (item: NavItem) => ({
     .ni-sec { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
     .ni-sec svg { color: var(--color-gold-soft); flex-shrink: 0; }
     .ni-div { width: 1px; height: 18px; background: #2a2a2a; flex-shrink: 0; }
-    .ni-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--color-danger); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15); animation: ni-pulse 1.6s 3; flex-shrink: 0; }
     .ni-tick { position: relative; flex: 1; min-width: 0; height: 20px; overflow: hidden; font-size: 13px; color: #d4d4d4; }
     .ni-status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--color-gold-soft); }
     .ni-tick-item { position: absolute; inset: 0; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; translate: 0 8px; transition: opacity 0.4s ease, translate 0.4s var(--ni-ease); }
-    .ni-tick-item b { font: 600 10px var(--font-mono, ui-monospace, monospace); letter-spacing: 0.12em; text-transform: uppercase; flex-shrink: 0; }
+    .ni-tick-item b { font: 600 11px var(--font-sans, Inter, sans-serif); flex-shrink: 0; }
     .ni-tick-item.is-on { opacity: 1; translate: 0 0; }
     .ni-kbd { font: 11px var(--font-mono, ui-monospace, monospace); color: var(--color-ink-muted); border: 1px solid #2a2a2a; border-radius: 6px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0; }
     .ni-chev { width: 30px; height: 30px; border-radius: 50%; background: #1a1a1a; display: grid; place-items: center; color: var(--color-ink-secondary); flex-shrink: 0; transition: rotate 0.16s var(--ni-ease); }
     .ni[data-open='true'] .ni-chev { rotate: 180deg; transition: rotate 0.24s var(--ni-ease); }
-    .ni[data-open='true'] .ni-tick, .ni[data-open='true'] .ni-div, .ni[data-open='true'] .ni-pill > .ni-live, .ni[data-open='true'] .ni-kbd { opacity: 0; }
-    .ni[data-filtered] .ni-tick, .ni[data-filtered] .ni-pill > .ni-live { display: none; }
+    .ni[data-open='true'] .ni-tick, .ni[data-open='true'] .ni-div, .ni[data-open='true'] .ni-kbd { opacity: 0; }
+    .ni[data-filtered] .ni-tick { display: none; }
 
     .ni-panel { display: grid; grid-template-rows: 0fr; overflow: hidden; contain: layout paint; transition: grid-template-rows 0.16s var(--ni-ease); }
     .ni[data-open='true'] .ni-panel, .ni:not([data-enhanced]):is(:hover, :focus-within) .ni-panel { grid-template-rows: 1fr; transition: grid-template-rows 0.24s var(--ni-ease); }
     .ni-panel-inner { width: calc(var(--ni-open-w) - 2px); min-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.08s ease; }
     .ni[data-open='true'] .ni-panel-inner, .ni:not([data-enhanced]):is(:hover, :focus-within) .ni-panel-inner { opacity: 1; overflow-y: auto; max-height: calc(100dvh - 72px); transition: opacity 0.16s ease 0.03s; scrollbar-width: thin; }
-    .ni[data-open='false'] .ni-panel :global(.ni-live),
     .ni[data-open='false'] .ni-panel :global(.gradient-link) { animation-play-state: paused; }
 
     .ni-search-row { display: flex; align-items: center; gap: 10px; margin: 16px 18px 0; }
@@ -375,7 +372,7 @@ const linkAttrs = (item: NavItem) => ({
     .ni[data-view='results'] .ni-search-row { margin: 8px; }
     .ni[data-view='results'] .ni-search-row :global(#filterAccordionBtn) { display: none; }
     .ni-grid { display: grid; gap: 22px; padding: 10px 20px 18px; grid-template-columns: 1.25fr 1fr 1.15fr; }
-    .ni-h { font: 11px var(--font-mono, ui-monospace, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-muted); margin: 0 0 8px 2px; }
+    .ni-h { font: 600 12px var(--font-sans, Inter, sans-serif); color: var(--color-ink-muted); margin: 0 0 8px 2px; }
     .ni-h-gap { margin-top: 20px; }
     .ni-list { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
     .ni-link, .ni-card { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; color: #fff; text-decoration: none; transition: background-color 0.2s, border-color 0.2s; }
@@ -433,11 +430,9 @@ const linkAttrs = (item: NavItem) => ({
     }
 
     @keyframes ni-orbit { to { --ni-angle: 360deg; } }
-    @keyframes ni-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
     @media (prefers-reduced-motion: reduce) {
         .ni, .ni *, .ni-scrim { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
-        .ni::before, .ni-live { animation: none; }
+        .ni::before { animation: none; }
     }
 </style>
 

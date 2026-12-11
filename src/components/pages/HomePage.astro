@@ -139,7 +139,7 @@ const jsonLd = JSON.stringify({
                     <!-- Filter Mega Menu Overlay -->
                     <div id="filterAccordion" class="hidden" slot="overlay">
                         <div class="px-5 pt-3 pb-4">
-                            <div class="font-mono text-[11px] uppercase text-[#525252] mb-6 tracking-[0.2em] px-1">{t(lang, 'home.browseByCategory', 'Browse by Category')}</div>
+                            <div class="text-[13px] text-[#a3a3a3] mb-6 px-1">{t(lang, 'home.browseByCategory', 'Browse by category')}</div>
                             <div id="categoryFilters">
                                 <!-- Cards injected via JS -->
                             </div>
@@ -149,9 +149,8 @@ const jsonLd = JSON.stringify({
                 <!-- Hero: one-line orientation for first-time visitors -->
                 <div class="px-4 md:px-8 pt-6 md:pt-8 pb-2 shrink-0 flex items-start gap-6">
                     <div class="fresh-drops-hero min-w-0 flex-1">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#737373] mb-2.5">
-                            <span class="inline-block align-middle mr-2 w-1.5 h-1.5 rounded-full bg-[#d6b77a]"></span>
-                            {t(lang, 'home.heroStats', `${tools.length} tools · ${categoryCount} categories · curated by hand`, { tools: tools.length, cats: categoryCount })}{latestUpdateLabel && <>&nbsp;&middot; {t(lang, 'home.heroUpdated', `updated ${latestUpdateLabel}`, { date: latestUpdateLabel })}</>}
+                        <p class="text-sm text-[#737373] mb-2.5">
+                            {t(lang, 'home.heroStats', `${tools.length} tools in ${categoryCount} categories`, { tools: tools.length, cats: categoryCount })}{latestUpdateLabel && <>&nbsp;&middot; {t(lang, 'home.heroUpdated', `Updated ${latestUpdateLabel}`, { date: latestUpdateLabel })}</>}
                         </p>
                         <p class="text-[22px] md:text-[28px] font-semibold text-white leading-tight tracking-tight m-0">
                             {t(lang, 'home.heroTitle1', 'Find your ')}<span class="text-[#e2c48a]">{t(lang, 'home.heroTitleGold', 'AI coding stack')}</span>
@@ -162,9 +161,8 @@ const jsonLd = JSON.stringify({
                             <a href="https://github.com/QAInsights/awesome-ai-tools" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#a3a3a3] hover:text-[#e2c48a] transition-colors">GitHub ↗</a>
                             {latestDrop && latestDropCount > 0 && (
                                 <a href="/new" class="fresh-drops-pill group inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-border bg-white/[0.02] px-3 py-1.5 transition-colors hover:border-border-strong hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-                                    <span class="size-1.5 shrink-0 rounded-full bg-gold shadow-[0_0_10px_rgba(214,183,122,0.55)]" aria-hidden="true"></span>
-                                    <span class="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary">
-                                        {t(lang, 'home.freshDrops', 'Fresh drops')}<span class="fresh-drops-date"> · <time datetime={latestDrop.date}>{formatDropDateShort(latestDrop.date)}</time></span>
+                                    <span class="shrink-0 text-[12px] text-ink-secondary">
+                                        {t(lang, 'home.freshDrops', 'Fresh drops')}<span class="fresh-drops-date"> · <time class="font-mono" datetime={latestDrop.date}>{formatDropDateShort(latestDrop.date)}</time></span>
                                     </span>
                                     <span class="fresh-drops-divider h-3 w-px shrink-0 bg-border" aria-hidden="true"></span>
                                     <span class="min-w-0 truncate text-[13px] font-medium text-ink">{latestDropPreview}</span>
@@ -187,12 +185,12 @@ const jsonLd = JSON.stringify({
                 </div>
 
                 <!-- Table Header -->
-                <div class="table-header hidden md:flex items-center px-8 py-5 border-b border-[#222] font-mono text-[14px] text-[#a3a3a3] uppercase tracking-widest bg-black shrink-0 transition-all duration-300 sticky top-[64px] z-10 overflow-y-auto" id="tableHeader">
+                <div class="table-header hidden md:flex items-center px-8 py-5 border-b border-[#222] text-[14px] font-medium text-[#a3a3a3] bg-black shrink-0 transition-all duration-300 sticky top-[64px] z-10 overflow-y-auto" id="tableHeader">
                     <div class="reg-col-name text-sm transition-all duration-300 cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="name" id="thName">{t(lang, 'home.thName', 'Name')} <span class="sort-icon opacity-50">↕</span></div>
                     <div class="reg-col-company text-sm cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="company">{t(lang, 'home.thCompany', 'Company')} <span class="sort-icon opacity-50">↕</span></div>
                     <div class="reg-col-desc text-sm cursor-pointer hover:text-white select-none" style="pointer-events: none;">{t(lang, 'home.thDesc', 'Description')}</div>
                     <div class="reg-col-category hidden lg:flex text-sm cursor-pointer hover:text-white select-none items-center justify-center gap-2" data-sort="category">{t(lang, 'home.thCategory', 'Category')} <span class="sort-icon opacity-50">↕</span></div>
-                    <div class="reg-col-zap text-sm cursor-pointer hover:text-white select-none flex items-center justify-center gap-2" data-sort="votes">⚡ Zap <span class="sort-icon opacity-50">↕</span></div>
+                    <div class="reg-col-zap text-sm cursor-pointer hover:text-white select-none flex items-center justify-center gap-2" data-sort="votes"><svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>Zap <span class="sort-icon opacity-50">↕</span></div>
                 </div>
 
                 <!-- Browse gate: presumed signed-out visitors get rows past the
@@ -228,7 +226,7 @@ const jsonLd = JSON.stringify({
                             <path d="M6.4 10.7C7.8 11.2 9.5 10.6 11.3 7.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
                             <path d="M10.9 7.2L12.5 6.6L12.1 8.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"></path>
                         </svg>
-                        <span class="hidden sm:inline text-[11px] font-mono uppercase tracking-[0.18em]">{t(lang, 'home.compare', 'Compare')}</span>
+                        <span class="hidden sm:inline text-[12px]">{t(lang, 'home.compare', 'Compare')}</span>
                     </span>
                     <span id="compareCountText" class="text-[#fff7e8] text-sm font-semibold">{t(lang, 'home.selectTools', 'Select tools to compare')}</span>
                 </div>
