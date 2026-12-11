@@ -813,14 +813,18 @@ function applyMonthFilters(root: HTMLElement, filters: FilterState, maxLanes: nu
         if (!('originalColor' in spot.dataset)) {
             spot.dataset.originalColor = spot.style.getPropertyValue('--spot');
         }
+        if (!('originalPastel' in spot.dataset)) {
+            spot.dataset.originalPastel = String(spot.classList.contains('is-pastel'));
+        }
         const entries = Array.from(spot.querySelectorAll<HTMLElement>('.cal-entry'));
         const empty = entries.length > 0 && entries.every((entry) => entry.classList.contains('is-out'));
         const message = spot.querySelector<HTMLElement>('.cal-spot-empty');
         if (message) message.hidden = !empty;
         const originalColor = spot.dataset.originalColor;
-        if (empty) spot.style.setProperty('--spot', '#fff');
+        if (empty) spot.style.setProperty('--spot', 'var(--cal-surface)');
         else if (originalColor) spot.style.setProperty('--spot', originalColor);
         else spot.style.removeProperty('--spot');
+        spot.classList.toggle('is-pastel', !empty && spot.dataset.originalPastel === 'true');
     }
 
     const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-day'));
