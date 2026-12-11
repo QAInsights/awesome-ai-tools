@@ -79,25 +79,36 @@ const downloads: DownloadEntry[] = [
 ];
 ---
 
-<details class="cal-download-menu" id="downloads" data-download-menu name="calendar-download">
-    <summary class="cal-pill"><span>Download {YEAR}</span><CalendarIcon name="caret-right" className="cal-download-caret" /></summary>
-    <div class="cal-download-panel">
-        <p>Print it, add it to your calendar, or use the data.</p>
-        <nav aria-label={`Download files for ${YEAR}`}>
-            {downloads.map(({ label, name, trigger, title, icon, dark }) => (
-                <a
-                    class:list={['cal-download-item', { 'is-dark': dark, 'has-icon': Boolean(icon) }]}
-                    href={`${directory}/${name}`}
-                    download={name}
-                    title={title}
-                    data-cal-download={trigger}
-                    data-cal-subject={subject}
-                >
-                    {icon === 'printer' && <CalendarIcon name="printer" />}
-                    <span>{label}</span>
-                    <small>{formatDownloadSize(name)}</small>
-                </a>
-            ))}
-        </nav>
+<div class="cal-download-wrap">
+    <details class="cal-download-menu" id="downloads" data-download-menu name="calendar-download">
+        <summary class="cal-pill"><span>Download {YEAR}</span><CalendarIcon name="caret-right" className="cal-download-caret" /></summary>
+        <div class="cal-download-panel">
+            <p>Print it, add it to your calendar, or use the data.</p>
+            <nav aria-label={`Download files for ${YEAR}`}>
+                {downloads.map(({ label, name, trigger, title, icon, dark }) => (
+                    <a
+                        class:list={['cal-download-item', { 'is-dark': dark, 'has-icon': Boolean(icon) }]}
+                        href={`${directory}/${name}`}
+                        download={name}
+                        title={title}
+                        data-cal-download={trigger}
+                        data-cal-subject={subject}
+                    >
+                        {icon === 'printer' && <CalendarIcon name="printer" />}
+                        <span>{label}</span>
+                        <small>{formatDownloadSize(name)}</small>
+                    </a>
+                ))}
+            </nav>
+        </div>
+    </details>
+    <div class="cal-download-tip" data-download-tip>
+        <svg class="cal-download-tip-arrow" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 27c10-1 15-5 21-13 4-5 7-8 12-9M29 4l8 1-3 8" />
+        </svg>
+        <div class="cal-download-tip-bubble">
+            <span>Free printable {YEAR} calendar: PDF, ICS, CSV and JSON.</span>
+            <button class="cal-download-tip-dismiss" type="button" aria-label="Dismiss download tip">×</button>
+        </div>
     </div>
-</details>
+</div>

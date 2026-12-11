@@ -1936,11 +1936,18 @@ export function initCalendarPage(root: HTMLElement): void {
 function initDownloadMenus(root: HTMLElement): void {
     const menus = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-download-menu]'));
     if (!menus.length || menus.every((menu) => menu.dataset.menuInitialized === 'true')) return;
+    const markDownloadTipSeen = (): void => {
+        document.documentElement.dataset.downloadTipSeen = '';
+        try {
+            window.localStorage.setItem('cal-download-tip-seen', '1');
+        } catch {}
+    };
     for (const menu of menus) {
         if (menu.dataset.menuInitialized === 'true') continue;
         menu.dataset.menuInitialized = 'true';
         menu.addEventListener('toggle', () => {
             if (menu.open) {
+                markDownloadTipSeen();
                 for (const other of menus) {
                     if (other !== menu) other.open = false;
                 }
@@ -1950,6 +1957,11 @@ function initDownloadMenus(root: HTMLElement): void {
             link.addEventListener('click', () => { menu.open = false; });
         }
     }
+    const tip = root.querySelector<HTMLElement>('[data-download-tip]');
+    tip?.querySelector<HTMLButtonElement>('.cal-download-tip-dismiss')?.addEventListener('click', () => {
+        markDownloadTipSeen();
+        tip.closest('.cal-download-wrap')?.querySelector<HTMLElement>('.cal-download-menu > summary')?.focus({ preventScroll: true });
+    });
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Node)) return;
         for (const menu of menus) {
