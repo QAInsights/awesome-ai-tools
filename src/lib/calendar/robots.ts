@@ -15,8 +15,11 @@ export interface Robot {
     visor: Visor;
     eyes: EyeKind;
     dots?: Point;
-    pill?: readonly [number, number, number, number];
+    pill?: readonly [number, number, number, number, number?];
+    slot?: readonly [number, number, number, number];
+    bar?: readonly [number, number, number, number, number];
     screws?: readonly Point[];
+    classic?: boolean;
 }
 
 const rr = (x: number, y: number, w: number, h: number, r: number) =>
@@ -129,7 +132,15 @@ const ANIMALS: Robot[] = [
     },
 ];
 
-export const ROBOTS: Robot[] = [...BASE_ROBOTS, ...ANIMALS];
+export const ORIGINALS: Robot[] = [
+    { name: 'Arch', color: '#5ED3B0', classic: true, body: '<path d="M52,100 A58,58 0 0 1 168,100 L168,128 L140,128 L140,160 L24,160 L24,132 L52,132 Z"/>', c: [104, 110], visor: [80, 76, 62, 58, 18], eyes: 'single', pill: [93, 60, 36, 7], screws: [[36, 148], [158, 116]] },
+    { name: 'Block', color: '#4B4FD6', classic: true, body: poly('38,48 62,48 62,34 138,34 138,48 162,48 166,52 166,138 140,168 60,168 34,138 34,52'), c: [100, 104], visor: [46, 82, 108, 62, 22], eyes: 'pair', pill: [72, 60, 56, 9], screws: [[48, 58], [152, 58]] },
+    { name: 'Reel', color: '#8A9A3B', classic: true, body: poly('26,52 146,40 148,78 180,54 176,150 148,124 150,160 30,166'), c: [96, 104], visor: [38, 74, 96, 58, 20], eyes: 'pair', slot: [140, 86, 7, 34], screws: [[36, 64]] },
+    { name: 'Pebble', color: '#A08C7D', classic: true, body: '<path d="M40,84 C40,52 70,44 110,44 C150,44 172,60 172,98 C172,138 154,162 110,163 C64,164 38,142 40,84 Z"/>', c: [106, 104], visor: [56, 82, 100, 58, 20], eyes: 'pair', pill: [78, 62, 46, 7, -6], screws: [[50, 128], [162, 112]] },
+    { name: 'Kettle', color: '#FF7A59', classic: true, body: '<path d="M78,44 C112,44 122,70 150,80 L182,92 Q190,100 182,108 L150,120 C122,130 112,156 78,156 A56,56 0 0 1 78,44 Z"/>', c: [96, 100], visor: [42, 64, 74, 72, 28], eyes: 'line', bar: [122, 95, 46, 7, -8], screws: [[176, 100]] },
+];
+
+export const ROBOTS: Robot[] = [...BASE_ROBOTS, ...ANIMALS, ...ORIGINALS];
 
 interface EyeRender {
     markup: string;
@@ -215,13 +226,21 @@ export function robotSvg(robot: Robot, size: number, idPrefix: string): string {
               `<circle cx="${robot.dots![0] + offset}" cy="${robot.dots![1]}" r="2.6" fill="${mix(robot.color, -0.45)}"/>`,
           ).join('')
         : '';
+    const soft = robot.classic ? ` filter="url(#${id}-soft)"` : ' opacity="0.9"';
     const screws = (robot.screws ?? [])
-        .map(([x, y]) =>
-            `<circle cx="${x}" cy="${y}" r="3.2" fill="${mix(robot.color, -0.4)}"/><circle cx="${x - 0.8}" cy="${y - 0.8}" r="1.2" fill="${mix(robot.color, 0.4)}"/>`,
+        .map(([x, y]) => robot.classic
+            ? `<circle cx="${x}" cy="${y}" r="3.6" fill="${mix(robot.color, -0.55)}"/><circle cx="${x - 0.8}" cy="${y - 0.8}" r="1.2" fill="${mix(robot.color, 0.3)}" opacity="0.7"/>`
+            : `<circle cx="${x}" cy="${y}" r="3.2" fill="${mix(robot.color, -0.4)}"/><circle cx="${x - 0.8}" cy="${y - 0.8}" r="1.2" fill="${mix(robot.color, 0.4)}"/>`,
         )
         .join('');
     const pill = robot.pill
-        ? `<rect x="${robot.pill[0]}" y="${robot.pill[1]}" width="${robot.pill[2]}" height="${robot.pill[3]}" rx="${robot.pill[3] / 2}" fill="#FFFFFF" opacity="0.9"/>`
+        ? `<rect x="${robot.pill[0]}" y="${robot.pill[1]}" width="${robot.pill[2]}" height="${robot.pill[3]}" rx="${robot.pill[3] / 2}" fill="#FFFFFF"${soft}${robot.pill[4] ? ` transform="rotate(${robot.pill[4]} ${robot.pill[0] + robot.pill[2] / 2} ${robot.pill[1]})"` : ''}/>`
+        : '';
+    const slot = robot.slot
+        ? `<rect x="${robot.slot[0]}" y="${robot.slot[1]}" width="${robot.slot[2]}" height="${robot.slot[3]}" rx="3.5" fill="#FFFFFF"${soft}/>`
+        : '';
+    const bar = robot.bar
+        ? `<rect x="${robot.bar[0]}" y="${robot.bar[1]}" width="${robot.bar[2]}" height="${robot.bar[3]}" rx="3.5" fill="#FFFFFF"${soft} transform="rotate(${robot.bar[4]} ${robot.bar[0]} ${robot.bar[1]})"/>`
         : '';
     const eyeRender = eyes(robot.eyes, robot.visor, id);
 
@@ -246,7 +265,7 @@ export function robotSvg(robot: Robot, size: number, idPrefix: string): string {
             <g fill="none" stroke="${mix(robot.color, 0.45)}" stroke-width="1.6" opacity="0.6" transform="translate(${cx} ${cy + 1.6}) scale(0.88) translate(${-cx} ${-cy})">${inset}</g>
             <g clip-path="url(#${id}-clip)"><ellipse cx="${cx - 30}" cy="${cy - 70}" rx="90" ry="40" fill="#FFFFFF" opacity="0.14"/></g>
             ${robot.deco ?? ''}
-            <g class="rb-light">${speakerDots}${screws}${pill}</g>
+            <g class="rb-light">${speakerDots}${screws}${pill}${slot}${bar}</g>
             <rect x="${vx - 6}" y="${vy - 6}" width="${vw + 12}" height="${vh + 12}" rx="${vr + 6}" fill="${mix(robot.color, -0.3)}"/>
             <rect x="${vx - 6}" y="${vy - 6}" width="${vw + 12}" height="${vh + 12}" rx="${vr + 6}" fill="none" stroke="${mix(robot.color, 0.35)}" stroke-width="1.4" opacity="0.7"/>
             <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="${vr}" fill="url(#${id}-visor)"/>
