@@ -1,4 +1,4 @@
-import { EVENTS } from './data';
+import { EVENTS, YEAR } from './data';
 import { ROBOTS, robotSvg, type Robot } from './robots';
 
 const ORGANIZATION_NAME = /\b(government|university|universit[eé]|union|nations|commission|parliament|senate|congress|council|ministry|municipality|white house|department|republic|foundation|agency|administration|unesco|itu|ieee|acm|summit|conference|report|forum|association|expo|fest|indaba|indabax)\b/i;
@@ -24,8 +24,37 @@ function hashEntity(entity: string): number {
     return hash >>> 0;
 }
 
+function compareEntities(a: string, b: string): number {
+    return hashEntity(a) - hashEntity(b) || (a < b ? -1 : a > b ? 1 : 0);
+}
+
+const crewEntities = new Set(
+    EVENTS
+        .filter((event) =>
+            (event.confidence === 'confirmed' || event.confidence === 'announced')
+            && event.date?.startsWith(`${YEAR}-`),
+        )
+        .map((event) => event.entity),
+);
+const otherEntities = new Set(EVENTS.map((event) => event.entity));
+const orderedEntities = [
+    ...[...crewEntities].sort(compareEntities),
+    ...[...otherEntities].filter((entity) => !crewEntities.has(entity)).sort(compareEntities),
+];
+const ENTITY_ROBOT_INDEX = new Map<string, number>();
+const ENTITY_ASSIGNMENT_SLOT = new Map<string, number>();
+for (const [slot, entity] of orderedEntities.entries()) {
+    ENTITY_ROBOT_INDEX.set(entity, slot % ROBOTS.length);
+    ENTITY_ASSIGNMENT_SLOT.set(entity, slot);
+}
+
 export function robotFor(entity: string): Robot {
-    return ROBOTS[hashEntity(entity) % ROBOTS.length]!;
+    const index = ENTITY_ROBOT_INDEX.get(entity) ?? hashEntity(entity) % ROBOTS.length;
+    return ROBOTS[index]!;
+}
+
+export function mascotSlot(entity: string): number {
+    return ENTITY_ASSIGNMENT_SLOT.get(entity) ?? Infinity;
 }
 
 function namespaceSvgIds(svg: string, suffix: string): string {

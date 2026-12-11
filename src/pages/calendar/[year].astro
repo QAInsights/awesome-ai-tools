@@ -14,6 +14,7 @@ import { MONTHS } from '../../lib/calendar/tokens';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { eventPagePath, hasEventPage, yearCrew } from '../../lib/calendar/event-pages';
 import { mascotSvg } from '../../lib/calendar/art';
+import { mascotSlot } from '../../lib/calendar/mascot';
 import { localIso, yearProgress } from '../../lib/calendar/live';
 import { pageOgUrl } from '../../lib/page-og';
 import {
@@ -35,7 +36,7 @@ const year = Number(Astro.params.year);
 const seo = calendarYearSeo(year, EVENTS, DATA_AS_OF);
 const jsonLd = calendarYearJsonLd(year, EVENTS, DATA_AS_OF);
 const answer = calendarYearSummary(year, EVENTS, DATA_AS_OF);
-const crew = yearCrew(EVENTS, YEAR);
+const crew = yearCrew(EVENTS, YEAR).sort((a, b) => mascotSlot(a.entity) - mascotSlot(b.entity));
 const faq = calendarYearFaq(year, EVENTS, DATA_AS_OF);
 const predictions = attachPredictions(buildMonth(EVENTS, YEAR, 12)).predictions;
 const months = calendarYearMonths(year, EVENTS);

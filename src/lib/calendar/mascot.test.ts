@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { EVENTS } from './data';
-import { entityKind, mascotSvg, robotFor } from './mascot';
+import { EVENTS, YEAR } from './data';
+import { yearCrew } from './event-pages';
+import { entityKind, mascotSlot, mascotSvg, robotFor } from './mascot';
 import { ROBOTS, robotSvg } from './robots';
 
 describe('calendar mascot art', () => {
@@ -27,7 +28,7 @@ describe('calendar mascot art', () => {
         expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
     });
 
-    test('defines twenty-seven distinct robots and assigns entities deterministically', () => {
+    test('defines twenty-seven distinct robots and balances entity assignments', () => {
         expect(ROBOTS).toHaveLength(27);
         expect(ROBOTS.map((robot) => robot.name)).toEqual([
             'Bell', 'Dome', 'Leaf', 'Star', 'Drop', 'Hex', 'Shield', 'Bloom', 'Capsule', 'Telly', 'Cog', 'Cloud',
@@ -38,8 +39,20 @@ describe('calendar mascot art', () => {
         expect(new Set(ROBOTS.map((robot) => robot.color)).size).toBe(27);
         expect(robotFor('OpenAI')).toBe(robotFor('OpenAI'));
 
-        const assigned = new Set([...new Set(EVENTS.map((event) => event.entity))].map((entity) => robotFor(entity).name));
-        expect(assigned.size).toBeGreaterThanOrEqual(8);
+        const crew = yearCrew(EVENTS, YEAR)
+            .sort((a, b) => mascotSlot(a.entity) - mascotSlot(b.entity));
+        const crewCounts = new Map(ROBOTS.map((robot) => [robot.name, 0]));
+        for (const { entity } of crew) {
+            const name = robotFor(entity).name;
+            crewCounts.set(name, crewCounts.get(name)! + 1);
+        }
+        expect(new Set(crew.slice(0, ROBOTS.length).map(({ entity }) => robotFor(entity).name)).size).toBe(ROBOTS.length);
+        expect(Math.max(...crewCounts.values())).toBeLessThanOrEqual(2);
+
+        const assigned = new Set(EVENTS.map((event) => robotFor(event.entity).name));
+        expect(assigned.size).toBe(ROBOTS.length);
+        expect(ROBOTS).toContain(robotFor('Unknown entity'));
+        expect(mascotSlot('Unknown entity')).toBe(Infinity);
     });
 
     test('renders each robot with grouped eyes and unique local ids', () => {
