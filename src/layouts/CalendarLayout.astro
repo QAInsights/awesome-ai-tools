@@ -13,6 +13,7 @@ interface Props {
     ogImage?: string;
     ogImageAlt?: string;
     monthWash?: string;
+    ignoreStoredTheme?: boolean;
     /** Print sheets skip analytics and other site scripts. */
     print?: boolean;
 }
@@ -27,6 +28,7 @@ const {
     ogImage = 'https://ai.dosa.dev/images/og-image.png',
     ogImageAlt = title,
     monthWash,
+    ignoreStoredTheme = false,
     print = false,
 } = Astro.props;
 const hideFromSearch = noindex || print;
@@ -68,11 +70,21 @@ const hideFromSearch = noindex || print;
     ) : (
         <>
             <meta name="color-scheme" content="light dark">
-            <script is:inline>
-                try {
-                    document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('cal-color-scheme') ?? 'light dark';
-                } catch {}
-            </script>
+            {!ignoreStoredTheme && (
+                <script is:inline>
+                    try {
+                        document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('cal-color-scheme') ?? 'light dark';
+                    } catch {}
+                </script>
+            )}
+            {ignoreStoredTheme && (
+                <script is:inline>
+                    const theme = new URLSearchParams(location.search).get('theme');
+                    if (theme === 'light' || theme === 'dark') {
+                        document.querySelector('meta[name="color-scheme"]').content = theme;
+                    }
+                </script>
+            )}
             <script is:inline>
                 try {
                     if (localStorage.getItem('cal-download-tip-seen') !== null) document.documentElement.dataset.downloadTipSeen = '';

@@ -1,6 +1,8 @@
 ---
 import CalendarLayout from '../../../../layouts/CalendarLayout.astro';
 import DownloadMenu from '../../../../components/calendar/DownloadMenu.astro';
+import SubscribeMenu from '../../../../components/calendar/SubscribeMenu.astro';
+import EventEmbedDialog from '../../../../components/calendar/EventEmbedDialog.astro';
 import ThemeToggle from '../../../../components/calendar/ThemeToggle.astro';
 import config from '../../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, EVENTS, TITLE, YEAR, type CalendarEvent } from '../../../../lib/calendar/data';
@@ -154,7 +156,7 @@ const ogImage = pageOgUrl(`calendar/${YEAR}/events/${event.id}`);
                     data-event-copy
                     data-share-url={pagePath}
                 >Copy link</button>
-                <details class="cal-download-menu cal-event-calendar-menu">
+                <details class="cal-download-menu cal-event-calendar-menu" data-download-menu name="calendar-download">
                     <summary class="cal-pill">Add to calendar</summary>
                     <div class="cal-download-panel">
                         <nav aria-label={`Add ${calendarCopy(event.title)} to calendar`}>
@@ -170,6 +172,8 @@ const ogImage = pageOgUrl(`calendar/${YEAR}/events/${event.id}`);
                         </nav>
                     </div>
                 </details>
+                <SubscribeMenu subject={event.id} />
+                <EventEmbedDialog event={event} />
                 <p class="cal-event-share-status" role="status" aria-live="polite" data-share-status></p>
                 <input class="cal-event-share-fallback" type="text" data-share-fallback value={canonical} readonly hidden aria-label="Event page link" />
             </div>

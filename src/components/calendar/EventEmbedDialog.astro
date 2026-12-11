@@ -1,0 +1,129 @@
+---
+import type { CalendarEvent } from '../../lib/calendar/data';
+
+interface Props {
+    event: Pick<CalendarEvent, 'id' | 'title'>;
+}
+
+const { event } = Astro.props;
+---
+
+<div
+    data-event-embed
+    data-embed-id={event.id}
+    data-embed-title={event.title}
+>
+    <button class="cal-pill cal-embed-open" type="button" data-embed-open data-cal-subject={event.id}>Embed</button>
+    <dialog class="cal-event-embed-dialog" data-embed-dialog aria-labelledby={`embed-dialog-title-${event.id}`}>
+        <header>
+            <div>
+                <h2 id={`embed-dialog-title-${event.id}`}>Embed countdown</h2>
+                <p>Share this live countdown on your site or in a README.</p>
+            </div>
+            <button class="cal-bets-close" type="button" data-embed-close aria-label="Close embed dialog">×</button>
+        </header>
+        <div class="cal-embed-controls">
+            <label class="cal-embed-theme">
+                <span>Theme</span>
+                <select data-embed-theme>
+                    <option value="auto">Auto</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </label>
+            <label class="cal-embed-next">
+                <input type="checkbox" data-embed-next>
+                <span>Always show the next 2027 event</span>
+            </label>
+        </div>
+        <div class="cal-embed-preview">
+            <iframe
+                data-embed-preview
+                width="360"
+                height="150"
+                style="border:0;border-radius:16px"
+                title={`Countdown to ${event.title}`}
+                loading="lazy"
+            ></iframe>
+        </div>
+        <section class="cal-embed-snippet">
+            <h3>HTML</h3>
+            <textarea readonly rows="3" data-embed-html aria-label="HTML iframe snippet"></textarea>
+            <button class="cal-embed-copy-button" type="button" data-embed-copy-html data-cal-download="embed_copy_html" data-cal-subject={event.id}>Copy HTML</button>
+        </section>
+        <section class="cal-embed-snippet">
+            <h3>Markdown</h3>
+            <textarea readonly rows="3" data-embed-markdown aria-label="Markdown countdown snippet"></textarea>
+            <button class="cal-embed-copy-button" type="button" data-embed-copy-markdown data-cal-download="embed_copy_markdown" data-cal-subject={event.id}>Copy Markdown</button>
+        </section>
+        <p class="cal-embed-copy-status" data-embed-copy-status role="status" aria-live="polite"></p>
+    </dialog>
+</div>
+
+<script>
+    import { embedIframeSnippet, embedMarkdownSnippet, type EmbedTheme } from '../../lib/calendar/embed';
+
+    document.querySelectorAll<HTMLElement>('[data-event-embed]').forEach((root) => {
+        const trigger = root.querySelector<HTMLButtonElement>('[data-embed-open]');
+        const dialog = root.querySelector<HTMLDialogElement>('[data-embed-dialog]');
+        const close = root.querySelector<HTMLButtonElement>('[data-embed-close]');
+        const theme = root.querySelector<HTMLSelectElement>('[data-embed-theme]');
+        const next = root.querySelector<HTMLInputElement>('[data-embed-next]');
+        const preview = root.querySelector<HTMLIFrameElement>('[data-embed-preview]');
+        const html = root.querySelector<HTMLTextAreaElement>('[data-embed-html]');
+        const markdown = root.querySelector<HTMLTextAreaElement>('[data-embed-markdown]');
+        const status = root.querySelector<HTMLElement>('[data-embed-copy-status]');
+        const id = root.dataset.embedId ?? '';
+        const title = root.dataset.embedTitle ?? '';
+        if (!trigger || !dialog || !close || !theme || !next || !preview || !html || !markdown || !status) return;
+
+        const render = (setPreview: boolean): void => {
+            const selectedTheme = theme.value as EmbedTheme;
+            const useNext = next.checked;
+            const event = { id, title };
+            html.value = embedIframeSnippet({ event, theme: selectedTheme, next: useNext });
+            markdown.value = embedMarkdownSnippet(event);
+            if (setPreview) {
+                const path = useNext ? 'next' : encodeURIComponent(id);
+                const query = selectedTheme === 'auto' ? '' : `?theme=${selectedTheme}`;
+                preview.src = `https://ai.dosa.dev/calendar/embed/${path}${query}`;
+                preview.title = `Countdown to ${useNext ? 'the next 2027 event' : title}`;
+            }
+        };
+
+        const copy = async (field: HTMLTextAreaElement, button: HTMLButtonElement, label: string): Promise<void> => {
+            try {
+                await navigator.clipboard.writeText(field.value);
+                button.textContent = 'Copied';
+                status.textContent = 'Snippet copied.';
+                window.setTimeout(() => {
+                    button.textContent = label;
+                    status.textContent = '';
+                }, 2000);
+            } catch {
+                field.focus({ preventScroll: true });
+                field.select();
+                status.textContent = 'Select and copy the highlighted snippet.';
+            }
+        };
+
+        render(false);
+        trigger.addEventListener('click', () => {
+            render(true);
+            dialog.showModal();
+            close.focus();
+        });
+        close.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => trigger.focus());
+        theme.addEventListener('change', () => render(dialog.open));
+        next.addEventListener('change', () => render(dialog.open));
+        root.querySelector<HTMLButtonElement>('[data-embed-copy-html]')?.addEventListener('click', (event) => {
+            const button = event.currentTarget as HTMLButtonElement;
+            void copy(html, button, 'Copy HTML');
+        });
+        root.querySelector<HTMLButtonElement>('[data-embed-copy-markdown]')?.addEventListener('click', (event) => {
+            const button = event.currentTarget as HTMLButtonElement;
+            void copy(markdown, button, 'Copy Markdown');
+        });
+    });
+</script>
