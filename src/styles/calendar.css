@@ -674,9 +674,9 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-heat-card { display: grid; gap: 14px; }
 .cal-heat-busiest { font-size: 0.86rem; font-weight: 700; }
 .cal-heat-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; padding: 2px 0 6px; }
-.cal-heat-grid { display: grid; grid-template-columns: repeat(var(--weeks), 12px); grid-template-rows: 16px repeat(7, 12px); gap: 4px; inline-size: max-content; }
+.cal-heat-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(10px, 1fr)); grid-template-rows: 16px; grid-auto-rows: auto; gap: 4px; inline-size: 100%; min-inline-size: calc(var(--weeks) * 14px); }
 .cal-heat-month { align-self: end; font-size: 0.64rem; font-weight: 700; }
-.cal-heat-cell { position: relative; display: block; inline-size: 12px; block-size: 12px; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 0%, var(--cal-heat-base)); }
+.cal-heat-cell { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 0%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="1"], .cal-heat-legend i[data-level="1"] { background: color-mix(in srgb, var(--c, var(--month)) 35%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="2"], .cal-heat-legend i[data-level="2"] { background: color-mix(in srgb, var(--c, var(--month)) 60%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="3"], .cal-heat-legend i[data-level="3"] { background: color-mix(in srgb, var(--c, var(--month)) 85%, var(--cal-heat-base)); }
