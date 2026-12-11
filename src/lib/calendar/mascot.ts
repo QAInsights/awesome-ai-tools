@@ -1,5 +1,5 @@
 import { EVENTS, YEAR } from './data';
-import { ROBOTS, robotSvg, type Robot } from './robots';
+import { ROBOTS, robotSvg, type Robot } from 'robo-mascots';
 
 const ORGANIZATION_NAME = /\b(government|university|universit[eé]|union|nations|commission|parliament|senate|congress|council|ministry|municipality|white house|department|republic|foundation|agency|administration|unesco|itu|ieee|acm|summit|conference|report|forum|association|expo|fest|indaba|indabax)\b/i;
 const ORGANIZATION_CATEGORIES = new Set(['conference', 'safety-policy']);
@@ -79,7 +79,8 @@ export function mascotSvg(
     size: number,
     opts: { idSuffix?: string; motion?: 'off' | 'hover' } = {},
 ): string {
-    const svg = robotSvg(robotFor(entity), size, `rb-${slug(entity)}`)
-        .replace('<svg ', `<svg data-wf-motion="${opts.motion ?? 'off'}" `);
+    const robot = robotFor(entity);
+    const svg = robotSvg(robot, { size, idPrefix: `rb-${slug(entity)}` })
+        .replace('<svg ', `<svg data-mascot="${robot.name.toLowerCase()}" data-wf-motion="${opts.motion ?? 'off'}" `);
     return opts.idSuffix ? namespaceSvgIds(svg, opts.idSuffix) : svg;
 }

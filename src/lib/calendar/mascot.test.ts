@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { EVENTS, YEAR } from './data';
 import { yearCrew } from './event-pages';
 import { entityKind, mascotSlot, mascotSvg, robotFor } from './mascot';
-import { ROBOTS, robotSvg } from './robots';
+import { ROBOTS, robotSvg } from 'robo-mascots';
 
 describe('calendar mascot art', () => {
     test('classifies labs and organizations', () => {
@@ -24,6 +24,7 @@ describe('calendar mascot art', () => {
     test('renders deterministic SVGs with the requested motion contract', () => {
         expect(mascotSvg('OpenAI', 48)).toBe(mascotSvg('OpenAI', 48));
         expect(mascotSvg('OpenAI', 48)).toContain('width="48"');
+        expect(mascotSvg('OpenAI', 48)).toContain(`data-mascot="${robotFor('OpenAI').name.toLowerCase()}"`);
         expect(mascotSvg('OpenAI', 48)).toContain('data-wf-motion="off"');
         expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
     });
@@ -60,7 +61,7 @@ describe('calendar mascot art', () => {
     test('renders each robot with grouped eyes and unique local ids', () => {
         for (const robot of ROBOTS) {
             const idPrefix = `test-${robot.name.toLowerCase()}`;
-            const svg = robotSvg(robot, 48, idPrefix);
+            const svg = robotSvg(robot, { size: 48, idPrefix });
             const ids = [...svg.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]!);
             const light = svg.match(/<g class="rb-light">(.*?)<\/g>/s)?.[1] ?? '';
 
