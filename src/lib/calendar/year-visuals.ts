@@ -1,7 +1,7 @@
 import { calendarPayload } from './payload';
 import { eventsOnDay } from './nav';
 import { localIso } from './live';
-import { MONTHS, INK } from './tokens';
+import { MONTHS } from './tokens';
 
 function observeOnce(element: HTMLElement, className: string): void {
     if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches || !('IntersectionObserver' in window)) {
@@ -185,7 +185,8 @@ function initMap(root: HTMLElement): void {
             button.setAttribute('aria-hidden', String(zero));
             button.tabIndex = zero ? -1 : 0;
             button.setAttribute('aria-pressed', String(button.dataset.city === activeCity));
-            button.style.setProperty('--pin-color', month ? MONTHS[month - 1]!.color : INK);
+            button.style.setProperty('--pin-color', month ? MONTHS[month - 1]!.color : 'var(--cal-ink)');
+            button.classList.toggle('is-month-color', Boolean(month));
             button.style.setProperty('--pin-size', `${Math.round(10 + Math.sqrt(count) * 3)}px`);
             const city = button.dataset.city ?? '';
             button.textContent = String(count);

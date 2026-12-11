@@ -1,0 +1,48 @@
+---
+import type { CalendarEvent } from '../../lib/calendar/data';
+import { calendarCopy } from '../../lib/calendar/seo';
+
+interface Props {
+    event: CalendarEvent;
+}
+
+const { event } = Astro.props;
+const frontId = `cal-prediction-front-${event.id}`;
+const backId = `cal-prediction-back-${event.id}`;
+const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
+---
+
+<article
+    class="cal-prediction-card"
+    data-prediction-card
+    data-region={event.region}
+    data-open={String(event.open_weights === true)}
+    data-category={event.category}
+    data-entity={calendarCopy(event.entity)}
+>
+    <div class="cal-flip">
+        <div class="cal-prediction-face cal-prediction-front" id={frontId} data-flip-front>
+            <span class="cal-prediction-label">Prediction</span>
+            <h3>{calendarCopy(event.title)}</h3>
+            <p>{calendarCopy(event.summary)}</p>
+            <button
+                class="cal-prediction-flip"
+                type="button"
+                data-flip-front-button
+                aria-expanded="false"
+                aria-controls={backId}
+            >Who said it?</button>
+        </div>
+        <div class="cal-prediction-face cal-prediction-back" id={backId} data-flip-back>
+            <p class="cal-prediction-attribution">Forecast by {calendarCopy(event.attributed_to ?? 'a named source')}</p>
+            <p class="cal-prediction-host">{sourceHost}</p>
+            <a href={event.source_url} rel="noopener" target="_blank">Source ↗</a>
+            <button
+                class="cal-prediction-flip"
+                type="button"
+                data-flip-back-button
+                aria-controls={frontId}
+            >Back to the prediction</button>
+        </div>
+    </div>
+</article>

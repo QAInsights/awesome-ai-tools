@@ -1,7 +1,7 @@
 ---
 import landUrl from '../../assets/calendar/world-land.svg?url';
 import { EVENTS, YEAR } from '../../lib/calendar/data';
-import { INK, REGION_LABELS } from '../../lib/calendar/tokens';
+import { REGION_LABELS } from '../../lib/calendar/tokens';
 import { mapPins, MAP_H, MAP_W } from '../../lib/calendar/visuals';
 
 const { pins, unpinned } = mapPins(EVENTS, YEAR);
@@ -42,7 +42,7 @@ const safeJson = JSON.stringify({ pins: pins.map(({ city, region, entries }) => 
                         data-counts={pin.counts.join(',')}
                         aria-label={`${pin.city}: ${count} ${count === 1 ? 'entry' : 'entries'}`}
                         aria-pressed="false"
-                        style={`left:${pin.x / 10}%;top:${pin.y / 3.92}%;--n:${count};--pin-size:${Math.round(10 + Math.sqrt(count) * 3)}px;--pin-color:${INK}`}
+                        style={`left:${pin.x / 10}%;top:${pin.y / 3.92}%;--n:${count};--pin-size:${Math.round(10 + Math.sqrt(count) * 3)}px;--pin-color:var(--cal-ink)`}
                     >{count}</button>
                 );
             })}

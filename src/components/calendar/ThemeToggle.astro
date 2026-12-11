@@ -1,0 +1,14 @@
+---
+import CalendarIcon from './CalendarIcon.astro';
+---
+
+<button class="cal-pill cal-theme-toggle" type="button" data-theme-toggle>
+    <span class="cal-theme-choice cal-theme-to-dark">
+        <CalendarIcon name="moon" />
+        <span class="cal-sr">Switch to dark theme</span>
+    </span>
+    <span class="cal-theme-choice cal-theme-to-light">
+        <CalendarIcon name="sun" />
+        <span class="cal-sr">Switch to light theme</span>
+    </span>
+</button>
