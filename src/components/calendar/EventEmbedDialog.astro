@@ -86,7 +86,7 @@ const { event } = Astro.props;
             if (setPreview) {
                 const path = useNext ? 'next' : encodeURIComponent(id);
                 const query = selectedTheme === 'auto' ? '' : `?theme=${selectedTheme}`;
-                preview.src = `https://ai.dosa.dev/calendar/embed/${path}${query}`;
+                preview.src = `/calendar/embed/${path}${query}`;
                 preview.title = `Countdown to ${useNext ? 'the next 2027 event' : title}`;
             }
         };

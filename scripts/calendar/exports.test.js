@@ -111,13 +111,13 @@ describe('ICS formatting', () => {
         const eventFeed = buildIcs(EVENTS, 'events', { year: YEAR, dataAsOf: DATA_AS_OF, feed: true });
         const historyFeed = buildIcs(EVENTS, 'on-this-day', { year: YEAR, dataAsOf: DATA_AS_OF, feed: true });
         expect(eventFeed).toContain('NAME:Agentic Calendar 2027 Events');
-        expect(eventFeed).toContain('X-CALDESC:Dated AI events for 2027 from ai.dosa.dev');
+        expect(eventFeed).toContain('X-WR-CALDESC:Dated AI events for 2027 from ai.dosa.dev');
         expect(eventFeed).toContain('REFRESH-INTERVAL;VALUE=DURATION:P1D');
         expect(eventFeed).toContain('X-PUBLISHED-TTL:P1D');
         expect(eventFeed).toContain('URL:https://ai.dosa.dev/calendar/2027');
         expect(eventFeed).toContain(`SOURCE;VALUE=URI:https://ai.dosa.dev${FEED_PATHS.events}`);
         expect(historyFeed).toContain('NAME:Agentic Calendar 2027 On This Day');
-        expect(historyFeed).toContain('X-CALDESC:This day in AI history\\, from ai.dosa.dev');
+        expect(historyFeed).toContain('X-WR-CALDESC:This day in AI history\\, from ai.dosa.dev');
         expect(historyFeed).toContain(`SOURCE;VALUE=URI:https://ai.dosa.dev${FEED_PATHS['on-this-day']}`);
 
         const eventBlocks = eventFeed.split('BEGIN:VEVENT').slice(1);

@@ -132,7 +132,7 @@ export function buildIcs(events, kind, { year, dataAsOf, feed = false }) {
             : 'This day in AI history, from ai.dosa.dev';
         lines.push(
             `NAME:${escapeIcsText(name)}`,
-            `X-CALDESC:${escapeIcsText(description)}`,
+            `X-WR-CALDESC:${escapeIcsText(description)}`,
             'REFRESH-INTERVAL;VALUE=DURATION:P1D',
             'X-PUBLISHED-TTL:P1D',
             `URL:${SITE}/calendar/${year}`,
