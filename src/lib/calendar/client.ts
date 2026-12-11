@@ -1041,7 +1041,7 @@ export function initCalendarPage(root: HTMLElement): void {
         window.setInterval(() => refreshNextTicker(new Date()), 1000);
     }
     if (pageType === 'month') {
-        for (const surface of [grid, viewRoot]) {
+        for (const surface of [grid, viewRoot, root.querySelector<HTMLElement>('.cal-spots')]) {
             if (!surface) continue;
             let pointerStart: { id: number; x: number; y: number; time: number } | null = null;
             surface.addEventListener('pointerdown', (event) => {

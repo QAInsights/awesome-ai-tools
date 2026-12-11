@@ -65,7 +65,7 @@
 
 /* ---------- month grid ---------- */
 .cal-grid { container: cal-grid / inline-size; position: relative; }
-.cal-body:not(.cal-body-print) :is(.cal-grid, [data-view-root]) { touch-action: pan-y; }
+.cal-body:not(.cal-body-print) :is(.cal-grid, [data-view-root], .cal-spots) { touch-action: pan-y; }
 .cal-mini-month { display: none; }
 .cal-page[data-current-view]:not([data-current-view="month"]) .cal-mini-month { display: none; }
 .cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
