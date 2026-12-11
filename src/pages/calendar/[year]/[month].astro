@@ -8,6 +8,7 @@ import MonthMiniNav from '../../../components/calendar/MonthMiniNav.astro';
 import DownloadMenu from '../../../components/calendar/DownloadMenu.astro';
 import ThemeToggle from '../../../components/calendar/ThemeToggle.astro';
 import PredictionCard from '../../../components/calendar/PredictionCard.astro';
+import PredictionBetsDialog from '../../../components/calendar/PredictionBetsDialog.astro';
 import config from '../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
 import { CATEGORY_LABELS, MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
@@ -265,7 +266,10 @@ const published = new Set(config.published_months);
 
                 {predictions.length > 0 && (
                     <section class="cal-predictions" id="predictions" aria-labelledby="cal-predictions-h">
-                        <h2 id="cal-predictions-h">{YEAR} predictions from named sources</h2>
+                        <header class="cal-predictions-header">
+                            <h2 id="cal-predictions-h">{YEAR} predictions from named sources</h2>
+                            <PredictionBetsDialog buttonLabel={`My ${YEAR} AI bets`} />
+                        </header>
                         <div class="cal-prediction-grid">
                             {predictions.map((event) => <PredictionCard event={event} />)}
                         </div>
@@ -301,3 +305,4 @@ const published = new Set(config.published_months);
     import { initCalendarPage } from '../../../lib/calendar/client';
     document.querySelectorAll<HTMLElement>('[data-cal]').forEach(initCalendarPage);
 </script>
+<script is:inline src="/dist/prediction-votes.js" type="module" defer></script>

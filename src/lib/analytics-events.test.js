@@ -41,6 +41,27 @@ describe('analytics event catalog', () => {
         expect(normalizeClientEvent({ event: EVENTS.SWITCH_VOTE, subject: 'invalid@text', target: 'https://example.com', action: 'delete' })).toMatchObject({ subject: '', target: '', action: '' });
         expect(normalizeClientEvent({ event: EVENTS.VISIT, trigger: 'switch_share' })?.trigger).toBe('switch_share');
     });
+    test('allowlists calendar prediction vote and bets-share actions', () => {
+        for (const action of ['set', 'change', 'undo']) {
+            expect(normalizeClientEvent({
+                event: EVENTS.PREDICTION_VOTE,
+                trigger: 'calendar',
+                subject: 'prediction-agentic-bills',
+                action,
+            })).toMatchObject({ trigger: 'calendar', subject: 'prediction-agentic-bills', action });
+        }
+        expect(normalizeClientEvent({
+            event: EVENTS.PREDICTION_VOTE,
+            trigger: 'calendar',
+            subject: 'bad@email',
+            action: 'delete',
+        })).toMatchObject({ trigger: 'calendar', subject: '', action: '' });
+        for (const action of ['share', 'download', 'copy_link']) {
+            expect(normalizeClientEvent({ event: EVENTS.PREDICTION_BETS_SHARE, trigger: 'calendar', action }))
+                .toMatchObject({ trigger: 'calendar', action });
+        }
+        expect(normalizeClientEvent({ event: EVENTS.PREDICTION_BETS_SHARE, trigger: 'calendar', action: 'delete' })?.action).toBe('');
+    });
     test('allowlists news next-step triggers and slug subjects', () => {
         for (const trigger of ['tool_card', 'tool_alternatives', 'next_brief', 'prev_brief']) {
             expect(normalizeClientEvent({ event: EVENTS.NEWS_NEXT_STEP_CLICK, trigger, subject: 'today-in-ai-2026-11-23' })).toMatchObject({

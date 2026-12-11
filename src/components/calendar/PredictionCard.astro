@@ -1,12 +1,14 @@
 ---
 import type { CalendarEvent } from '../../lib/calendar/data';
 import { calendarCopy } from '../../lib/calendar/seo';
+import { mascotSvg } from '../../lib/calendar/art';
 
 interface Props {
     event: CalendarEvent;
+    showTheirVote?: boolean;
 }
 
-const { event } = Astro.props;
+const { event, showTheirVote = false } = Astro.props;
 const frontId = `cal-prediction-front-${event.id}`;
 const backId = `cal-prediction-back-${event.id}`;
 const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
@@ -15,6 +17,7 @@ const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
 <article
     class="cal-prediction-card"
     data-prediction-card
+    data-prediction-id={event.id}
     data-region={event.region}
     data-open={String(event.open_weights === true)}
     data-category={event.category}
@@ -23,8 +26,28 @@ const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
     <div class="cal-flip">
         <div class="cal-prediction-face cal-prediction-front" id={frontId} data-flip-front>
             <span class="cal-prediction-label">Prediction</span>
+            {showTheirVote && (
+                <span class="cal-prediction-their-vote" data-their-vote hidden>
+                    They said <b data-their-vote-label></b>
+                </span>
+            )}
             <h3>{calendarCopy(event.title)}</h3>
             <p>{calendarCopy(event.summary)}</p>
+            <div class="cal-prediction-vote" data-prediction-vote={event.id} hidden>
+                <p id={`cal-pv-q-${event.id}`}>Will it happen in 2027?</p>
+                <div role="group" aria-labelledby={`cal-pv-q-${event.id}`}>
+                    <button type="button" data-vote="yes" aria-pressed="false" disabled>Yes</button>
+                    <button type="button" data-vote="no" aria-pressed="false" disabled>No</button>
+                </div>
+                <div class="cal-prediction-result" data-vote-result hidden aria-live="polite">
+                    <div class="cal-prediction-split" data-vote-split aria-hidden="true">
+                        <span data-vote-yes></span>
+                        <span data-vote-no></span>
+                    </div>
+                    <p data-vote-summary></p>
+                </div>
+                <p class="cal-prediction-vote-error" data-vote-error hidden role="alert"></p>
+            </div>
             <button
                 class="cal-prediction-flip"
                 type="button"
@@ -45,4 +68,7 @@ const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
             >Back to the prediction</button>
         </div>
     </div>
+    <template data-prediction-mascot>
+        <Fragment set:html={mascotSvg(event.entity, 64, { idSuffix: `bet-${event.id}` })} />
+    </template>
 </article>

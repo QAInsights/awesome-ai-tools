@@ -15,6 +15,7 @@ const migrations = [
     new URL('../../../migrations/0010_zaps.sql', import.meta.url),
     new URL('../../../migrations/0011_email_otp.sql', import.meta.url),
     new URL('../../../migrations/0013_switch_votes.sql', import.meta.url),
+    new URL('../../../migrations/0017_prediction_votes.sql', import.meta.url),
 ];
 
 export function createTestDatabase() {

@@ -129,6 +129,52 @@ export function buildOpenApiSpec() {
           },
         },
       },
+      '/api/v1/predictions': {
+        get: {
+          operationId: 'getPredictionVotes',
+          summary: 'Read community votes for the calendar predictions',
+          security: [{}],
+          responses: {
+            200: {
+              description: 'Yes/no vote counts and the current visitor’s picks.',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/PredictionVotes' },
+                },
+              },
+            },
+            503: errorResponse('Prediction voting is temporarily unavailable.'),
+          },
+        },
+        post: {
+          operationId: 'setPredictionVote',
+          summary: 'Set, change, or remove a vote on a calendar prediction',
+          security: [{}],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['prediction', 'vote', 'token'],
+                  properties: {
+                    prediction: { type: 'string', description: 'ID of a calendar entry with prediction confidence.' },
+                    vote: { type: ['string', 'null'], enum: ['yes', 'no', null], description: 'Choose yes or no, or null to remove your vote.' },
+                    token: { type: 'string', description: 'Cloudflare Turnstile verification token.' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: { description: 'Prediction vote recorded; returns updated counts and the current visitor’s picks.' },
+            400: errorResponse('Invalid prediction or vote.'),
+            403: errorResponse('Invalid request origin or Turnstile verification failed.'),
+            429: errorResponse('Rate limit exceeded.'),
+            503: errorResponse('Prediction voting is temporarily unavailable.'),
+          },
+        },
+      },
       '/api/v1/vote': {
         post: {
           operationId: 'castToolVote',
@@ -271,6 +317,27 @@ export function buildOpenApiSpec() {
       },
       schemas: {
         CatalogTool: catalogTool,
+        PredictionVotes: {
+          type: 'object',
+          required: ['counts', 'mine'],
+          properties: {
+            counts: {
+              type: 'object',
+              additionalProperties: {
+                type: 'object',
+                required: ['yes', 'no'],
+                properties: {
+                  yes: { type: 'integer', minimum: 0 },
+                  no: { type: 'integer', minimum: 0 },
+                },
+              },
+            },
+            mine: {
+              type: 'object',
+              additionalProperties: { type: 'string', enum: ['yes', 'no'] },
+            },
+          },
+        },
         ApiError: apiErrorSchema,
       },
     },

@@ -450,6 +450,7 @@ describe('monthMarkdown and llms.txt', () => {
             '## Agentic Calendar 2027',
             '',
             '- [Agentic Calendar 2027](https://ai.dosa.dev/calendar/2027) (Markdown: https://ai.dosa.dev/calendar/2027.md)',
+            '- [2027 AI bets](https://ai.dosa.dev/calendar/2027/bets)',
             '- [February 2027 AI Calendar](https://ai.dosa.dev/calendar/2027/february) (Markdown: https://ai.dosa.dev/calendar/2027/february.md)',
         ]);
     });

@@ -22,7 +22,7 @@ import { getCategoriesDetailed } from '../src/lib/tools.ts';
 import { getCuratedStackSeeds } from '../src/lib/curated-stacks.ts';
 import { workflowGuides } from '../src/data/workflow-guides.ts';
 import calendarConfig from '../calendar.config.json';
-import { NEWS_PAGE_SIZE, calendarMonthOg, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
+import { NEWS_PAGE_SIZE, calendarBetsOg, calendarMonthOg, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
 import { endDateLabel, eventPageEvents, shortDate } from '../src/lib/calendar/event-pages.ts';
 import { calendarCopy, eventLocation, historyDayCount } from '../src/lib/calendar/seo.ts';
 import { EVENTS, YEAR } from '../src/lib/calendar/data.ts';
@@ -360,6 +360,60 @@ async function renderCalendarYearCard(density, dated, history) {
     return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
 }
 
+async function renderCalendarBetsCard(events) {
+    const cards = events.map((event) => {
+        const mascot = `data:image/svg+xml;base64,${Buffer.from(mascotSvg(event.entity, 116)).toString('base64')}`;
+        return {
+            type: 'div',
+            props: {
+                style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '110px',
+                    height: '110px',
+                    border: '2px solid #1B1A2E',
+                    borderRadius: '24px',
+                    background: '#FFFDF8',
+                },
+                children: [{ type: 'img', props: { src: mascot, width: 82, height: 82 } }],
+            },
+        };
+    });
+    const card = {
+        type: 'div',
+        props: {
+            style: {
+                width: '1200px',
+                height: '630px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                padding: '42px 64px 36px',
+                boxSizing: 'border-box',
+                borderTop: '18px solid #FFCB45',
+                background: '#FBF4E6',
+                color: '#1B1A2E',
+                fontFamily: 'Inter',
+            },
+            children: [
+                { type: 'div', props: { style: { display: 'flex', fontSize: '28px', fontWeight: 700 }, children: `Agentic Calendar ${YEAR} · ai.dosa.dev` } },
+                { type: 'div', props: { style: { display: 'flex', fontSize: '68px', fontWeight: 700, lineHeight: 1.05, letterSpacing: '-0.03em' }, children: `What are your ${YEAR} AI bets?` } },
+                {
+                    type: 'div',
+                    props: {
+                        style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 34px' },
+                        children: cards,
+                    },
+                },
+                { type: 'div', props: { style: { display: 'flex', fontSize: '25px', fontWeight: 600 }, children: `Nine forecasts · ai.dosa.dev/calendar/${YEAR}/bets` } },
+            ],
+        },
+    };
+    const svg = await satori(card, { width: 1200, height: 630, fonts });
+    return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
+}
+
 function parseFrontmatter(src) {
     const body = src.match(/^---\s*\n([\s\S]*?)\n---/);
     const frontmatter = body?.[1] ?? '';
@@ -492,6 +546,19 @@ async function generatePageCards(posts) {
         writeFileSync(hashPath, contentKey);
     }
     console.log(`OG calendar year card: ${upToDate ? '0 generated, up-to-date' : '1 generated'}`);
+
+    const betsOg = calendarBetsOg(YEAR);
+    const betsKey = hash(JSON.stringify(['calendar-bets-v1', betsOg, EVENTS.filter(event => event.confidence === 'prediction')]));
+    const betsOutPath = join(PAGE_OUT_DIR, `${betsOg.key}.png`);
+    const betsHashPath = join(PAGE_OUT_DIR, `${betsOg.key}.hash`);
+    const betsUpToDate = existsSync(betsOutPath) && existsSync(betsHashPath) && readFileSync(betsHashPath, 'utf-8') === betsKey;
+    if (!betsUpToDate) {
+        const predictions = EVENTS.filter(event => event.confidence === 'prediction');
+        mkdirSync(dirname(betsOutPath), { recursive: true });
+        writeFileSync(betsOutPath, await renderCalendarBetsCard(predictions));
+        writeFileSync(betsHashPath, betsKey);
+    }
+    console.log(`OG calendar bets card: ${betsUpToDate ? '0 generated, up-to-date' : '1 generated'}`);
 }
 
 async function main() {
