@@ -20,6 +20,7 @@ import {
     type ViewState,
 } from './nav';
 import { MONTHS } from './tokens';
+import { confettiPieces } from './motion';
 
 interface CalendarPayload {
     year: number;
@@ -908,6 +909,8 @@ export function initCalendarPage(root: HTMLElement): void {
     const viewRoot = root.querySelector<HTMLElement>('[data-view-root]');
     const spotsRoot = root.querySelector<HTMLElement>('.cal-spots');
     let loadedEvents: CalendarEvent[] | null = null;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hoverAvailable = window.matchMedia('(hover: hover)').matches;
 
     const setViewLinks = () => {
         const baseDate = pageType === 'year' ? today : state.date;
@@ -970,6 +973,166 @@ export function initCalendarPage(root: HTMLElement): void {
         });
     };
 
+    const syncSelectedDay = () => {
+        if (pageType !== 'month') return;
+        const hashMatch = window.location.hash.match(/^#day-(\d+)$/);
+        const hashDay = hashMatch ? Number(hashMatch[1]) : null;
+        const stateDay = Number(state.date.slice(8, 10));
+        const selectedDay = hashDay && root.querySelector(`.cal-day[data-day="${hashDay}"]`)
+            ? hashDay
+            : Number(state.date.slice(5, 7)) === pageMonth
+                ? stateDay
+                : null;
+        for (const day of Array.from(root.querySelectorAll<HTMLElement>('.cal-day[data-day]'))) {
+            day.classList.toggle('is-selected', Number(day.dataset.day) === selectedDay);
+        }
+    };
+
+    const syncSpotlightMascots = () => {
+        if (!spotsRoot) return;
+        for (const spot of Array.from(spotsRoot.querySelectorAll<HTMLElement>('.cal-spot'))) {
+            const active = getComputedStyle(spot).display !== 'none';
+            for (const mascot of Array.from(spot.querySelectorAll<SVGElement>('[data-wf-motion="hover"]'))) {
+                if (active) mascot.dataset.wfActive = 'true';
+                else mascot.removeAttribute('data-wf-active');
+            }
+        }
+    };
+
+    const popover = pageType === 'month' && grid ? makeElement('div', 'cal-popover') : null;
+    let popoverTimer = 0;
+    let visibleStrip: HTMLElement | null = null;
+    if (popover) {
+        popover.setAttribute('aria-hidden', 'true');
+        popover.hidden = true;
+        grid!.appendChild(popover);
+    }
+
+    const hidePopover = () => {
+        if (!popover) return;
+        visibleStrip = null;
+        window.clearTimeout(popoverTimer);
+        popover.classList.remove('is-visible');
+        for (const strip of Array.from(root.querySelectorAll<HTMLElement>('.cal-strip.is-bar.is-linked'))) {
+            strip.classList.remove('is-linked');
+        }
+        if (reducedMotion.matches) popover.hidden = true;
+        else popoverTimer = window.setTimeout(() => { popover.hidden = true; }, 160);
+    };
+
+    const showPopover = (strip: HTMLElement) => {
+        if (!popover || !grid || state.view !== 'month') return;
+        const eventId = strip.dataset.eventId;
+        if (!eventId) return;
+        if (visibleStrip === strip && !popover.hidden) return;
+        visibleStrip = strip;
+        window.clearTimeout(popoverTimer);
+        for (const segment of Array.from(root.querySelectorAll<HTMLElement>('.cal-strip.is-bar[data-event-id]'))) {
+            segment.classList.toggle('is-linked', segment.dataset.eventId === eventId);
+        }
+
+        const status = strip.dataset.eventStatus ?? '';
+        const range = strip.dataset.eventRange ?? '';
+        const title = strip.dataset.eventTitle ?? '';
+        const summary = strip.dataset.eventSummary ?? '';
+        const entity = strip.dataset.eventEntity ?? '';
+        const where = strip.dataset.eventWhere ?? '';
+        const meta = makeElement('p', 'cal-popover-meta', `${status}${status && range ? ' · ' : ''}${range}`);
+        const heading = makeElement('h3', 'cal-popover-title', title);
+        const details = makeElement('p', 'cal-popover-summary', summary);
+        const attribution = makeElement('p', 'cal-popover-attribution', `${entity}${entity && where ? ' · ' : ''}${where}`);
+        popover.replaceChildren(meta, heading, details, attribution);
+        popover.hidden = false;
+        popover.classList.add('is-visible');
+
+        const gridRect = grid.getBoundingClientRect();
+        const stripRect = strip.getBoundingClientRect();
+        const popoverRect = popover.getBoundingClientRect();
+        const left = Math.max(8, Math.min(
+            stripRect.left - gridRect.left,
+            grid.clientWidth - popoverRect.width - 8,
+        ));
+        const below = stripRect.bottom - gridRect.top + 8;
+        const top = stripRect.bottom + popoverRect.height + 8 > window.innerHeight
+            ? stripRect.top - gridRect.top - popoverRect.height - 8
+            : below;
+        popover.style.left = `${left}px`;
+        popover.style.top = `${Math.max(8, top)}px`;
+    };
+
+    if (pageType === 'month' && hoverAvailable && grid) {
+        const barAtPoint = (x: number, y: number) => {
+            const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('.cal-strip.is-bar[data-event-id]');
+            if (target && grid.contains(target)) return target;
+            return Array.from(root.querySelectorAll<HTMLElement>('.cal-strip.is-bar[data-event-id]')).find((strip) => {
+                if (getComputedStyle(strip).visibility === 'hidden') return false;
+                const rect = strip.getBoundingClientRect();
+                return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+            }) ?? null;
+        };
+        for (const strip of Array.from(root.querySelectorAll<HTMLElement>('.cal-strip.is-bar[data-event-id]'))) {
+            strip.addEventListener('pointerenter', () => showPopover(strip));
+            strip.addEventListener('pointerleave', (event) => {
+                const next = barAtPoint(event.clientX, event.clientY);
+                if (next) showPopover(next);
+                else hidePopover();
+            });
+        }
+        grid.addEventListener('pointermove', (event) => {
+            const strip = barAtPoint(event.clientX, event.clientY);
+            if (strip) showPopover(strip);
+            else if (visibleStrip) hidePopover();
+        });
+        grid.addEventListener('pointerleave', hidePopover);
+        window.addEventListener('scroll', hidePopover, true);
+        window.addEventListener('resize', hidePopover);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') hidePopover();
+        });
+    }
+
+    if (pageType === 'month') {
+        for (const link of Array.from(root.querySelectorAll<HTMLElement>('.cal-day-in'))) {
+            const syncMascot = () => {
+                const active = link.matches(':hover, :focus-within');
+                for (const mascot of Array.from(link.querySelectorAll<SVGElement>('[data-wf-motion="hover"]'))) {
+                    if (active) mascot.dataset.wfActive = 'true';
+                    else mascot.removeAttribute('data-wf-active');
+                }
+            };
+            link.addEventListener('pointerenter', syncMascot);
+            link.addEventListener('pointerleave', syncMascot);
+            link.addEventListener('focusin', syncMascot);
+            link.addEventListener('focusout', syncMascot);
+        }
+    }
+
+    const burstConfetti = (rect: DOMRect, day: number) => {
+        if (reducedMotion.matches) return;
+        const layer = makeElement('div', 'cal-confetti');
+        const colors = ['var(--month)', 'var(--month-chip)', 'var(--cal-ink)', 'var(--cal-firefly)'];
+        layer.setAttribute('aria-hidden', 'true');
+        for (const piece of confettiPieces(18, day)) {
+            const span = makeElement('span', 'cal-confetti-piece');
+            span.style.left = `${rect.left + rect.width / 2}px`;
+            span.style.top = `${rect.top + rect.height / 2}px`;
+            span.style.setProperty('--dx', `${piece.dx}px`);
+            span.style.setProperty('--dy', `${piece.dy}px`);
+            span.style.setProperty('--rot', `${piece.rotate}deg`);
+            span.style.setProperty('--delay', `${piece.delay}ms`);
+            span.style.setProperty('--confetti-color', colors[piece.color]!);
+            layer.appendChild(span);
+        }
+        document.body.appendChild(layer);
+        window.setTimeout(() => layer.remove(), 800);
+    };
+
+    const syncViewVisuals = () => {
+        syncSelectedDay();
+        syncSpotlightMascots();
+        if (state.view !== 'month') hidePopover();
+    };
+
     const updateView = (events?: CalendarEvent[]) => {
         if (pageType !== 'month' || !viewRoot || !grid) return;
         if (events) loadedEvents = events;
@@ -986,6 +1149,7 @@ export function initCalendarPage(root: HTMLElement): void {
             grid.hidden = false;
             viewRoot.hidden = true;
             viewRoot.replaceChildren();
+            syncViewVisuals();
             return;
         }
         grid.hidden = true;
@@ -993,11 +1157,13 @@ export function initCalendarPage(root: HTMLElement): void {
             if (dayHasSpot) {
                 viewRoot.hidden = true;
                 viewRoot.replaceChildren();
+                syncViewVisuals();
                 return;
             }
             const quiet = makeElement('p', 'cal-view-quiet', `Nothing on record for ${formatLongDate(state.date)}.`);
             viewRoot.replaceChildren(quiet);
             viewRoot.hidden = false;
+            syncViewVisuals();
             return;
         }
         const records = events ?? loadedEvents;
@@ -1014,6 +1180,7 @@ export function initCalendarPage(root: HTMLElement): void {
                         viewRoot.replaceChildren(makeElement('p', 'cal-view-error', "Couldn't load entries. Try again."));
                     }
                 });
+            syncViewVisuals();
             return;
         }
         const rendered = state.view === 'week'
@@ -1021,6 +1188,7 @@ export function initCalendarPage(root: HTMLElement): void {
             : createScheduleView(records, state, today, filters, year);
         viewRoot.replaceChildren(rendered);
         viewRoot.hidden = false;
+        syncViewVisuals();
     };
 
     const setState = (next: ViewState, replace = false) => {
@@ -1086,6 +1254,8 @@ export function initCalendarPage(root: HTMLElement): void {
     const selectHashDay = () => {
         const match = window.location.hash.match(/^#day-(\d+)$/);
         if (match) selectDayFromHash(Number(match[1]));
+        syncSelectedDay();
+        syncSpotlightMascots();
     };
 
     if (pageType === 'month') {
@@ -1161,6 +1331,46 @@ export function initCalendarPage(root: HTMLElement): void {
         }
         const dayLink = event.target.closest<HTMLAnchorElement>('a[href^="#day-"]');
         const dayMatch = dayLink?.hash.match(/^#day-(\d+)$/);
+        if (
+            pageType === 'month' &&
+            state.view === 'month' &&
+            dayMatch &&
+            dayLink?.matches('a.cal-day-in[href^="#day-"]')
+        ) {
+            const day = Number(dayMatch[1]);
+            const cell = dayLink.closest<HTMLElement>('.cal-day');
+            const spot = root.querySelector<HTMLElement>(`.cal-spot#day-${day}`);
+            if (cell && spot) {
+                const hero = cell.classList.contains('is-hero');
+                const cellRect = cell.getBoundingClientRect();
+                const canExpand = !reducedMotion.matches &&
+                    window.matchMedia('(min-width: 900px)').matches &&
+                    typeof document.startViewTransition === 'function';
+                if (canExpand) {
+                    event.preventDefault();
+                    cell.style.viewTransitionName = 'cal-expand';
+                    try {
+                        const transition = document.startViewTransition(() => {
+                            cell.style.viewTransitionName = '';
+                            spot.style.viewTransitionName = 'cal-expand';
+                            window.location.hash = dayLink.hash;
+                        });
+                        const finish = () => {
+                            spot.style.viewTransitionName = '';
+                            if (hero) burstConfetti(cellRect, day);
+                        };
+                        void transition.finished.then(finish, finish);
+                    } catch {
+                        cell.style.viewTransitionName = '';
+                        spot.style.viewTransitionName = '';
+                        window.location.hash = dayLink.hash;
+                        if (hero) burstConfetti(cellRect, day);
+                    }
+                    return;
+                }
+                if (hero && !reducedMotion.matches) burstConfetti(cellRect, day);
+            }
+        }
         if (dayMatch && state.view !== 'month' && selectDayFromHash(Number(dayMatch[1]), true)) {
             event.preventDefault();
             return;
@@ -1222,6 +1432,9 @@ export function initCalendarPage(root: HTMLElement): void {
         setToolbar();
         updateView();
     });
+
+    if (reducedMotion.matches) root.dataset.entered = '';
+    else window.setTimeout(() => { root.dataset.entered = ''; }, 1600);
 
     document.addEventListener('keydown', (event) => {
         if (event.isComposing) return;

@@ -14,7 +14,7 @@ function seedFor(value: string): number {
     return seed >>> 0;
 }
 
-function randomFromSeed(seed: number): () => number {
+export function randomFromSeed(seed: number): () => number {
     let state = seed;
     return () => {
         let value = state += 0x6d2b79f5;

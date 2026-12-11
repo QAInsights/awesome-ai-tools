@@ -1,7 +1,7 @@
 ---
 import type { CalendarEvent, DayCell, MonthView } from '../../lib/calendar/data';
 import { CONFIDENCE_LABEL, EVENTS, eventYear } from '../../lib/calendar/data';
-import type { MonthTheme } from '../../lib/calendar/tokens';
+import { REGION_LABELS, type MonthTheme } from '../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram } from '../../lib/calendar/art';
 import { heroColors } from '../../lib/calendar/colors';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
@@ -62,7 +62,7 @@ const Tag = print ? 'div' : 'a';
             return (
                 <li
                     class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top, 'is-strip-cont-only': continuationOnly }]}
-                    style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', top ? `--cell-bg:${cardBg(top) || '#fff'}` : ''].filter(Boolean).join(';') || undefined}
+                    style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', !print ? `--i:${cell.day}` : '', top ? `--cell-bg:${cardBg(top) || '#fff'}` : ''].filter(Boolean).join(';') || undefined}
                     data-day={cell.day}
                     data-week={weekIndexFor(cell)}
                 >
@@ -70,7 +70,7 @@ const Tag = print ? 'div' : 'a';
                         <span class="cal-day-head">
                             <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
                             {!print && cell.cards.map((e) => (
-                                <span class="cal-mascot-slot" data-region={e.region} data-open={String(e.open_weights === true)}>{e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { history: true, idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}</span>
+                                <span class="cal-mascot-slot" data-region={e.region} data-open={String(e.open_weights === true)}>{e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { history: true, motion: 'hover', idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}</span>
                             ))}
                             {print && top?.tier === 'hero' && top.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(top.entity, 30, { history: true, idSuffix: `print-${view.year}-${view.month}-${cell.day}-${top.id}` })} />}
                         </span>
@@ -103,8 +103,17 @@ const Tag = print ? 'div' : 'a';
                                                 'is-overflow': !print && lane >= MAX_LANES,
                                             }]}
                                             data-lane={lane}
+                                            data-event-id={e.id}
                                             data-region={e.region}
                                             data-open={String(e.open_weights === true)}
+                                            {...(showLabel && !print ? {
+                                                'data-event-title': calendarCopy(e.title),
+                                                'data-event-range': calendarCopy(stripRange(e)),
+                                                'data-event-status': calendarCopy(CONFIDENCE_LABEL[e.confidence]),
+                                                'data-event-where': calendarCopy(e.location || REGION_LABELS[e.region] || e.region),
+                                                'data-event-entity': calendarCopy(e.entity),
+                                                'data-event-summary': calendarCopy(e.summary),
+                                            } : {})}
                                             style={showLabel ? `--span:${span}` : undefined}
                                         >
                                             {showLabel && (

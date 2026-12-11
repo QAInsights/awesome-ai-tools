@@ -20,6 +20,8 @@ describe('calendar mascot art', () => {
 
     test('selects the matching mascot pack and renders deterministically', () => {
         expect(mascotSvg('OpenAI', 48)).toContain('data-wf-pack="blocks"');
+        expect(mascotSvg('OpenAI', 48)).toContain('data-wf-motion="off"');
+        expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
         expect(mascotSvg('Government of India', 48)).toContain('data-wf-pack="doodles"');
         expect(mascotSvg('OpenAI', 48, { history: true })).toContain('data-wf-pack="bloom"');
         expect(mascotSvg('OpenAI', 48)).toBe(mascotSvg('OpenAI', 48));

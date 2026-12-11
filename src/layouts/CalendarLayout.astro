@@ -1,6 +1,7 @@
 ---
 import { SEO } from 'astro-seo';
 import '../styles/calendar.css';
+import { MONTHS } from '../lib/calendar/tokens';
 
 interface Props {
     title: string;
@@ -63,6 +64,38 @@ const hideFromSearch = noindex || print;
     <link rel="icon" type="image/svg+xml" href="/images/icons/favicon.svg" />
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    {!print && (
+        <script is:inline define:vars={{ monthSlugs: MONTHS.map(({ slug }) => slug) }}>
+            window.addEventListener('pagereveal', (event) => {
+                try {
+                    const transition = event.viewTransition;
+                    const activation = Reflect.get(window, 'navigation')?.activation;
+                    if (!transition || !activation?.from?.url || !activation.entry?.url) return;
+                    const route = (url) => {
+                        const parts = new URL(url).pathname.split('/').filter(Boolean);
+                        if (parts[0] !== 'calendar' || !/^\d{4}$/.test(parts[1] ?? '')) return null;
+                        if (parts.length === 2) return { year: Number(parts[1]), month: null };
+                        if (parts.length === 3 && monthSlugs.includes(parts[2])) {
+                            return { year: Number(parts[1]), month: monthSlugs.indexOf(parts[2]) };
+                        }
+                        return null;
+                    };
+                    const from = route(activation.from.url);
+                    const to = route(activation.entry.url);
+                    if (!from || !to) return;
+                    let type;
+                    if (from.month !== null && to.month !== null) {
+                        const fromIndex = from.year * 12 + from.month;
+                        const toIndex = to.year * 12 + to.month;
+                        if (toIndex > fromIndex) type = 'cal-next';
+                        else if (toIndex < fromIndex) type = 'cal-prev';
+                    } else if (from.month === null && to.month !== null) type = 'cal-in';
+                    else if (from.month !== null && to.month === null) type = 'cal-out';
+                    if (type) transition.types.add(type);
+                } catch {}
+            });
+        </script>
+    )}
 </head>
 <body class:list={['cal-body', { 'cal-body-print': print }]} style={monthWash ? `--month-wash:${monthWash};background:var(--month-wash)` : undefined}>
     <slot />
