@@ -57,6 +57,8 @@ const betsOg = calendarBetsOg(YEAR);
 
 <script>
     import { initPredictionFlips } from '../../../lib/calendar/prediction-flips';
+    import { initThemeToggle } from '../../../lib/calendar/theme';
+    initThemeToggle(document.body);
     document.querySelectorAll<HTMLElement>('.cal-bets-grid').forEach(initPredictionFlips);
 </script>
 <script is:inline src="/dist/prediction-votes.js" type="module" defer></script>
