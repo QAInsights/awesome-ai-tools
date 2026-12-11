@@ -1,0 +1,31 @@
+---
+import { YEAR } from '../../lib/calendar/data';
+import YearHeatmap from './YearHeatmap.astro';
+import YearMap from './YearMap.astro';
+import YearTimeline from './YearTimeline.astro';
+import YearCategoryChart from './YearCategoryChart.astro';
+---
+
+<section class="cal-year-section cal-year-explore" aria-labelledby="cal-year-explore-h" data-year-explore>
+    <h2 id="cal-year-explore-h">Explore {YEAR}</h2>
+    <div class="cal-explore-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Year visuals">
+        <button type="button" role="tab" id="cal-explore-tab-heatmap" aria-controls="cal-explore-panel-heatmap" aria-selected="true" focusgroupstart>Every day</button>
+        <button type="button" role="tab" id="cal-explore-tab-map" aria-controls="cal-explore-panel-map" aria-selected="false">Map</button>
+        <button type="button" role="tab" id="cal-explore-tab-timeline" aria-controls="cal-explore-panel-timeline" aria-selected="false">Timeline</button>
+        <button type="button" role="tab" id="cal-explore-tab-topics" aria-controls="cal-explore-panel-topics" aria-selected="false">Topics</button>
+    </div>
+    <div class="cal-explore-panels">
+        <div class="cal-explore-panel" role="tabpanel" aria-labelledby="cal-explore-tab-heatmap" id="cal-explore-panel-heatmap" tabindex="0">
+            <YearHeatmap />
+        </div>
+        <div class="cal-explore-panel" role="tabpanel" aria-labelledby="cal-explore-tab-map" id="cal-explore-panel-map" hidden="until-found">
+            <YearMap />
+        </div>
+        <div class="cal-explore-panel" role="tabpanel" aria-labelledby="cal-explore-tab-timeline" id="cal-explore-panel-timeline" hidden="until-found">
+            <YearTimeline />
+        </div>
+        <div class="cal-explore-panel" role="tabpanel" aria-labelledby="cal-explore-tab-topics" id="cal-explore-panel-topics" hidden="until-found">
+            <YearCategoryChart />
+        </div>
+    </div>
+</section>

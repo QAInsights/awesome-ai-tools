@@ -9,8 +9,8 @@ const present = new Set(months.flatMap((month) => month.counts.map(([category]) 
 const categories = Object.keys(CATEGORY_LABELS).filter((category) => present.has(category));
 ---
 
-<section class="cal-year-section cal-year-category-chart" aria-labelledby="cal-year-category-h" data-year-chart>
-    <h2 id="cal-year-category-h">What fills each month</h2>
+<div class="cal-explore-visual cal-year-section cal-year-category-chart" data-year-chart>
+    <h3 id="cal-year-category-h">What fills each month</h3>
     <div class="cal-year-visual-card cal-chart-card" data-category-chart>
         <div class="cal-chart-legend" role="group" aria-label="Highlight a category" data-chart-legend>
             {categories.map((category) => (
@@ -45,4 +45,4 @@ const categories = Object.keys(CATEGORY_LABELS).filter((category) => present.has
             })}
         </div>
     </div>
-</section>
+</div>
