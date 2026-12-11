@@ -82,16 +82,22 @@ test('delegates calendar downloads and views for left and middle clicks', () => 
     const calls = [];
     analytics.track = (...args) => calls.push(args);
     const download = { dataset: { calDownload: 'csv', calSubject: 'year' } };
+    const subscribe = { dataset: { calDownload: 'subscribe_events_apple', calSubject: 'year' } };
+    const embedCopy = { dataset: { calDownload: 'embed_copy_html', calSubject: 'world-robot-conference' } };
     const view = { dataset: { calView: 'month', calSubject: 'june' } };
     const unknown = { dataset: { calDownload: 'unknown', calSubject: 'year' } };
     const targetFor = item => ({ closest: selector => selector === '[data-cal-download], [data-cal-view]' ? item : null });
     try {
         handleClick({ target: targetFor(download), button: 0 });
+        handleClick({ target: targetFor(subscribe), button: 0 });
+        handleClick({ target: targetFor(embedCopy), button: 0 });
         handleClick({ target: targetFor(unknown), button: 0 });
         handleClick({ target: targetFor(view), button: 1 });
         handleAuxClick({ target: targetFor(view), button: 1 });
         expect(calls).toEqual([
             ['calendar_download', { trigger: 'csv', subject: 'year' }],
+            ['calendar_download', { trigger: 'subscribe_events_apple', subject: 'year' }],
+            ['calendar_download', { trigger: 'embed_copy_html', subject: 'world-robot-conference' }],
             ['calendar_view', { trigger: 'month', subject: 'june' }],
         ]);
     } finally {

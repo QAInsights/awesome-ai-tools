@@ -28,7 +28,12 @@ export const AD_STYLES = Object.freeze(['stickybox', 'fixedfooter']);
 export const BROWSE_GATE_SURFACES = Object.freeze(['wall', 'nudge']);
 export const OUTBOUND_TRIGGERS = Object.freeze(['tool_card', 'tool_detail', 'comparison', 'category', 'unknown']);
 export const NEWS_NEXT_STEP_TRIGGERS = Object.freeze(['tool_card', 'tool_alternatives', 'tool_pricing', 'tool_compare', 'next_brief', 'prev_brief']);
-export const CALENDAR_DOWNLOAD_TRIGGERS = Object.freeze(['pdf_letter', 'pdf_a4', 'ics_events', 'ics_history', 'csv', 'json', 'print_letter', 'print_a4']);
+export const CALENDAR_DOWNLOAD_TRIGGERS = Object.freeze([
+    'pdf_letter', 'pdf_a4', 'ics_events', 'ics_history', 'csv', 'json', 'print_letter', 'print_a4',
+    'subscribe_events_apple', 'subscribe_events_google', 'subscribe_events_outlook', 'subscribe_events_copy',
+    'subscribe_history_apple', 'subscribe_history_google', 'subscribe_history_outlook', 'subscribe_history_copy',
+    'embed_copy_html', 'embed_copy_markdown',
+]);
 export const CALENDAR_VIEW_TRIGGERS = Object.freeze(['day', 'week', 'month', 'year', 'schedule', 'today', 'surprise']);
 export const CALENDAR_SEARCH_TRIGGERS = Object.freeze(['results', 'no_results', 'selected']);
 export const ONBOARDING_TRIGGERS = Object.freeze(['inline', 'float', 'unknown']);

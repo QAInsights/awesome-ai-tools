@@ -1,0 +1,44 @@
+---
+import CalendarIcon from './CalendarIcon.astro';
+import { SUBSCRIBE_FEEDS, subscribeLinks } from '../../lib/calendar/subscribe';
+import { YEAR } from '../../lib/calendar/data';
+
+interface Props {
+    subject: string;
+}
+
+const { subject } = Astro.props;
+---
+
+<div class="cal-download-wrap">
+    <details class="cal-download-menu" data-download-menu name="calendar-download">
+        <summary class="cal-pill"><span>Subscribe</span><CalendarIcon name="caret-right" className="cal-download-caret" /></summary>
+        <div class="cal-download-panel cal-subscribe-panel">
+            {SUBSCRIBE_FEEDS.map((feed) => {
+                const links = subscribeLinks(feed.path, feed.name);
+                const label = feed.kind === 'events' ? `${YEAR} events` : 'AI history';
+                return (
+                    <section class="cal-subscribe-group" aria-label={label}>
+                        <h3>{label}</h3>
+                        <nav aria-label={`Subscribe to ${label}`}>
+                            <a class="cal-download-item" href={links.apple} data-cal-download={`subscribe_${feed.kind}_apple`} data-cal-subject={subject}>
+                                <span>Apple Calendar</span>
+                            </a>
+                            <a class="cal-download-item" href={links.google} target="_blank" rel="noopener noreferrer" data-cal-download={`subscribe_${feed.kind}_google`} data-cal-subject={subject}>
+                                <span>Google Calendar</span>
+                            </a>
+                            <a class="cal-download-item" href={links.outlook} target="_blank" rel="noopener noreferrer" data-cal-download={`subscribe_${feed.kind}_outlook`} data-cal-subject={subject}>
+                                <span>Outlook</span>
+                            </a>
+                            <button class="cal-download-item cal-feed-copy" type="button" data-feed-copy={links.url} data-cal-download={`subscribe_${feed.kind}_copy`} data-cal-subject={subject}>
+                                <span data-feed-copy-label>Copy feed URL</span>
+                            </button>
+                            <input class="cal-feed-copy-fallback" type="text" readonly hidden data-feed-copy-fallback aria-label={`${label} feed URL, selected for copying`} />
+                        </nav>
+                    </section>
+                );
+            })}
+            <p>Updates daily in your calendar app.</p>
+        </div>
+    </details>
+</div>

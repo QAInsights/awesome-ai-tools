@@ -10,6 +10,18 @@ import {
 
 describe('analytics event catalog', () => {
     test('accepts calendar telemetry triggers and rejects unknown values', () => {
+        expect(CALENDAR_DOWNLOAD_TRIGGERS).toEqual(expect.arrayContaining([
+            'subscribe_events_apple',
+            'subscribe_events_google',
+            'subscribe_events_outlook',
+            'subscribe_events_copy',
+            'subscribe_history_apple',
+            'subscribe_history_google',
+            'subscribe_history_outlook',
+            'subscribe_history_copy',
+            'embed_copy_html',
+            'embed_copy_markdown',
+        ]));
         const definitions = [
             [EVENTS.CALENDAR_DOWNLOAD, CALENDAR_DOWNLOAD_TRIGGERS, 'june'],
             [EVENTS.CALENDAR_VIEW, CALENDAR_VIEW_TRIGGERS, 'year'],

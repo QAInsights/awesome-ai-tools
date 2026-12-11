@@ -6,6 +6,7 @@ import CalendarSearch from '../../../components/calendar/CalendarSearch.astro';
 import CalendarToolbar from '../../../components/calendar/CalendarToolbar.astro';
 import MonthMiniNav from '../../../components/calendar/MonthMiniNav.astro';
 import DownloadMenu from '../../../components/calendar/DownloadMenu.astro';
+import SubscribeMenu from '../../../components/calendar/SubscribeMenu.astro';
 import ThemeToggle from '../../../components/calendar/ThemeToggle.astro';
 import PredictionCard from '../../../components/calendar/PredictionCard.astro';
 import PredictionBetsDialog from '../../../components/calendar/PredictionBetsDialog.astro';
@@ -85,6 +86,7 @@ const published = new Set(config.published_months);
                     <span>Print this month</span>
                 </a>
                 <DownloadMenu subject={theme.slug} />
+                <SubscribeMenu subject={theme.slug} />
             </div>
         </header>
         <nav class="cal-months" aria-label="Months">

@@ -1033,6 +1033,7 @@ export function initCalendarPage(root: HTMLElement): void {
     initPredictionFlips(root);
     initCrewMotion(root);
     initDownloadMenus(root);
+    initFeedCopy(root);
     initCountdowns(root);
     initEventShare(root);
     const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
@@ -1999,6 +2000,44 @@ export function initCalendarPage(root: HTMLElement): void {
             ? root.querySelector<HTMLButtonElement>(`button[data-filter="category"][data-value="${CSS.escape(topic)}"]`)
             : null;
         if (category && !category.disabled) category.click();
+    }
+}
+
+function initFeedCopy(root: HTMLElement): void {
+    for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>('[data-feed-copy]'))) {
+        if (button.dataset.feedCopyInitialized === 'true') continue;
+        button.dataset.feedCopyInitialized = 'true';
+        const label = button.querySelector<HTMLElement>('[data-feed-copy-label]');
+        const originalLabel = label?.textContent ?? 'Copy feed URL';
+
+        button.addEventListener('click', async () => {
+            const url = button.dataset.feedCopy;
+            if (!url) return;
+            try {
+                await navigator.clipboard.writeText(url);
+                if (label) label.textContent = 'Copied';
+                window.setTimeout(() => {
+                    if (label) label.textContent = originalLabel;
+                }, 2000);
+            } catch {
+                let fallback = button.nextElementSibling;
+                if (!(fallback instanceof HTMLInputElement) || !fallback.matches('[data-feed-copy-fallback]')) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.readOnly = true;
+                    input.className = 'cal-feed-copy-fallback';
+                    input.setAttribute('data-feed-copy-fallback', '');
+                    input.setAttribute('aria-label', 'Feed URL, selected for copying');
+                    button.insertAdjacentElement('afterend', input);
+                    fallback = input;
+                }
+                const input = fallback as HTMLInputElement;
+                input.value = url;
+                input.hidden = false;
+                input.focus({ preventScroll: true });
+                input.select();
+            }
+        });
     }
 }
 
