@@ -15745,5 +15745,117 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-10"
+  },
+  {
+    "slug": "fennec",
+    "name": "Fennec",
+    "company": "Runta",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license when self-hosted with Docker on your own Linux server over SSH. Optional hosted Fennec Cloud by Runta offers pay-as-you-go ($50 free credit), Starter at $30/month (up to 4 vCPU / 8 GiB, 4 dev boxes), Pro at $50/month (up to 8 vCPU / 16 GiB, 8 dev boxes) and custom Enterprise plans; bring your own coding agent accounts.",
+    "description": "Fennec is an open-source, always-on home for terminal coding agents (Claude Code, Codex, Antigravity, Pi, Cursor CLI, Grok Build, OpenCode and more) that keeps sessions running on a cloud computer or your own Linux server after you close your laptop. You keep your existing terminal, tmux or editor workflow, detach and reattach with the `fen` CLI, offload heavy builds to spare Macs or Linux machines, and check in from the macOS menu bar or iPhone app.",
+    "keyFeatures": [
+      "Runs terminal coding agents (Claude Code, Codex, Antigravity, Pi, Cursor CLI, Grok Build, OpenCode, Kimi Code, ZCode) on Runta Cloud or a self-hosted Linux server over SSH",
+      "Preserves your existing terminal (`tmux`, `cmux`, `Herdr`, `Rex`), editor and agent accounts while letting you detach with `Ctrl+C` and reattach via `fen` or `fen attach`",
+      "Offloads heavy builds, including macOS and iOS builds, to spare Macs or Linux worker machines you already own",
+      "macOS menu bar app and iOS companion app to follow live sessions, inspect output and answer agent prompts from your iPhone",
+      "Configurable local Mac permission modes (`Ask for approval`, `Approve for me`, `Full access`) controlling how remote agents reach local files and tools"
+    ],
+    "bestFor": "Developers running long-lived terminal coding agent sessions who want them to keep working when their laptop sleeps without abandoning their terminal, tmux or editor.",
+    "notIdealFor": "Teams looking for a browser-based collaborative IDE or a GitHub-webhook issue-to-PR bot rather than persistent terminal agent sessions.",
+    "recentUpdates": "Released v0.5.56 on December 10, 2026 alongside a Show HN launch, with macOS Apple Silicon, iOS App Store and Docker self-hosting support.",
+    "verdict": "A clean, terminal-first way to keep coding agents running 24/7 on your own server or Runta Cloud while staying inside the tools you already use.",
+    "tags": [
+      "Autonomous Agent",
+      "Self-Hosted",
+      "Cloud Sandbox",
+      "CLI",
+      "iOS",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-11"
+  },
+  {
+    "slug": "pgstack",
+    "name": "PgStack",
+    "company": "PgStack",
+    "pricing": "freemium",
+    "pricingDetail": "The PgStack CLI is free and open source under the MIT license and connects to the hosted PgStack Access service. Free Access includes 1 connected Postgres database, 1,000 recorded session events per month and 30 days of history; paid usage-based billing scales by monthly recorded session events (with a 20% monthly prepayment discount), plus optional Static IP, Priority support, HIPAA and SOC 2 add-ons.",
+    "description": "PgStack gives engineers and AI coding agents temporary, expiring and recorded access to PostgreSQL databases. You start a scoped session from the open-source CLI (`pgstack access start`) and connect with standard Postgres connection URLs using `psql`, GUI clients or coding agents without needing an MCP server, with proxy-enforced read-only mode and searchable SQL query logs.",
+    "keyFeatures": [
+      "Expiring PostgreSQL credentials (up to 1 hour) created, extended and revoked via the standalone MIT-licensed `pgstack` CLI (`pgstack access start`, `extend`, `revoke`)",
+      "Proxy-enforced `--read-only` mode that blocks `INSERT`, `UPDATE`, `DELETE`, DDL, write CTEs, `EXPLAIN ANALYZE` and unsafe functions while enforcing 60-second statement and idle-in-transaction timeouts",
+      "Full session recording capturing who connected, the required `--reason` for access and searchable SQL queries executed during the session",
+      "Standard PostgreSQL URL workflow compatible with `psql`, database GUIs, scripts and AI coding agents with no MCP server required",
+      "Standalone prebuilt binaries with SHA-256 verification for macOS (Intel and Apple Silicon), Linux (glibc and musl) and Windows"
+    ],
+    "bestFor": "Engineering teams that want to let developers and AI coding agents safely investigate production or staging Postgres databases without sharing permanent credentials.",
+    "notIdealFor": "Teams needing a fully self-hosted Postgres access proxy backend, since the MIT CLI connects to PgStack's hosted API.",
+    "recentUpdates": "Released CLI v2.1.0 on November 13, 2026 with over 1,500 GitHub stars and a Show HN launch in December 2026.",
+    "verdict": "A practical security guardrail for giving AI agents and engineers time-boxed, audited Postgres access using standard database tooling.",
+    "tags": [
+      "PostgreSQL",
+      "Database Security",
+      "Access Control",
+      "Audit Trail",
+      "CLI",
+      "Freemium"
+    ],
+    "lastUpdated": "2026-12-11"
+  },
+  {
+    "slug": "worktree-compose",
+    "name": "worktree-compose",
+    "company": "mostafasudo",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Install globally via `npm install -g worktree-compose` or run without installing via `npx worktree-compose`.",
+    "description": "worktree-compose (`wtc`) gives every git worktree its own isolated Docker Compose stack with automatic, stable host ports, separate databases and volumes, and a built-in MCP server so parallel AI coding agents never collide on ports or state. It works without modifying tracked compose files or dirtying `git status`.",
+    "keyFeatures": [
+      "Zero-config per-worktree Docker Compose (and Podman) isolation giving each branch its own compose project, containers, networks, volumes and stable host ports (`20000 + port + index`)",
+      "Automatic copying of untracked env files and local certificates into worktrees with `localhost:<port>` URLs (such as `DATABASE_URL`) rewritten to the worktree's ports",
+      "Built-in stdio MCP server (`wtc mcp`) and agent skill (`wtc skill --install`) letting coding agents start stacks, wait for health, read URLs/ports, run container commands, inspect logs and tear down stacks",
+      "Optional `.wtcrc.json` support for selective services, shared heavy services (such as Elasticsearch or Kafka), volume seeding from main and custom env overrides",
+      "Lifecycle commands (`wtc start --wait`, `wtc list --json`, `wtc exec`, `wtc promote`, `wtc prune`, `wtc clean`, `wtc doctor`) that keep all generated overrides out of `git status`"
+    ],
+    "bestFor": "Developers running multiple AI coding agents in parallel git worktrees on Docker Compose apps who hit port collisions and shared database state.",
+    "notIdealFor": "Projects that do not use Docker Compose or Podman for local development stacks.",
+    "recentUpdates": "Released v2.0.1 on December 2, 2026, reached #1 Product of the Week on DevHunt and launched on Show HN in December 2026.",
+    "verdict": "Solves one of the sharpest pain points of parallel git-worktree agent workflows with zero compose-file churn and first-class MCP support.",
+    "tags": [
+      "Git Worktree",
+      "Docker Compose",
+      "MCP",
+      "CLI",
+      "Parallel Agents",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-11"
+  },
+  {
+    "slug": "fardesk",
+    "name": "Fardesk",
+    "company": "franzai",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license, with a free iOS/iPadOS App Store app, Mac app and open-source per-machine daemon. Runs entirely over your own free Tailscale account with no Fardesk cloud service or subscription.",
+    "description": "Fardesk is an open-source iPhone, iPad and Mac app paired with a lightweight daemon (`fardeskd`) that lets you view, steer, approve and start Claude Code sessions across all your computers over your own Tailscale network. Sessions, messages and pairing stay inside your private tailnet (100.64.0.0/10) with no Fardesk cloud middleman.",
+    "keyFeatures": [
+      "Native Swift iPhone, iPad and Mac app listing every Claude Code session across all your Mac and Linux machines in one place",
+      "Live session monitoring with task lists, one-tap command and plan approvals, question answers and starting new sessions from your phone",
+      "Strict Tailscale-only security model binding `fardeskd` only to your private tailnet (100.64.0.0/10) with one-time 2-minute QR pairing codes and per-device revocation",
+      "Built-in Coordinator Claude Code session that can read chats and start, message or stop sessions across all linked machines",
+      "Agent-first installation by pasting a single prompt into Claude Code (`Install Fardesk on this computer: https://fardesk.franzai.com`) or running `scripts/setup.sh`"
+    ],
+    "bestFor": "Claude Code users who run sessions across one or more Macs or Linux machines and want a fast, private iPhone and Mac control surface over Tailscale.",
+    "notIdealFor": "Android users or developers who do not use Claude Code or Tailscale.",
+    "recentUpdates": "Released v4.44.0 on December 8, 2026 with simplified hub pairing across computers and a Show HN launch in December 2026.",
+    "verdict": "A fast, privacy-first iPhone and Mac companion for Claude Code that keeps every session strictly inside your own Tailscale network.",
+    "tags": [
+      "Claude Code",
+      "iOS",
+      "macOS",
+      "Tailscale",
+      "Remote Control",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-11"
   }
 ]
