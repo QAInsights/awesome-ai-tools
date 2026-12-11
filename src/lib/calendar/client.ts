@@ -1533,6 +1533,7 @@ export function initCalendarPage(root: HTMLElement): void {
                 const { events } = await calendarPayload(year);
                 const surprise = pickSurprise(events, year, excludeId);
                 if (!surprise) return;
+                const pickedEvent = events.find((event) => event.id === surprise.id);
                 const month = MONTHS[surprise.month - 1];
                 if (!month) return;
                 const day = String(surprise.day).padStart(2, '0');
@@ -1542,6 +1543,16 @@ export function initCalendarPage(root: HTMLElement): void {
                     window.sessionStorage.setItem('cal-surprise-reveal', '1');
                 } catch {}
                 if (pageType === 'month' && surprise.month === pageMonth) {
+                    if (pickedEvent && !matchesFilters(pickedEvent, filters)) {
+                        root.querySelector<HTMLButtonElement>('button[data-filter="region"][data-value="all"]')?.click();
+                        root.querySelector<HTMLButtonElement>('button[data-filter="open"][data-value="all"]')?.click();
+                    }
+                    if (pickedEvent && (
+                        filters.category !== 'all' && pickedEvent.category !== filters.category ||
+                        filters.entity !== 'all' && calendarCopy(pickedEvent.entity) !== filters.entity
+                    )) {
+                        resetHighlights();
+                    }
                     if (state.view !== 'month') setState({ view: 'month', date });
                     window.location.hash = `#day-${surprise.day}`;
                     selectHashDay();
