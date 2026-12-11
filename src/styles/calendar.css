@@ -1278,12 +1278,22 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-body-print .cal-bets-dialog { display: none !important; }
     .cal-bets-page :is([data-prediction-vote], [data-bets-open], [data-bets-dialog], [data-theme-toggle]) { display: none !important; }
     .cal-bets-page .cal-prediction-card { perspective: none !important; }
-    .cal-bets-page .cal-prediction-card .cal-flip { transform: none !important; transform-style: flat !important; transition: none !important; }
-    .cal-bets-page .cal-prediction-card .cal-prediction-front {
+    .cal-bets-page .cal-prediction-card .cal-flip {
+        display: block !important;
+        transform: none !important;
+        transform-style: flat !important;
+        transition: none !important;
+    }
+    .cal-bets-page .cal-prediction-card .cal-prediction-face {
         display: grid !important;
+        position: static !important;
+        grid-area: auto !important;
         transform: none !important;
         backface-visibility: visible !important;
         -webkit-backface-visibility: visible !important;
+        visibility: visible !important;
+        opacity: 1 !important;
     }
-    .cal-bets-page .cal-prediction-card .cal-prediction-back { display: none !important; transform: none !important; }
+    .cal-bets-page .cal-prediction-card .cal-prediction-back { display: grid !important; }
+    .cal-bets-page .cal-prediction-flip { display: none !important; }
 }
