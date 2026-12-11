@@ -7,7 +7,7 @@ if (preview) {
     const headersPath = resolve('dist/client/_headers');
     const calendarRules = [
         '/calendar/*/events.json\n  X-Robots-Tag: noindex',
-        '/calendar/*/events/*.ics\n  X-Robots-Tag: noindex',
+        '/calendar/:year/events/*\n  X-Robots-Tag: noindex',
         '/calendar/:year/downloads/*\n  X-Robots-Tag: noindex',
         '/calendar/*.md\n  X-Robots-Tag: noindex',
         '/calendar/*/*.md\n  X-Robots-Tag: noindex',
