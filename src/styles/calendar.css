@@ -538,7 +538,6 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     @view-transition { navigation: auto; }
     .cal-body:not(.cal-body-print) .cal-top { view-transition-name: cal-top; }
     .cal-body:not(.cal-body-print) .cal-months { view-transition-name: cal-months; }
-    .cal-body:not(.cal-body-print) [data-calendar-toolbar] { view-transition-name: cal-toolbar; }
     .cal-body:not(.cal-body-print) .cal-main,
     .cal-body:not(.cal-body-print) .cal-year-main { view-transition-name: cal-stage; }
     ::view-transition-old(root),
@@ -561,6 +560,9 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     @keyframes cal-stage-in-left { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes cal-stage-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
     @keyframes cal-stage-out { to { opacity: 0; transform: scale(0.96); } }
+}
+@media (prefers-reduced-motion: no-preference) and (width >= 680px) {
+    .cal-body:not(.cal-body-print) [data-calendar-toolbar] { view-transition-name: cal-toolbar; }
 }
 .cal-toolbar-shell { margin-block: 18px 20px; }
 .cal-toolbar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; }
