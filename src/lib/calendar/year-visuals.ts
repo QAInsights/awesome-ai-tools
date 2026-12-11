@@ -187,6 +187,9 @@ function initMap(root: HTMLElement): void {
             button.setAttribute('aria-pressed', String(button.dataset.city === activeCity));
             button.style.setProperty('--pin-color', month ? MONTHS[month - 1]!.color : INK);
             button.style.setProperty('--pin-size', `${Math.round(10 + Math.sqrt(count) * 3)}px`);
+            const city = button.dataset.city ?? '';
+            button.textContent = String(count);
+            button.setAttribute('aria-label', `${city}: ${count} ${count === 1 ? 'entry' : 'entries'}`);
             if (!zero && !outsideRegion) {
                 total += count;
                 cities++;

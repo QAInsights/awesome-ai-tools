@@ -40,7 +40,7 @@ const safeJson = JSON.stringify({ pins: pins.map(({ city, region, entries }) => 
                         data-city={pin.city}
                         data-region={pin.region}
                         data-counts={pin.counts.join(',')}
-                        aria-label={`${pin.city}: ${count} entries`}
+                        aria-label={`${pin.city}: ${count} ${count === 1 ? 'entry' : 'entries'}`}
                         aria-pressed="false"
                         style={`left:${pin.x / 10}%;top:${pin.y / 3.92}%;--n:${count};--pin-size:${Math.round(10 + Math.sqrt(count) * 3)}px;--pin-color:${INK}`}
                     >{count}</button>
