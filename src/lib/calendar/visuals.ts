@@ -34,12 +34,21 @@ export interface DayDensity {
     day: number;
     weekday: number;
     week: number;
+    column: number;
     count: number;
     hero: boolean;
 }
 
 export function dayDensity(events: CalendarEvent[], year: number): DayDensity[] {
     const firstWeekday = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+    const weekdayOfDay1 = (month: number) => new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    const monthWeek = (month: number, day: number) => Math.floor((weekdayOfDay1(month) + day - 1) / 7);
+    const weeksIn = (month: number) => monthWeek(month, daysInMonth(year, month)) + 1;
+    const monthStarts = Array<number>(13).fill(0);
+    monthStarts[1] = 1;
+    for (let month = 2; month <= 12; month++) {
+        monthStarts[month] = monthStarts[month - 1]! + weeksIn(month - 1) + 1;
+    }
     const result: DayDensity[] = [];
     let dayOffset = 0;
 
@@ -53,6 +62,7 @@ export function dayDensity(events: CalendarEvent[], year: number): DayDensity[] 
                 day: cell.day,
                 weekday: cell.weekday,
                 week: Math.floor((firstWeekday + dayOfYear) / 7),
+                column: monthStarts[month]! + monthWeek(month, cell.day),
                 count: cell.cards.length + cell.strips.length,
                 hero: cell.cards.some((event) => event.tier === 'hero'),
             });
@@ -61,6 +71,16 @@ export function dayDensity(events: CalendarEvent[], year: number): DayDensity[] 
     }
 
     return result;
+}
+
+export function heatmapTracks(days: DayDensity[]): string {
+    const monthColumns = Array.from({ length: 12 }, () => new Set<number>());
+    for (const day of days) monthColumns[day.month - 1]?.add(day.column);
+    return monthColumns.map((columns) => `repeat(${columns.size}, minmax(10px, 1fr))`).join(' 6px ');
+}
+
+export function heatmapColumnCount(days: DayDensity[]): number {
+    return days.reduce((max, day) => Math.max(max, day.column), 0);
 }
 
 export interface MapEntry {
