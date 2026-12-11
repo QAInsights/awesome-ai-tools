@@ -1780,20 +1780,34 @@ export function initCalendarPage(root: HTMLElement): void {
             const dayNumber = Number(day?.dataset.day);
             const days = Array.from(root.querySelectorAll<HTMLElement>('.cal-grid .cal-day[data-day]'));
             let targetDay: number | null = null;
+            let step = 0;
             if (dayLink && day && Number.isInteger(dayNumber)) {
-                if (event.key === 'ArrowLeft') targetDay = dayNumber - 1;
-                else if (event.key === 'ArrowRight') targetDay = dayNumber + 1;
-                else if (event.key === 'ArrowUp') targetDay = dayNumber - 7;
-                else if (event.key === 'ArrowDown') targetDay = dayNumber + 7;
+                if (event.key === 'ArrowLeft') step = -1;
+                else if (event.key === 'ArrowRight') step = 1;
+                else if (event.key === 'ArrowUp') step = -7;
+                else if (event.key === 'ArrowDown') step = 7;
+                if (step) targetDay = dayNumber + step;
                 else if (event.key === 'Home' || event.key === 'End') {
                     const week = day.dataset.week;
                     const row = days.filter((item) => item.dataset.week === week);
-                    if (row.length) targetDay = Number((event.key === 'Home' ? row[0] : row.at(-1))?.dataset.day);
+                    const visibleRow = row.filter((item) =>
+                        item.querySelector<HTMLAnchorElement>('a.cal-day-in')?.getClientRects().length,
+                    );
+                    if (visibleRow.length) {
+                        targetDay = Number((event.key === 'Home' ? visibleRow[0] : visibleRow.at(-1))?.dataset.day);
+                    }
                 }
             }
             if (targetDay !== null) {
-                const bounded = Math.max(1, Math.min(days.length, targetDay));
-                const next = root.querySelector<HTMLAnchorElement>(`.cal-grid .cal-day[data-day="${bounded}"] a.cal-day-in`);
+                let next: HTMLAnchorElement | null = null;
+                for (let candidate = targetDay; candidate >= 1 && candidate <= days.length; candidate += step || days.length) {
+                    const link = root.querySelector<HTMLAnchorElement>(`.cal-grid .cal-day[data-day="${candidate}"] a.cal-day-in`);
+                    if (link?.getClientRects().length) {
+                        next = link;
+                        break;
+                    }
+                    if (!step) break;
+                }
                 if (next && next !== dayLink) {
                     event.preventDefault();
                     next.focus();
