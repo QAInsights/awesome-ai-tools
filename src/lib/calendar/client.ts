@@ -1028,6 +1028,11 @@ export function initCalendarPage(root: HTMLElement): void {
         else popoverTimer = window.setTimeout(() => { popover.hidden = true; }, 160);
     };
 
+    const applyFilters = () => {
+        hidePopover();
+        applyMonthFilters(root, filters, maxLanes);
+    };
+
     const showPopover = (strip: HTMLElement) => {
         if (!popover || !grid || state.view !== 'month') return;
         const eventId = strip.dataset.eventId;
@@ -1420,7 +1425,7 @@ export function initCalendarPage(root: HTMLElement): void {
             for (const button of Array.from(root.querySelectorAll<HTMLButtonElement>(`button[data-filter="${key}"]`))) {
                 button.setAttribute('aria-pressed', String(button === filterButton));
             }
-            applyMonthFilters(root, filters, maxLanes);
+            applyFilters();
             if (state.view === 'week' || state.view === 'schedule') updateView();
             return;
         }
@@ -1532,5 +1537,5 @@ export function initCalendarPage(root: HTMLElement): void {
         }
     });
 
-    if (pageType === 'month') applyMonthFilters(root, filters, maxLanes);
+    if (pageType === 'month') applyFilters();
 }
