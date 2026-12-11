@@ -549,12 +549,12 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
         animation-duration: 420ms;
         animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    :active-view-transition-type(cal-next) ::view-transition-old(cal-stage) { animation: cal-stage-out-left 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    :active-view-transition-type(cal-next) ::view-transition-new(cal-stage) { animation: cal-stage-in-right 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    :active-view-transition-type(cal-prev) ::view-transition-old(cal-stage) { animation: cal-stage-out-right 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    :active-view-transition-type(cal-prev) ::view-transition-new(cal-stage) { animation: cal-stage-in-left 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    :active-view-transition-type(cal-in) ::view-transition-new(cal-stage) { animation: cal-stage-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    :active-view-transition-type(cal-out) ::view-transition-old(cal-stage) { animation: cal-stage-out 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    :active-view-transition-type(cal-next)::view-transition-old(cal-stage) { animation: cal-stage-out-left 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    :active-view-transition-type(cal-next)::view-transition-new(cal-stage) { animation: cal-stage-in-right 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    :active-view-transition-type(cal-prev)::view-transition-old(cal-stage) { animation: cal-stage-out-right 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    :active-view-transition-type(cal-prev)::view-transition-new(cal-stage) { animation: cal-stage-in-left 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    :active-view-transition-type(cal-in)::view-transition-new(cal-stage) { animation: cal-stage-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    :active-view-transition-type(cal-out)::view-transition-old(cal-stage) { animation: cal-stage-out 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
     @keyframes cal-stage-out-left { to { opacity: 0; transform: translateX(-48px); } }
     @keyframes cal-stage-in-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes cal-stage-out-right { to { opacity: 0; transform: translateX(48px); } }
