@@ -1,7 +1,7 @@
 ---
-import type { CalendarEvent } from '../../lib/calendar/data';
+import { EVENTS, type CalendarEvent } from '../../lib/calendar/data';
 import { calendarCopy } from '../../lib/calendar/seo';
-import { mascotSvg } from '../../lib/calendar/art';
+import { predictionMascotSvg } from '../../lib/calendar/mascot';
 
 interface Props {
     event: CalendarEvent;
@@ -12,6 +12,7 @@ const { event, showTheirVote = false } = Astro.props;
 const frontId = `cal-prediction-front-${event.id}`;
 const backId = `cal-prediction-back-${event.id}`;
 const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
+const predictionOrder = EVENTS.findIndex((candidate) => candidate.confidence === 'prediction' && candidate.id === event.id);
 ---
 
 <article
@@ -22,6 +23,7 @@ const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
     data-open={String(event.open_weights === true)}
     data-category={event.category}
     data-entity={calendarCopy(event.entity)}
+    data-prediction-order={predictionOrder}
 >
     <div class="cal-flip">
         <div class="cal-prediction-face cal-prediction-front" id={frontId} data-flip-front>
@@ -69,6 +71,6 @@ const sourceHost = new URL(event.source_url).hostname.replace(/^www\./, '');
         </div>
     </div>
     <template data-prediction-mascot>
-        <Fragment set:html={mascotSvg(event.entity, 64, { idSuffix: `bet-${event.id}` })} />
+        <Fragment set:html={predictionMascotSvg(event.id, 64, { idSuffix: `bet-${event.id}` })} />
     </template>
 </article>

@@ -26,7 +26,7 @@ import { NEWS_PAGE_SIZE, calendarBetsOg, calendarMonthOg, categoryPageOg, landin
 import { endDateLabel, eventPageEvents, shortDate } from '../src/lib/calendar/event-pages.ts';
 import { calendarCopy, eventLocation, historyDayCount } from '../src/lib/calendar/seo.ts';
 import { EVENTS, YEAR } from '../src/lib/calendar/data.ts';
-import { mascotSvg } from '../src/lib/calendar/mascot.ts';
+import { mascotSvg, predictionMascotSvg } from '../src/lib/calendar/mascot.ts';
 import { dayDensity } from '../src/lib/calendar/visuals.ts';
 import { MONTHS, monthBySlug } from '../src/lib/calendar/tokens.ts';
 
@@ -362,7 +362,7 @@ async function renderCalendarYearCard(density, dated, history) {
 
 async function renderCalendarBetsCard(events) {
     const cards = events.map((event) => {
-        const mascot = `data:image/svg+xml;base64,${Buffer.from(mascotSvg(event.entity, 116)).toString('base64')}`;
+        const mascot = `data:image/svg+xml;base64,${Buffer.from(predictionMascotSvg(event.id, 116)).toString('base64')}`;
         return {
             type: 'div',
             props: {
@@ -548,12 +548,16 @@ async function generatePageCards(posts) {
     console.log(`OG calendar year card: ${upToDate ? '0 generated, up-to-date' : '1 generated'}`);
 
     const betsOg = calendarBetsOg(YEAR);
-    const betsKey = hash(JSON.stringify(['calendar-bets-v1', betsOg, EVENTS.filter(event => event.confidence === 'prediction')]));
+    const predictions = EVENTS.filter(event => event.confidence === 'prediction');
+    const betsKey = hash(JSON.stringify([
+        'calendar-bets-v2',
+        betsOg,
+        predictions.map(event => [event, predictionMascotSvg(event.id, 116)]),
+    ]));
     const betsOutPath = join(PAGE_OUT_DIR, `${betsOg.key}.png`);
     const betsHashPath = join(PAGE_OUT_DIR, `${betsOg.key}.hash`);
     const betsUpToDate = existsSync(betsOutPath) && existsSync(betsHashPath) && readFileSync(betsHashPath, 'utf-8') === betsKey;
     if (!betsUpToDate) {
-        const predictions = EVENTS.filter(event => event.confidence === 'prediction');
         mkdirSync(dirname(betsOutPath), { recursive: true });
         writeFileSync(betsOutPath, await renderCalendarBetsCard(predictions));
         writeFileSync(betsHashPath, betsKey);

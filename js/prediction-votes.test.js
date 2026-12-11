@@ -135,5 +135,56 @@ describe('prediction votes', () => {
         await controller.vote('p', 'yes');
         expect(result.hidden).toBe(false);
         expect(summary.textContent).toBe('100% yes · 1 vote');
+        expect(yes.disabled).toBe(false);
+        expect(yes.attributes['aria-pressed']).toBe('true');
+    });
+
+    test('keeps voting and bets controls hidden when the votes API is unavailable', async () => {
+        const button = () => ({
+            disabled: true,
+            dataset: {},
+            attributes: {},
+            addEventListener() {},
+            setAttribute(name, value) { this.attributes[name] = value; },
+        });
+        const yes = button();
+        yes.dataset.vote = 'yes';
+        const no = button();
+        no.dataset.vote = 'no';
+        const error = { hidden: true, textContent: '' };
+        const widget = {
+            dataset: { predictionVote: 'p' },
+            hidden: true,
+            closest: () => card,
+            querySelector(selector) {
+                return ({
+                    '[data-vote="yes"]': yes,
+                    '[data-vote="no"]': no,
+                    '[data-vote-error]': error,
+                })[selector] ?? null;
+            },
+            querySelectorAll: () => [yes, no],
+        };
+        const card = { querySelector: () => null };
+        const shareButton = { hidden: true, addEventListener() {} };
+        const root = {
+            querySelectorAll(selector) {
+                if (selector === '[data-prediction-vote]') return [widget];
+                if (selector === '[data-bets-open]') return [shareButton];
+                return [];
+            },
+            querySelector: () => null,
+        };
+        const controller = initializePredictionVotes(root, {
+            request: async () => ({ ok: false, status: 503 }),
+            track: () => {},
+        });
+
+        await controller.ready;
+        expect(controller.state.loaded).toBe(false);
+        expect(widget.hidden).toBe(true);
+        expect(shareButton.hidden).toBe(true);
+        expect(error.hidden).toBe(true);
+        expect(error.textContent).toBe('');
     });
 });

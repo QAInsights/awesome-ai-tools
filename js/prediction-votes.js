@@ -167,12 +167,6 @@ export function createPredictionVotes({
     };
 }
 
-function drawRoundedRect(context, x, y, width, height, radius) {
-    context.beginPath();
-    context.roundRect(x, y, width, height, radius);
-    context.fill();
-}
-
 async function loadMascot(template, documentRef) {
     const svg = template?.content?.querySelector('svg');
     if (!svg) return null;
@@ -205,40 +199,63 @@ async function drawBetsCanvas(canvas, rows, documentRef) {
     context.fillText('ai.dosa.dev · Agentic Calendar 2027', 64, 84);
     context.font = '800 64px "Bricolage Grotesque", Inter, sans-serif';
     context.fillText('My 2027 AI bets', 64, 166);
+    context.font = '700 24px Inter, sans-serif';
+    context.fillText(`${rows.filter(row => row.vote).length} of 9 called`, 64, 210);
 
-    const rowGap = 12;
-    const rowHeight = Math.min(112, (height - 330 - rowGap * Math.max(0, rows.length - 1)) / Math.max(1, rows.length));
+    const rowGap = 8;
+    const rowStart = 232;
+    const rowEnd = height - 140;
+    const rowHeight = (rowEnd - rowStart - rowGap * Math.max(0, rows.length - 1)) / Math.max(1, rows.length);
     for (const [index, row] of rows.entries()) {
-        const y = 210 + index * (rowHeight + rowGap);
+        const y = rowStart + index * (rowHeight + rowGap);
+        context.beginPath();
+        context.roundRect(48, y, width - 96, rowHeight, 18);
         context.fillStyle = '#FFFDF8';
-        drawRoundedRect(context, 48, y, width - 96, rowHeight, 18);
+        context.fill();
         context.strokeStyle = '#D8CDB8';
         context.lineWidth = 2;
-        context.strokeRect(48, y, width - 96, rowHeight);
+        context.stroke();
         const image = await loadMascot(row.template, documentRef);
-        if (image) context.drawImage(image, 64, y + (rowHeight - 82) / 2, 82, 82);
+        if (image) context.drawImage(image, 64, y + (rowHeight - 72) / 2, 72, 72);
 
         context.fillStyle = '#1B1A2E';
-        context.font = '700 25px "Bricolage Grotesque", Inter, sans-serif';
-        context.fillText(row.title, 168, y + 39, 645);
-        context.font = '500 19px Inter, sans-serif';
-        const total = row.count.yes + row.count.no;
-        const yesPercent = total ? Math.round(row.count.yes / total * 100) : 0;
-        context.fillText(`crowd: ${yesPercent}% yes`, 168, y + 72, 645);
-
+        context.font = '700 24px "Bricolage Grotesque", Inter, sans-serif';
+        context.fillText(row.title, 160, y + (row.vote ? 39 : rowHeight / 2 + 8), 650);
+        if (row.vote) {
+            context.font = '500 18px Inter, sans-serif';
+            const total = row.count.yes + row.count.no;
+            const yesPercent = total ? Math.round(row.count.yes / total * 100) : 0;
+            context.fillText(`crowd ${yesPercent}% yes · ${total} ${total === 1 ? 'vote' : 'votes'}`, 160, y + 71, 650);
+        }
         const pillX = width - 202;
-        context.fillStyle = row.vote === 'yes' ? '#FFCB45' : '#1B1A2E';
-        drawRoundedRect(context, pillX, y + (rowHeight - 48) / 2, 138, 48, 24);
-        context.fillStyle = row.vote === 'yes' ? '#1B1A2E' : '#FFFFFF';
-        context.font = '800 20px Inter, sans-serif';
+        const pillY = y + (rowHeight - 48) / 2;
+        context.beginPath();
+        context.roundRect(pillX, pillY, 138, 48, 24);
+        if (row.vote === 'yes') {
+            context.fillStyle = '#FFCB45';
+            context.fill();
+            context.fillStyle = '#1B1A2E';
+        } else if (row.vote === 'no') {
+            context.fillStyle = '#1B1A2E';
+            context.fill();
+            context.fillStyle = '#FBF4E6';
+        } else {
+            context.strokeStyle = '#9A907F';
+            context.lineWidth = 2;
+            context.stroke();
+            context.fillStyle = '#70685B';
+        }
+        context.font = '800 18px Inter, sans-serif';
         context.textAlign = 'center';
-        context.fillText(row.vote.toUpperCase(), pillX + 69, y + rowHeight / 2 + 7);
+        context.fillText(row.vote ? row.vote.toUpperCase() : 'No pick', pillX + 69, y + rowHeight / 2 + 6);
         context.textAlign = 'start';
     }
 
     context.fillStyle = '#1B1A2E';
-    context.font = '600 23px Inter, sans-serif';
-    context.fillText('ai.dosa.dev/calendar/2027/bets', 64, height - 42);
+    context.font = '800 25px "Bricolage Grotesque", Inter, sans-serif';
+    context.fillText('What are yours?', 64, height - 76);
+    context.font = '600 21px Inter, sans-serif';
+    context.fillText('ai.dosa.dev/calendar/2027/bets', 64, height - 36);
 }
 
 function canvasBlob(canvas) {
@@ -285,7 +302,7 @@ export function initializePredictionVotes(root = document, options = {}) {
         ids,
         onChange(state) {
             const hasVote = Object.keys(state.data.mine).length > 0;
-            for (const button of openButtons) button.hidden = !hasVote;
+            for (const button of openButtons) button.hidden = !state.loaded || !hasVote;
             for (const { id, widget } of cards) {
                 const mine = state.data.mine[id] ?? null;
                 const counts = state.data.counts[id] ?? { yes: 0, no: 0 };
@@ -296,7 +313,7 @@ export function initializePredictionVotes(root = document, options = {}) {
                     button.disabled = state.busy || !state.loaded;
                     button.setAttribute('aria-pressed', String(mine === vote));
                 }
-                widget.hidden = false;
+                widget.hidden = !state.loaded;
                 const result = widget.querySelector('[data-vote-result]');
                 const summary = widget.querySelector('[data-vote-summary]');
                 const splitYes = widget.querySelector('[data-vote-yes]');
@@ -310,7 +327,7 @@ export function initializePredictionVotes(root = document, options = {}) {
                     if (splitNo) splitNo.style.width = `${100 - yesPercent}%`;
                 }
                 const error = widget.querySelector('[data-vote-error]');
-                const message = state.errors[id] || (!state.loaded ? state.error : '');
+                const message = state.loaded ? state.errors[id] : '';
                 if (error) {
                     error.textContent = message;
                     error.hidden = !message;
@@ -333,17 +350,15 @@ export function initializePredictionVotes(root = document, options = {}) {
     }
 
     function rowsForCanvas() {
-        return cards.flatMap(({ id, card }) => {
-            const vote = controller.state.data.mine[id];
-            if (!vote) return [];
-            return [{
+        return [...cards]
+            .sort((a, b) => Number(a.card.dataset.predictionOrder) - Number(b.card.dataset.predictionOrder))
+            .map(({ id, card }) => ({
                 id,
                 title: card.querySelector('h3')?.textContent?.trim() ?? id,
-                vote,
+                vote: controller.state.data.mine[id] ?? null,
                 count: controller.state.data.counts[id] ?? { yes: 0, no: 0 },
                 template: card.querySelector('[data-prediction-mascot]'),
-            }];
-        });
+            }));
     }
 
     async function renderPreview() {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { EVENTS, YEAR } from './data';
 import { yearCrew } from './event-pages';
-import { entityKind, mascotSlot, mascotSvg, robotFor } from './mascot';
+import { entityKind, mascotSlot, mascotSvg, predictionMascotSvg, robotFor } from './mascot';
 import { ROBOTS, robotSvg } from 'robo-mascots';
 
 describe('calendar mascot art', () => {
@@ -27,6 +27,18 @@ describe('calendar mascot art', () => {
         expect(mascotSvg('OpenAI', 48)).toContain(`data-mascot="${robotFor('OpenAI').name.toLowerCase()}"`);
         expect(mascotSvg('OpenAI', 48)).toContain('data-wf-motion="off"');
         expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
+    });
+
+    test('assigns nine distinct animal mascots to predictions in ascending ID order', () => {
+        const ids = EVENTS.filter((event) => event.confidence === 'prediction').map((event) => event.id).sort();
+        const animals = ROBOTS.filter((robot) => ['Cat', 'Dog', 'Rabbit', 'Hamster', 'Fox', 'Bear', 'Owl', 'Panda', 'Lion', 'Peacock'].includes(robot.name));
+        const svgs = ids.map((id) => predictionMascotSvg(id, 48));
+        const names = svgs.map((svg) => svg.match(/data-mascot="([^"]+)"/)?.[1]);
+
+        expect(ids).toHaveLength(9);
+        expect(names).toEqual(ids.map((_id, index) => animals[index % animals.length]!.name.toLowerCase()));
+        expect(new Set(names).size).toBe(9);
+        expect(svgs).toEqual(ids.map((id) => predictionMascotSvg(id, 48)));
     });
 
     test('defines thirty-two distinct robots and balances entity assignments', () => {
