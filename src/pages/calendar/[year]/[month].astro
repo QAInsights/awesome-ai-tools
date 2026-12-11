@@ -13,6 +13,7 @@ import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYea
 import { CATEGORY_LABELS, MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
 import { logoSvg, mascotSvg, monogram, stickerSvg } from '../../../lib/calendar/art';
 import { heroColors } from '../../../lib/calendar/colors';
+import { endDateLabel, eventPagePath, hasEventPage, shortDate } from '../../../lib/calendar/event-pages';
 import { attachPredictions, calendarCopy, monthFaq, monthJsonLd, monthSeo, monthSummary } from '../../../lib/calendar/seo';
 import { calendarMonthOg, pageOgUrl } from '../../../lib/page-og';
 
@@ -47,8 +48,6 @@ const regionCounts = Object.keys(REGION_LABELS).map((r) => [r, filterEvents.filt
 const categoryCounts = [...new Set(filterEvents.map((event) => event.category))]
     .map((category) => [category, filterEvents.filter((event) => event.category === category).length] as const);
 const weekday = (day: number) => new Date(Date.UTC(YEAR, theme.index, day)).toLocaleString('en-US', { weekday: 'long', timeZone: 'UTC' });
-const shortDate = (iso: string) => `${new Date(`${iso}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${Number(iso.slice(8, 10))}`;
-const endDateLabel = (start: string, end: string) => start.slice(5, 7) === end.slice(5, 7) ? String(Number(end.slice(8, 10))) : shortDate(end);
 const sources = (e: CalendarEvent) => [{ url: e.source_url, type: e.source_type }, ...(e.extra_sources ?? [])];
 const title = seo.title;
 const description = seo.description;
@@ -192,6 +191,36 @@ const published = new Set(config.published_months);
                                             <span class="cal-badge">{REGION_LABELS[e.region]}</span>
                                             {sources(e).map((s) => <a class="cal-badge" href={s.url} rel="noopener" target="_blank">Source: {SOURCE_LABEL[s.type]} ↗</a>)}
                                         </div>
+                                        {hasEventPage(e, YEAR) && (
+                                            <div class="cal-entry-actions" data-share-controls>
+                                                <a class="cal-pill" href={eventPagePath(e, YEAR)}>Event page →</a>
+                                                <button
+                                                    class="cal-pill"
+                                                    type="button"
+                                                    data-event-share
+                                                    data-share-url={eventPagePath(e, YEAR)}
+                                                    data-share-title={calendarCopy(e.title)}
+                                                    data-share-text={calendarCopy(e.summary)}
+                                                >Share</button>
+                                                <button
+                                                    class="cal-pill"
+                                                    type="button"
+                                                    data-event-copy
+                                                    data-share-url={eventPagePath(e, YEAR)}
+                                                    data-share-title={calendarCopy(e.title)}
+                                                >Copy link</button>
+                                                <p class="cal-event-share-status" role="status" aria-live="polite" data-share-status></p>
+                                                <input
+                                                    class="cal-event-share-fallback"
+                                                    type="text"
+                                                    data-share-fallback
+                                                    value={`https://ai.dosa.dev${eventPagePath(e, YEAR)}`}
+                                                    readonly
+                                                    hidden
+                                                    aria-label={`Event page link for ${calendarCopy(e.title)}`}
+                                                />
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             ))}

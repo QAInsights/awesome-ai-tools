@@ -1,4 +1,5 @@
 import type { CalendarEvent } from './data';
+import { eventPagePath, hasEventPage } from './event-pages';
 import { MONTHS } from './tokens';
 
 export type CalView = 'day' | 'week' | 'month' | 'schedule';
@@ -299,6 +300,7 @@ function eventScore(event: CalendarEvent, query: string, terms: string[]): numbe
 }
 
 function eventHref(event: CalendarEvent, year: number): string {
+    if (hasEventPage(event, year)) return eventPagePath(event, year);
     if (event.confidence === 'prediction') return `/calendar/${year}/december#predictions`;
     if (event.confidence === 'expected' && !event.date) return `/calendar/${year}#cal-year-undated-h`;
     const date = eventDayInYear(event, year);

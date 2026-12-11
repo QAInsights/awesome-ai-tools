@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, test } from 'bun:test';
 import { DATA_AS_OF, EVENTS, YEAR } from '../../src/lib/calendar/data.ts';
+import { eventPageEvents, eventPagePath } from '../../src/lib/calendar/event-pages.ts';
 import { buildCsv, buildIcs, buildJson } from './exports.js';
 
 const output = new URL(`../../public/calendar/${YEAR}/downloads/`, import.meta.url);
@@ -118,6 +119,24 @@ test('CSV quotes commas and quotes, includes a BOM, and uses CRLF', () => {
     const csv = buildCsv([event], { year: YEAR });
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv).toContain('"Quote, comma, and ""quote"""');
-    expect(csv).toContain('ai.dosa.dev/calendar/2027/june#day-10');
+    expect(csv).toContain('ai.dosa.dev/calendar/2027/events/quoted');
     expect(csv).not.toMatch(/(?<!\r)\n/);
+});
+
+test('uses event-page URLs in event exports and month anchors for ineligible events', () => {
+    const eligible = eventPageEvents(EVENTS, YEAR)[0];
+    const ineligible = { ...eligible, id: 'expected-event', confidence: 'expected' };
+    const events = [eligible, ineligible];
+    const eventPath = `${'https://ai.dosa.dev'}${eventPagePath(eligible, YEAR)}`;
+    const monthPath = `https://ai.dosa.dev/calendar/${YEAR}/january#day-4`;
+    const ics = buildIcs(events, 'events', { year: YEAR, dataAsOf: DATA_AS_OF });
+    const csv = buildCsv(events, { year: YEAR });
+    const json = JSON.parse(buildJson(events, { year: YEAR, dataAsOf: DATA_AS_OF }));
+
+    expect(ics).toContain(`URL:${eventPath}`);
+    expect(ics).toContain(`URL:${monthPath}`);
+    expect(csv).toContain(eventPath);
+    expect(csv).toContain(monthPath);
+    expect(json.events[0].page_url).toBe(eventPath);
+    expect(json.events[1].page_url).toBe(monthPath);
 });

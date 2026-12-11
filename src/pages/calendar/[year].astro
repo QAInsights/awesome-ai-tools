@@ -12,6 +12,7 @@ import config from '../../../calendar.config.json';
 import { buildMonth, daysInMonth, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
 import { MONTHS } from '../../lib/calendar/tokens';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
+import { eventPagePath, hasEventPage } from '../../lib/calendar/event-pages';
 import { localIso, yearProgress } from '../../lib/calendar/live';
 import {
     calendarCopy,
@@ -131,7 +132,9 @@ const style = '--month:#FFCB45;--longest:9';
                                     style={`--next-month:${month.color}`}
                                     hidden={!initiallyVisibleNextUp.has(event.id)}
                                 >
-                                    <a class="cal-year-next-link" href={`/calendar/${YEAR}/${month.slug}#day-${Number(event.date!.slice(8, 10))}`}>
+                                    <a class="cal-year-next-link" href={hasEventPage(event, YEAR)
+                                        ? eventPagePath(event, YEAR)
+                                        : `/calendar/${YEAR}/${month.slug}#day-${Number(event.date!.slice(8, 10))}`}>
                                         <span class="cal-year-next-title">{calendarCopy(event.title)}</span>
                                         <span class="cal-year-next-meta">{calendarCopy(event.entity)} · {formatCalendarDateRange(event.date!, end)}</span>
                                     </a>

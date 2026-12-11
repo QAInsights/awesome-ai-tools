@@ -956,10 +956,83 @@ function initDisclosures(root: HTMLElement): void {
     }
 }
 
+function initCountdowns(root: HTMLElement): void {
+    const refresh = () => {
+        const now = new Date();
+        for (const element of Array.from(root.querySelectorAll<HTMLElement>('[data-countdown]'))) {
+            const start = element.dataset.start;
+            if (!start) continue;
+            const result = countdown(start, element.dataset.end, now);
+            element.textContent = result.label;
+            element.dataset.state = result.state;
+            element.hidden = false;
+        }
+    };
+    if (!root.querySelector('[data-countdown]')) return;
+    refresh();
+    window.setInterval(refresh, 60_000);
+}
+
+function initEventShare(root: HTMLElement): void {
+    for (const group of Array.from(root.querySelectorAll<HTMLElement>('[data-share-controls]'))) {
+        if (group.dataset.shareInitialized === 'true') continue;
+        group.dataset.shareInitialized = 'true';
+        const status = group.querySelector<HTMLElement>('[data-share-status]');
+        const fallback = group.querySelector<HTMLInputElement>('[data-share-fallback]');
+        const shareUrl = (button: HTMLButtonElement): string =>
+            new URL(button.dataset.shareUrl || window.location.href, window.location.origin).href;
+        const copyLink = async (button: HTMLButtonElement): Promise<void> => {
+            const url = shareUrl(button);
+            try {
+                if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable');
+                await navigator.clipboard.writeText(url);
+                if (fallback) fallback.hidden = true;
+                setText(status, 'Link copied');
+            } catch {
+                if (!fallback) {
+                    setText(status, 'Unable to copy link');
+                    return;
+                }
+                fallback.value = url;
+                fallback.hidden = false;
+                fallback.focus();
+                fallback.select();
+                setText(status, 'Select the link and copy it');
+            }
+        };
+
+        for (const button of Array.from(group.querySelectorAll<HTMLButtonElement>('[data-event-copy]'))) {
+            button.addEventListener('click', () => { void copyLink(button); });
+        }
+        for (const button of Array.from(group.querySelectorAll<HTMLButtonElement>('[data-event-share]'))) {
+            button.addEventListener('click', async () => {
+                const data = {
+                    title: button.dataset.shareTitle || document.title,
+                    text: button.dataset.shareText || '',
+                    url: shareUrl(button),
+                };
+                if (typeof navigator.share !== 'function') {
+                    await copyLink(button);
+                    return;
+                }
+                try {
+                    await navigator.share(data);
+                    setText(status, '');
+                } catch (error) {
+                    if (error instanceof DOMException && error.name === 'AbortError') return;
+                    await copyLink(button);
+                }
+            });
+        }
+    }
+}
+
 export function initCalendarPage(root: HTMLElement): void {
     initThemeToggle(root);
     initPredictionFlips(root);
     initDownloadMenus(root);
+    initCountdowns(root);
+    initEventShare(root);
     const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
     if (!toolbar) return;
     initDisclosures(root);
@@ -1021,16 +1094,6 @@ export function initCalendarPage(root: HTMLElement): void {
     let loadedEvents: CalendarEvent[] | null = null;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const hoverAvailable = window.matchMedia('(hover: hover)').matches;
-    const refreshCountdowns = (now: Date) => {
-        for (const element of Array.from(root.querySelectorAll<HTMLElement>('[data-countdown]'))) {
-            const start = element.dataset.start;
-            if (!start) continue;
-            const result = countdown(start, element.dataset.end, now);
-            element.textContent = result.label;
-            element.dataset.state = result.state;
-            element.hidden = false;
-        }
-    };
     const refreshYearProgress = (now: Date) => {
         const progressElement = root.querySelector<HTMLElement>('[data-year-progress]');
         const label = progressElement?.querySelector<HTMLElement>('[data-year-progress-label]');
@@ -1082,7 +1145,6 @@ export function initCalendarPage(root: HTMLElement): void {
     };
     const refreshLiveContent = () => {
         const now = new Date();
-        refreshCountdowns(now);
         refreshYearProgress(now);
         refreshNextUp(now);
         refreshNextTicker(now);

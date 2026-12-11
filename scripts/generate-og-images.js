@@ -23,7 +23,11 @@ import { getCuratedStackSeeds } from '../src/lib/curated-stacks.ts';
 import { workflowGuides } from '../src/data/workflow-guides.ts';
 import calendarConfig from '../calendar.config.json';
 import { NEWS_PAGE_SIZE, calendarMonthOg, categoryPageOg, landingOgCards, newsPageOg, shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg } from '../src/lib/page-og.ts';
-import { monthBySlug } from '../src/lib/calendar/tokens.ts';
+import { endDateLabel, eventPageEvents, shortDate } from '../src/lib/calendar/event-pages.ts';
+import { calendarCopy, eventLocation } from '../src/lib/calendar/seo.ts';
+import { EVENTS, YEAR } from '../src/lib/calendar/data.ts';
+import { mascotSvg } from '../src/lib/calendar/mascot.ts';
+import { MONTHS, monthBySlug } from '../src/lib/calendar/tokens.ts';
 
 const ROOT = process.cwd();
 const OUT_DIR = join(ROOT, 'public', 'images', 'og');
@@ -125,6 +129,51 @@ async function renderCardPng(options) {
     return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
 }
 
+async function renderCalendarEventCard(event, theme) {
+    const title = calendarCopy(event.title);
+    const start = event.date;
+    const end = event.end_date ?? start;
+    const dateRange = end === start ? shortDate(start) : `${shortDate(start)} to ${endDateLabel(start, end)}`;
+    const entityLocation = [calendarCopy(event.entity), eventLocation(event)].filter(Boolean).join(' · ');
+    const mascotDataUri = `data:image/svg+xml;base64,${Buffer.from(mascotSvg(event.entity, 220)).toString('base64')}`;
+    const card = {
+        type: 'div',
+        props: {
+            style: {
+                width: '1200px', height: '630px', display: 'flex', flexDirection: 'column',
+                justifyContent: 'space-between', padding: '44px 64px 48px',
+                borderTop: `18px solid ${theme.color}`, background: theme.wash,
+                fontFamily: 'Inter', color: '#1B1A2E',
+            },
+            children: [
+                { type: 'div', props: { style: { fontSize: '34px', fontWeight: 700 }, children: `Agentic Calendar ${YEAR}` } },
+                {
+                    type: 'div',
+                    props: {
+                        style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 1, gap: '44px', minHeight: 0 },
+                        children: [
+                            {
+                                type: 'div',
+                                props: {
+                                    style: { display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1, gap: '20px', minWidth: 0 },
+                                    children: [
+                                        { type: 'div', props: { style: { display: 'flex', fontSize: '38px', fontWeight: 600 }, children: dateRange } },
+                                        { type: 'div', props: { style: { display: 'flex', fontSize: `${titleSize(title)}px`, fontWeight: 700, lineHeight: 1.02, letterSpacing: '-0.03em' }, children: title } },
+                                    ],
+                                },
+                            },
+                            { type: 'img', props: { src: mascotDataUri, width: 220, height: 220, style: { border: '2px solid #1B1A2E', borderRadius: '22%' } } },
+                        ],
+                    },
+                },
+                { type: 'div', props: { style: { display: 'flex', fontSize: '30px', fontWeight: 600 }, children: entityLocation } },
+            ],
+        },
+    };
+    const svg = await satori(card, { width: 1200, height: 630, fonts });
+    return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
+}
+
 function parseFrontmatter(src) {
     const body = src.match(/^---\s*\n([\s\S]*?)\n---/);
     const frontmatter = body?.[1] ?? '';
@@ -215,6 +264,26 @@ async function generatePageCards(posts) {
         written++;
     }
     console.log(`OG page cards: ${written} generated, ${cards.length - written} up-to-date in ${((performance.now() - start) / 1000).toFixed(2)}s`);
+
+    const publishedMonths = new Set(calendarConfig.published_months);
+    const eventCards = eventPageEvents(EVENTS, YEAR).flatMap((event) => {
+        const monthNumber = Number(event.date.slice(5, 7));
+        const theme = MONTHS[monthNumber - 1];
+        return theme && publishedMonths.has(theme.slug) ? [{ event, theme }] : [];
+    });
+    let eventWritten = 0;
+    for (const { event, theme } of eventCards) {
+        const key = `calendar/${YEAR}/events/${event.id}`;
+        const contentKey = hash(JSON.stringify(['calendar-event-v1', event, theme.color, theme.wash, eventLocation(event)]));
+        const outPath = join(PAGE_OUT_DIR, `${key}.png`);
+        const hashPath = join(PAGE_OUT_DIR, `${key}.hash`);
+        if (existsSync(outPath) && existsSync(hashPath) && readFileSync(hashPath, 'utf-8') === contentKey) continue;
+        mkdirSync(dirname(outPath), { recursive: true });
+        writeFileSync(outPath, await renderCalendarEventCard(event, theme));
+        writeFileSync(hashPath, contentKey);
+        eventWritten++;
+    }
+    console.log(`OG calendar event cards: ${eventWritten} generated, ${eventCards.length - eventWritten} up-to-date`);
 }
 
 async function main() {
