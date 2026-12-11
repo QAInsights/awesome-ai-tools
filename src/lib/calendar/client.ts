@@ -468,6 +468,9 @@ function createScheduleView(
                 appendNodes(list, createScheduleRow({ event, continues: false }, day.iso, year, false));
             }
             appendNodes(group, list);
+            for (const element of Array.from(group.querySelectorAll<HTMLElement>('[data-category]'))) {
+                element.classList.toggle('is-dim', isDimmed(element, filters));
+            }
             appendNodes(groupList, group);
         }
         rendered += next.length;
@@ -768,13 +771,15 @@ function markYearToday(root: HTMLElement, today: string): void {
     }
 }
 
+function isDimmed(element: HTMLElement, filters: FilterState): boolean {
+    return (filters.category !== 'all' && element.dataset.category !== filters.category) ||
+        (filters.entity !== 'all' && element.dataset.entity !== filters.entity);
+}
+
 function applyHighlight(root: HTMLElement, filters: FilterState): void {
     const active = filters.category !== 'all' || filters.entity !== 'all';
     for (const element of Array.from(root.querySelectorAll<HTMLElement>('[data-category]'))) {
-        const dim = active &&
-            (filters.category !== 'all' && element.dataset.category !== filters.category ||
-                filters.entity !== 'all' && element.dataset.entity !== filters.entity);
-        element.classList.toggle('is-dim', dim);
+        element.classList.toggle('is-dim', active && isDimmed(element, filters));
     }
     if (active) root.dataset.highlight = 'true';
     else delete root.dataset.highlight;
