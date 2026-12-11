@@ -197,12 +197,12 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-strip.is-blank { background: none; }
 .cal-strip.is-overflow { display: none; }
 .cal-strip.is-cont { color: transparent; }
-.cal-strip.is-bar { position: relative; z-index: 2; inline-size: calc(var(--span) * 100% + (var(--span) - 1) * var(--cal-day-gap)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-strip.is-bar { position: relative; z-index: 2; inline-size: calc(var(--span) * 100% + (var(--span) - 1) * var(--cal-day-gap) - var(--bar-start, 0px) - var(--bar-end, 0px)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-strip-title { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-strip-range { display: none; }
 .cal-strip.is-placeholder { visibility: hidden; }
-.cal-strip.is-from, .cal-strip.is-segment-start { margin-inline-start: 6px; border-start-start-radius: 6px; border-end-start-radius: 6px; }
-.cal-strip.is-to, .cal-strip.is-segment-end { margin-inline-end: 6px; border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.cal-strip.is-from, .cal-strip.is-segment-start { --bar-start: 6px; margin-inline-start: var(--bar-start); border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.cal-strip.is-to, .cal-strip.is-segment-end { --bar-end: 6px; margin-inline-end: var(--bar-end); border-start-end-radius: 6px; border-end-end-radius: 6px; }
 .cal-strip.is-announced, .cal-strip.is-expected { background: var(--cal-surface); color: var(--cal-ink); border-block: 1.5px dashed var(--cal-ink); }
 .cal-strip.is-announced.is-from, .cal-strip.is-expected.is-from, .cal-strip.is-announced.is-segment-start, .cal-strip.is-expected.is-segment-start { border-inline-start: 1.5px dashed var(--cal-ink); }
 .cal-strip.is-announced.is-to, .cal-strip.is-expected.is-to, .cal-strip.is-announced.is-segment-end, .cal-strip.is-expected.is-segment-end { border-inline-end: 1.5px dashed var(--cal-ink); }
@@ -674,9 +674,9 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-heat-card { display: grid; gap: 14px; }
 .cal-heat-busiest { font-size: 0.86rem; font-weight: 700; }
 .cal-heat-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; padding: 2px 0 6px; }
-.cal-heat-grid { display: grid; grid-template-columns: repeat(var(--weeks), 12px); grid-template-rows: 16px repeat(7, 12px); gap: 4px; inline-size: max-content; }
+.cal-heat-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(10px, 1fr)); grid-template-rows: 16px; grid-auto-rows: auto; gap: 4px; inline-size: 100%; min-inline-size: calc(var(--weeks) * 14px); }
 .cal-heat-month { align-self: end; font-size: 0.64rem; font-weight: 700; }
-.cal-heat-cell { position: relative; display: block; inline-size: 12px; block-size: 12px; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 0%, var(--cal-heat-base)); }
+.cal-heat-cell { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 0%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="1"], .cal-heat-legend i[data-level="1"] { background: color-mix(in srgb, var(--c, var(--month)) 35%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="2"], .cal-heat-legend i[data-level="2"] { background: color-mix(in srgb, var(--c, var(--month)) 60%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="3"], .cal-heat-legend i[data-level="3"] { background: color-mix(in srgb, var(--c, var(--month)) 85%, var(--cal-heat-base)); }
@@ -725,7 +725,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-tl-lane-label { position: sticky; z-index: 3; left: 0; display: flex; align-items: center; gap: 6px; inline-size: var(--tl-label-width); block-size: 100%; padding-inline: 6px; border-inline-end: 1px solid var(--cal-line); background: var(--cal-paper); font-size: 0.68rem; font-weight: 700; line-height: 1.15; }
 .cal-tl-mascot { display: block; inline-size: 28px; block-size: 28px; flex: none; }
 .cal-tl-mascot svg { display: block; inline-size: 100%; block-size: 100%; border: 1px solid var(--cal-ink); border-radius: 6px; }
-.cal-tl-dot { position: absolute; z-index: 1; left: calc(var(--tl-label-width) + var(--x)); top: calc(9px + var(--row) * 18px); display: block; inline-size: 10px; block-size: 10px; border: 1.5px solid var(--cal-ink); border-radius: 50%; background: var(--c); transform: translate(-50%, -50%); }
+.cal-tl-dot { position: absolute; z-index: 1; left: calc(var(--tl-label-width) + var(--x)); top: calc(var(--lane-pad, 0px) + 9px + var(--row) * 18px); display: block; inline-size: 10px; block-size: 10px; border: 1.5px solid var(--cal-ink); border-radius: 50%; background: var(--c); transform: translate(-50%, -50%); }
 .cal-tl-dot.is-hero { inline-size: 15px; block-size: 15px; }
 .cal-tl-dot.is-future { border-style: dashed; background: var(--cal-surface); }
 .cal-tl-dot:focus-visible { z-index: 4; outline: 3px solid var(--cal-ink); outline-offset: 3px; }
@@ -763,14 +763,16 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     from { opacity: 0; transform: translate(-50%, -50%) scale(0); }
     to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
-.cal-download-menu { position: relative; display: block; flex: none; }
+.cal-download-wrap { position: relative; z-index: 24; display: block; flex: none; }
+.cal-download-menu { display: block; }
 .cal-download-menu > summary { list-style: none; white-space: nowrap; }
 .cal-download-menu > summary::-webkit-details-marker { display: none; }
 .cal-download-menu > summary::marker { content: ""; }
 .cal-download-caret { transform: rotate(0); }
 .cal-download-menu[open] .cal-download-caret { transform: rotate(90deg); }
 .cal-download-menu:not([open]) > .cal-download-panel { display: none; }
-.cal-top:has(.cal-download-menu[open]) { position: relative; z-index: 26; }
+.cal-body:not(.cal-body-print) .cal-top:has(.cal-download-tip) { position: relative; z-index: 24; }
+.cal-body:not(.cal-body-print) .cal-top:has(.cal-download-menu[open]) { position: relative; z-index: 26; }
 .cal-download-panel { position: absolute; z-index: 25; inset-block-start: calc(100% + 8px); inset-inline-end: 0; display: grid; box-sizing: border-box; gap: 10px; inline-size: min(360px, calc(100vw - 32px)); max-inline-size: min(360px, calc(100vw - 32px)); padding: 12px; border: 1.5px solid var(--cal-ink); border-radius: 16px; background: var(--cal-surface); box-shadow: 0 8px 24px color-mix(in srgb, var(--cal-ink) 20%, transparent); }
 .cal-download-panel > p { margin: 0; font-size: 0.8rem; line-height: 1.35; }
 .cal-download-panel nav { display: grid; gap: 6px; }
@@ -780,12 +782,29 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-download-item > small { font-size: 0.69rem; white-space: nowrap; opacity: 0.7; }
 .cal-download-item.is-dark { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-download-item.is-dark > small { color: inherit; opacity: 0.78; }
+.cal-body:not(.cal-body-print) .cal-download-tip { position: absolute; z-index: 24; inset-block-start: calc(100% + 6px); inset-inline-end: 64px; inline-size: 44px; color: var(--cal-ink); pointer-events: none; }
+.cal-body:not(.cal-body-print) .cal-download-tip-arrow { display: block; inline-size: 44px; block-size: 36px; overflow: visible; color: var(--cal-ink); }
+.cal-body:not(.cal-body-print) .cal-download-wrap:has(.cal-download-menu[open]) .cal-download-tip,
+:root[data-download-tip-seen] .cal-body:not(.cal-body-print) .cal-download-tip { display: none; }
 @media (width < 560px) {
     .cal-download-menu > summary { padding-inline: 12px; font-size: 0.82rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
+        .cal-body:not(.cal-body-print) .cal-download-tip-arrow { animation: cal-download-tip-pop 360ms ease-out 1s both, cal-download-tip-arrow-wiggle 480ms ease-in-out 1.36s 2 both; }
+}
+@media (prefers-reduced-motion: no-preference) {
     .cal-body:not(.cal-body-print) .cal-download-caret { transition: transform 120ms ease-out; }
     .cal-body:not(.cal-body-print) .cal-download-panel { animation: cal-download-in 150ms ease-out both; }
+}
+@keyframes cal-download-tip-pop {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes cal-download-tip-arrow-wiggle {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(2px, -2px); }
+    50% { transform: translate(-1px, 1px); }
+    75% { transform: translate(1px, -1px); }
 }
 @keyframes cal-download-in {
     from { opacity: 0; transform: translateY(-4px); }
@@ -825,8 +844,8 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-sheet .cal-num { font-size: 11pt; }
 .cal-sheet .cal-lanes { margin-inline: -6px; gap: 2px; }
 .cal-sheet .cal-strip { min-block-size: 11px; font-size: 5.25pt; line-height: 1; padding: 0 4px; }
-.cal-sheet .cal-strip.is-from, .cal-sheet .cal-strip.is-segment-start { margin-inline-start: 4px; }
-.cal-sheet .cal-strip.is-to, .cal-sheet .cal-strip.is-segment-end { margin-inline-end: 4px; }
+.cal-sheet .cal-strip.is-from, .cal-sheet .cal-strip.is-segment-start { --bar-start: 4px; }
+.cal-sheet .cal-strip.is-to, .cal-sheet .cal-strip.is-segment-end { --bar-end: 4px; }
 .cal-sheet .cal-card { flex: 0 1 auto; gap: 2px; min-block-size: 0; }
 .cal-sheet .cal-title { font-size: 7pt; line-height: 1.05; margin-block-start: 0; }
 .cal-sheet .cal-card.is-hero .cal-title { font-size: 7.5pt; line-height: 1.05; margin-block-start: 2px; }

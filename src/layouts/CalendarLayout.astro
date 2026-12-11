@@ -73,6 +73,11 @@ const hideFromSearch = noindex || print;
                     document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('cal-color-scheme') ?? 'light dark';
                 } catch {}
             </script>
+            <script is:inline>
+                try {
+                    if (localStorage.getItem('cal-download-tip-seen') !== null) document.documentElement.dataset.downloadTipSeen = '';
+                } catch {}
+            </script>
             <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBF4E6">
             <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14131F">
         </>

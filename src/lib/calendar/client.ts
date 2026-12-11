@@ -682,7 +682,12 @@ function searchDialog(
         }
     });
 
-    triggers.forEach((trigger) => trigger.addEventListener('click', open));
+    triggers.forEach((trigger) => {
+        trigger.addEventListener('click', open);
+        trigger.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !event.repeat && !dialog.open) trigger.blur();
+        });
+    });
 
     return open;
 }
@@ -1936,11 +1941,18 @@ export function initCalendarPage(root: HTMLElement): void {
 function initDownloadMenus(root: HTMLElement): void {
     const menus = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-download-menu]'));
     if (!menus.length || menus.every((menu) => menu.dataset.menuInitialized === 'true')) return;
+    const markDownloadTipSeen = (): void => {
+        document.documentElement.dataset.downloadTipSeen = '';
+        try {
+            window.localStorage.setItem('cal-download-tip-seen', '1');
+        } catch {}
+    };
     for (const menu of menus) {
         if (menu.dataset.menuInitialized === 'true') continue;
         menu.dataset.menuInitialized = 'true';
         menu.addEventListener('toggle', () => {
             if (menu.open) {
+                markDownloadTipSeen();
                 for (const other of menus) {
                     if (other !== menu) other.open = false;
                 }
