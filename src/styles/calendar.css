@@ -556,6 +556,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-tl-dot { position: absolute; z-index: 1; left: calc(var(--tl-label-width) + var(--x)); top: calc(9px + var(--row) * 18px); display: block; inline-size: 10px; block-size: 10px; border: 1.5px solid var(--cal-ink); border-radius: 50%; background: var(--c); transform: translate(-50%, -50%); }
 .cal-tl-dot.is-hero { inline-size: 15px; block-size: 15px; }
 .cal-tl-dot.is-future { border-style: dashed; background: #fff; }
+.cal-tl-dot:focus-visible { z-index: 4; outline: 3px solid var(--cal-ink); outline-offset: 3px; }
 .cal-tl-today { position: absolute; z-index: 2; inset-block: 36px 0; inline-size: 2px; background: var(--cal-ink); pointer-events: none; }
 .cal-chart-card { display: grid; gap: 16px; }
 .cal-chart-legend { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -292,6 +292,28 @@ function initTimeline(root: HTMLElement): void {
         todayLine.title = `${MONTHS[month - 1]!.name} ${day}, ${year}`;
     }
 
+    const dots = Array.from(timeline.querySelectorAll<HTMLAnchorElement>('.cal-tl-dot'))
+        .map((dot, index) => ({ dot, index, x: Number.parseFloat(dot.style.getPropertyValue('--x')) || 0 }))
+        .sort((a, b) => a.x - b.x || a.index - b.index)
+        .map(({ dot }) => dot);
+    scroll.addEventListener('keydown', (event) => {
+        if (!dots.length) return;
+        const currentIndex = dots.indexOf(document.activeElement as HTMLAnchorElement);
+        let targetIndex: number;
+        if (event.key === 'ArrowRight') targetIndex = Math.min(currentIndex < 0 ? 0 : currentIndex + 1, dots.length - 1);
+        else if (event.key === 'ArrowLeft') targetIndex = currentIndex < 0 ? dots.length - 1 : Math.max(0, currentIndex - 1);
+        else if (event.key === 'Home') targetIndex = 0;
+        else if (event.key === 'End') targetIndex = dots.length - 1;
+        else return;
+        event.preventDefault();
+        const oldDot = dots[currentIndex] ?? dots.find((dot) => dot.tabIndex === 0);
+        const target = dots[targetIndex]!;
+        if (oldDot && oldDot !== target) oldDot.tabIndex = -1;
+        target.tabIndex = 0;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+
     let drag: { x: number; scrollLeft: number; moved: boolean } | null = null;
     let ignoreClick = false;
     scroll.addEventListener('pointerdown', (event) => {
