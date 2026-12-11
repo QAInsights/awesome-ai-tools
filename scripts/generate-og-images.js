@@ -130,13 +130,13 @@ async function renderCardPng(options) {
     return sharp(Buffer.from(svg)).png({ quality: 85 }).toBuffer();
 }
 
-async function renderCalendarEventCard(event, theme) {
+async function renderCalendarEventCard(event, theme, mascot) {
     const title = calendarCopy(event.title);
     const start = event.date;
     const end = event.end_date ?? start;
     const dateRange = end === start ? shortDate(start) : `${shortDate(start)} to ${endDateLabel(start, end)}`;
     const entityLocation = [calendarCopy(event.entity), eventLocation(event)].filter(Boolean).join(' · ');
-    const mascotDataUri = `data:image/svg+xml;base64,${Buffer.from(mascotSvg(event.entity, 220)).toString('base64')}`;
+    const mascotDataUri = `data:image/svg+xml;base64,${Buffer.from(mascot).toString('base64')}`;
     const card = {
         type: 'div',
         props: {
@@ -460,12 +460,13 @@ async function generatePageCards(posts) {
     let eventWritten = 0;
     for (const { event, theme } of eventCards) {
         const key = `calendar/${YEAR}/events/${event.id}`;
-        const contentKey = hash(JSON.stringify(['calendar-event-v1', event, theme.color, theme.wash, eventLocation(event)]));
+        const mascot = mascotSvg(event.entity, 220);
+        const contentKey = hash(JSON.stringify(['calendar-event-v1', event, theme.color, theme.wash, eventLocation(event), mascot]));
         const outPath = join(PAGE_OUT_DIR, `${key}.png`);
         const hashPath = join(PAGE_OUT_DIR, `${key}.hash`);
         if (existsSync(outPath) && existsSync(hashPath) && readFileSync(hashPath, 'utf-8') === contentKey) continue;
         mkdirSync(dirname(outPath), { recursive: true });
-        writeFileSync(outPath, await renderCalendarEventCard(event, theme));
+        writeFileSync(outPath, await renderCalendarEventCard(event, theme, mascot));
         writeFileSync(hashPath, contentKey);
         eventWritten++;
     }

@@ -10,6 +10,7 @@ import {
     hasEventPage,
     outlookCalendarUrl,
     shortDate,
+    yearCrew,
 } from './event-pages';
 
 function event(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
@@ -49,6 +50,27 @@ describe('event pages', () => {
         expect(result).toEqual([...result].sort((a, b) => a.date!.localeCompare(b.date!) || a.title.localeCompare(b.title)));
         expect(hasEventPage(event({ confidence: 'expected' }), YEAR)).toBe(false);
         expect(hasEventPage(event({ date: '2026-06-01' }), YEAR)).toBe(false);
+    });
+
+    test('returns one earliest event per year-crew entity in date order', () => {
+        const dated = eventPageEvents(EVENTS, YEAR);
+        const crew = yearCrew(EVENTS, YEAR);
+        const entities = new Set(dated.map((item) => item.entity));
+
+        expect(crew).toHaveLength(entities.size);
+        expect(new Set(crew.map((item) => item.entity)).size).toBe(entities.size);
+        expect(crew.map(({ event: item }) => item.date)).toEqual(
+            [...crew].map(({ event: item }) => item.date).sort(),
+        );
+        for (const { entity, event: item } of crew) {
+            expect(item).toEqual(dated.find((candidate) => candidate.entity === entity));
+        }
+
+        const repeated = [
+            event({ id: 'later', entity: 'Example Lab', date: `${YEAR}-06-02` }),
+            event({ id: 'earlier', entity: 'Example Lab', date: `${YEAR}-06-01` }),
+        ];
+        expect(yearCrew(repeated, YEAR)).toEqual([{ entity: 'Example Lab', event: repeated[1] }]);
     });
 
     test('builds the event-page path and shares date labels with the month page', () => {

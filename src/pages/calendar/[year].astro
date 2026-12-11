@@ -12,7 +12,8 @@ import config from '../../../calendar.config.json';
 import { buildMonth, daysInMonth, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
 import { MONTHS } from '../../lib/calendar/tokens';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
-import { eventPagePath, hasEventPage } from '../../lib/calendar/event-pages';
+import { eventPagePath, hasEventPage, yearCrew } from '../../lib/calendar/event-pages';
+import { mascotSvg } from '../../lib/calendar/art';
 import { localIso, yearProgress } from '../../lib/calendar/live';
 import { pageOgUrl } from '../../lib/page-og';
 import {
@@ -34,6 +35,7 @@ const year = Number(Astro.params.year);
 const seo = calendarYearSeo(year, EVENTS, DATA_AS_OF);
 const jsonLd = calendarYearJsonLd(year, EVENTS, DATA_AS_OF);
 const answer = calendarYearSummary(year, EVENTS, DATA_AS_OF);
+const crew = yearCrew(EVENTS, YEAR);
 const faq = calendarYearFaq(year, EVENTS, DATA_AS_OF);
 const predictions = attachPredictions(buildMonth(EVENTS, YEAR, 12)).predictions;
 const months = calendarYearMonths(year, EVENTS);
@@ -96,6 +98,22 @@ const style = '--month:#FFCB45;--longest:9';
                 <header class="cal-year-intro">
                     <h1 class="cal-h1">Agentic Calendar {YEAR}</h1>
                     <p class="cal-year-answer">{answer}</p>
+                    <section class="cal-crew-wall" aria-labelledby="cal-crew-wall-h">
+                        <h2 id="cal-crew-wall-h">The {YEAR} crew</h2>
+                        <ul>
+                            {crew.map(({ entity, event }, index) => (
+                                <li>
+                                    <a
+                                        href={eventPagePath(event, YEAR)}
+                                        data-tip={`${calendarCopy(entity)} · ${formatCalendarDateRange(event.date!, event.end_date ?? event.date!)}`}
+                                        aria-label={`${calendarCopy(entity)}: ${calendarCopy(event.title)}, ${formatCalendarDateRange(event.date!, event.end_date ?? event.date!)}`}
+                                    >
+                                        <Fragment set:html={mascotSvg(entity, 56, { motion: 'hover', idSuffix: `wall-${index}` })} />
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
                 </header>
 
                 <section class="cal-year-section cal-year-live" aria-labelledby="cal-year-live-h">

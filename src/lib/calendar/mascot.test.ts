@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { entityKind, mascotSvg } from './mascot';
+import { EVENTS } from './data';
+import { entityKind, mascotSvg, robotFor } from './mascot';
+import { ROBOTS, robotSvg } from './robots';
 
 describe('calendar mascot art', () => {
     test('classifies labs and organizations', () => {
@@ -18,19 +20,79 @@ describe('calendar mascot art', () => {
         }
     });
 
-    test('selects the matching mascot pack and renders deterministically', () => {
-        expect(mascotSvg('OpenAI', 48)).toContain('data-wf-pack="blocks"');
+    test('renders deterministic SVGs with the requested motion contract', () => {
+        expect(mascotSvg('OpenAI', 48)).toBe(mascotSvg('OpenAI', 48));
+        expect(mascotSvg('OpenAI', 48)).toContain('width="48"');
         expect(mascotSvg('OpenAI', 48)).toContain('data-wf-motion="off"');
         expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
-        expect(mascotSvg('Government of India', 48)).toContain('data-wf-pack="doodles"');
-        expect(mascotSvg('OpenAI', 48, { history: true })).toContain('data-wf-pack="bloom"');
-        expect(mascotSvg('OpenAI', 48)).toBe(mascotSvg('OpenAI', 48));
-        expect(mascotSvg('OpenAI', 48, { history: true })).toBe(mascotSvg('OpenAI', 48, { history: true }));
+    });
+
+    test('defines twenty-seven distinct robots and assigns entities deterministically', () => {
+        expect(ROBOTS).toHaveLength(27);
+        expect(ROBOTS.map((robot) => robot.name)).toEqual([
+            'Bell', 'Dome', 'Leaf', 'Star', 'Drop', 'Hex', 'Shield', 'Bloom', 'Capsule', 'Telly', 'Cog', 'Cloud',
+            'Arc', 'Crate', 'Cam', 'Bean', 'Comet', 'Cat', 'Dog', 'Rabbit', 'Hamster', 'Fox', 'Bear', 'Owl', 'Panda', 'Lion', 'Peacock',
+        ]);
+        expect(ROBOTS.slice(0, 5).map((robot) => robot.name)).toEqual(['Bell', 'Dome', 'Leaf', 'Star', 'Drop']);
+        expect(new Set(ROBOTS.map((robot) => robot.name)).size).toBe(27);
+        expect(new Set(ROBOTS.map((robot) => robot.color)).size).toBe(27);
+        expect(robotFor('OpenAI')).toBe(robotFor('OpenAI'));
+
+        const assigned = new Set([...new Set(EVENTS.map((event) => event.entity))].map((entity) => robotFor(entity).name));
+        expect(assigned.size).toBeGreaterThanOrEqual(8);
+    });
+
+    test('renders each robot with grouped eyes and unique local ids', () => {
+        for (const robot of ROBOTS) {
+            const idPrefix = `test-${robot.name.toLowerCase()}`;
+            const svg = robotSvg(robot, 48, idPrefix);
+            const ids = [...svg.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]!);
+            const light = svg.match(/<g class="rb-light">(.*?)<\/g>/s)?.[1] ?? '';
+
+            expect(svg).toContain('class="rb-eyes"');
+            expect(svg).toContain(`id="${idPrefix}-alt"`);
+            if (robot.dots) {
+                expect(light).toContain(`cx="${robot.dots[0] - 9}" cy="${robot.dots[1]}" r="2.6"`);
+                expect(light).toContain(`cx="${robot.dots[0]}" cy="${robot.dots[1]}" r="2.6"`);
+                expect(light).toContain(`cx="${robot.dots[0] + 9}" cy="${robot.dots[1]}" r="2.6"`);
+            }
+            if (robot.pill) {
+                expect(light).toContain(
+                    `x="${robot.pill[0]}" y="${robot.pill[1]}" width="${robot.pill[2]}" height="${robot.pill[3]}" rx="${robot.pill[3] / 2}" fill="#FFFFFF" opacity="0.9"`,
+                );
+            }
+            for (const [x, y] of robot.screws ?? []) {
+                expect(light).toContain(`cx="${x}" cy="${y}" r="3.2"`);
+                expect(light).toContain(`cx="${x - 0.8}" cy="${y - 0.8}" r="1.2"`);
+            }
+            if (robot.back) {
+                const shadow = svg.indexOf('<g transform="translate(0 6)"');
+                const back = svg.indexOf(`<g fill="url(#${idPrefix}-alt)"`);
+                const body = svg.indexOf(`<g fill="url(#${idPrefix}-body)"`);
+                expect(shadow).toBeLessThan(back);
+                expect(back).toBeLessThan(body);
+            }
+            if (robot.backDeco) {
+                const back = svg.indexOf(`<g fill="url(#${idPrefix}-alt)"`);
+                const backDeco = svg.indexOf(robot.backDeco);
+                const body = svg.indexOf(`<g fill="url(#${idPrefix}-body)"`);
+                expect(back).toBeLessThan(backDeco);
+                expect(backDeco).toBeLessThan(body);
+            }
+            if (robot.deco) {
+                const body = svg.indexOf('<g class="rb-body">');
+                const deco = svg.indexOf(robot.deco);
+                const lightGroup = svg.indexOf('<g class="rb-light">');
+                expect(body).toBeLessThan(deco);
+                expect(deco).toBeLessThan(lightGroup);
+            }
+            expect(new Set(ids).size).toBe(ids.length);
+        }
     });
 
     test('suffixes SVG ids and their local references per rendered instance', () => {
-        const first = mascotSvg('Government of India', 48, { history: true, idSuffix: 'first' });
-        const second = mascotSvg('Government of India', 48, { history: true, idSuffix: 'second' });
+        const first = mascotSvg('Government of India', 48, { idSuffix: 'first' });
+        const second = mascotSvg('Government of India', 48, { idSuffix: 'second' });
         const ids = (svg: string) => [...svg.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]);
 
         expect(ids(first).length).toBeGreaterThan(1);
