@@ -228,6 +228,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     .cal-body:not(.cal-body-print) .cal-popover { opacity: 0; translate: 0 4px; transition: opacity 140ms ease-out, translate 140ms ease-out; }
     .cal-body:not(.cal-body-print) .cal-popover.is-visible { opacity: 1; translate: 0 0; }
     .cal-body:not(.cal-body-print) .cal-page:not([data-entered]) .cal-day {
+        z-index: calc(100 - var(--i, 0));
         animation: cal-day-rise 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
         animation-delay: calc(var(--i, 0) * 18ms);
     }
