@@ -300,6 +300,7 @@ function initTimeline(root: HTMLElement): void {
         .sort((a, b) => a.x - b.x || a.index - b.index)
         .map(({ dot }) => dot);
     scroll.addEventListener('keydown', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         if (!dots.length) return;
         const currentIndex = dots.indexOf(document.activeElement as HTMLAnchorElement);
         let targetIndex: number;
