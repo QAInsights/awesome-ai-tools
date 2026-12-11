@@ -25,7 +25,7 @@ const categories = Object.keys(CATEGORY_LABELS).filter((category) => present.has
                 const theme = MONTHS[month.month - 1]!;
                 return (
                     <div class="cal-chart-month" data-chart-month={month.month}>
-                        <output data-chart-count hidden></output>
+                        <output data-chart-count data-total={month.total}>{month.total}</output>
                         <div class="cal-chart-bar" aria-label={`${theme.name}: ${month.total} entries`}>
                             {month.counts.map(([category, count]) => (
                                 <a

@@ -342,11 +342,10 @@ function initCategoryChart(root: HTMLElement): void {
         for (const month of months) {
             const output = month.querySelector<HTMLOutputElement>('[data-chart-count]');
             if (!output) continue;
-            output.hidden = !selected;
-            if (selected) {
-                const segment = month.querySelector<HTMLElement>(`[data-chart-segment="${CSS.escape(selected)}"]`);
-                output.textContent = segment?.dataset.count ?? '0';
-            }
+            const segment = selected
+                ? month.querySelector<HTMLElement>(`[data-chart-segment="${CSS.escape(selected)}"]`)
+                : null;
+            output.textContent = segment?.dataset.count ?? output.dataset.total ?? '0';
         }
     };
     for (const button of buttons) {

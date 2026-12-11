@@ -563,9 +563,9 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-chart-legend i { inline-size: 12px; block-size: 12px; border: 1px solid var(--cal-ink); border-radius: 3px; background: var(--c); }
 .cal-chart-bars { display: grid; grid-template-columns: repeat(12, minmax(24px, 1fr)); align-items: end; gap: 8px; min-block-size: 224px; overflow-x: auto; }
 .cal-chart-month { position: relative; display: grid; grid-template-rows: 20px 180px 18px; gap: 4px; min-inline-size: 24px; text-align: center; }
-.cal-chart-month output { font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.cal-chart-month > span { font-size: 0.68rem; font-weight: 700; }
-.cal-chart-bar { display: flex; flex-direction: column-reverse; align-items: stretch; inline-size: 100%; block-size: 180px; overflow: hidden; border: 1px solid var(--cal-ink); border-radius: 6px 6px 2px 2px; background: #fff; }
+.cal-chart-month output { grid-row: 1; font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cal-chart-month > span { grid-row: 3; font-size: 0.68rem; font-weight: 700; }
+.cal-chart-bar { grid-row: 2; display: flex; flex-direction: column-reverse; align-items: stretch; inline-size: 100%; block-size: 180px; overflow: hidden; border: 1px solid var(--cal-ink); border-radius: 6px 6px 2px 2px; background: #fff; }
 .cal-chart-segment { display: block; flex: 0 0 var(--h); min-block-size: 1px; border-block-start: 1px solid rgb(27 26 46 / 16%); background: var(--c); }
 .cal-chart-segment.is-dim { opacity: 0.28; filter: grayscale(1); }
 @media (width >= 900px) {
