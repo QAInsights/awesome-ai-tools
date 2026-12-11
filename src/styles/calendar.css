@@ -679,6 +679,8 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-crew-wall a:hover, .cal-crew-wall a:focus-visible { z-index: 5; }
 .cal-crew-wall a::after { content: attr(data-tip); position: absolute; z-index: 10; inset-block-end: calc(100% + 8px); left: 50%; inline-size: max-content; max-inline-size: min(280px, calc(100vw - 32px)); padding: 6px 9px; border: 1.5px solid var(--cal-ink); border-radius: 8px; background: var(--cal-ink); color: var(--cal-on-ink); box-shadow: 0 6px 16px color-mix(in srgb, var(--cal-ink) 22%, transparent); font: 600 0.72rem/1.3 var(--cal-text); text-align: center; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%); }
 .cal-crew-wall li:first-child a::after { left: 0; transform: none; }
+.cal-crew-wall li[data-tip-align="start"] a::after { left: 0; transform: none; }
+.cal-crew-wall li[data-tip-align="end"] a::after { left: auto; right: 0; transform: none; }
 .cal-crew-wall a:hover::after, .cal-crew-wall a:focus-visible::after { opacity: 1; visibility: visible; }
 .cal-year-live-card { display: grid; gap: 12px; min-inline-size: 0; padding: 16px; border: 1.5px solid var(--cal-ink); border-block-start: 8px solid var(--month); border-radius: 16px; background: var(--cal-surface); }
 .cal-year-progress-label { font: 700 0.92rem/1.3 var(--cal-display); font-variant-numeric: tabular-nums; }

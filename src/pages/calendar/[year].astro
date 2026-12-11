@@ -257,4 +257,20 @@ const style = '--month:#FFCB45;--longest:9';
 <script>
     import { initCalendarPage } from '../../lib/calendar/client';
     document.querySelectorAll<HTMLElement>('[data-cal]').forEach(initCalendarPage);
+
+    const wall = document.querySelector<HTMLElement>('.cal-crew-wall ul');
+    if (wall) {
+        const mark = () => {
+            const items = [...wall.children] as HTMLLIElement[];
+            items.forEach((li, i) => {
+                const top = li.offsetTop;
+                const start = i === 0 || items[i - 1]!.offsetTop !== top;
+                const end = i === items.length - 1 || items[i + 1]!.offsetTop !== top;
+                if (start) li.dataset.tipAlign = 'start';
+                else if (end) li.dataset.tipAlign = 'end';
+                else delete li.dataset.tipAlign;
+            });
+        };
+        new ResizeObserver(mark).observe(wall);
+    }
 </script>
