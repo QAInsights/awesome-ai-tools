@@ -172,7 +172,7 @@ const published = new Set(config.published_months);
                             {events.map((e) => (
                                 <div class="cal-entry" data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>
                                     <div class="cal-entry-art" aria-hidden="true">
-                                        {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(e.entity, 88, { history: true, motion: 'hover', idSuffix: `spot-${cell.day}-${e.id}` })} /> : <span class="cal-plain">{YEAR}</span>}
+                                        {e.confidence === 'historical' ? <span class="cal-spot-mascot" set:html={mascotSvg(e.entity, 88, { motion: 'hover', idSuffix: `spot-${cell.day}-${e.id}` })} /> : <span class="cal-plain">{YEAR}</span>}
                                     </div>
                                     <div>
                                         <p class="cal-entry-k">

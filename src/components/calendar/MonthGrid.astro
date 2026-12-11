@@ -70,9 +70,9 @@ const Tag = print ? 'div' : 'a';
                         <span class="cal-day-head">
                             <span class="cal-num" aria-hidden={print ? undefined : 'true'}>{cell.day}</span>
                             {!print && cell.cards.map((e) => (
-                                <span class="cal-mascot-slot" data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>{e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { history: true, motion: 'hover', idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}</span>
+                                <span class="cal-mascot-slot" data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>{e.tier === 'hero' && e.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(e.entity, 38, { motion: 'hover', idSuffix: `month-${view.year}-${view.month}-${cell.day}-${e.id}` })} />}</span>
                             ))}
-                            {print && top?.tier === 'hero' && top.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(top.entity, 30, { history: true, idSuffix: `print-${view.year}-${view.month}-${cell.day}-${top.id}` })} />}
+                            {print && top?.tier === 'hero' && top.confidence === 'historical' && <span class="cal-mascot" set:html={mascotSvg(top.entity, 30, { idSuffix: `print-${view.year}-${view.month}-${cell.day}-${top.id}` })} />}
                         </span>
                         {lanes.length > 0 && (
                             <span class="cal-lanes" aria-hidden="true">

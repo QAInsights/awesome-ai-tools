@@ -16,6 +16,14 @@ export function eventPageEvents(events: CalendarEvent[], year: number): Calendar
         .sort((a, b) => a.date!.localeCompare(b.date!) || a.title.localeCompare(b.title));
 }
 
+export function yearCrew(events: CalendarEvent[], year: number): { entity: string; event: CalendarEvent }[] {
+    const firstByEntity = new Map<string, CalendarEvent>();
+    for (const event of eventPageEvents(events, year)) {
+        if (!firstByEntity.has(event.entity)) firstByEntity.set(event.entity, event);
+    }
+    return [...firstByEntity].map(([entity, event]) => ({ entity, event }));
+}
+
 export function eventPagePath(event: CalendarEvent, year: number): string {
     return `/calendar/${year}/events/${event.id}`;
 }
