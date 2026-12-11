@@ -27,6 +27,9 @@ export function mirrorClientEvent(event, fields, captureEvent = capture) {
         for (const key of ['token_ms', 'request_ms', 'token_prefetched']) if (normalized[key] !== undefined) props[key] = normalized[key];
         if (typeof fields.source_path === 'string') props.source_path = fields.source_path;
     }
+    if (event === 'prediction_vote' || event === 'prediction_bets_share') {
+        if (normalized.action) props.action = normalized.action;
+    }
     if (event === 'news_next_step_click' && typeof fields.source_path === 'string') props.source_path = fields.source_path;
     captureEvent(event, props);
 }

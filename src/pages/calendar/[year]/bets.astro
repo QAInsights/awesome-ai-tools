@@ -1,0 +1,64 @@
+---
+import CalendarLayout from '../../../layouts/CalendarLayout.astro';
+import PredictionCard from '../../../components/calendar/PredictionCard.astro';
+import PredictionBetsDialog from '../../../components/calendar/PredictionBetsDialog.astro';
+import ThemeToggle from '../../../components/calendar/ThemeToggle.astro';
+import config from '../../../../calendar.config.json';
+import { EVENTS, TITLE, YEAR } from '../../../lib/calendar/data';
+import { calendarBetsOg, pageOgUrl } from '../../../lib/page-og';
+
+export function getStaticPaths() {
+    return [{ params: { year: String(YEAR) } }];
+}
+
+const predictions = EVENTS.filter((event) => event.confidence === 'prediction');
+const title = '2027 AI bets: Agentic Calendar';
+const description = "Nine forecasts for AI in 2027. See someone's bets, then vote yes or no on each.";
+const canonical = `https://ai.dosa.dev/calendar/${YEAR}/bets`;
+const betsOg = calendarBetsOg(YEAR);
+---
+
+<CalendarLayout
+    title={title}
+    description={description}
+    canonical={canonical}
+    ogImage={pageOgUrl(betsOg.key)}
+    ogImageAlt={betsOg.title}
+    noindex={config.preview}
+>
+    <div class="cal-page cal-bets-page" data-bets-page style="--month:#FFCB45;--month-wash:#FBF4E6">
+        <header class="cal-top">
+            <a class="cal-brand" href="/"><b>ai.dosa.dev</b><span>{TITLE} {YEAR}</span></a>
+            <div class="cal-actions">
+                <ThemeToggle />
+                <PredictionBetsDialog buttonLabel="Share your own bets" />
+            </div>
+        </header>
+        <nav class="cal-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href={`/calendar/${YEAR}`}>Agentic Calendar {YEAR}</a></li>
+                <li aria-current="page">AI bets</li>
+            </ol>
+        </nav>
+        <main class="cal-bets-main">
+            <h1 class="cal-h1" data-bets-heading>Your {YEAR} AI bets</h1>
+            <p>See the bets people made on the nine forecasts for AI in {YEAR}. Choose yes or no on each prediction.</p>
+            <div class="cal-bets-grid">
+                {predictions.map((event) => <PredictionCard event={event} showTheirVote />)}
+            </div>
+        </main>
+        <footer class="cal-foot">
+            <span>Every forecast links to its source.</span>
+            <a class="cal-foot-link" href={`https://ai.dosa.dev/calendar/${YEAR}`}>ai.dosa.dev/calendar/{YEAR}</a>
+        </footer>
+    </div>
+</CalendarLayout>
+
+<script>
+    import { initPredictionFlips } from '../../../lib/calendar/prediction-flips';
+    import { initThemeToggle } from '../../../lib/calendar/theme';
+    initThemeToggle(document.body);
+    document.querySelectorAll<HTMLElement>('.cal-bets-grid').forEach(initPredictionFlips);
+</script>
+<script is:inline src="/dist/prediction-votes.js" type="module" defer></script>

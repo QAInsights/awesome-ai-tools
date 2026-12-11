@@ -93,6 +93,10 @@ export function getSwitchWriteLimiter(): RateLimit | undefined {
     return runtimeEnv.SWITCH_WRITE_LIMITER as RateLimit | undefined;
 }
 
+export function getPredictionWriteLimiter(): RateLimit | undefined {
+    return runtimeEnv.PREDICTION_WRITE_LIMITER as RateLimit | undefined;
+}
+
 export function getEmailOtpLimiter(): RateLimit | undefined {
     return runtimeEnv.EMAIL_OTP_LIMITER as RateLimit | undefined;
 }

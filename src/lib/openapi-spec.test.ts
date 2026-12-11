@@ -42,4 +42,17 @@ describe('openapi-spec', () => {
     expect(spec.paths['/api/favorites/{slug}'].delete.responses).toHaveProperty('204');
     expect(spec.paths['/api/follows/{slug}'].put.responses).toHaveProperty('201');
   });
+
+  test('documents prediction vote reads, writes, errors, and the vote result shape', () => {
+    const predictions = spec.paths['/api/v1/predictions'];
+    expect(predictions.get.operationId).toBe('getPredictionVotes');
+    expect(predictions.get.security).toEqual([{}]);
+    expect(predictions.get.responses).toHaveProperty('200');
+    expect(predictions.post.operationId).toBe('setPredictionVote');
+    expect(predictions.post.requestBody.required).toBe(true);
+    expect(predictions.post.responses).toHaveProperty('400');
+    expect(predictions.post.responses).toHaveProperty('403');
+    expect(predictions.post.responses).toHaveProperty('429');
+    expect(spec.components.schemas.PredictionVotes.required).toEqual(['counts', 'mine']);
+  });
 });

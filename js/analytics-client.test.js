@@ -32,6 +32,18 @@ describe('analytics client', () => {
             [EVENTS.SWITCH_VOTE, { action: 'set' }],
         ]);
     });
+    test('mirrors only the prediction-vote and bets-share actions', () => {
+        const calls = [];
+        const capture = (...args) => calls.push(args);
+        mirrorClientEvent(EVENTS.PREDICTION_VOTE, { trigger: 'calendar', subject: 'prediction-agentic-bills', action: 'change', private: 'drop' }, capture);
+        mirrorClientEvent(EVENTS.PREDICTION_BETS_SHARE, { trigger: 'calendar', action: 'copy_link', private: 'drop' }, capture);
+        mirrorClientEvent(EVENTS.PREDICTION_BETS_SHARE, { action: 'delete' }, capture);
+        expect(calls).toEqual([
+            [EVENTS.PREDICTION_VOTE, { trigger: 'calendar', subject: 'prediction-agentic-bills', action: 'change' }],
+            [EVENTS.PREDICTION_BETS_SHARE, { trigger: 'calendar', action: 'copy_link' }],
+            [EVENTS.PREDICTION_BETS_SHARE, {}],
+        ]);
+    });
     test('mirrors news source paths with normalized fields, not arbitrary properties', () => {
         const calls = [];
         const capture = (...args) => calls.push(args);

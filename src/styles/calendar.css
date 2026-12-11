@@ -1219,3 +1219,81 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-search-date { grid-column: 2; justify-self: start; }
     .cal-search-footer { justify-content: space-between; gap: 6px; padding-inline: 10px; }
 }
+
+.cal-predictions-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 14px; }
+.cal-predictions-header h2 { margin: 0; }
+.cal-bets-open[hidden] { display: none; }
+.cal-prediction-vote:not([hidden]) { display: grid; gap: 7px; padding-block-start: 10px; border-block-start: 1px solid var(--cal-line); }
+.cal-prediction-vote[hidden],
+.cal-prediction-result[hidden],
+.cal-prediction-vote-error[hidden],
+.cal-prediction-their-vote[hidden] { display: none; }
+.cal-prediction-vote > p:first-child { margin: 0; font-size: 0.83rem; font-weight: 700; }
+.cal-prediction-vote [role="group"] { display: flex; flex-wrap: wrap; gap: 7px; }
+.cal-prediction-vote [data-vote] { min-inline-size: 64px; min-block-size: 36px; padding: 7px 13px; border: 1.5px solid var(--cal-ink); border-radius: 999px; background: var(--cal-surface); color: var(--cal-ink); font: 700 0.82rem/1 var(--cal-text); cursor: pointer; touch-action: manipulation; }
+.cal-prediction-vote [data-vote][aria-pressed="true"] { background: var(--cal-ink); color: var(--cal-on-ink); }
+.cal-prediction-vote [data-vote][aria-disabled="true"] { cursor: wait; opacity: 0.65; }
+.cal-prediction-vote [data-vote]:focus-visible,
+.cal-bets-open:focus-visible,
+.cal-bets-dialog button:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: 3px; }
+.cal-prediction-result:not([hidden]) { display: grid; gap: 4px; }
+.cal-prediction-split { display: flex; block-size: 6px; overflow: hidden; border-radius: 999px; background: var(--cal-line); }
+.cal-prediction-split [data-vote-yes] { background: var(--month); }
+.cal-prediction-split [data-vote-no] { background: var(--cal-ink); opacity: 0.3; }
+.cal-prediction-vote .cal-prediction-result p { margin: 0; font-size: 0.76rem; line-height: 1.3; }
+.cal-prediction-vote .cal-prediction-vote-error { margin: 0; color: #9f2525; font-size: 0.78rem; line-height: 1.35; }
+.cal-prediction-their-vote:not([hidden]) { display: inline-flex; justify-self: start; gap: 4px; padding: 5px 10px; border: 1.5px solid var(--cal-ink); border-radius: 999px; background: var(--month); color: var(--cal-ink); font-size: 0.76rem; font-weight: 600; }
+.cal-bets-page { min-block-size: 100vh; }
+.cal-bets-main { width: min(100% - 40px, 1100px); margin: 24px auto 48px; }
+.cal-bets-main > p { max-inline-size: 70ch; margin-block: 0 22px; line-height: 1.55; }
+.cal-bets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 12px; }
+.cal-bets-grid .cal-prediction-card { min-inline-size: 0; }
+.cal-bets-dialog[open] { display: grid; gap: 12px; }
+.cal-bets-dialog { width: min(760px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; border: 2px solid var(--cal-ink); border-radius: 20px; background: var(--cal-paper); color: var(--cal-ink); }
+.cal-bets-dialog::backdrop { background: rgb(11 10 20 / 62%); }
+.cal-bets-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cal-bets-dialog h2 { margin: 0; font: 800 1.35rem/1.1 var(--cal-display); }
+.cal-bets-close { display: grid; flex: none; inline-size: 40px; block-size: 40px; place-items: center; padding: 0; border: 1.5px solid var(--cal-ink); border-radius: 50%; background: var(--cal-surface); color: var(--cal-ink); font: 600 1.4rem/1 var(--cal-text); cursor: pointer; }
+.cal-bets-preview { display: grid; place-items: center; max-block-size: 65vh; overflow: auto; }
+.cal-bets-preview canvas { display: block; width: min(100%, 432px); height: auto; border: 1px solid var(--cal-line); border-radius: 10px; }
+.cal-bets-status { min-block-size: 1.2em; margin: 0; font-size: 0.82rem; }
+.cal-bets-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cal-bets-actions button { min-block-size: 44px; padding: 9px 15px; border: 1.5px solid var(--cal-ink); border-radius: 999px; background: var(--cal-surface); color: var(--cal-ink); font: 700 0.84rem/1 var(--cal-text); cursor: pointer; }
+.cal-bets-actions button:first-child { background: var(--cal-ink); color: var(--cal-on-ink); }
+.cal-bets-dialog button:disabled { cursor: wait; opacity: 0.65; }
+.cal-bets-open { min-block-size: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+    .cal-prediction-split [data-vote-yes],
+    .cal-prediction-split [data-vote-no] { transition: width 180ms ease-out; }
+}
+@media (width < 680px) {
+    .cal-predictions-header { align-items: flex-start; flex-direction: column; }
+    .cal-bets-main { width: min(100% - 24px, 1100px); margin-block: 18px 36px; }
+    .cal-bets-actions { justify-content: stretch; }
+    .cal-bets-actions button { flex: 1 1 auto; }
+}
+@media print {
+    .cal-body-print .cal-prediction-vote,
+    .cal-body-print .cal-bets-open,
+    .cal-body-print .cal-bets-dialog { display: none !important; }
+    .cal-bets-page :is([data-prediction-vote], [data-bets-open], [data-bets-dialog], [data-theme-toggle]) { display: none !important; }
+    .cal-bets-page .cal-prediction-card { perspective: none !important; }
+    .cal-bets-page .cal-prediction-card .cal-flip {
+        display: block !important;
+        transform: none !important;
+        transform-style: flat !important;
+        transition: none !important;
+    }
+    .cal-bets-page .cal-prediction-card .cal-prediction-face {
+        display: grid !important;
+        position: static !important;
+        grid-area: auto !important;
+        transform: none !important;
+        backface-visibility: visible !important;
+        -webkit-backface-visibility: visible !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    .cal-bets-page .cal-prediction-card .cal-prediction-back { display: grid !important; }
+    .cal-bets-page .cal-prediction-flip { display: none !important; }
+}

@@ -57,6 +57,25 @@ describe('POST /api/events', () => {
         expect(points[0]!.blobs[4]).toBe('cursor');
         expect(points[1]!.blobs[4]).toBe('');
     });
+    test('accepts prediction vote and bets-share events with their calendar attribution', async () => {
+        const response = await POST({
+            request: request([
+                { event: 'prediction_vote', trigger: 'calendar', subject: 'prediction-agentic-bills', action: 'change' },
+                { event: 'prediction_bets_share', trigger: 'calendar', action: 'copy_link' },
+                { event: 'prediction_vote', trigger: 'calendar', subject: 'private@example.com', action: 'delete' },
+            ]),
+            cookies,
+        } as never);
+        expect(response.status).toBe(204);
+        expect(points).toHaveLength(3);
+        expect(points[0]!.indexes).toEqual(['prediction_vote']);
+        expect(points[0]!.blobs[3]).toBe('calendar');
+        expect(points[0]!.blobs[4]).toBe('prediction-agentic-bills');
+        expect(points[1]!.indexes).toEqual(['prediction_bets_share']);
+        expect(points[1]!.blobs[3]).toBe('calendar');
+        expect(points[1]!.blobs[4]).toBe('');
+        expect(points[2]!.blobs[4]).toBe('');
+    });
     test('accepts news next-step clicks and validates their fields', async () => {
         const triggers = ['tool_card', 'tool_alternatives', 'next_brief', 'prev_brief'];
         const response = await POST({

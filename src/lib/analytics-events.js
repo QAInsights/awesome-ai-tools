@@ -54,6 +54,8 @@ export const EVENTS = Object.freeze({
     GATE_BLOCKED: 'gate_blocked',
     ZAP_CAST: 'zap_cast',
     SWITCH_VOTE: 'switch_vote',
+    PREDICTION_VOTE: 'prediction_vote',
+    PREDICTION_BETS_SHARE: 'prediction_bets_share',
     OUTBOUND_CLICK: 'outbound_click',
     NEWS_NEXT_STEP_CLICK: 'news_next_step_click',
     CALENDAR_DOWNLOAD: 'calendar_download',
@@ -92,6 +94,8 @@ export const EVENT_CATALOG = Object.freeze({
     [EVENTS.GATE_BLOCKED]: { client: true, triggers: ['favorite_heart', 'follow_bell', 'zap_btn', 'news_cta', 'browse_gate', 'tool_email'], subject: subjectPolicies.slug },
     [EVENTS.ZAP_CAST]: { client: true, triggers: ['zap_btn'], subject: subjectPolicies.slug },
     [EVENTS.SWITCH_VOTE]: { client: true, triggers: ['alternatives'], subject: subjectPolicies.slug },
+    [EVENTS.PREDICTION_VOTE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.slug },
+    [EVENTS.PREDICTION_BETS_SHARE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.none },
     [EVENTS.OUTBOUND_CLICK]: { client: true, triggers: OUTBOUND_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.NEWS_NEXT_STEP_CLICK]: { client: true, triggers: NEWS_NEXT_STEP_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.CALENDAR_DOWNLOAD]: { client: true, triggers: CALENDAR_DOWNLOAD_TRIGGERS, subject: subjectPolicies.slug },
@@ -136,6 +140,12 @@ export function normalizeEventFields(event, input = {}) {
             request_ms: finite(input.request_ms),
             token_prefetched: typeof input.token_prefetched === 'boolean' ? input.token_prefetched : undefined,
         } : {}),
+        ...(event === EVENTS.PREDICTION_VOTE ? {
+            action: ['set', 'change', 'undo'].includes(input.action) ? input.action : '',
+        } : {}),
+        ...(event === EVENTS.PREDICTION_BETS_SHARE ? {
+            action: ['share', 'download', 'copy_link'].includes(input.action) ? input.action : '',
+        } : {}),
     };
 }
 
@@ -152,5 +162,6 @@ export function normalizeClientEvent(input) {
         value: fields.value,
         durationMs: fields.durationMs,
         ...(input.event === EVENTS.SWITCH_VOTE ? { target: fields.target, action: fields.action, token_ms: fields.token_ms, request_ms: fields.request_ms, token_prefetched: fields.token_prefetched } : {}),
+        ...([EVENTS.PREDICTION_VOTE, EVENTS.PREDICTION_BETS_SHARE].includes(input.event) ? { action: fields.action } : {}),
     };
 }

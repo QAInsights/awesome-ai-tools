@@ -83,3 +83,12 @@ export function calendarMonthOg(theme: MonthTheme, year: number): PageOgCard {
         subtitle: calendarCopy(theme.theme),
     };
 }
+
+export function calendarBetsOg(year: number): PageOgCard {
+    return {
+        key: `calendar/${year}/bets`,
+        label: `Agentic Calendar ${year}`,
+        title: `What are your ${year} AI bets?`,
+        subtitle: 'Nine forecasts. Your yes or no.',
+    };
+}

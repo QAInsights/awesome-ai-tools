@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
-    categoryPageOg, landingOgCards, newsPageOg, pageOgUrl, publicStackOg,
+    calendarBetsOg, categoryPageOg, landingOgCards, newsPageOg, pageOgUrl, publicStackOg,
     shipPageOg, stackExploreOg, toolPageOg, workflowGuideOg,
 } from './page-og';
 import { buildStackEmbedSnippets } from './stack-svg';
@@ -13,6 +13,17 @@ describe('page share cards', () => {
         expect(pricing.title).toBe('Cursor pricing');
         expect(pageOgUrl(alternatives.key)).toBe('https://ai.dosa.dev/images/og/pages/tools/cursor/alternatives.png');
         expect(pageOgUrl(pricing.key)).toBe('https://ai.dosa.dev/images/og/pages/tools/cursor/pricing.png');
+    });
+
+    test('gives the calendar bets page its own OG card', () => {
+        const bets = calendarBetsOg(2027);
+        expect(bets).toEqual({
+            key: 'calendar/2027/bets',
+            label: 'Agentic Calendar 2027',
+            title: 'What are your 2027 AI bets?',
+            subtitle: 'Nine forecasts. Your yes or no.',
+        });
+        expect(pageOgUrl(bets.key)).toBe('https://ai.dosa.dev/images/og/pages/calendar/2027/bets.png');
     });
 
     test('labels directory cards with their real content and keeps pagination separate', () => {

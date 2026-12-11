@@ -48,6 +48,13 @@ for (const [slot, entity] of orderedEntities.entries()) {
     ENTITY_ASSIGNMENT_SLOT.set(entity, slot);
 }
 
+const ANIMAL_NAMES = new Set(['Cat', 'Dog', 'Rabbit', 'Hamster', 'Fox', 'Bear', 'Owl', 'Panda', 'Lion', 'Peacock']);
+const PREDICTION_IDS = EVENTS
+    .filter((event) => event.confidence === 'prediction')
+    .map((event) => event.id)
+    .sort();
+const PREDICTION_ROBOTS = ROBOTS.filter((robot) => ANIMAL_NAMES.has(robot.name));
+
 export function robotFor(entity: string): Robot {
     const index = ENTITY_ROBOT_INDEX.get(entity) ?? hashEntity(entity) % ROBOTS.length;
     return ROBOTS[index]!;
@@ -74,13 +81,35 @@ function namespaceSvgIds(svg: string, suffix: string): string {
     );
 }
 
+type MascotSvgOptions = { idSuffix?: string; motion?: 'off' | 'hover' };
+
+function renderRobotSvg(
+    robot: Robot,
+    key: string,
+    size: number,
+    opts: MascotSvgOptions,
+): string {
+    const svg = robotSvg(robot, { size, idPrefix: `rb-${slug(key)}` })
+        .replace('<svg ', `<svg data-mascot="${robot.name.toLowerCase()}" data-wf-motion="${opts.motion ?? 'off'}" `);
+    return opts.idSuffix ? namespaceSvgIds(svg, opts.idSuffix) : svg;
+}
+
 export function mascotSvg(
     entity: string,
     size: number,
-    opts: { idSuffix?: string; motion?: 'off' | 'hover' } = {},
+    opts: MascotSvgOptions = {},
 ): string {
-    const robot = robotFor(entity);
-    const svg = robotSvg(robot, { size, idPrefix: `rb-${slug(entity)}` })
-        .replace('<svg ', `<svg data-mascot="${robot.name.toLowerCase()}" data-wf-motion="${opts.motion ?? 'off'}" `);
-    return opts.idSuffix ? namespaceSvgIds(svg, opts.idSuffix) : svg;
+    return renderRobotSvg(robotFor(entity), entity, size, opts);
+}
+
+export function predictionMascotSvg(
+    predictionId: string,
+    size: number,
+    opts: MascotSvgOptions = {},
+): string {
+    const index = PREDICTION_IDS.indexOf(predictionId);
+    if (index < 0) throw new Error(`Unknown prediction: ${predictionId}`);
+    const robot = PREDICTION_ROBOTS[index % PREDICTION_ROBOTS.length];
+    if (!robot) throw new Error('No animal mascots are available for predictions.');
+    return renderRobotSvg(robot, predictionId, size, opts);
 }

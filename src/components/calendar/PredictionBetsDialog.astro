@@ -1,0 +1,24 @@
+---
+interface Props {
+    buttonLabel: string;
+}
+
+const { buttonLabel } = Astro.props;
+---
+
+<button class="cal-pill cal-bets-open" type="button" data-bets-open hidden>{buttonLabel}</button>
+<dialog class="cal-bets-dialog" data-bets-dialog aria-labelledby="cal-bets-dialog-title">
+    <header>
+        <h2 id="cal-bets-dialog-title">My 2027 AI bets</h2>
+        <button class="cal-bets-close" type="button" data-bets-close aria-label="Close dialog">×</button>
+    </header>
+    <div class="cal-bets-preview">
+        <canvas width="1080" height="1350" data-bets-canvas aria-label="Preview of My 2027 AI bets"></canvas>
+    </div>
+    <p class="cal-bets-status" data-bets-status role="status" aria-live="polite"></p>
+    <div class="cal-bets-actions">
+        <button type="button" data-bets-share>Share</button>
+        <button type="button" data-bets-download>Download PNG</button>
+        <button type="button" data-bets-copy>Copy link</button>
+    </div>
+</dialog>
