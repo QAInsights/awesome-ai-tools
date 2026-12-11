@@ -442,6 +442,16 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
         transform-origin: center;
         animation: rb-blink 2.4s infinite, rb-bob 2.4s ease-in-out infinite;
     }
+    .cal-body:not(.cal-body-print) [data-mascot][data-wf-motion="idle"] .rb-body {
+        animation: rb-bob 2.4s ease-in-out infinite;
+        animation-delay: var(--cal-idle-delay, 0s);
+    }
+    .cal-body:not(.cal-body-print) [data-mascot][data-wf-motion="idle"] .rb-eyes {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: rb-blink var(--cal-blink, 4.8s) infinite, rb-bob 2.4s ease-in-out infinite;
+        animation-delay: var(--cal-idle-delay, 0s);
+    }
     @keyframes rb-bob {
         0%, 100% { translate: 0 0; }
         50% { translate: 0 -6px; }

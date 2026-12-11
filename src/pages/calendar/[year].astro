@@ -104,13 +104,13 @@ const style = '--month:#FFCB45;--longest:9';
                         <h2 id="cal-crew-wall-h">The {YEAR} crew</h2>
                         <ul>
                             {crew.map(({ entity, event }, index) => (
-                                <li>
+                                <li style={`--cal-idle-delay: -${((index * 0.53) % 2.4).toFixed(2)}s; --cal-blink: ${(4.4 + (index % 5) * 0.4).toFixed(1)}s`}>
                                     <a
                                         href={eventPagePath(event, YEAR)}
                                         data-tip={`${calendarCopy(entity)} · ${formatCalendarDateRange(event.date!, event.end_date ?? event.date!)}`}
                                         aria-label={`${calendarCopy(entity)}: ${calendarCopy(event.title)}, ${formatCalendarDateRange(event.date!, event.end_date ?? event.date!)}`}
                                     >
-                                        <Fragment set:html={mascotSvg(entity, 56, { motion: 'hover', idSuffix: `wall-${index}` })} />
+                                        <Fragment set:html={mascotSvg(entity, 56, { motion: 'idle', idSuffix: `wall-${index}` })} />
                                     </a>
                                 </li>
                             ))}
