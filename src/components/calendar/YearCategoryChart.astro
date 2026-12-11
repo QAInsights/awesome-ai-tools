@@ -1,0 +1,48 @@
+---
+import { EVENTS, YEAR } from '../../lib/calendar/data';
+import { CATEGORY_COLORS, CATEGORY_LABELS, MONTHS } from '../../lib/calendar/tokens';
+import { monthCategoryCounts } from '../../lib/calendar/visuals';
+
+const months = monthCategoryCounts(EVENTS, YEAR);
+const maximum = Math.max(...months.map((month) => month.total), 1);
+const present = new Set(months.flatMap((month) => month.counts.map(([category]) => category)));
+const categories = Object.keys(CATEGORY_LABELS).filter((category) => present.has(category));
+---
+
+<section class="cal-year-section cal-year-category-chart" aria-labelledby="cal-year-category-h" data-year-chart>
+    <h2 id="cal-year-category-h">What fills each month</h2>
+    <div class="cal-year-visual-card cal-chart-card" data-category-chart>
+        <div class="cal-chart-legend" role="group" aria-label="Highlight a category" data-chart-legend>
+            {categories.map((category) => (
+                <button type="button" data-chart-category={category} aria-pressed="false">
+                    <i style={`--c:${CATEGORY_COLORS[category] ?? '#B5AFA6'}`} aria-hidden="true"></i>
+                    {CATEGORY_LABELS[category] ?? category}
+                </button>
+            ))}
+        </div>
+        <div class="cal-chart-bars" aria-label={`${YEAR} entries by month and category`}>
+            {months.map((month) => {
+                const theme = MONTHS[month.month - 1]!;
+                return (
+                    <div class="cal-chart-month" data-chart-month={month.month}>
+                        <output data-chart-count data-total={month.total}>{month.total}</output>
+                        <div class="cal-chart-bar" aria-label={`${theme.name}: ${month.total} entries`}>
+                            {month.counts.map(([category, count]) => (
+                                <a
+                                    class="cal-chart-segment"
+                                    data-chart-segment={category}
+                                    data-count={count}
+                                    href={`/calendar/${YEAR}/${theme.slug}?topic=${encodeURIComponent(category)}`}
+                                    style={`--h:${count / maximum * 100}%;--c:${CATEGORY_COLORS[category] ?? '#B5AFA6'}`}
+                                    aria-label={`${theme.name}: ${count} ${CATEGORY_LABELS[category] ?? category}`}
+                                    title={`${theme.name}: ${count} ${CATEGORY_LABELS[category] ?? category}`}
+                                ></a>
+                            ))}
+                        </div>
+                        <span>{theme.short}</span>
+                    </div>
+                );
+            })}
+        </div>
+    </div>
+</section>

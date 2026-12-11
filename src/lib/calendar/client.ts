@@ -23,12 +23,7 @@ import { MONTHS } from './tokens';
 import { confettiPieces } from './motion';
 import { calendarCopy } from './seo';
 import { countdown, pickSurprise, swipeDirection, tickParts, yearProgress } from './live';
-
-interface CalendarPayload {
-    year: number;
-    data_as_of: string;
-    events: CalendarEvent[];
-}
+import { calendarPayload } from './payload';
 
 interface FilterState {
     region: string;
@@ -48,23 +43,6 @@ interface SearchSession {
     scope: SearchScope;
     closed: boolean;
     outcomeSent: boolean;
-}
-
-let calendarPayloadPromise: Promise<CalendarPayload> | null = null;
-
-function calendarPayload(year: number): Promise<CalendarPayload> {
-    if (!calendarPayloadPromise) {
-        calendarPayloadPromise = fetch(`/calendar/${year}/events.json`, {
-            headers: { accept: 'application/json' },
-        }).then(async (response) => {
-            if (!response.ok) throw new Error(`Calendar data request failed with status ${response.status}`);
-            return response.json() as Promise<CalendarPayload>;
-        }).catch((error: unknown) => {
-            calendarPayloadPromise = null;
-            throw error;
-        });
-    }
-    return calendarPayloadPromise;
 }
 
 function makeElement<K extends keyof HTMLElementTagNameMap>(
@@ -968,6 +946,7 @@ function initDisclosures(root: HTMLElement): void {
 }
 
 export function initCalendarPage(root: HTMLElement): void {
+    initDownloadMenus(root);
     const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
     if (!toolbar) return;
     initDisclosures(root);
@@ -1000,7 +979,10 @@ export function initCalendarPage(root: HTMLElement): void {
 
     const openSearch = searchDialog(root, year, pageMonth);
     installToolbarFocus(root);
-    if (pageType === 'year') markYearToday(root, today);
+    if (pageType === 'year') {
+        markYearToday(root, today);
+        void import('./year-visuals').then(({ initYearVisuals }) => initYearVisuals(root));
+    }
 
     const filters: FilterState = { region: 'all', open: 'all', category: 'all', entity: 'all' };
     const grid = root.querySelector<HTMLElement>('.cal-grid');
@@ -1933,5 +1915,52 @@ export function initCalendarPage(root: HTMLElement): void {
         }
     });
 
-    if (pageType === 'month') applyFilters();
+    if (pageType === 'month') {
+        applyFilters();
+        const topic = new URLSearchParams(window.location.search).get('topic');
+        const category = topic
+            ? root.querySelector<HTMLButtonElement>(`button[data-filter="category"][data-value="${CSS.escape(topic)}"]`)
+            : null;
+        if (category && !category.disabled) category.click();
+    }
+}
+
+function initDownloadMenus(root: HTMLElement): void {
+    const menus = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-download-menu]'));
+    if (!menus.length || menus.every((menu) => menu.dataset.menuInitialized === 'true')) return;
+    for (const menu of menus) {
+        if (menu.dataset.menuInitialized === 'true') continue;
+        menu.dataset.menuInitialized = 'true';
+        menu.addEventListener('toggle', () => {
+            if (menu.open) {
+                for (const other of menus) {
+                    if (other !== menu) other.open = false;
+                }
+            }
+        });
+        for (const link of Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[data-cal-download]'))) {
+            link.addEventListener('click', () => { menu.open = false; });
+        }
+    }
+    document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Node)) return;
+        for (const menu of menus) {
+            if (menu.open && !menu.contains(event.target)) menu.open = false;
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const open = menus.find((menu) => menu.open);
+        if (!open) return;
+        event.preventDefault();
+        for (const menu of menus) menu.open = false;
+        open.querySelector<HTMLElement>('summary')?.focus();
+    });
+    if (window.location.hash === '#downloads') {
+        const menu = menus.find((item) => item.id === 'downloads');
+        if (menu) {
+            menu.open = true;
+            requestAnimationFrame(() => menu.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true }));
+        }
+    }
 }

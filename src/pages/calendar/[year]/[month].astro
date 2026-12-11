@@ -5,6 +5,7 @@ import CalendarIcon from '../../../components/calendar/CalendarIcon.astro';
 import CalendarSearch from '../../../components/calendar/CalendarSearch.astro';
 import CalendarToolbar from '../../../components/calendar/CalendarToolbar.astro';
 import MonthMiniNav from '../../../components/calendar/MonthMiniNav.astro';
+import DownloadMenu from '../../../components/calendar/DownloadMenu.astro';
 import config from '../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
 import { CATEGORY_LABELS, MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
@@ -80,7 +81,7 @@ const published = new Set(config.published_months);
                     <CalendarIcon name="printer" />
                     <span>Print this month</span>
                 </a>
-                <a class="cal-pill" href={`/calendar/${YEAR}#downloads`}>Download {YEAR}</a>
+                <DownloadMenu subject={theme.slug} />
             </div>
         </header>
         <nav class="cal-months" aria-label="Months">

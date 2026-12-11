@@ -1,0 +1,63 @@
+---
+import { EVENTS, YEAR } from '../../lib/calendar/data';
+import { mascotSvg } from '../../lib/calendar/art';
+import { calendarCopy } from '../../lib/calendar/seo';
+import { MONTHS } from '../../lib/calendar/tokens';
+import { layoutTimeline } from '../../lib/calendar/visuals';
+
+const timeline = layoutTimeline(EVENTS);
+const firstDot = timeline.lanes
+    .flatMap((lane, laneIndex) => lane.dots.map((dot, dotIndex) => ({ id: dot.id, x: dot.x, laneIndex, dotIndex })))
+    .sort((a, b) => a.x - b.x || a.laneIndex - b.laneIndex || a.dotIndex - b.dotIndex)[0]?.id;
+const dateLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+});
+---
+
+<section class="cal-year-section cal-year-timeline" aria-labelledby="cal-year-timeline-h" data-year-timeline data-year={YEAR}>
+    <h2 id="cal-year-timeline-h">AI history, lab by lab</h2>
+    <div class="cal-year-visual-card cal-timeline-card" data-timeline data-timeline-width={timeline.width}>
+        <div class="cal-timeline-controls">
+            <label for="cal-timeline-scrubber">Timeline position</label>
+            <input id="cal-timeline-scrubber" type="range" min="0" max={timeline.width} value="0" data-timeline-scrubber aria-label="Scroll the timeline by year">
+            <output data-timeline-output aria-live="polite">2014</output>
+        </div>
+        <div class="cal-tl-scroll" tabindex="0" aria-label="AI history timeline from 2014 to 2027" data-timeline-scroll>
+            <div class="cal-tl-canvas" style={`--timeline-width:${timeline.width}px`}>
+                <div class="cal-tl-years" aria-hidden="true">
+                    {timeline.years.map(({ year, x, width }) => (
+                        <span data-tl-year={year} data-x={x} data-width={width} style={`--x:${x}px;--year-width:${width}px`}>{year}</span>
+                    ))}
+                </div>
+                <i class="cal-tl-today" data-timeline-today aria-hidden="true" hidden></i>
+                {timeline.lanes.map((lane) => (
+                    <div class="cal-tl-lane" style={`--lane-height:${Math.max(1, lane.rows) * 18 + 6}px`}>
+                        <div class="cal-tl-lane-label">
+                            {lane.lab
+                                ? <span class="cal-tl-mascot" aria-hidden="true" set:html={mascotSvg(lane.label, 28)} />
+                                : null}
+                            <span>{lane.label}</span>
+                        </div>
+                        {lane.dots.map((dot, index) => {
+                            const month = MONTHS[dot.month - 1]!;
+                            const label = `${dateLabel(dot.date)}: ${calendarCopy(dot.title)} · ${calendarCopy(dot.entity)}`;
+                            return (
+                                <a
+                                    class:list={['cal-tl-dot', { 'is-hero': dot.hero, 'is-future': dot.future }]}
+                                    href={`/calendar/${YEAR}/${month.slug}#day-${dot.day}`}
+                                    style={`--x:${dot.x}px;--row:${dot.row};--c:${month.color};--i:${Math.min(index, 24)}`}
+                                    aria-label={label}
+                                    title={label}
+                                    tabindex={dot.id === firstDot ? 0 : -1}
+                                ></a>
+                            );
+                        })}
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+</section>

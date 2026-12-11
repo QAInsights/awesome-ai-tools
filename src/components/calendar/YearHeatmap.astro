@@ -1,0 +1,54 @@
+---
+import { EVENTS, YEAR } from '../../lib/calendar/data';
+import { localIso } from '../../lib/calendar/live';
+import { MONTHS } from '../../lib/calendar/tokens';
+import { dayDensity } from '../../lib/calendar/visuals';
+
+const days = dayDensity(EVENTS, YEAR);
+const weeks = Math.max(...days.map((day) => day.week)) + 1;
+const today = new Date().getFullYear() === YEAR ? localIso(new Date()) : null;
+const initialDate = today ?? `${YEAR}-01-01`;
+const busiest = days.reduce((max, day) => day.count > max.count ? day : max, days[0]!);
+const countLabel = (count: number) => `${count} ${count === 1 ? 'entry' : 'entries'}`;
+---
+
+<section class="cal-year-section cal-year-heatmap" aria-labelledby="cal-year-heatmap-h" data-year-heatmap data-year={YEAR}>
+    <h2 id="cal-year-heatmap-h">Every day of {YEAR}</h2>
+    <div class="cal-year-visual-card cal-heat-card">
+        <p class="cal-heat-busiest">Busiest day: {MONTHS[busiest.month - 1]!.name} {busiest.day}, {countLabel(busiest.count)}</p>
+        <div class="cal-heat-scroll" aria-label={`${YEAR} daily event counts`}>
+            <div class="cal-heat-grid" style={`--weeks:${weeks}`}>
+                {MONTHS.map((month) => {
+                    const first = days.find((day) => day.month === month.index + 1 && day.day === 1)!;
+                    return <span class="cal-heat-month" style={`grid-column:${first.week + 1}`} aria-hidden="true">{month.short}</span>;
+                })}
+                {days.map((day) => {
+                    const slug = MONTHS[day.month - 1]!.slug;
+                    return (
+                        <a
+                            class="cal-heat-cell"
+                            href={day.count
+                                ? `/calendar/${YEAR}/${slug}#day-${day.day}`
+                                : `/calendar/${YEAR}/${slug}?view=day&date=${day.iso}`}
+                            style={`--c:${MONTHS[day.month - 1]!.color};grid-area:${day.weekday + 2}/${day.week + 1}`}
+                            data-level={Math.min(day.count, 4)}
+                            data-date={day.iso}
+                            data-count={day.count}
+                            aria-label={`${MONTHS[day.month - 1]!.name} ${day.day}: ${countLabel(day.count)}`}
+                            aria-describedby="cal-year-heat-tooltip"
+                            tabindex={day.iso === initialDate ? 0 : -1}
+                        >
+                            {day.hero && <i class="cal-heat-hero" aria-hidden="true"></i>}
+                        </a>
+                    );
+                })}
+            </div>
+        </div>
+        <div class="cal-heat-tooltip" id="cal-year-heat-tooltip" role="tooltip" hidden aria-hidden="true"></div>
+        <div class="cal-heat-legend" aria-label="Entry count, less to more">
+            <span>Less</span>
+            {[0, 1, 2, 3, 4].map((level) => <i data-level={level} aria-hidden="true"></i>)}
+            <span>More</span>
+        </div>
+    </div>
+</section>
