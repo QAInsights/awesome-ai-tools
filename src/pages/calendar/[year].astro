@@ -264,12 +264,16 @@ const yearDownloads = [
                 <p>Named sources have published forecasts for the year ahead. <a href={`/calendar/${YEAR}/december#predictions`}>Read the December predictions</a>.</p>
             </section>
 
-            <section class="cal-faq" aria-labelledby="cal-year-faq-h">
+            <section class="cal-faq" data-faq aria-labelledby="cal-year-faq-h">
                 <h2 id="cal-year-faq-h">Questions about the calendar</h2>
-                {faq.map(({ question, answer: response }) => (
+                {faq.map(({ question, answer: response }, index) => (
                     <article>
-                        <h3>{question}</h3>
-                        <p>{response}</p>
+                        <h3>
+                            <button class="cal-faq-q" type="button" aria-expanded="false" aria-controls={`cal-faq-a-${index}`} data-faq-toggle>{question}</button>
+                        </h3>
+                        <div class="cal-faq-a" id={`cal-faq-a-${index}`} hidden="until-found">
+                            <p>{response}</p>
+                        </div>
                     </article>
                 ))}
             </section>

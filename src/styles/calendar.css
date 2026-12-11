@@ -369,9 +369,9 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 /* Full month list */
 .cal-list { margin-block-start: 28px; }
 .cal-list h2 { font: 800 1.6rem/1.1 var(--cal-display); margin-block-end: 14px; }
-.cal-list ol { display: grid; gap: 8px; }
-.cal-list li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1.5px solid var(--cal-line); }
+.cal-list-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-block-end: 8px; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1.5px solid var(--cal-line); }
 .cal-list li.is-out { display: none; }
+.cal-list-more { margin-block-start: 4px; }
 .cal-list .d { min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; font: 700 1rem/1 var(--cal-display); }
 .cal-list .t { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; overflow-wrap: anywhere; }
 .cal-list .s { font-size: 0.88rem; opacity: 0.82; overflow-wrap: anywhere; }
@@ -389,10 +389,24 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
 .cal-prediction-card .cal-prediction-attribution { font-size: 0.875rem; font-weight: 700; }
 .cal-prediction-card a { display: inline-flex; align-items: center; min-block-size: 44px; font-size: 0.875rem; font-weight: 700; }
 
-.cal-faq { display: grid; gap: 18px; margin-block-start: 40px; }
-.cal-faq h2 { font: 800 1.6rem/1.1 var(--cal-display); }
-.cal-faq h3 { font: 700 1.1rem/1.25 var(--cal-display); margin-block-end: 5px; }
-.cal-faq p { font-size: 1rem; line-height: 1.55; max-inline-size: 72ch; white-space: pre-line; overflow-wrap: anywhere; }
+.cal-faq { display: grid; margin-block-start: 40px; }
+.cal-faq h2 { font: 800 1.6rem/1.1 var(--cal-display); margin-block-end: 10px; }
+.cal-faq article { border-block-end: 1.5px solid var(--cal-line); }
+.cal-faq h3 { font: 700 1.1rem/1.25 var(--cal-display); }
+.cal-faq-q { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding-block: 10px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.cal-faq-q::before { content: ""; flex: none; inline-size: 0.5em; block-size: 0.5em; margin-inline: 2px; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; rotate: -45deg; }
+.cal-faq-q:dir(rtl)::before { rotate: 135deg; }
+.cal-faq-q[aria-expanded="true"]::before { rotate: 45deg; }
+.cal-faq-q:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cal-faq-q:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: 2px; border-radius: 6px; }
+.cal-faq p { padding-block-end: 14px; padding-inline-start: calc(0.5em + 16px); font-size: 1rem; line-height: 1.55; max-inline-size: 72ch; white-space: pre-line; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+    .cal-faq-q::before { transition: rotate 0.2s; }
+    .cal-faq-a:not([hidden]) p {
+        transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+        @starting-style { opacity: 0; translate: 0 -4px; }
+    }
+}
 @media (width < 900px) {
     .cal-legend, .cal-filters h2, .cal-spot-head a, .cal-foot { font-size: 0.875rem; }
 }
@@ -567,7 +581,7 @@ a.cal-badge { background: var(--cal-ink); color: #fff; }
     .cal-chips button { flex: 0 0 auto; scroll-snap-align: start; }
     .cal-entry { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .cal-entry-art { display: none; }
-    .cal-list li { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 8px 12px; }
+    .cal-list-row { grid-template-columns: 3.5rem minmax(0, 1fr); gap: 8px 12px; }
     .cal-list .src { grid-column: 2; }
 }
 

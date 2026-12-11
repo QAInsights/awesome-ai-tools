@@ -23,6 +23,7 @@ const seo = monthSeo(view, theme, YEAR);
 const canonical = seo.canonical;
 const jsonLd = monthJsonLd(view, theme, YEAR, DATA_AS_OF);
 const faq = monthFaq(view, theme, YEAR);
+const LIST_PREVIEW = 5;
 const predictions = attachPredictions(view).predictions;
 const answer = monthSummary(view, theme, YEAR);
 const ogCard = calendarMonthOg(theme, YEAR);
@@ -200,26 +201,33 @@ const published = new Set(config.published_months);
                         ? <Fragment>{' '}Anniversaries include {answer.anniversaries.map(({ event, year: originalYear }, index) => <Fragment>{index > 0 && ', '}<span>{calendarCopy(event.title)} (</span><time datetime={event.date!}>{originalYear}</time><span>)</span></Fragment>)}</Fragment>
                         : <Fragment>{' '}No AI anniversaries are listed</Fragment>}.</p>
 
-                <section class="cal-list" id="month-list" aria-labelledby="month-list-h">
+                <section class="cal-list" id="month-list" aria-labelledby="month-list-h" data-list-fold={view.entries.length > LIST_PREVIEW ? '' : undefined}>
                     <h2 id="month-list-h">Everything in {theme.name}</h2>
-                    <ol>
+                    <ol id="month-list-items">
                         {view.entries.map(({ day, event: e }) => (
                             <li data-region={e.region} data-open={String(e.open_weights === true)} data-category={e.category} data-entity={calendarCopy(e.entity)}>
-                                <a class="d" href={`#day-${day}`}><time datetime={view.days[day - 1]!.iso}>{theme.short} {day}</time></a>
-                                <div>
-                                    <span class="t">{calendarCopy(e.title)}</span>
-                                    <span class="s">
-                                        {' · '}
-                                        {e.confidence === 'historical'
-                                            ? <>{CONFIDENCE_LABEL[e.confidence]} in <time datetime={e.date!}>{eventYear(e)}</time></>
-                                            : <><time datetime={e.date!}>{shortDate(e.date!)}</time>{e.end_date && <> to <time datetime={e.end_date}>{endDateLabel(e.date!, e.end_date)}</time></>} · {CONFIDENCE_LABEL[e.confidence]}</>}
-                                        {' · '}{calendarCopy(e.entity)} · {REGION_LABELS[e.region]}
-                                    </span>
+                                <div class="cal-list-row">
+                                    <a class="d" href={`#day-${day}`}><time datetime={view.days[day - 1]!.iso}>{theme.short} {day}</time></a>
+                                    <div>
+                                        <span class="t">{calendarCopy(e.title)}</span>
+                                        <span class="s">
+                                            {' · '}
+                                            {e.confidence === 'historical'
+                                                ? <>{CONFIDENCE_LABEL[e.confidence]} in <time datetime={e.date!}>{eventYear(e)}</time></>
+                                                : <><time datetime={e.date!}>{shortDate(e.date!)}</time>{e.end_date && <> to <time datetime={e.end_date}>{endDateLabel(e.date!, e.end_date)}</time></>} · {CONFIDENCE_LABEL[e.confidence]}</>}
+                                            {' · '}{calendarCopy(e.entity)} · {REGION_LABELS[e.region]}
+                                        </span>
+                                    </div>
+                                    <a class="src" href={e.source_url} rel="noopener" target="_blank">Source ↗</a>
                                 </div>
-                                <a class="src" href={e.source_url} rel="noopener" target="_blank">Source ↗</a>
                             </li>
                         ))}
                     </ol>
+                    {view.entries.length > LIST_PREVIEW && (
+                        <button class="cal-pill cal-list-more" type="button" data-list-more aria-expanded="false" aria-controls="month-list-items" hidden>
+                            Show all {view.entries.length} entries
+                        </button>
+                    )}
                 </section>
 
                 {predictions.length > 0 && (
@@ -239,12 +247,16 @@ const published = new Set(config.published_months);
                     </section>
                 )}
 
-                <section class="cal-faq" aria-labelledby="cal-faq-h">
+                <section class="cal-faq" data-faq aria-labelledby="cal-faq-h">
                     <h2 id="cal-faq-h">Questions about {theme.name} {YEAR}</h2>
-                    {faq.map(({ question, answer: response }) => (
+                    {faq.map(({ question, answer: response }, index) => (
                         <article>
-                            <h3>{question}</h3>
-                            <p>{response}</p>
+                            <h3>
+                                <button class="cal-faq-q" type="button" aria-expanded="false" aria-controls={`cal-faq-a-${index}`} data-faq-toggle>{question}</button>
+                            </h3>
+                            <div class="cal-faq-a" id={`cal-faq-a-${index}`} hidden="until-found">
+                                <p>{response}</p>
+                            </div>
                         </article>
                     ))}
                 </section>
