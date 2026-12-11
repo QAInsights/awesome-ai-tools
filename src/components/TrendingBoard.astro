@@ -22,7 +22,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
 ---
 
 <header class="flex flex-col gap-2 pb-6 border-b border-[#222]">
-    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#737373] m-0">{formatWeekTitle(snapshot.week)} &middot; {formatWeekSpan(snapshot.week)}</p>
+    <p class="font-mono text-[11px] text-[#737373] m-0">{formatWeekTitle(snapshot.week)} &middot; {formatWeekSpan(snapshot.week)}</p>
     <Heading class="text-3xl sm:text-4xl font-semibold text-white tracking-tight m-0">Trending AI coding tools</Heading>
     <p class="text-[#a3a3a3] text-[15px] leading-relaxed m-0 max-w-[70ch]">
         The week's most engaged tools on ai.dosa.dev, ranked by zaps, favorites, follows, outbound clicks, tool page views and GitHub star growth. Snapshot taken <time datetime={snapshot.generatedAt}>{generated}</time>.
@@ -36,7 +36,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
     ) : (
         <div class="overflow-x-auto border border-[#222] rounded-xl">
             <table class="w-full text-left text-[14px]">
-                <thead class="font-mono text-[11px] uppercase tracking-widest text-[#737373] border-b border-[#222]">
+                <thead class="text-[12px] text-[#a3a3a3] border-b border-[#222]">
                     <tr>
                         <th scope="col" class="px-4 py-3 w-10">#</th>
                         <th scope="col" class="px-4 py-3">Tool</th>
@@ -64,7 +64,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
                                 <td class="px-4 py-3 font-mono text-[12px] text-[#525252]">{entry.rank}</td>
                                 <td class="px-4 py-3">
                                     {href ? <a href={href} class="font-medium text-white hover:text-[#e2c48a] transition-colors">{entry.name}</a> : <span class="font-medium text-white">{entry.name}</span>}
-                                    <div class="font-mono text-[10px] uppercase tracking-wide text-[#737373] mt-0.5 flex items-center gap-2 flex-wrap">
+                                    <div class="text-[12px] text-[#737373] mt-0.5 flex items-center gap-2 flex-wrap">
                                         <span>{entry.company}</span>
                                         {isTopFive && (
                                             <Fragment>
@@ -73,7 +73,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
                                                     type="button"
                                                     data-copy-snippet
                                                     data-copy-value={badgeMd}
-                                                    class="text-[#d6b77a] hover:text-white transition-colors cursor-pointer bg-transparent border-0 p-0 font-mono text-[10px] uppercase tracking-wide"
+                                                    class="text-[#d6b77a] hover:text-white transition-colors cursor-pointer bg-transparent border-0 p-0 text-[12px]"
                                                     title={`Copy #${entry.rank} Trending README badge`}
                                                 >
                                                     Copy #{entry.rank} badge
@@ -120,7 +120,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
                         <li class="flex items-center gap-3">
                             <div class="min-w-0 grow">
                                 {href ? <a href={href} class="text-[14px] font-medium text-white hover:text-[#e2c48a] transition-colors">{entry.name}</a> : <span class="text-[14px] font-medium text-white">{entry.name}</span>}
-                                <div class="font-mono text-[10px] uppercase tracking-wide text-[#737373] mt-0.5">
+                                <div class="text-[12px] text-[#737373] mt-0.5">
                                     {entry.previousRank ? `#${entry.previousRank} to #${entry.rank}` : `New on the board at #${entry.rank}`}
                                 </div>
                             </div>
@@ -142,7 +142,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
                     return (
                         <li>
                             {href ? <a href={href} class="text-[14px] font-medium text-white hover:text-[#e2c48a] transition-colors">{tool.name}</a> : <span class="text-[14px] font-medium text-white">{tool.name}</span>}
-                            <div class="font-mono text-[10px] uppercase tracking-wide text-[#737373] mt-0.5">{tool.company}</div>
+                            <div class="text-[12px] text-[#737373] mt-0.5">{tool.company}</div>
                         </li>
                     );
                 })}
@@ -152,7 +152,7 @@ const generated = new Date(snapshot.generatedAt).toLocaleDateString('en-US', { y
 </div>
 
 <section aria-labelledby="method-heading" class="text-[13px] text-[#737373] leading-relaxed">
-    <h2 id="method-heading" class="text-[13px] font-mono uppercase tracking-widest text-[#a3a3a3] m-0 mb-2">How the score works</h2>
+    <h2 id="method-heading" class="text-[14px] font-medium text-[#a3a3a3] m-0 mb-2">How the score works</h2>
     <p class="m-0">
         Score = {TRENDING_WEIGHTS.zaps} &times; zaps + {TRENDING_WEIGHTS.favorites} &times; favorites + {TRENDING_WEIGHTS.follows} &times; follows + {TRENDING_WEIGHTS.outboundClicks} &times; &radic;outbound clicks + {TRENDING_WEIGHTS.views} &times; &radic;page views + {TRENDING_WEIGHTS.starGrowth} &times; &radic;GitHub stars gained.
         Zaps, favorites and follows only count from signed-in accounts, once per account per tool. Clicks count unique visitors. Page views are visits to a tool's profile, pricing and alternatives pages, measured by Cloudflare Web Analytics. Accounts or visitors hitting an unusually large number of tools in one week are left out.

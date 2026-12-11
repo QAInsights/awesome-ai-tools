@@ -175,7 +175,7 @@ const zh: Record<string, string> = {
     'cat.metaDesc': '{n} 款精选 {cat} 工具，附定价、核心功能和评测结论。对比 {names} 等工具。',
 
     // ── Home page ────────────────────────────────────────────────────────
-    'home.heroStats': '{tools} 个工具 · {cats} 个分类 · 人工精选',
+    'home.heroStats': '{tools} 个工具 · {cats} 个分类',
     'home.heroUpdated': '更新于 {date}',
     'home.heroTitle1': '找到你的 ',
     'home.heroTitleGold': 'AI 编程工具栈',

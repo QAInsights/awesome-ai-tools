@@ -194,22 +194,18 @@ export function undatedExpectedEvents(events: CalendarEvent[] = EVENTS): Calenda
 
 const CONFIDENCES = ['historical', 'confirmed', 'announced', 'expected', 'prediction'] as const;
 
-function joinedList(items: string[]): string {
-    if (items.length < 2) return items.join('');
-    return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
-}
-
 export function calendarYearSummary(
     year: number,
     events: CalendarEvent[] = EVENTS,
     dataAsOf: string = DATA_AS_OF,
 ): string {
-    const counts = CONFIDENCES.map((confidence) => {
-        const count = events.filter((event) => event.confidence === confidence).length;
-        const label = confidence === 'prediction' && count !== 1 ? 'predictions' : confidence;
-        return `${count} ${label}`;
-    });
-    return `The Agentic Calendar ${year} lists ${events.length} entries: ${joinedList(counts)}, as of ${formatDate(dataAsOf)}.`;
+    const dated = events.filter((event) =>
+        (event.confidence === 'confirmed' || event.confidence === 'announced')
+        && event.date?.startsWith(`${year}-`),
+    ).length;
+    const history = events.filter((event) => event.confidence === 'historical').length;
+    const predictions = events.filter((event) => event.confidence === 'prediction').length;
+    return `${dated} dated events in ${year}, ${history} days of AI history and ${predictions} predictions. Updated ${formatDate(dataAsOf)}.`;
 }
 
 export function calendarYearSeo(

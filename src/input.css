@@ -744,7 +744,7 @@
         @apply shrink-0 flex justify-end md:justify-center md:order-5;
     }
     .tr-co {
-        @apply w-full font-mono text-[14px] text-[#a3a3a3] uppercase tracking-wide mb-2 md:mb-0 md:order-2;
+        @apply w-full font-sans text-[14px] text-[#a3a3a3] mb-2 md:mb-0 md:order-2;
     }
     .tr-desc {
         @apply w-full text-[16px] text-[#a3a3a3] leading-relaxed transition-colors group-hover:text-[#e0e0e0] mb-3 md:mb-0 md:order-3;
@@ -757,7 +757,7 @@
     }
 
     .compare-row {
-        border-radius: 22px;
+        border-radius: 0;
         padding-inline: 0.9rem;
         margin-inline: -0.9rem;
         content-visibility: auto;
@@ -765,16 +765,13 @@
     }
 
     .compare-row:hover {
-        @apply border-[#444] bg-white/[0.02];
+        background-color: rgba(255, 255, 255, 0.02);
     }
 
     .compare-row.compare-row-selected,
     .compare-row[data-selected='true'] {
-        border-color: #4c4030;
-        background:
-            linear-gradient(180deg, rgba(214, 183, 122, 0.06), rgba(214, 183, 122, 0.02)),
-            rgba(255, 255, 255, 0.02);
-        box-shadow: inset 0 0 0 1px rgba(214, 183, 122, 0.08);
+        border-bottom-color: #4c4030;
+        background-color: rgba(214, 183, 122, 0.05);
     }
 
     .compare-checkbox {
@@ -912,7 +909,7 @@
         @apply shrink-0 flex justify-end md:justify-center md:order-5;
     }
     .tr-co {
-        @apply w-full font-mono text-[14px] text-[#a3a3a3] uppercase tracking-wide mb-2 md:mb-0 md:order-2;
+        @apply w-full font-sans text-[14px] text-[#a3a3a3] mb-2 md:mb-0 md:order-2;
     }
     .tr-desc {
         @apply w-full text-[16px] text-[#a3a3a3] leading-relaxed transition-colors group-hover:text-[#e0e0e0] mb-3 md:mb-0 md:order-3;

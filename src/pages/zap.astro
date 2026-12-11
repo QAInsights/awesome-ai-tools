@@ -47,7 +47,6 @@ const formatZapDate = (value: string) => {
         {user ? (
             <>
                 <header class="mb-7">
-                    <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#737373] mb-2">Your activity</p>
                     <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">Zap Dashboard</h1>
                     <p class="text-[#a3a3a3] text-[15px] mt-2">Tools you zapped in the last 90 days.</p>
                 </header>
@@ -56,22 +55,22 @@ const formatZapDate = (value: string) => {
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
                     <div class="border border-[#222] bg-white/[0.02] rounded-xl p-5">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#737373]">Tools zapped</p>
+                        <p class="text-[13px] text-[#a3a3a3]">Tools zapped</p>
                         <p class="text-2xl font-semibold mt-2">{dashboard?.data.total ?? 0}</p>
                     </div>
                     <div class="border border-[#222] bg-white/[0.02] rounded-xl p-5">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#737373]">Last 30 days</p>
+                        <p class="text-[13px] text-[#a3a3a3]">Last 30 days</p>
                         <p class="text-2xl font-semibold mt-2">{dashboard?.data.last30Days ?? 0}</p>
                     </div>
                     <div class="border border-[#222] bg-white/[0.02] rounded-xl p-5">
-                        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#737373]">Top category</p>
+                        <p class="text-[13px] text-[#a3a3a3]">Top category</p>
                         <p class="text-2xl font-semibold mt-2">{dashboard?.data.topCategory || '—'}</p>
                     </div>
                 </div>
 
                 <section class="border border-[#222] bg-white/[0.02] rounded-xl p-5 mb-7">
                     <div class="flex items-center justify-between gap-3 mb-4">
-                        <h2 class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#737373]">Activity · last 12 weeks</h2>
+                        <h2 class="text-[13px] font-medium text-[#a3a3a3]">Activity · last 12 weeks</h2>
                     </div>
                     <div class="h-24 flex items-end gap-1.5" aria-label="Zap activity over the last 12 weeks">
                         {weekly.map(count => (
@@ -99,7 +98,7 @@ const formatZapDate = (value: string) => {
                                 <div class="zap-card-layout">
                                     <div class="min-w-0">
                                         <a href={`/tools/${tool.slug}`} class="zap-card-title text-lg font-semibold text-white hover:text-[#e2c48a] transition-colors">{tool.name}</a>
-                                        <div class="font-mono text-[11px] uppercase tracking-wide text-[#737373] mt-1">{tool.company} · {tool.category}</div>
+                                        <div class="text-[12px] text-[#737373] mt-1">{tool.company} · {tool.category}</div>
                                         <div class="text-[13px] text-[#a3a3a3] mt-2">Zapped {formatZapDate(tool.zappedAt)}</div>
                                     </div>
                                     <div class="zap-card-actions flex items-center gap-2">
@@ -144,7 +143,6 @@ const formatZapDate = (value: string) => {
 
         <section class="mt-2">
             <div class="mb-4">
-                <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#737373] mb-2">Community</p>
                 <h2 class="text-xl font-semibold tracking-tight">What the community is zapping</h2>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -163,7 +161,7 @@ const formatZapDate = (value: string) => {
                                     <span class="font-mono text-[12px] text-[#525252] w-4">{index + 1}</span>
                                     <div class="min-w-0 grow">
                                         <a href={`/tools/${tool.slug}`} class="text-[14px] font-medium text-white hover:text-[#e2c48a] transition-colors">{tool.name}</a>
-                                        <div class="font-mono text-[10px] uppercase tracking-wide text-[#737373] mt-0.5">{tool.company} · {tool.category}</div>
+                                        <div class="text-[12px] text-[#737373] mt-0.5">{tool.company} · {tool.category}</div>
                                     </div>
                                     <span class="font-mono text-[11px] text-[#F2C040] whitespace-nowrap">+{tool.count} this week</span>
                                 </li>

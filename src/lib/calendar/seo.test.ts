@@ -145,12 +145,20 @@ describe('calendar year helpers', () => {
         expect(seo.canonical).toBe('https://ai.dosa.dev/calendar/2027');
         expect(seo.markdownUrl).toBe('https://ai.dosa.dev/calendar/2027.md');
         expect(seo.description).not.toContain('…');
-        expect(summary).toContain(`${EVENTS.length} entries`);
-        for (const confidence of ['historical', 'confirmed', 'announced', 'expected', 'prediction']) {
-            const count = EVENTS.filter((item) => item.confidence === confidence).length;
-            expect(summary).toContain(`${count} ${confidence === 'prediction' && count !== 1 ? 'predictions' : confidence}`);
-        }
-        expect(summary).toContain(`as of ${new Date(`${DATA_AS_OF}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`);
+        const dated = EVENTS.filter((item) =>
+            (item.confidence === 'confirmed' || item.confidence === 'announced')
+            && item.date?.startsWith(`${YEAR}-`),
+        ).length;
+        const history = EVENTS.filter((item) => item.confidence === 'historical').length;
+        const predictions = EVENTS.filter((item) => item.confidence === 'prediction').length;
+        const updated = new Date(`${DATA_AS_OF}T00:00:00Z`).toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+        });
+        expect(summary).toBe(`${dated} dated events in ${YEAR}, ${history} days of AI history and ${predictions} predictions. Updated ${updated}.`);
+        expect(summary).not.toContain('expected');
         expect(`${seo.title}${seo.description}${summary}`).not.toContain('\u2014');
     });
 
