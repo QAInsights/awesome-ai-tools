@@ -642,6 +642,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-explore-tabs [role="tab"]:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: -2px; border-radius: 6px; }
 .cal-explore-panels { display: grid; min-inline-size: 0; margin-block-start: 14px; }
 .cal-explore-panel { grid-area: 1 / 1; min-inline-size: 0; }
+.cal-explore-panel[hidden="until-found"] { pointer-events: none; }
 .cal-explore-visual { margin: 0; min-inline-size: 0; }
 .cal-explore-visual > h3 { margin-block: 0 12px; font: 800 1.2rem/1.1 var(--cal-display); }
 .cal-year-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -706,8 +707,8 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-heat-card { display: grid; gap: 14px; }
 .cal-heat-busiest { font-size: 0.86rem; font-weight: 700; }
 .cal-heat-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; padding: 2px 0 6px; }
-.cal-heat-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(10px, 1fr)); grid-template-rows: 16px; grid-auto-rows: auto; gap: 4px; inline-size: 100%; min-inline-size: calc(var(--weeks) * 14px); }
-.cal-heat-month { align-self: end; font-size: 0.64rem; font-weight: 700; }
+.cal-heat-grid { display: grid; grid-template-rows: 16px; grid-auto-rows: auto; gap: 4px; inline-size: 100%; min-inline-size: calc(var(--heat-columns) * 14px); }
+.cal-heat-month { align-self: end; justify-self: start; white-space: nowrap; font-size: 0.64rem; font-weight: 700; }
 .cal-heat-cell { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 0%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="1"], .cal-heat-legend i[data-level="1"] { background: color-mix(in srgb, var(--c, var(--month)) 35%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="2"], .cal-heat-legend i[data-level="2"] { background: color-mix(in srgb, var(--c, var(--month)) 60%, var(--cal-heat-base)); }

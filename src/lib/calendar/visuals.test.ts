@@ -4,6 +4,8 @@ import { EVENTS, YEAR, buildMonth, daysInMonth, type CalendarEvent } from './dat
 import { CATEGORY_COLORS } from './tokens';
 import {
     dayDensity,
+    heatmapColumnCount,
+    heatmapTracks,
     layoutTimeline,
     mapPins,
     monthCategoryCounts,
@@ -32,6 +34,43 @@ describe('calendar visual logic', () => {
                 expect(day?.hero).toBe(cell.cards.some((event) => event.tier === 'hero'));
             }
         }
+    });
+
+    test('keeps every 2027 month in its own heatmap columns with a spacer', () => {
+        const density = dayDensity(EVENTS, 2027);
+        const monthsByColumn = new Map<number, Set<number>>();
+        for (const day of density) {
+            const months = monthsByColumn.get(day.column) ?? new Set<number>();
+            months.add(day.month);
+            monthsByColumn.set(day.column, months);
+        }
+        expect([...monthsByColumn.values()].every((months) => months.size === 1)).toBe(true);
+
+        for (let month = 1; month < 12; month++) {
+            const current = density.filter((day) => day.month === month);
+            const next = density.filter((day) => day.month === month + 1);
+            expect(Math.min(...next.map((day) => day.column))).toBeGreaterThanOrEqual(
+                Math.max(...current.map((day) => day.column)) + 2,
+            );
+        }
+
+        expect(density.find((day) => day.month === 1 && day.day === 1)?.column).toBe(1);
+        expect(heatmapColumnCount(density)).toBe(Math.max(...density.map((day) => day.column)));
+        const tracks = heatmapTracks(density);
+        expect(tracks.match(/repeat\(/g) ?? []).toHaveLength(12);
+        expect(tracks.match(/\b6px\b/g) ?? []).toHaveLength(11);
+    });
+
+    test('keeps leap-year February in its own heatmap block', () => {
+        const density = dayDensity(EVENTS, 2028);
+        const january = density.filter((day) => day.month === 1);
+        const february = density.filter((day) => day.month === 2);
+        expect(february).toHaveLength(29);
+        expect(february.find((day) => day.day === 29)?.iso).toBe('2028-02-29');
+        expect(new Set(february.map((day) => day.column)).size).toBe(5);
+        expect(Math.min(...february.map((day) => day.column))).toBe(
+            Math.max(...january.map((day) => day.column)) + 2,
+        );
     });
 
     test('maps a historical leap-day event to February 28 in a common year', () => {
