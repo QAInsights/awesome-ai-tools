@@ -1276,4 +1276,14 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-body-print .cal-prediction-vote,
     .cal-body-print .cal-bets-open,
     .cal-body-print .cal-bets-dialog { display: none !important; }
+    .cal-bets-page :is([data-prediction-vote], [data-bets-open], [data-bets-dialog], [data-theme-toggle]) { display: none !important; }
+    .cal-bets-page .cal-prediction-card { perspective: none !important; }
+    .cal-bets-page .cal-prediction-card .cal-flip { transform: none !important; transform-style: flat !important; transition: none !important; }
+    .cal-bets-page .cal-prediction-card .cal-prediction-front {
+        display: grid !important;
+        transform: none !important;
+        backface-visibility: visible !important;
+        -webkit-backface-visibility: visible !important;
+    }
+    .cal-bets-page .cal-prediction-card .cal-prediction-back { display: none !important; transform: none !important; }
 }
