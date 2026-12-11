@@ -9,8 +9,10 @@ import YearMap from '../../components/calendar/YearMap.astro';
 import YearTimeline from '../../components/calendar/YearTimeline.astro';
 import YearCategoryChart from '../../components/calendar/YearCategoryChart.astro';
 import DownloadMenu from '../../components/calendar/DownloadMenu.astro';
+import ThemeToggle from '../../components/calendar/ThemeToggle.astro';
+import PredictionCard from '../../components/calendar/PredictionCard.astro';
 import config from '../../../calendar.config.json';
-import { daysInMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
+import { buildMonth, daysInMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, formatDate } from '../../lib/calendar/data';
 import { MONTHS } from '../../lib/calendar/tokens';
 import { formatCalendarDateRange } from '../../lib/calendar/nav';
 import { localIso, yearProgress } from '../../lib/calendar/live';
@@ -22,6 +24,7 @@ import {
     calendarYearSeo,
     calendarYearSummary,
     undatedExpectedEvents,
+    attachPredictions,
 } from '../../lib/calendar/seo';
 
 export function getStaticPaths() {
@@ -33,6 +36,7 @@ const seo = calendarYearSeo(year, EVENTS, DATA_AS_OF);
 const jsonLd = calendarYearJsonLd(year, EVENTS, DATA_AS_OF);
 const answer = calendarYearSummary(year, EVENTS, DATA_AS_OF);
 const faq = calendarYearFaq(year, EVENTS, DATA_AS_OF);
+const predictions = attachPredictions(buildMonth(EVENTS, YEAR, 12)).predictions;
 const months = calendarYearMonths(year, EVENTS);
 const expected = undatedExpectedEvents(EVENTS);
 const yearMonths = MONTHS.map((month) => ({ ...month, days: daysInMonth(year, month.index + 1) }));
@@ -69,6 +73,7 @@ const style = '--month:#FFCB45;--longest:9';
                     <span>Surprise me</span>
                 </button>
                 <span class="cal-pill is-year">{YEAR}</span>
+                <ThemeToggle />
                 <DownloadMenu subject="year" />
             </div>
         </header>
@@ -183,9 +188,12 @@ const style = '--month:#FFCB45;--longest:9';
                 </ul>
             </section>
 
-            <section class="cal-year-section cal-year-predictions" aria-labelledby="cal-year-predictions-h">
+            <section class="cal-year-section cal-year-predictions" id="predictions" aria-labelledby="cal-year-predictions-h">
                 <h2 id="cal-year-predictions-h">{YEAR} predictions</h2>
                 <p>Named sources have published forecasts for the year ahead. <a href={`/calendar/${YEAR}/december#predictions`}>Read the December predictions</a>.</p>
+                <div class="cal-prediction-grid">
+                    {predictions.map((event) => <PredictionCard event={event} />)}
+                </div>
             </section>
 
             <section class="cal-faq" data-faq aria-labelledby="cal-year-faq-h">

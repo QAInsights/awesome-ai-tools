@@ -6,6 +6,8 @@ import CalendarSearch from '../../../components/calendar/CalendarSearch.astro';
 import CalendarToolbar from '../../../components/calendar/CalendarToolbar.astro';
 import MonthMiniNav from '../../../components/calendar/MonthMiniNav.astro';
 import DownloadMenu from '../../../components/calendar/DownloadMenu.astro';
+import ThemeToggle from '../../../components/calendar/ThemeToggle.astro';
+import PredictionCard from '../../../components/calendar/PredictionCard.astro';
 import config from '../../../../calendar.config.json';
 import { buildMonth, CONFIDENCE_LABEL, DATA_AS_OF, EVENTS, TITLE, YEAR, eventYear, formatDate, type CalendarEvent } from '../../../lib/calendar/data';
 import { CATEGORY_LABELS, MONTHS, REGION_LABELS, monthBySlug } from '../../../lib/calendar/tokens';
@@ -77,6 +79,7 @@ const published = new Set(config.published_months);
                     <span>Surprise me</span>
                 </button>
                 <span class="cal-pill is-year">{YEAR}</span>
+                <ThemeToggle />
                 <a class="cal-pill" href={`/calendar/${YEAR}/${theme.slug}/print-letter`} data-cal-download="print_letter" data-cal-subject={theme.slug}>
                     <CalendarIcon name="printer" />
                     <span>Print this month</span>
@@ -158,7 +161,7 @@ const published = new Set(config.published_months);
 
                 <div class="cal-spots">
                     {spots.map(({ cell, events }) => (
-                        <article id={`day-${cell.day}`} class:list={['cal-spot', { 'is-default': cell.day === defaultDay }]} style={`--spot:${cell.cards[0]?.tier === 'hero' ? cardBg.get(cell.cards[0].id) : '#fff'}`} aria-labelledby={`day-${cell.day}-h`}>
+                        <article id={`day-${cell.day}`} class:list={['cal-spot', { 'is-default': cell.day === defaultDay, 'is-pastel': cell.cards[0]?.tier === 'hero' }]} style={`--spot:${cell.cards[0]?.tier === 'hero' ? cardBg.get(cell.cards[0].id) : 'var(--cal-surface)'}`} aria-labelledby={`day-${cell.day}-h`}>
                             <div class="cal-spot-head">
                                 <h2 id={`day-${cell.day}-h`}>
                                     <time datetime={cell.iso}>{weekday(cell.day)}, {theme.name} {cell.day}</time>
@@ -235,15 +238,7 @@ const published = new Set(config.published_months);
                     <section class="cal-predictions" id="predictions" aria-labelledby="cal-predictions-h">
                         <h2 id="cal-predictions-h">{YEAR} predictions from named sources</h2>
                         <div class="cal-prediction-grid">
-                            {predictions.map((event) => (
-                                <article class="cal-prediction-card" data-region={event.region} data-open={String(event.open_weights === true)} data-category={event.category} data-entity={calendarCopy(event.entity)}>
-                                    <span class="cal-prediction-label">Prediction</span>
-                                    <h3>{calendarCopy(event.title)}</h3>
-                                    <p>{calendarCopy(event.summary)}</p>
-                                    <p class="cal-prediction-attribution">Forecast by {calendarCopy(event.attributed_to ?? 'a named source')}</p>
-                                    <a href={event.source_url} rel="noopener" target="_blank">Source ↗</a>
-                                </article>
-                            ))}
+                            {predictions.map((event) => <PredictionCard event={event} />)}
                         </div>
                     </section>
                 )}

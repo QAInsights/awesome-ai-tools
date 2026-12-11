@@ -62,7 +62,7 @@ const Tag = print ? 'div' : 'a';
             return (
                 <li
                     class:list={['cal-day', { 'is-quiet': quiet, 'is-hero': top?.tier === 'hero', 'is-empty-card': !top, 'is-strip-cont-only': continuationOnly }]}
-                    style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', !print ? `--i:${cell.day}` : '', top ? `--cell-bg:${cardBg(top) || '#fff'}` : ''].filter(Boolean).join(';') || undefined}
+                    style={[cell.day === 1 ? `grid-column-start:${cell.weekday + 1}` : '', !print ? `--i:${cell.day}` : '', top ? `--cell-bg:${cardBg(top) || 'var(--cal-surface)'}` : ''].filter(Boolean).join(';') || undefined}
                     data-day={cell.day}
                     data-week={weekIndexFor(cell)}
                 >

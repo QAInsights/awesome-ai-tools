@@ -24,6 +24,8 @@ import { confettiPieces } from './motion';
 import { calendarCopy } from './seo';
 import { countdown, pickSurprise, swipeDirection, tickParts, yearProgress } from './live';
 import { calendarPayload } from './payload';
+import { initThemeToggle } from './theme';
+import { initPredictionFlips } from './prediction-flips';
 
 interface FilterState {
     region: string;
@@ -946,6 +948,8 @@ function initDisclosures(root: HTMLElement): void {
 }
 
 export function initCalendarPage(root: HTMLElement): void {
+    initThemeToggle(root);
+    initPredictionFlips(root);
     initDownloadMenus(root);
     const toolbar = root.querySelector<HTMLElement>('[data-calendar-toolbar]');
     if (!toolbar) return;
