@@ -33,7 +33,7 @@
     -webkit-font-smoothing: antialiased;
 }
 .cal-body *, .cal-body *::before, .cal-body *::after { box-sizing: border-box; }
-.cal-body [hidden] { display: none !important; }
+.cal-body [hidden]:not([hidden="until-found"]) { display: none !important; }
 .cal-body :where(h1, h2, h3, h4, p, ol, ul, figure) { margin: 0; }
 .cal-body :where(ol, ul) { padding: 0; list-style: none; }
 .cal-body a { color: inherit; }
