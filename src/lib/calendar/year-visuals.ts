@@ -297,12 +297,14 @@ function initTimeline(root: HTMLElement): void {
     scroll.addEventListener('pointerdown', (event) => {
         if (event.pointerType !== 'mouse' || event.button !== 0) return;
         drag = { x: event.clientX, scrollLeft: scroll.scrollLeft, moved: false };
-        scroll.setPointerCapture(event.pointerId);
     });
     scroll.addEventListener('pointermove', (event) => {
         if (!drag || event.pointerType !== 'mouse' || event.buttons !== 1) return;
         const delta = event.clientX - drag.x;
-        if (Math.abs(delta) > 3) drag.moved = true;
+        if (Math.abs(delta) > 3 && !drag.moved) {
+            drag.moved = true;
+            scroll.setPointerCapture(event.pointerId);
+        }
         if (drag.moved) {
             event.preventDefault();
             scroll.scrollLeft = drag.scrollLeft - delta;
