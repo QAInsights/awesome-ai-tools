@@ -1,0 +1,46 @@
+---
+import { viewHref, type CalView } from '../../lib/calendar/nav';
+
+interface Props {
+    year: number;
+    date: string;
+    current: 'year' | 'month' | 'tabletop';
+    subject: string;
+}
+
+const { year, date, current, subject } = Astro.props;
+const views: { view: CalView | 'year'; label: string }[] = [
+    { view: 'day', label: 'Day' },
+    { view: 'week', label: 'Week' },
+    { view: 'month', label: 'Month' },
+    { view: 'year', label: 'Year' },
+    { view: 'schedule', label: 'Schedule' },
+];
+---
+
+<nav class="cal-view-switcher" aria-label="Calendar views">
+    {views.map(({ view, label }) => (
+        <a
+            href={view === 'year' ? `/calendar/${year}` : viewHref({ view, date }, year)}
+            data-calendar-view-link={view}
+            data-cal-view={view}
+            data-cal-subject={subject}
+            aria-current={view === current ? 'page' : undefined}
+        >
+            {view === 'schedule'
+                ? <><span class="cal-view-label-desktop">Schedule</span><span class="cal-view-label-mobile">List</span></>
+                : label}
+        </a>
+    ))}
+    <a
+        href={`/calendar/${year}/tabletop`}
+        data-cal-view="tabletop"
+        data-cal-subject={subject}
+        aria-current={current === 'tabletop' ? 'page' : undefined}
+    >
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M5 5h14l3 15H8L5 5 2 20h6M9 3v4m6-4v4m-4 5h7m-6 4h4"/>
+        </svg>
+        Table top
+    </a>
+</nav>

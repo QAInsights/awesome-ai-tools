@@ -1,0 +1,192 @@
+import { localIso } from './live';
+import { viewHref, type CalView } from './nav';
+import { createStand } from './tabletop-stand';
+
+export function initTabletop(root: HTMLElement) {
+    const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const button = (id: string) => get<HTMLButtonElement>(`#${id}`);
+    const template = (id: string) => get<HTMLTemplateElement>(`#${id}`).content;
+    const year = Number(root.dataset.year);
+    const months = template('months').children;
+    const days = Array.from(template('details').querySelectorAll('aside'));
+    const paper = get('#paper');
+    const turn = get('#turn');
+    const back = get('#backPrint');
+    const dialog = get<HTMLDialogElement>('dialog');
+    const select = root.querySelector('select')!;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const todayPage = () => {
+        const iso = localIso(new Date());
+        return days.findIndex((day) => day.dataset.iso === iso) + 1;
+    };
+    let today = todayPage();
+    let page = today;
+    let flip: Animation | undefined;
+    const angle = () => page ? -8 : -26;
+    const stand = createStand(root, angle(), update);
+    const monthIndex = () => page ? Number(days[page - 1]!.dataset.iso!.slice(5, 7)) - 1 : 0;
+    back.appendChild(template('year-grid').cloneNode(true));
+
+    function update() {
+        const day = days[page - 1];
+        const label = day?.dataset.label ?? 'Cover';
+        button('home').textContent = today ? 'Today' : page ? 'Cover' : `Open ${year}`;
+        button('previous').disabled = page === 0;
+        button('next').disabled = page === days.length;
+        get('#label').textContent = label;
+        const action = stand.back() ? 'Show front' : page ? 'Face forward' : 'Open calendar';
+        button('grip').setAttribute('aria-label', `${action}. Shift and left or right arrow rotates.`);
+        get('#tip').textContent = `${stand.back() ? action : page ? 'Pick a date' : 'Pick a month'} · Drag to rotate`;
+        const titles = Array.from(day?.querySelectorAll('.entry strong') ?? [], el => el.textContent);
+        const status = stand.back() ? `${year} year at a glance` : [label, ...titles].join('. ');
+        if (get('#status').textContent !== status) get('#status').textContent = status;
+    }
+
+    function highlight(container: Element) {
+        const selected = container.querySelector<HTMLElement>(`[data-page="${page}"]`);
+        selected?.classList.add('on');
+        if (selected?.matches('button')) selected.setAttribute('aria-pressed', 'true');
+    }
+
+    function render() {
+        const day = days[page - 1];
+        if (day) {
+            const sheet = months[monthIndex()]!.cloneNode(true) as HTMLElement;
+            sheet.insertBefore(day.cloneNode(true), sheet.firstChild);
+            highlight(sheet);
+            paper.replaceChildren(sheet);
+        } else {
+            paper.replaceChildren(template('cover').cloneNode(true));
+        }
+        back.querySelector('.on')?.classList.remove('on');
+        highlight(back);
+        const date = (day ?? days[0]!).dataset.iso!;
+        for (const link of Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-calendar-view-link]'))) {
+            const view = link.dataset.calendarViewLink as CalView | 'year';
+            if (view !== 'year') link.href = viewHref({ view, date }, year);
+        }
+        update();
+    }
+
+    function go(target: number, animate = true) {
+        if (target < 0 || target > days.length) return;
+        const previous = page;
+        const angled = stand.absAngle() > 48;
+        const refocus = paper.contains(document.activeElement);
+        page = target;
+        if (angled || !page || !previous) stand.face(angle());
+        flip?.cancel();
+        turn.hidden = true;
+        turn.replaceChildren();
+        const turning = animate && motion.matches && previous !== page && !angled;
+        if (turning) turn.replaceChildren(...Array.from(paper.childNodes));
+        render();
+        if (turning) {
+            // Forward lifts the old sheet; backward lowers the incoming one over it.
+            const forward = target > previous;
+            turn.style.transform = `translateZ(${forward ? 21 : 19}px)`;
+            turn.hidden = false;
+            flip = (forward ? turn : paper).animate(
+                [{ transform: 'translateZ(21px) rotateX(0deg)' }, { transform: 'translateZ(21px) rotateX(112deg)' }],
+                { duration: 510, easing: 'cubic-bezier(.46,.04,.35,1)', direction: forward ? 'normal' : 'reverse' },
+            );
+            flip.onfinish = () => {
+                turn.hidden = true;
+                turn.replaceChildren();
+                flip = undefined;
+            };
+        }
+        if (refocus) paper.querySelector<HTMLElement>('button.on, .tiles button')?.focus({ preventScroll: true });
+    }
+
+    get('#stage').onclick = (event) => {
+        if (stand.moved() && event.detail) return;
+        const target = event.target instanceof Element && event.target.closest('button');
+        if (!target) return;
+        if (target === button('grip')) {
+            if (stand.absAngle() > 48 || page) stand.face();
+            else go(1);
+        } else if (target.dataset.step) {
+            const next = months[monthIndex() + Number(target.dataset.step)]!;
+            const dates = next.querySelectorAll<HTMLButtonElement>('[data-page]');
+            const day = Number(days[page - 1]!.dataset.iso!.slice(-2));
+            go(Number(dates[Math.min(day, dates.length) - 1]!.dataset.page));
+        } else if (target.dataset.page) {
+            go(Number(target.dataset.page), !page);
+        }
+    };
+    button('home').onclick = () => go(today || (page ? 0 : 1));
+    button('previous').onclick = () => go(page - 1);
+    button('next').onclick = () => go(page + 1);
+    button('rotateBtn').onclick = () => stand.rotate(-45);
+    button('resetBtn').onclick = () => stand.face(angle());
+
+    const nextEvent = () => days.findIndex((day, i) => i >= page && day.hasAttribute('data-start')) + 1;
+    function picker(month: number) {
+        select.selectedIndex = month;
+        button('prevM').disabled = month === 0;
+        button('nextM').disabled = month === months.length - 1;
+        button('goEvent').disabled = !nextEvent();
+        const grid = months[month]!.querySelector('.grid')!.cloneNode(true) as HTMLElement;
+        highlight(grid);
+        get('#picker').replaceChildren(grid);
+    }
+    button('jump').onclick = () => {
+        picker(monthIndex());
+        dialog.showModal();
+    };
+    select.onchange = () => picker(select.selectedIndex);
+    button('prevM').onclick = () => picker(select.selectedIndex - 1);
+    button('nextM').onclick = () => picker(select.selectedIndex + 1);
+    dialog.onclick = (event) => {
+        const target = event.target instanceof Element && event.target.closest('button');
+        if (!target) return;
+        if (!target.dataset.page && target.id !== 'goCover' && target.id !== 'goEvent') return;
+        dialog.close();
+        go(target.id === 'goEvent' ? nextEvent() : Number(target.dataset.page ?? 0));
+    };
+
+    const full = button('full');
+    function focusMode(active: boolean) {
+        root.classList.toggle('focus', active);
+        full.querySelector('use')!.setAttribute('href', active ? '#collapse' : '#expand');
+        full.title = active ? 'Exit full screen' : 'Enter full screen';
+        full.setAttribute('aria-label', full.title);
+    }
+    full.onclick = async () => {
+        if (document.fullscreenElement) return document.exitFullscreen();
+        if (root.classList.contains('focus')) return focusMode(false);
+        try {
+            await document.documentElement.requestFullscreen();
+        } catch {
+            focusMode(true);
+        }
+    };
+    document.addEventListener('fullscreenchange', () => focusMode(!!document.fullscreenElement));
+    document.addEventListener('keydown', (event) => {
+        if (dialog.open || event.altKey || event.metaKey || event.ctrlKey) return;
+        if (event.key === 'Escape' && !document.fullscreenElement) focusMode(false);
+        const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+        if (delta) {
+            event.preventDefault();
+            if (event.shiftKey) stand.rotate(delta * 30);
+            else go(page + delta);
+        } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            go(event.key === 'Home' ? 0 : days.length);
+        }
+    });
+
+    function rollover() {
+        const current = todayPage();
+        if (current === today) return;
+        const follow = page === today;
+        today = current;
+        if (follow) go(today);
+        else update();
+        if (dialog.open) picker(select.selectedIndex);
+    }
+    setInterval(rollover, 60_000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) rollover(); });
+    render();
+}
