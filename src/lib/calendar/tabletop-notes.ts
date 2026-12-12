@@ -8,6 +8,7 @@ export function setupNotes(root: HTMLElement, days: HTMLElement[], firstDay: () 
     const modal = root.querySelector<HTMLDialogElement>('#notebook')!;
     const confirm = root.querySelector<HTMLDialogElement>('#confirmClear')!;
     const taskRow = modal.querySelector<HTMLTemplateElement>('#taskRow')!.content;
+    let taskId = 0;
     const dayButton = modal.querySelector<HTMLButtonElement>('#clearDay')!;
     const allButton = modal.querySelector<HTMLButtonElement>('#clearAll')!;
     const erase = confirm.querySelector<HTMLButtonElement>('#eraseNow')!;
@@ -87,9 +88,11 @@ export function setupNotes(root: HTMLElement, days: HTMLElement[], firstDay: () 
             task.done = box.checked;
             save(entry());
         };
-        row.querySelector('span')!.textContent = task.text;
+        const name = row.querySelector('span')!;
+        name.textContent = task.text;
+        name.id = `todo-${++taskId}`;
         const remove = row.querySelector('button')!;
-        remove.setAttribute('aria-label', 'Delete to-do: ' + task.text);
+        remove.setAttribute('aria-describedby', name.id);
         remove.onclick = () => {
             const focus = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector('button') ?? next;
             const value = entry();
