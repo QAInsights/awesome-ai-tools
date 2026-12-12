@@ -29,8 +29,23 @@ function compareEntities(a: string, b: string): number {
     return hashEntity(a) - hashEntity(b) || (a < b ? -1 : a > b ? 1 : 0);
 }
 
-const ASSIGNMENT_POOL = [...AVATARS].sort(
+const shuffledAvatars = [...AVATARS].sort(
     (a, b) => hashEntity(a.id) - hashEntity(b.id) || (a.id < b.id ? -1 : 1),
+);
+const winkfoldAssignments = shuffledAvatars.filter((avatar) => avatar.kind === 'winkfold');
+const robotAssignments = shuffledAvatars.filter((avatar) => avatar.kind === 'robot');
+const winkfoldSlots = new Set(
+    Array.from(
+        { length: winkfoldAssignments.length },
+        (_value, index) => Math.floor(((index + 1) * shuffledAvatars.length) / (winkfoldAssignments.length + 1)),
+    ),
+);
+let winkfoldIndex = 0;
+let robotIndex = 0;
+const ASSIGNMENT_POOL = shuffledAvatars.map((_avatar, index) =>
+    winkfoldSlots.has(index)
+        ? winkfoldAssignments[winkfoldIndex++]!
+        : robotAssignments[robotIndex++]!,
 );
 
 const crewEntities = new Set(

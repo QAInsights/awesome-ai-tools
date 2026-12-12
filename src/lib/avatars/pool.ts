@@ -8,13 +8,11 @@ import { ROBOTS, robotSvg, type Robot } from 'robo-mascots';
 export type AvatarMotion = 'off' | 'hover' | 'idle';
 export type AvatarEntry = { id: string; file: string; kind: 'robot' | 'winkfold'; name: string };
 
-type WinkfoldPack = 'blocks' | 'doodles' | 'bloom';
+type WinkfoldPack = 'blocks' | 'doodles';
 
 const WINKFOLD_FACES: readonly { pack: WinkfoldPack; slug: string }[] = [
     { pack: 'blocks', slug: 'bright-eyed' },
-    { pack: 'blocks', slug: 'side-eye-smirk' },
     { pack: 'blocks', slug: 'manic-glee' },
-    { pack: 'blocks', slug: 'mischievous-plot' },
     { pack: 'blocks', slug: 'zen-bliss' },
     { pack: 'blocks', slug: 'shy-glance' },
     { pack: 'blocks', slug: 'wink-swagger' },
@@ -24,7 +22,6 @@ const WINKFOLD_FACES: readonly { pack: WinkfoldPack; slug: string }[] = [
     { pack: 'doodles', slug: 'winking' },
     { pack: 'doodles', slug: 'sparkling' },
     { pack: 'doodles', slug: 'starry-grin' },
-    { pack: 'doodles', slug: 'smirking' },
     { pack: 'doodles', slug: 'blissful' },
     { pack: 'doodles', slug: 'beaming' },
     { pack: 'doodles', slug: 'laughing-tear' },
@@ -32,12 +29,6 @@ const WINKFOLD_FACES: readonly { pack: WinkfoldPack; slug: string }[] = [
     { pack: 'doodles', slug: 'heart-eyes' },
     { pack: 'doodles', slug: 'shy' },
     { pack: 'doodles', slug: 'tongue-out' },
-    { pack: 'bloom', slug: 'chuckle' },
-    { pack: 'bloom', slug: 'peeking' },
-    { pack: 'bloom', slug: 'wink' },
-    { pack: 'bloom', slug: 'smirk' },
-    { pack: 'bloom', slug: 'giddy' },
-    { pack: 'bloom', slug: 'drowsy' },
 ];
 
 const MASCOT_COLORS = ['#FF7A59', '#FFC83D', '#7FD8BE', '#8EC5FF', '#C9A7FF'] as const;
