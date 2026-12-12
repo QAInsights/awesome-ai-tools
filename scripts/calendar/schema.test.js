@@ -80,6 +80,11 @@ describe('validateDataset', () => {
     expect(problems(event({ location: '   ' })).join()).toContain('location must be a non-empty string');
     expect(problems(event({ location: 42 })).join()).toContain('location must be a non-empty string');
   });
+
+  test('validates the optional organizer URL', () => {
+    expect(problems(event({ organizer_url: 'https://example.com' }))).toEqual([]);
+    expect(problems(event({ organizer_url: 'not a url' })).join()).toContain('organizer_url must be an http(s) URL');
+  });
 });
 
 describe('expected events', () => {

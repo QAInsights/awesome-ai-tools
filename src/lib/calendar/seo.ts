@@ -1,3 +1,4 @@
+import placesData from '../../../data/calendar/places.json';
 import { buildBreadcrumbList } from '../seo-jsonld';
 import {
     buildMonth,
@@ -5,6 +6,7 @@ import {
     DATA_AS_OF,
     EVENTS,
     formatDate,
+    YEAR,
     type CalendarEvent,
     type MonthView,
 } from './data';
@@ -12,6 +14,12 @@ import { MONTHS, type MonthTheme } from './tokens';
 
 const SITE = 'https://ai.dosa.dev';
 const SOURCE_NOTE = 'Every entry links its source.';
+
+interface PlacesData {
+    events: Record<string, string | null>;
+}
+
+const places = placesData as PlacesData;
 
 export interface MonthSeo {
     title: string;
@@ -71,7 +79,9 @@ function rangeLabel(event: CalendarEvent): string {
 
 export function eventLocation(event: CalendarEvent): string | undefined {
     const location = event.location?.trim();
-    return location ? calendarCopy(location) : undefined;
+    if (location) return calendarCopy(location);
+    const place = places.events[event.id]?.trim();
+    return place ? calendarCopy(place) : undefined;
 }
 
 function eventLocationForCopy(event: CalendarEvent): string | undefined {
@@ -387,6 +397,40 @@ export function monthFaq(view: MonthView | MonthWithPredictions, theme: MonthThe
     }));
 }
 
+function urlOrigin(url: string): string | undefined {
+    try {
+        return new URL(url).origin;
+    } catch {
+        return undefined;
+    }
+}
+
+function organizerUrl(event: CalendarEvent): string | undefined {
+    return urlOrigin(event.organizer_url?.trim() || event.source_url);
+}
+
+function eventOfferUrl(event: CalendarEvent): string {
+    return event.source_type === 'news'
+        ? event.organizer_url?.trim() ?? event.source_url
+        : event.source_url;
+}
+
+function eventSchemaImage(event: CalendarEvent): Record<string, unknown> {
+    const eventYear = event.date?.slice(0, 4);
+    const url = eventYear === String(YEAR)
+        ? `${SITE}/images/og/pages/calendar/${eventYear}/events/${event.id}.png`
+        : `${SITE}/images/og-image.png`;
+    return { '@type': 'ImageObject', url, width: 1200, height: 630 };
+}
+
+function placeSchema(location: string): Record<string, unknown> {
+    return {
+        '@type': 'Place',
+        name: location,
+        address: { '@type': 'PostalAddress', name: location },
+    };
+}
+
 export function schemaItem(event: CalendarEvent): Record<string, unknown> | undefined {
     if (event.confidence === 'historical' && event.date) {
         const organization = { '@type': 'Organization', name: event.entity };
@@ -402,19 +446,28 @@ export function schemaItem(event: CalendarEvent): Record<string, unknown> | unde
     }
     if (!event.date || event.confidence === 'prediction') return undefined;
 
-    const location = eventLocation(event);
+    const location = eventLocation(event) ?? calendarCopy(event.region);
+    const hostUrl = organizerUrl(event);
+    const host = {
+        '@type': 'Organization',
+        name: calendarCopy(event.entity),
+        ...(hostUrl ? { url: hostUrl } : {}),
+    };
     return {
         '@type': 'Event',
         name: calendarCopy(event.title),
         description: calendarCopy(event.summary),
+        image: eventSchemaImage(event),
         startDate: event.date,
         ...(event.end_date ? { endDate: event.end_date } : {}),
         eventStatus: 'https://schema.org/EventScheduled',
         ...(location ? {
             eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-            location: { '@type': 'Place', name: location },
+            location: placeSchema(location),
         } : {}),
-        organizer: { '@type': 'Organization', name: calendarCopy(event.entity) },
+        organizer: host,
+        performer: { '@type': 'Organization', name: calendarCopy(event.entity) },
+        offers: { '@type': 'Offer', url: eventOfferUrl(event) },
         url: event.source_url,
     };
 }

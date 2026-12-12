@@ -315,8 +315,20 @@ describe('month JSON-LD and FAQ', () => {
             endDate: '2027-02-18',
             eventStatus: 'https://schema.org/EventScheduled',
             eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-            location: { '@type': 'Place', name: 'Montreal' },
-            organizer: { '@type': 'Organization', name: 'Sample Organizer' },
+            image: {
+                '@type': 'ImageObject',
+                url: 'https://ai.dosa.dev/images/og/pages/calendar/2027/events/scheduled.png',
+                width: 1200,
+                height: 630,
+            },
+            location: {
+                '@type': 'Place',
+                name: 'Montreal',
+                address: { '@type': 'PostalAddress', name: 'Montreal' },
+            },
+            organizer: { '@type': 'Organization', name: 'Sample Organizer', url: 'https://example.com' },
+            performer: { '@type': 'Organization', name: 'Sample Organizer' },
+            offers: { '@type': 'Offer', url: 'https://example.com/scheduled' },
             url: 'https://example.com/scheduled',
         });
         expect(scheduled.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);

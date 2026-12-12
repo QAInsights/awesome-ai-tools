@@ -91,6 +91,32 @@ describe('event pages', () => {
         });
     });
 
+    test('includes Google event fields in every event-page schema', () => {
+        for (const item of eventPageEvents(EVENTS, YEAR)) {
+            const schema = eventPageSchemaItem(item, YEAR)!;
+            const location = schema.location as { name?: unknown; address?: unknown };
+            const image = schema.image as { url?: unknown };
+            const organizer = schema.organizer as { url?: unknown };
+            const performer = schema.performer as { name?: unknown };
+            const offers = schema.offers as { url?: unknown };
+
+            expect(typeof location.name).toBe('string');
+            expect(typeof location.address).toBe('object');
+            expect(typeof image.url).toBe('string');
+            expect(typeof organizer.url).toBe('string');
+            expect(typeof performer.name).toBe('string');
+            expect(typeof offers.url).toBe('string');
+        }
+    });
+
+    test('uses official organizer URLs when the primary source is news', () => {
+        const item = EVENTS.find((candidate) => candidate.id === 'microsoft-build-in-san-francisco')!;
+        expect(eventPageSchemaItem(item, YEAR)).toMatchObject({
+            organizer: { url: 'https://register.buildinfo.microsoft.com' },
+            offers: { url: 'https://register.buildinfo.microsoft.com/' },
+        });
+    });
+
     test('uses encoded calendar links and exclusive end dates', () => {
         const item = event({
             title: 'AI & "Tools"',
