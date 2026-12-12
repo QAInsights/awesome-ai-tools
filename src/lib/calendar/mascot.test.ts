@@ -27,6 +27,7 @@ describe('calendar mascot art', () => {
         expect(mascotSvg('OpenAI', 48)).toContain(`data-mascot="${robotFor('OpenAI').name.toLowerCase()}"`);
         expect(mascotSvg('OpenAI', 48)).toContain('data-wf-motion="off"');
         expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
+        expect(mascotSvg('OpenAI', 48, { motion: 'idle' })).toContain('data-wf-motion="idle"');
     });
 
     test('assigns nine distinct animal mascots to predictions in ascending ID order', () => {

@@ -81,7 +81,7 @@ function namespaceSvgIds(svg: string, suffix: string): string {
     );
 }
 
-type MascotSvgOptions = { idSuffix?: string; motion?: 'off' | 'hover' };
+type MascotSvgOptions = { idSuffix?: string; motion?: 'off' | 'hover' | 'idle' };
 
 function renderRobotSvg(
     robot: Robot,
