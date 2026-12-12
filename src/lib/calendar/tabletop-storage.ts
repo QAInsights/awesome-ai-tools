@@ -23,7 +23,7 @@ export function readNote(raw: string | null): Entry | undefined {
 
 // One key per date: writing a note must never replace other tabs' dates.
 export function createNotebook(storage: () => BrowserStorage) {
-    const entries = new Map<string, Entry>();
+    const entries = new Map<string, { entry: Entry | undefined; saved: boolean }>();
     let available = true;
 
     function storedDates() {
@@ -37,9 +37,11 @@ export function createNotebook(storage: () => BrowserStorage) {
     }
 
     function refresh(iso: string) {
+        const current = entries.get(iso);
+        if (current && !current.saved) return false;
         const entry = readNote(storage().getItem(notesPrefix + iso));
-        if (JSON.stringify(entry) === JSON.stringify(entries.get(iso))) return false;
-        if (entry) entries.set(iso, entry);
+        if (JSON.stringify(entry) === JSON.stringify(current?.entry)) return false;
+        if (entry) entries.set(iso, { entry, saved: true });
         else entries.delete(iso);
         return true;
     }
@@ -52,24 +54,24 @@ export function createNotebook(storage: () => BrowserStorage) {
 
     function save(iso: string, entry: Entry) {
         const keep = entry.note.trim() || entry.tasks.length;
-        if (keep) entries.set(iso, entry);
-        else entries.delete(iso);
         try {
             if (keep) storage().setItem(notesPrefix + iso, JSON.stringify(entry));
             else storage().removeItem(notesPrefix + iso);
+            if (keep) entries.set(iso, { entry, saved: true });
+            else entries.delete(iso);
             available = true;
             return true;
         } catch {
-            available = false;
+            entries.set(iso, { entry: keep ? entry : undefined, saved: false });
             return false;
         }
     }
 
     return {
-        has: (iso: string) => entries.has(iso),
-        any: () => entries.size > 0,
-        saved: () => available,
-        get: (iso: string): Entry => entries.get(iso) ?? { note: '', tasks: [] },
+        has: (iso: string) => !!entries.get(iso)?.entry,
+        any: () => Array.from(entries.values()).some(value => value.entry),
+        saved: (iso: string) => entries.get(iso)?.saved ?? available,
+        get: (iso: string): Entry => entries.get(iso)?.entry ?? { note: '', tasks: [] },
         save,
         clearAll() {
             entries.clear();

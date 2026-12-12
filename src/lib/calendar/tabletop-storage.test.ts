@@ -10,7 +10,7 @@ function browser() {
         setItem: (key: string, value: string) => data.set(key, value),
         removeItem: (key: string) => data.delete(key),
     });
-    return { data, open: () => createNotebook(storage) };
+    return { data, storage, open: () => createNotebook(storage) };
 }
 
 describe('Table top notes', () => {
@@ -49,7 +49,7 @@ describe('Table top notes', () => {
 
     test('blocked storage and failed writes still allow in-memory edits', () => {
         const blocked = createNotebook(() => { throw new Error('blocked'); });
-        expect(blocked.saved()).toBe(false);
+        expect(blocked.saved(first)).toBe(false);
         blocked.save(first, note);
         expect(blocked.get(first)).toEqual(note);
         blocked.clearAll();
@@ -62,8 +62,37 @@ describe('Table top notes', () => {
             setItem: () => { throw new Error('quota'); },
         }));
         full.save(first, note);
-        expect(full.saved()).toBe(false);
+        expect(full.saved(first)).toBe(false);
         expect(full.has(first)).toBe(true);
+    });
+
+    test('failed writes and their warning survive sync until the same date saves', () => {
+        const { storage, open, data } = browser();
+        const other = open();
+        let full = true;
+        const book = createNotebook(() => ({
+            ...storage(),
+            setItem(key, value) {
+                if (full) throw new Error('quota');
+                data.set(key, value);
+            },
+        }));
+        book.save(first, note);
+        other.save(second, list);
+        expect(book.sync(notesPrefix + second, first)).toBe(false);
+        expect(book.get(second)).toEqual(list);
+        other.save(first, list);
+        expect(book.sync(notesPrefix + first, first)).toBe(false);
+        data.clear();
+        expect(book.sync(null, first)).toBe(false);
+        expect(book.has(second)).toBe(false);
+        full = false;
+        book.save(second, list);
+        expect(book.get(first)).toEqual(note);
+        expect(book.saved(first)).toBe(false);
+        book.save(first, note);
+        expect(book.saved(first)).toBe(true);
+        expect(open().get(first)).toEqual(note);
     });
 
     test('ignores invalid stored shapes without breaking valid dates', () => {

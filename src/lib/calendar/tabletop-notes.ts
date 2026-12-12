@@ -43,7 +43,7 @@ export function setupNotes(root: HTMLElement, days: HTMLElement[], firstDay: () 
               ? 'Edit note'
               : '';
         modal.querySelector('#count')!.textContent = tasks.length ? `${done} of ${tasks.length} done` : '';
-        modal.querySelector('small')!.textContent = !book.saved()
+        modal.querySelector('small')!.textContent = !book.saved(iso)
             ? 'Storage unavailable. This tab only.'
             : book.has(iso)
               ? 'Saved in this browser'
