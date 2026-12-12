@@ -7,6 +7,7 @@ import { MONTHS } from '../../../lib/calendar/tokens';
 import { pageOgUrl } from '../../../lib/page-og';
 import config from '../../../../calendar.config.json';
 import '../../../styles/tabletop.css';
+import '../../../styles/tabletop-paper.css';
 
 export function getStaticPaths() {
     return [{ params: { year: String(YEAR) } }];
@@ -66,12 +67,20 @@ export function getStaticPaths() {
                         <div class="edge l"></div><div class="edge r"></div><div class="edge b"></div>
                         <div class="foil" aria-hidden="true">ai.dosa.dev</div>
                         <div class="leaf" id="paper"></div>
+                        <button id="corner" hidden aria-label="Turn page. Use left or right arrow to change pages." title="Drag up to turn the page"></button>
                         <div class="leaf" id="turn" inert hidden></div>
                     </div>
                 </div>
                 <canvas id="wire" width="2080" height="1700" aria-hidden="true"></canvas>
             </div>
             <div id="reading-copy" aria-hidden="true"></div>
+            <button id="pad" class="ph-no-capture" data-ph-mask aria-haspopup="dialog" hidden>
+                <span class="pad-title">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 13-13q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM15 5l4 4M4 16l4 4"/></svg>
+                    Notes &amp; to-dos
+                </span>
+                <span class="stamp"></span><span class="scribble"></span><span class="tally"></span>
+            </button>
             <div class="cal-sr" role="status" id="status"></div>
             <button class="arrow" id="previous" aria-label="Previous page" title="Previous page (←)"><svg aria-hidden="true"><use href="#left"/></svg></button>
             <button class="arrow" id="next" aria-label="Next page" title="Next page (→)"><svg aria-hidden="true"><use href="#right"/></svg></button>
@@ -109,6 +118,32 @@ export function getStaticPaths() {
             </div>
             <div id="picker"></div>
             <div class="quick"><button id="goCover">Cover</button><button id="goEvent">Next event</button></div>
+        </dialog>
+        <dialog id="notebook" aria-labelledby="noteTitle" class="ph-no-capture" data-ph-mask>
+            <div class="dialogTop">
+                <h2 id="noteTitle"></h2>
+                <button aria-label="Close notes"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+            </div>
+            <label for="thought">Notes</label>
+            <textarea id="thought" placeholder="What’s on your mind?" autocomplete="off" autofocus rows="3"></textarea>
+            <label for="item">To-dos <span id="count"></span></label>
+            <div id="tasks"></div>
+            <template id="taskRow">
+                <div data-ph-mask>
+                    <label><input type="checkbox" /><span data-ph-mask></span></label>
+                    <button aria-label="Delete to-do"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+                </div>
+            </template>
+            <form>
+                <input id="item" placeholder="New to-do" autocomplete="off" required maxlength="250" />
+                <button type="submit">Add</button>
+            </form>
+            <div class="erase"><button id="clearDay">Clear this day</button><button id="clearAll">Clear all dates</button></div>
+            <footer><small role="status"></small><button id="done">Done</button></footer>
+        </dialog>
+        <dialog id="confirmClear" aria-labelledby="eraseTitle" aria-describedby="eraseDetail">
+            <h2 id="eraseTitle"></h2><p id="eraseDetail"></p>
+            <form method="dialog"><button autofocus>Cancel</button><button type="button" id="eraseNow"></button></form>
         </dialog>
     </div>
 </CalendarLayout>

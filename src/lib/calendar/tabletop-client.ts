@@ -1,6 +1,8 @@
 import { localIso } from './live';
 import { todayInYear, viewHref, type CalView } from './nav';
 import { createStand } from './tabletop-stand';
+import { setupNotes } from './tabletop-notes';
+import { curl } from './tabletop-turn';
 // Calendar flip by Ranne_Madsen (CC0): https://freesound.org/people/Ranne_Madsen/sounds/459657/
 import flipUrl from '../../assets/calendar/single-calendar-flip.mp3?url';
 
@@ -43,17 +45,21 @@ export function initTabletop(root: HTMLElement) {
     const paper = get('#paper');
     const turn = get('#turn');
     const back = get('#backPrint');
-    const dialog = get<HTMLDialogElement>('dialog');
+    const dialog = get<HTMLDialogElement>('dialog[aria-labelledby="pickTitle"]');
     const select = root.querySelector('select')!;
     const playFlip = setupFlipSound(button('sound'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const pageFor = (iso: string) => days.findIndex((day) => day.dataset.iso === iso) + 1;
     let today = pageFor(localIso(new Date()));
     let page = today;
-    let flip: Animation | undefined;
-    const angle = () => page ? -8 : -26;
+    let flip: ReturnType<typeof curl> | undefined;
+    let dragging = false;
+    const corner = button('corner');
+    const notes = setupNotes(root, days, () => go(1));
+    const small = matchMedia('(max-width:650px)');
+    const angle = () => small.matches ? -3 : page ? -8 : -26;
     const stand = createStand(root, angle(), update);
-    const monthIndex = () => page ? Number(days[page - 1]!.dataset.iso!.slice(5, 7)) - 1 : 0;
+    const monthIndex = (index = page) => index ? Number(days[index - 1]!.dataset.iso!.slice(5, 7)) - 1 : 0;
     back.appendChild(template('year-grid').cloneNode(true));
 
     function update() {
@@ -65,29 +71,37 @@ export function initTabletop(root: HTMLElement) {
         get('#label').textContent = label;
         const action = stand.back() ? 'Show front' : page ? 'Face forward' : 'Open calendar';
         button('grip').setAttribute('aria-label', `${action}. Shift and left or right arrow rotates.`);
-        get('#tip').textContent = `${stand.back() ? action : page ? 'Pick a date' : 'Pick a month'} · Drag to rotate`;
+        corner.hidden = stand.absAngle() > 48 || page === days.length;
+        get('#tip').textContent = stand.back() ? 'Drag to rotate' : !motion.matches || corner.hidden
+            ? 'Use the arrows to flip · Drag to rotate' : 'Lift the corner to flip · Drag the stand to rotate';
         const titles = Array.from(day?.querySelectorAll('.entry strong') ?? [], el => el.textContent);
         const status = stand.back() ? `${year} year at a glance` : [label, ...titles].join('. ');
         if (get('#status').textContent !== status) get('#status').textContent = status;
     }
 
-    function highlight(container: Element) {
-        const selected = container.querySelector<HTMLElement>(`[data-page="${page}"]`);
+    function highlight(container: Element, index = page) {
+        if (container !== back) notes.mark(container);
+        const selected = container.querySelector<HTMLElement>(`[data-page="${index}"]`);
         selected?.classList.add('on');
         if (selected?.matches('button')) selected.setAttribute('aria-pressed', 'true');
         if (selected?.matches('time')) selected.setAttribute('aria-current', 'true');
     }
 
+    function printSheet(destination: HTMLElement, index: number) {
+        const day = days[index - 1];
+        if (day) {
+            const sheet = months[monthIndex(index)]!.cloneNode(true) as HTMLElement;
+            sheet.insertBefore(day.cloneNode(true), sheet.firstChild);
+            highlight(sheet, index);
+            destination.replaceChildren(sheet);
+        } else {
+            destination.replaceChildren(template('cover').cloneNode(true));
+        }
+    }
+
     function render() {
         const day = days[page - 1];
-        if (day) {
-            const sheet = months[monthIndex()]!.cloneNode(true) as HTMLElement;
-            sheet.insertBefore(day.cloneNode(true), sheet.firstChild);
-            highlight(sheet);
-            paper.replaceChildren(sheet);
-        } else {
-            paper.replaceChildren(template('cover').cloneNode(true));
-        }
+        printSheet(paper, page);
         // Keep a readable copy outside the scaled 3D transform on phones.
         const readingCopy = get('#reading-copy');
         const entries = day?.querySelector('.entries');
@@ -102,41 +116,80 @@ export function initTabletop(root: HTMLElement) {
             const view = link.dataset.calendarViewLink as CalView | 'year';
             if (view !== 'year') link.href = viewHref({ view, date }, year);
         }
+        notes.show(day);
         update();
     }
 
     function go(target: number, turnPage = true) {
-        if (target < 0 || target > days.length) return;
+        if (dragging || target < 0 || target > days.length) return;
         const previous = page;
         const angled = stand.absAngle() > 48;
         const refocus = paper.contains(document.activeElement);
         page = target;
-        if (angled || !page || !previous) stand.face(angle());
+        if (angled || !page || !previous || (small.matches && stand.absAngle() > 3.1)) stand.face(angle());
         flip?.cancel();
-        turn.hidden = true;
-        turn.replaceChildren();
+        flip = undefined;
         const pageTurn = turnPage && previous !== page && !angled;
         if (pageTurn) playFlip();
         const turning = pageTurn && motion.matches;
         if (turning) turn.replaceChildren(...Array.from(paper.childNodes));
         render();
         if (turning) {
-            // Forward lifts the old sheet; backward lowers the incoming one over it.
-            const forward = target > previous;
-            turn.style.transform = `translateZ(${forward ? 21 : 19}px)`;
-            turn.hidden = false;
-            flip = (forward ? turn : paper).animate(
-                [{ transform: 'translateZ(21px) rotateX(0deg)' }, { transform: 'translateZ(21px) rotateX(112deg)' }],
-                { duration: 510, easing: 'cubic-bezier(.46,.04,.35,1)', direction: forward ? 'normal' : 'reverse' },
-            );
-            flip.onfinish = () => {
-                turn.hidden = true;
-                turn.replaceChildren();
-                flip = undefined;
-            };
+            flip = curl(paper, turn, target > previous ? 'forward' : 'backward');
+            flip.settle(1, () => { flip = undefined; });
         }
         if (refocus) paper.querySelector<HTMLElement>('button.on, .tiles button')?.focus({ preventScroll: true });
     }
+
+    corner.onclick = () => go(page + 1);
+    corner.onpointerdown = event => {
+        event.stopPropagation();
+        if (!event.isPrimary || event.button !== 0 || !motion.matches || flip || dragging) return;
+        const stage = get('#stage');
+        const start = event.clientY;
+        const before = page;
+        const distance = Math.max(130, paper.getBoundingClientRect().height * 1.1);
+        const listeners = new AbortController();
+        const options = { signal: listeners.signal };
+        let amount = 0;
+        function move(e: PointerEvent) {
+            if (e.pointerId !== event.pointerId) return;
+            const moved = start - e.clientY;
+            if (!dragging) {
+                if (moved <= 5) return;
+                if (before !== page || flip || corner.hidden || !motion.matches || root.querySelector('dialog[open]')) {
+                    listeners.abort();
+                    return;
+                }
+                stage.setPointerCapture(e.pointerId);
+                dragging = true;
+                if (small.matches) stand.face(angle());
+                // Preview only on the inert sheet until release.
+                printSheet(turn, page + 1);
+                flip = curl(paper, turn, 'drag');
+            }
+            amount = Math.min(.65, Math.max(0, .65 * moved / distance));
+            flip?.draw(amount);
+        }
+        function end(e: PointerEvent) {
+            if (e.pointerId !== event.pointerId || (e.type === 'lostpointercapture' && e.target !== stage)) return;
+            listeners.abort();
+            if (!dragging) return;
+            dragging = false;
+            const commit = amount > .16 && e.type === 'pointerup' && !root.querySelector('dialog[open]');
+            if (commit) {
+                page++;
+                render();
+                playFlip();
+                if (page === 1) stand.face(angle());
+            }
+            flip?.settle(commit ? 1 : 0, () => { flip = undefined; });
+        }
+        window.addEventListener('pointermove', move, options);
+        window.addEventListener('pointerup', end, options);
+        window.addEventListener('pointercancel', end, options);
+        stage.addEventListener('lostpointercapture', end, options);
+    };
 
     get('#stage').onclick = (event) => {
         if (stand.moved() && event.detail) return;
@@ -151,7 +204,7 @@ export function initTabletop(root: HTMLElement) {
             const day = Number(days[page - 1]!.dataset.iso!.slice(-2));
             go(Number(dates[Math.min(day, dates.length) - 1]!.dataset.page));
         } else if (target.dataset.page) {
-            go(Number(target.dataset.page), !page);
+            go(Number(target.dataset.page));
         }
     };
     button('home').onclick = () => go(page ? 0 : 1);
@@ -204,7 +257,7 @@ export function initTabletop(root: HTMLElement) {
     };
     document.addEventListener('fullscreenchange', () => focusMode(!!document.fullscreenElement));
     document.addEventListener('keydown', (event) => {
-        if (dialog.open || event.altKey || event.metaKey || event.ctrlKey) return;
+        if (dragging || root.querySelector('dialog[open]') || event.altKey || event.metaKey || event.ctrlKey) return;
         if (event.key === 'Escape' && !document.fullscreenElement) focusMode(false);
         const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
         if (delta) {
@@ -219,7 +272,7 @@ export function initTabletop(root: HTMLElement) {
 
     function rollover() {
         const current = pageFor(localIso(new Date()));
-        if (current === today) return;
+        if (current === today || dragging || notes.open()) return;
         const follow = page === today;
         today = current;
         if (follow) go(today, false);
