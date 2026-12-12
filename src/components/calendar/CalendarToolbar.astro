@@ -2,6 +2,7 @@
 import { MONTHS } from '../../lib/calendar/tokens';
 import { canShift, shiftDate, viewHref, viewTitle, type ViewState } from '../../lib/calendar/nav';
 import CalendarIcon from './CalendarIcon.astro';
+import CalendarViews from './CalendarViews.astro';
 
 interface Props {
     year: number;
@@ -21,13 +22,6 @@ const previousDate = shiftDate(initialState, -1);
 const nextDate = shiftDate(initialState, 1);
 const previousHref = viewHref({ view: 'month', date: previousDate }, year);
 const nextHref = viewHref({ view: 'month', date: nextDate }, year);
-const viewLinks = [
-    { view: 'day', label: 'Day' },
-    { view: 'week', label: 'Week' },
-    { view: 'month', label: 'Month' },
-    { view: 'year', label: 'Year' },
-    { view: 'schedule', label: 'Schedule' },
-] as const;
 ---
 
 <div
@@ -68,26 +62,7 @@ const viewLinks = [
                 <kbd>/</kbd>
             </button>
         </div>
-        <nav class="cal-view-switcher" aria-label="Calendar views">
-            {viewLinks.map(({ view, label }) => {
-                const target: ViewState = { view: view === 'year' ? 'month' : view, date: pageDate };
-                const href = view === 'year' ? `/calendar/${year}` : viewHref(target, year);
-                const current = isYear ? view === 'year' : view === 'month';
-                return (
-                    <a
-                        href={href}
-                        data-calendar-view-link={view}
-                        data-cal-view={view}
-                        data-cal-subject={month?.slug ?? 'year'}
-                        aria-current={current ? 'page' : undefined}
-                    >
-                        {view === 'schedule'
-                            ? <><span class="cal-view-label-desktop">Schedule</span><span class="cal-view-label-mobile">List</span></>
-                            : label}
-                    </a>
-                );
-            })}
-        </nav>
+        <CalendarViews year={year} date={pageDate} current={isYear ? 'year' : 'month'} subject={month?.slug ?? 'year'} />
     </div>
     <div class="cal-mobile-dock">
         <button class="cal-toolbar-today" type="button" data-calendar-today data-cal-view="today" data-cal-subject={month?.slug ?? 'year'} data-date-target={pageDate}>Today</button>

@@ -1,0 +1,114 @@
+---
+import { EVENTS, TITLE, YEAR, formatRange } from '../../lib/calendar/data';
+import { yearCrew } from '../../lib/calendar/event-pages';
+import { avatarFor, mascotSlot, mascotSvg } from '../../lib/calendar/mascot';
+import { calendarCopy } from '../../lib/calendar/seo';
+import { tableMonths } from '../../lib/calendar/tabletop';
+
+const months = tableMonths(YEAR, EVENTS);
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const crew = yearCrew(EVENTS, YEAR).sort((a, b) => mascotSlot(a.entity) - mascotSlot(b.entity)).slice(0, 15);
+const avatars = new Map(EVENTS.map(({ entity }) => [avatarFor(entity).file, entity]));
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+        {Array.from(avatars, ([file, entity]) => (
+            <symbol id={`face-${file}`} viewBox="0 0 120 120" set:html={mascotSvg(entity, 120)} />
+        ))}
+    </defs>
+</svg>
+
+<template id="cover">
+    <div class="cover">
+        <div class="headline">
+            <h2>{TITLE} {YEAR}</h2>
+            <div class="crew" aria-hidden="true">
+                {crew.map(({ entity }) => <svg><use href={`#face-${avatarFor(entity).file}`} /></svg>)}
+            </div>
+        </div>
+        <div class="tiles">
+            {months.map(({ theme, first }) => (
+                <button data-page={first.page} style={`--accent:${theme.color};--wash:${theme.wash}`}>
+                    <strong>{theme.name}</strong><span>{calendarCopy(theme.theme)}</span>
+                </button>
+            ))}
+        </div>
+    </div>
+</template>
+
+<template id="months">
+    {months.map(({ theme, first, days }) => (
+        <div class="dayCard" style={`--month:${theme.chips};--accent:${theme.color};--wash:${theme.wash}`}>
+            <div class="monthBlock">
+                <div class="monthHeading">
+                    <button data-step="-1" disabled={theme.index === 0} aria-label="Previous month">
+                        <svg aria-hidden="true"><use href="#left" /></svg>
+                    </button>
+                    <h2 class:list={{long: theme.name.length > 7}}>{theme.name} {YEAR}</h2>
+                    <button data-step="1" disabled={theme.index === months.length - 1} aria-label="Next month">
+                        <svg aria-hidden="true"><use href="#right" /></svg>
+                    </button>
+                </div>
+                <div class="grid">
+                    {weekdays.map((day) => <i>{day.slice(0, 3)}</i>)}
+                    {Array.from({ length: first.weekday }, () => <span />)}
+                    {days.map(({ day, entries, page, hero }) => (
+                        <button
+                            data-page={page}
+                            class:list={{ eventDay: entries.length, hero }}
+                            aria-pressed="false"
+                            aria-label={`${theme.name} ${day}, ${YEAR}${entries.length ? `, ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}` : ''}`}
+                        >{day}</button>
+                    ))}
+                </div>
+            </div>
+        </div>
+    ))}
+</template>
+
+<template id="details">
+    {months.map(({ theme, days }) => days.map(({ day, iso, weekday, entries, startsEvent }) => (
+        <aside
+            class:list={{quiet: !entries.length, detail: entries.length, single: entries.length === 1, compact: entries.length > 3}}
+            data-iso={iso}
+            data-start={startsEvent || undefined}
+            data-label={`${theme.short} ${day}, ${YEAR}`}
+        >
+            {entries.length === 0 ? (
+                <><strong>{day}</strong><b>{weekdays[weekday]}</b></>
+            ) : (
+                <>
+                    <h2>{weekdays[weekday]!.slice(0, 3)}, {theme.short} {day}</h2>
+                    <div class="entries">
+                        {entries.map((event) => (
+                            <div class="entry">
+                                <svg aria-hidden="true"><use href={`#face-${avatarFor(event.entity).file}`} /></svg>
+                                <div>
+                                    <strong>{calendarCopy(event.title)}</strong>
+                                    {entries.length === 1 && <p>{calendarCopy(event.summary)}</p>}
+                                    <small>{event.confidence === 'historical' ? `On this day in ${event.date!.slice(0, 4)}` : formatRange(event)}</small>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </>
+            )}
+        </aside>
+    )))}
+</template>
+
+<template id="year-grid">
+    {months.map(({ theme, first, days }) => (
+        <section class="mini">
+            <h2>{theme.name}</h2>
+            <div class="grid">
+                {weekdays.map((day) => <i aria-hidden="true">{day[0]}</i>)}
+                {Array.from({ length: first.weekday }, () => <span />)}
+                {days.map(({ day, page, iso, weekday }) => (
+                    <time datetime={iso} data-page={page}><span class="cal-sr">{weekdays[weekday]}, {theme.name} </span>{day}</time>
+                ))}
+            </div>
+        </section>
+    ))}
+</template>

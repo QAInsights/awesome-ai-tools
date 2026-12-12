@@ -1132,6 +1132,7 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-view-switcher a { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; border: 1.5px solid transparent; border-radius: 999px; font-size: 0.84rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cal-view-switcher a[aria-current]:not([aria-current="false"]) { border-color: var(--cal-ink); background: var(--month); box-shadow: 0 2px 0 var(--cal-ink); }
 .cal-view-label-mobile { display: none; }
+.cal-view-switcher svg { margin-inline-end: 6px; }
 .cal-view-switcher a:focus-visible, .cal-toolbar-arrow:focus-visible, .cal-search-trigger:focus-visible { outline-offset: 2px; }
 .cal-day.is-today .cal-day-in { border-color: var(--cal-ink); background: var(--cal-firefly); }
 .cal-day.is-today .cal-num { display: inline-grid; min-inline-size: 32px; min-block-size: 32px; place-items: center; padding-inline: 5px; border-radius: 999px; background: var(--cal-ink); color: var(--cal-on-ink); opacity: 1; }
@@ -1272,8 +1273,9 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-toolbar-heading h2 { font-size: clamp(1.35rem, 5.7vw, 2rem); }
     .cal-toolbar-shift { grid-column: 2; grid-row: 1; }
     .cal-toolbar-today, .cal-search-trigger { display: none; }
-    .cal-view-switcher { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; width: 100%; }
-    .cal-view-switcher a { min-inline-size: 0; padding-inline: 3px; font-size: 0.76rem; }
+    .cal-view-switcher { width: 100%; }
+    .cal-view-switcher a { min-inline-size: 0; padding-inline: 1px; font-size: clamp(0.65rem, 3.2vw, 0.76rem); }
+    .cal-view-switcher svg { display: none; }
     .cal-view-label-desktop { display: none; }
     .cal-view-label-mobile { display: inline; }
     .cal-mobile-dock { position: fixed; z-index: 20; inset-inline: 0; inset-block-end: 0; display: flex; justify-content: center; padding: 8px 16px max(8px, env(safe-area-inset-bottom, 0px)); border-block-start: 1px solid var(--cal-line); background: var(--cal-paper); }
