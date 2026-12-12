@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { ROBOTS, robotSvg } from 'robo-mascots';
-import { avatarSrc, AVATAR_FILES } from '../../../js/avatar-pick.js';
-import { GET as getAvatar, getStaticPaths } from '../../pages/avatars/[file].svg';
 import { AVATARS, avatarSvg } from './pool';
 
 describe('shared avatar pool', () => {
@@ -40,20 +38,6 @@ describe('shared avatar pool', () => {
             'bloom/drowsy',
         ]);
         expect(new Set(AVATARS.map((avatar) => avatar.file)).size).toBe(59);
-    });
-
-    test('keeps home-row avatar files synchronized with the shared pool', () => {
-        expect(AVATAR_FILES).toEqual(AVATARS.map((avatar) => avatar.file));
-        expect(avatarSrc('OpenAI')).toBe(avatarSrc('OpenAI'));
-        expect(AVATAR_FILES).toContain(avatarSrc('OpenAI').replace(/^\/avatars\/|\.svg$/g, ''));
-    });
-
-    test('prerenders each avatar as a standalone SVG route', async () => {
-        expect(getStaticPaths().map(({ params }) => params.file)).toEqual(AVATARS.map((avatar) => avatar.file));
-        const response = await getAvatar({ params: { file: 'blocks-bright-eyed' } } as never);
-
-        expect(response.headers.get('Content-Type')).toBe('image/svg+xml; charset=utf-8');
-        expect(await response.text()).toContain('data-mascot="blocks-bright-eyed"');
     });
 
     test('renders robot SVGs byte-for-byte through robo-mascots with the legacy attributes', () => {

@@ -9,7 +9,6 @@
 import { getCategorySlug, type Tool } from '../lib/tools';
 import { addOutboundUtmParams } from '../lib/outbound-utm.js';
 import { localePrefix } from '../i18n/zh';
-import { avatarSrc } from '../../js/avatar-pick.js';
 
 interface Props {
     tool: Tool;
@@ -48,7 +47,6 @@ const displayNotes = isLong ? fullNotes.substring(0, 100) + '...' : fullNotes;
             </label>
             <div class="tr-name-wrap">
                 <span class="tr-arrow">&rarr;</span>
-                <img class="tr-avatar" src={avatarSrc(tool.slug)} width="24" height="24" alt="" loading={index < 8 ? 'eager' : 'lazy'} decoding="async">
                 <a href={detailHref} class="tr-link" aria-label={`View details for ${tool.name}`}>{tool.name}</a>
                 <button class="favorite-btn" type="button" data-tool-slug={tool.slug} data-tool-name={tool.name} aria-label={`Save ${tool.name} to favorites`} aria-pressed="false" title={`Save ${tool.name} to favorites`}>
                     <svg class="favorite-icon" aria-hidden="true"><use href="#ic-fav"/></svg>

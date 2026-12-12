@@ -7,7 +7,6 @@ import { toggleTool, isSelected, getSelected, clearSelection } from "./compare-s
 import { getShortCategory } from './category.js';
 import { sortTools } from './sorting.js';
 import { addOutboundUtmParams } from '../src/lib/outbound-utm.js';
-import { avatarSrc } from './avatar-pick.js';
 
 const ENABLE_VOTING = process.env.ENABLE_VOTING === 'true';
 let getVoteCountFn = () => 0;
@@ -414,7 +413,6 @@ function createToolRow(tool, index) {
                 </label>
                 <div class="flex items-center gap-2 flex-1 min-w-0">
                     <span class="hidden md:inline-block font-mono text-[#737373] text-[16px] opacity-0 -translate-x-2.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-white">&rarr;</span>
-                    <img class="tr-avatar" src="${escapeHtml(avatarSrc(tool.slug))}" width="24" height="24" alt="" loading="lazy" decoding="async">
                     <a href="${detailHref}" class="flex-1 min-w-0 text-white no-underline transition-all duration-200 hover:bg-gradient-to-r hover:from-[#a78bfa] hover:via-[#22d3ee] hover:to-[#a78bfa] hover:bg-[length:200%_auto] hover:bg-clip-text hover:text-transparent hover:animate-[shift_3s_linear_infinite]" aria-label="View details for ${safeName}">
                         ${safeName}
                     </a>
