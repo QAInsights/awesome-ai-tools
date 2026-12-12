@@ -58,6 +58,11 @@ export function initTabletop(root: HTMLElement) {
         } else {
             paper.replaceChildren(template('cover').cloneNode(true));
         }
+        // Keep a readable copy outside the scaled 3D transform on phones.
+        const readingCopy = get('#reading-copy');
+        const entries = day?.querySelector('.entries');
+        readingCopy.replaceChildren();
+        if (entries) readingCopy.appendChild(entries.cloneNode(true));
         back.querySelector('.on')?.classList.remove('on');
         highlight(back);
         const date = (day ?? days[0]!).dataset.iso!;

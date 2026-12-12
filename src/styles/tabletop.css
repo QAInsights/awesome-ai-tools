@@ -31,6 +31,7 @@
     nav a[aria-current] { color: var(--ink); }
     #desk { color-scheme: light; isolation: isolate; position: relative; flex: 1; overflow: hidden; min-height: 480px; background: #f5d9ae url(../assets/calendar/desk.webp) center/100% 100% no-repeat; }
     #stage { position: absolute; inset: 0 0 108px; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+    #reading-copy { display: none; }
     #world, #wire { position: absolute; top: 50%; left: 50%; pointer-events: none; }
     #world, #under, .panel { transform-style: preserve-3d; }
     #wire { transform: translate(-50%, -50%); }
@@ -164,8 +165,15 @@
         h1 { font-size: 21px; padding-left: 5px; }
         .tools { gap: 8px; }
         .tools button { min-height: 40px; min-width: 40px; }
-        #desk { background-size: 165% 100%; min-height: 450px; }
-        #stage { bottom: 126px; }
+        #desk { background-size: 165% 100%; min-height: 450px; display: flex; flex-direction: column; padding-bottom: 146px; }
+        #stage { position: relative; inset: auto; flex: 1; min-height: min(90vw, 460px); }
+        #reading-copy:not(:empty) { display: block; margin: 0 auto 10px; width: min(92%, 440px); background: var(--cream); border: 1px solid var(--ink); border-radius: 14px; padding: 12px; box-shadow: 0 3px var(--ink); }
+        #desk:has(#paper[inert]) #reading-copy { visibility: hidden; }
+        #reading-copy .entries { margin: 0; gap: 10px; max-height: none; padding: 0; }
+        #reading-copy .entry svg { width: 36px; height: 36px; }
+        #reading-copy strong { font-size: 17px; line-height: 1.1; letter-spacing: -0.3px; }
+        #reading-copy p { font-size: 15px; margin-top: 5px; }
+        #reading-copy small { font-size: 14px; margin-top: 3px; }
         .arrow { top: auto; bottom: 90px; transform: none; }
         #previous { left: calc(50% - 145px); }
         #next { right: calc(50% - 145px); }
