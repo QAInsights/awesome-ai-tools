@@ -1,6 +1,37 @@
 import { localIso } from './live';
 import { viewHref, type CalView } from './nav';
 import { createStand } from './tabletop-stand';
+// Calendar flip by Ranne_Madsen (CC0): https://freesound.org/people/Ranne_Madsen/sounds/459657/
+import flipUrl from '../../assets/calendar/single-calendar-flip.mp3?url';
+
+function setupFlipSound(toggle: HTMLButtonElement) {
+    const key = 'cal-tabletop-sound';
+    let audio: HTMLAudioElement | undefined;
+    function setEnabled(enabled: boolean) {
+        toggle.setAttribute('aria-pressed', String(enabled));
+        if (enabled) audio ??= new Audio(flipUrl);
+        else audio?.pause();
+    }
+    try {
+        setEnabled(localStorage.getItem(key) === 'on');
+    } catch {
+        // Storage can be unavailable in private browsing.
+    }
+    toggle.onclick = () => {
+        const enabled = toggle.getAttribute('aria-pressed') !== 'true';
+        setEnabled(enabled);
+        try {
+            localStorage.setItem(key, enabled ? 'on' : 'off');
+        } catch {
+            // The toggle still works for this visit.
+        }
+    };
+    return () => {
+        if (!audio || toggle.getAttribute('aria-pressed') !== 'true') return;
+        audio.currentTime = 0;
+        void audio.play().catch(() => {});
+    };
+}
 
 export function initTabletop(root: HTMLElement) {
     const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -14,6 +45,7 @@ export function initTabletop(root: HTMLElement) {
     const back = get('#backPrint');
     const dialog = get<HTMLDialogElement>('dialog');
     const select = root.querySelector('select')!;
+    const playFlip = setupFlipSound(button('sound'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const todayPage = () => {
         const iso = localIso(new Date());
@@ -76,7 +108,7 @@ export function initTabletop(root: HTMLElement) {
         update();
     }
 
-    function go(target: number, animate = true) {
+    function go(target: number, turnPage = true) {
         if (target < 0 || target > days.length) return;
         const previous = page;
         const angled = stand.absAngle() > 48;
@@ -86,7 +118,9 @@ export function initTabletop(root: HTMLElement) {
         flip?.cancel();
         turn.hidden = true;
         turn.replaceChildren();
-        const turning = animate && motion.matches && previous !== page && !angled;
+        const pageTurn = turnPage && previous !== page && !angled;
+        if (pageTurn) playFlip();
+        const turning = pageTurn && motion.matches;
         if (turning) turn.replaceChildren(...Array.from(paper.childNodes));
         render();
         if (turning) {
@@ -190,7 +224,7 @@ export function initTabletop(root: HTMLElement) {
         if (current === today) return;
         const follow = page === today;
         today = current;
-        if (follow) go(today);
+        if (follow) go(today, false);
         else update();
         if (dialog.open) picker(select.selectedIndex);
     }

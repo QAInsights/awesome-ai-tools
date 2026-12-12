@@ -81,6 +81,15 @@ export function getStaticPaths() {
                     <button id="rotateBtn" title="Rotate 45°"><svg aria-hidden="true"><use href="#rotate"/></svg>Rotate</button>
                     <span class="rule"></span>
                     <button id="resetBtn" aria-label="Reset viewing angle" title="Reset viewing angle"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+                    <span class="rule"></span>
+                    <button id="sound" type="button" aria-label="Sound for page turns" aria-pressed="false">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                            <path class="sound-off" d="m16 9 6 6m0-6-6 6"/>
+                            <path class="sound-on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+                        </svg>
+                        Sound <span class="sound-off">off</span><span class="sound-on">on</span>
+                    </button>
                 </div>
                 <p id="tip"></p>
             </div>
