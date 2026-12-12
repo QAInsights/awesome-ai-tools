@@ -9,8 +9,8 @@ export function createStand(root: HTMLElement, initialYaw: number, update: () =>
     let scale = 1;
     let rotation = 0;
     const radians = Math.PI / 180;
-    const camera = -16 * radians,
-        d = 3000;
+    const camera = -16 * radians;
+    let d = 3000;
     const stage = get('#stage'),
         world = get('#world'),
         wire = root.querySelector('canvas')!,
@@ -87,6 +87,7 @@ export function createStand(root: HTMLElement, initialYaw: number, update: () =>
     }
     function size() {
         if (stage.clientWidth === 0) return;
+        d = small.matches ? 6000 : 3000;
         const horizontal = small.matches ? stage.clientWidth - 8 : stage.clientWidth - 154;
         scale = Math.min(1.27, horizontal / (small.matches ? 845 : 890), stage.clientHeight / 790);
         update();
