@@ -1,5 +1,6 @@
 import { EVENTS, YEAR } from './data';
-import { ROBOTS, robotSvg, type Robot } from 'robo-mascots';
+import { AVATARS, avatarSvg, type AvatarEntry, type AvatarMotion } from '../avatars/pool';
+import { ROBOTS } from 'robo-mascots';
 
 const ORGANIZATION_NAME = /\b(government|university|universit[eé]|union|nations|commission|parliament|senate|congress|council|ministry|municipality|white house|department|republic|foundation|agency|administration|unesco|itu|ieee|acm|summit|conference|report|forum|association|expo|fest|indaba|indabax)\b/i;
 const ORGANIZATION_CATEGORIES = new Set(['conference', 'safety-policy']);
@@ -28,6 +29,25 @@ function compareEntities(a: string, b: string): number {
     return hashEntity(a) - hashEntity(b) || (a < b ? -1 : a > b ? 1 : 0);
 }
 
+const shuffledAvatars = [...AVATARS].sort(
+    (a, b) => hashEntity(a.id) - hashEntity(b.id) || (a.id < b.id ? -1 : 1),
+);
+const winkfoldAssignments = shuffledAvatars.filter((avatar) => avatar.kind === 'winkfold');
+const robotAssignments = shuffledAvatars.filter((avatar) => avatar.kind === 'robot');
+const winkfoldSlots = new Set(
+    Array.from(
+        { length: winkfoldAssignments.length },
+        (_value, index) => Math.floor(((index + 1) * shuffledAvatars.length) / (winkfoldAssignments.length + 1)),
+    ),
+);
+let winkfoldIndex = 0;
+let robotIndex = 0;
+const ASSIGNMENT_POOL = shuffledAvatars.map((_avatar, index) =>
+    winkfoldSlots.has(index)
+        ? winkfoldAssignments[winkfoldIndex++]!
+        : robotAssignments[robotIndex++]!,
+);
+
 const crewEntities = new Set(
     EVENTS
         .filter((event) =>
@@ -41,13 +61,16 @@ const orderedEntities = [
     ...[...crewEntities].sort(compareEntities),
     ...[...otherEntities].filter((entity) => !crewEntities.has(entity)).sort(compareEntities),
 ];
-const ENTITY_ROBOT_INDEX = new Map<string, number>();
+const ENTITY_AVATAR_INDEX = new Map<string, number>();
 const ENTITY_ASSIGNMENT_SLOT = new Map<string, number>();
 for (const [slot, entity] of orderedEntities.entries()) {
-    ENTITY_ROBOT_INDEX.set(entity, slot % ROBOTS.length);
+    ENTITY_AVATAR_INDEX.set(entity, slot % ASSIGNMENT_POOL.length);
     ENTITY_ASSIGNMENT_SLOT.set(entity, slot);
 }
 
+const ROBOT_AVATARS = new Map(
+    AVATARS.filter((avatar) => avatar.kind === 'robot').map((avatar) => [avatar.name, avatar] as const),
+);
 const ANIMAL_NAMES = new Set(['Cat', 'Dog', 'Rabbit', 'Hamster', 'Fox', 'Bear', 'Owl', 'Panda', 'Lion', 'Peacock']);
 const PREDICTION_IDS = EVENTS
     .filter((event) => event.confidence === 'prediction')
@@ -55,9 +78,9 @@ const PREDICTION_IDS = EVENTS
     .sort();
 const PREDICTION_ROBOTS = ROBOTS.filter((robot) => ANIMAL_NAMES.has(robot.name));
 
-export function robotFor(entity: string): Robot {
-    const index = ENTITY_ROBOT_INDEX.get(entity) ?? hashEntity(entity) % ROBOTS.length;
-    return ROBOTS[index]!;
+export function avatarFor(entity: string): AvatarEntry {
+    const index = ENTITY_AVATAR_INDEX.get(entity) ?? hashEntity(entity) % ASSIGNMENT_POOL.length;
+    return ASSIGNMENT_POOL[index]!;
 }
 
 export function mascotSlot(entity: string): number {
@@ -81,16 +104,16 @@ function namespaceSvgIds(svg: string, suffix: string): string {
     );
 }
 
-type MascotSvgOptions = { idSuffix?: string; motion?: 'off' | 'hover' | 'idle' };
+type MascotSvgOptions = { idSuffix?: string; motion?: AvatarMotion };
 
-function renderRobotSvg(
-    robot: Robot,
+function renderAvatarSvg(
+    avatar: AvatarEntry,
     key: string,
     size: number,
     opts: MascotSvgOptions,
 ): string {
-    const svg = robotSvg(robot, { size, idPrefix: `rb-${slug(key)}` })
-        .replace('<svg ', `<svg data-mascot="${robot.name.toLowerCase()}" data-wf-motion="${opts.motion ?? 'off'}" `);
+    const idPrefix = `${avatar.kind === 'robot' ? 'rb' : 'wf'}-${slug(key)}`;
+    const svg = avatarSvg(avatar, size, { motion: opts.motion, idPrefix });
     return opts.idSuffix ? namespaceSvgIds(svg, opts.idSuffix) : svg;
 }
 
@@ -99,7 +122,7 @@ export function mascotSvg(
     size: number,
     opts: MascotSvgOptions = {},
 ): string {
-    return renderRobotSvg(robotFor(entity), entity, size, opts);
+    return renderAvatarSvg(avatarFor(entity), entity, size, opts);
 }
 
 export function predictionMascotSvg(
@@ -111,5 +134,7 @@ export function predictionMascotSvg(
     if (index < 0) throw new Error(`Unknown prediction: ${predictionId}`);
     const robot = PREDICTION_ROBOTS[index % PREDICTION_ROBOTS.length];
     if (!robot) throw new Error('No animal mascots are available for predictions.');
-    return renderRobotSvg(robot, predictionId, size, opts);
+    const avatar = ROBOT_AVATARS.get(robot.name);
+    if (!avatar) throw new Error(`No avatar is available for prediction mascot ${robot.name}.`);
+    return renderAvatarSvg(avatar, predictionId, size, opts);
 }
