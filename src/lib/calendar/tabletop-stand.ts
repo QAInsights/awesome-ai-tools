@@ -79,6 +79,7 @@ export function createStand(root: HTMLElement, initialYaw: number, update: () =>
     function draw() {
         world.style.transform = `scale(${scale}) perspective(${d}px) rotateX(-16deg) rotateY(${yaw}deg)`;
         get('#paper').inert = absAngle() > 73;
+        get('.rear').setAttribute('aria-hidden', String(!back()));
         const side = Math.sin(yaw * radians);
         get('.edge.l').hidden = side < 0;
         get('.edge.r').hidden = side > 0;

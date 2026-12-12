@@ -46,6 +46,7 @@ export function initTabletop(root: HTMLElement) {
         const selected = container.querySelector<HTMLElement>(`[data-page="${page}"]`);
         selected?.classList.add('on');
         if (selected?.matches('button')) selected.setAttribute('aria-pressed', 'true');
+        if (selected?.matches('time')) selected.setAttribute('aria-current', 'true');
     }
 
     function render() {
@@ -63,7 +64,9 @@ export function initTabletop(root: HTMLElement) {
         const entries = day?.querySelector('.entries');
         readingCopy.replaceChildren();
         if (entries) readingCopy.appendChild(entries.cloneNode(true));
-        back.querySelector('.on')?.classList.remove('on');
+        const previous = back.querySelector('.on');
+        previous?.classList.remove('on');
+        previous?.removeAttribute('aria-current');
         highlight(back);
         const date = (day ?? days[0]!).dataset.iso!;
         for (const link of Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-calendar-view-link]'))) {

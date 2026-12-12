@@ -100,13 +100,15 @@ const avatars = new Map(EVENTS.map(({ entity }) => [avatarFor(entity).file, enti
 
 <template id="year-grid">
     {months.map(({ theme, first, days }) => (
-        <div class="mini">
-            <b>{theme.name}</b>
+        <section class="mini">
+            <h2>{theme.name}</h2>
             <div class="grid">
-                {weekdays.map((day) => <i>{day[0]}</i>)}
+                {weekdays.map((day) => <i aria-hidden="true">{day[0]}</i>)}
                 {Array.from({ length: first.weekday }, () => <span />)}
-                {days.map(({ day, page }) => <span data-page={page}>{day}</span>)}
+                {days.map(({ day, page, iso, weekday }) => (
+                    <time datetime={iso} data-page={page}><span class="cal-sr">{weekdays[weekday]}, {theme.name} </span>{day}</time>
+                ))}
             </div>
-        </div>
+        </section>
     ))}
 </template>
