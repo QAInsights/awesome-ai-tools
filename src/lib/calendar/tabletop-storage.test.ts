@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { createNotebook, notesKey, readNotes } from './tabletop-storage';
+import { createNotebook, notesPrefix, readNote } from './tabletop-storage';
 
 function browser() {
     const data = new Map([['cal-tabletop-sound', 'on']]);
     const storage = () => ({
+        length: data.size,
+        key: (i: number) => Array.from(data.keys())[i] ?? null,
         getItem: (key: string) => data.get(key) ?? null,
         setItem: (key: string, value: string) => data.set(key, value),
         removeItem: (key: string) => data.delete(key),
@@ -41,7 +43,7 @@ describe('Table top notes', () => {
         expect(open().get(second)).toEqual(list);
         book.clearAll();
         expect(open().any()).toBe(false);
-        expect(data.has(notesKey)).toBe(false);
+        expect(data.size).toBe(1);
         expect(data.get('cal-tabletop-sound')).toBe('on');
     });
 
@@ -53,6 +55,8 @@ describe('Table top notes', () => {
         blocked.clearAll();
         expect(blocked.any()).toBe(false);
         const full = createNotebook(() => ({
+            length: 0,
+            key: () => null,
             getItem: () => null,
             removeItem: () => {},
             setItem: () => { throw new Error('quota'); },
@@ -63,9 +67,30 @@ describe('Table top notes', () => {
     });
 
     test('ignores invalid stored shapes without breaking valid dates', () => {
-        expect(readNotes('{')).toEqual({});
-        expect(readNotes(JSON.stringify({ [first]: note, [second]: { note: 5 }, invalid: list }))).toEqual({ [first]: note });
-        expect(readNotes(JSON.stringify({ [first]: { note: '', tasks: [null, { text: 12 }] } }))).toEqual({});
+        const { data, open } = browser();
+        data.set(notesPrefix + first, JSON.stringify(note));
+        data.set(notesPrefix + second, JSON.stringify({ note: 5 }));
+        data.set(notesPrefix + 'invalid', JSON.stringify(list));
+        expect(open().get(first)).toEqual(note);
+        expect(open().has(second)).toBe(false);
+        expect(open().has('invalid')).toBe(false);
+        expect(readNote('{')).toBeUndefined();
+        expect(readNote(JSON.stringify({ note: '', tasks: [null, { text: 12 }] }))).toBeUndefined();
+    });
+
+    test('saves in stale tabs cannot overwrite or resurrect other days', () => {
+        const { open } = browser();
+        const a = open();
+        const b = open();
+        a.save(first, note);
+        b.save(second, list);
+        expect(open().get(first)).toEqual(note);
+        expect(open().get(second)).toEqual(list);
+        const stale = open();
+        a.clearAll();
+        stale.save(second, note);
+        expect(open().has(first)).toBe(false);
+        expect(open().get(second)).toEqual(note);
     });
 
     test('another tab can clear notes without invalidating unchanged task controls', () => {
@@ -73,10 +98,14 @@ describe('Table top notes', () => {
         const book = open();
         book.save(first, list);
         const active = book.get(first);
-        expect(book.sync(JSON.stringify({ [first]: list, [second]: note }), first)).toBe(false);
+        const other = open();
+        other.save(second, note);
+        expect(book.sync(notesPrefix + second, first)).toBe(false);
         expect(book.get(first)).toBe(active);
         expect(book.get(second)).toEqual(note);
-        expect(book.sync(null, first)).toBe(true);
+        other.clearAll();
+        expect(book.sync(notesPrefix + first, first)).toBe(true);
+        expect(book.sync(notesPrefix + second, first)).toBe(false);
         expect(book.any()).toBe(false);
     });
 });

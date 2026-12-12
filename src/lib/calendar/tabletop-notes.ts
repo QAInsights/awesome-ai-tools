@@ -1,4 +1,4 @@
-import { createNotebook, notesKey, type Entry, type Task } from './tabletop-storage';
+import { createNotebook, notesPrefix, type Entry, type Task } from './tabletop-storage';
 
 export function setupNotes(root: HTMLElement, days: HTMLElement[], firstDay: () => void) {
     const book = createNotebook(() => localStorage);
@@ -63,13 +63,12 @@ export function setupNotes(root: HTMLElement, days: HTMLElement[], firstDay: () 
             : 'This deletes the notes and to-dos for this day only. It cannot be undone.';
         erase.textContent = all ? 'Clear all dates' : 'Clear this day';
         erase.onclick = () => {
-            if (all) book.clearAll();
-            else book.save(iso, { note: '', tasks: [] });
+            const cleared = all ? book.clearAll() : book.save(iso, { note: '', tasks: [] });
             loadEditor();
             summarize();
             mark(root.querySelector('#paper')!);
             confirm.close();
-            modal.querySelector('small')!.textContent = !book.saved()
+            modal.querySelector('small')!.textContent = !cleared
                 ? 'Could not clear browser storage.'
                 : all
                   ? 'All dates cleared'
@@ -136,8 +135,8 @@ export function setupNotes(root: HTMLElement, days: HTMLElement[], firstDay: () 
         text.value = entry().note;
     }
     window.addEventListener('storage', event => {
-        if (event.key !== notesKey && event.key !== null) return;
-        if (book.sync(event.newValue, iso) && modal.open) {
+        if (event.key !== null && !event.key.startsWith(notesPrefix)) return;
+        if (book.sync(event.key, iso) && modal.open) {
             confirm.close();
             loadEditor();
         }

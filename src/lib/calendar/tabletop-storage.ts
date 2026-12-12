@@ -1,66 +1,100 @@
 export type Task = { text: string; done: boolean };
 export type Entry = { note: string; tasks: Task[] };
-export const notesKey = 'cal-tabletop-notes-v1';
+export const notesPrefix = 'cal-tabletop-notes-v1:';
+type BrowserStorage = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
 
-export function readNotes(raw: string | null): Record<string, Entry> {
-    const entries: Record<string, Entry> = {};
-    if (!raw) return entries;
+function dateFor(key: string | null) {
+    if (!key?.startsWith(notesPrefix)) return;
+    const iso = key.slice(notesPrefix.length);
+    if (/^\d{4}-\d\d-\d\d$/.test(iso)) return iso;
+}
+
+export function readNote(raw: string | null): Entry | undefined {
+    if (!raw) return;
     try {
-        const data = JSON.parse(raw);
-        for (const iso of Object.keys(data)) {
-            const value = data[iso];
-            if (!/^\d{4}-\d\d-\d\d$/.test(iso) || typeof value?.note !== 'string' || !Array.isArray(value.tasks))
-                continue;
-            const tasks = value.tasks.filter((t: Task) => typeof t?.text === 'string' && typeof t.done === 'boolean');
-            if (value.note.trim() || tasks.length) entries[iso] = { note: value.note, tasks };
-        }
+        const value = JSON.parse(raw);
+        if (typeof value?.note !== 'string' || !Array.isArray(value.tasks)) return;
+        const tasks = value.tasks.filter((t: Task) => typeof t?.text === 'string' && typeof t.done === 'boolean');
+        if (value.note.trim() || tasks.length) return { note: value.note, tasks };
     } catch {
         // A damaged storage entry should not prevent the calendar from opening.
     }
-    return entries;
 }
 
-export function createNotebook(storage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>) {
-    let entries: Record<string, Entry> = {};
-    let saved = true;
-    try {
-        entries = readNotes(storage().getItem(notesKey));
-    } catch {
-        saved = false;
+// One key per date: writing a note must never replace other tabs' dates.
+export function createNotebook(storage: () => BrowserStorage) {
+    const entries = new Map<string, Entry>();
+    let available = true;
+
+    function storedDates() {
+        const store = storage();
+        const dates: string[] = [];
+        for (let i = 0; i < store.length; i++) {
+            const iso = dateFor(store.key(i));
+            if (iso) dates.push(iso);
+        }
+        return dates;
     }
 
-    function persist() {
+    function refresh(iso: string) {
+        const entry = readNote(storage().getItem(notesPrefix + iso));
+        if (JSON.stringify(entry) === JSON.stringify(entries.get(iso))) return false;
+        if (entry) entries.set(iso, entry);
+        else entries.delete(iso);
+        return true;
+    }
+
+    try {
+        storedDates().forEach(refresh);
+    } catch {
+        available = false;
+    }
+
+    function save(iso: string, entry: Entry) {
+        const keep = entry.note.trim() || entry.tasks.length;
+        if (keep) entries.set(iso, entry);
+        else entries.delete(iso);
         try {
-            if (Object.keys(entries).length) storage().setItem(notesKey, JSON.stringify(entries));
-            else storage().removeItem(notesKey);
-            saved = true;
+            if (keep) storage().setItem(notesPrefix + iso, JSON.stringify(entry));
+            else storage().removeItem(notesPrefix + iso);
+            available = true;
+            return true;
         } catch {
-            saved = false;
+            available = false;
+            return false;
         }
     }
 
     return {
-        has: (iso: string) => !!entries[iso],
-        any: () => Object.keys(entries).length > 0,
-        saved: () => saved,
-        get: (iso: string): Entry => entries[iso] ?? { note: '', tasks: [] },
-        save(iso: string, entry: Entry) {
-            if (entry.note.trim() || entry.tasks.length) entries[iso] = entry;
-            else delete entries[iso];
-            persist();
-        },
+        has: (iso: string) => entries.has(iso),
+        any: () => entries.size > 0,
+        saved: () => available,
+        get: (iso: string): Entry => entries.get(iso) ?? { note: '', tasks: [] },
+        save,
         clearAll() {
-            entries = {};
-            persist();
+            entries.clear();
+            try {
+                for (const iso of storedDates()) storage().removeItem(notesPrefix + iso);
+                available = true;
+                return true;
+            } catch {
+                available = false;
+                return false;
+            }
         },
-        sync(raw: string | null, active: string) {
-            const next = readNotes(raw);
-            // Keep the editor's task references when another tab edits an unrelated day.
-            const changed = JSON.stringify(entries[active]) !== JSON.stringify(next[active]);
-            if (!changed && entries[active]) next[active] = entries[active];
-            entries = next;
-            saved = true;
-            return changed;
+        sync(key: string | null, active: string) {
+            try {
+                if (key === null) {
+                    let changed = false;
+                    for (const iso of entries.keys()) if (refresh(iso) && iso === active) changed = true;
+                    return changed;
+                }
+                const iso = dateFor(key);
+                return !!iso && refresh(iso) && iso === active;
+            } catch {
+                available = false;
+                return false;
+            }
         },
     };
 }
