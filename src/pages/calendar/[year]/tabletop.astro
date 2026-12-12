@@ -40,6 +40,7 @@ export function getStaticPaths() {
             <CalendarViews year={YEAR} date={`${YEAR}-01-01`} current="tabletop" subject="tabletop" />
             <div class="tools">
                 <button id="home">Open {YEAR}</button>
+                <button id="today" type="button" title={`Jump to today’s date in ${YEAR}`}>Today</button>
                 <button id="full" aria-label="Enter full screen" title="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
             </div>
         </header>

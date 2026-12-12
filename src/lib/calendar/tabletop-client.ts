@@ -1,5 +1,5 @@
 import { localIso } from './live';
-import { viewHref, type CalView } from './nav';
+import { todayInYear, viewHref, type CalView } from './nav';
 import { createStand } from './tabletop-stand';
 // Calendar flip by Ranne_Madsen (CC0): https://freesound.org/people/Ranne_Madsen/sounds/459657/
 import flipUrl from '../../assets/calendar/single-calendar-flip.mp3?url';
@@ -47,11 +47,8 @@ export function initTabletop(root: HTMLElement) {
     const select = root.querySelector('select')!;
     const playFlip = setupFlipSound(button('sound'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    const todayPage = () => {
-        const iso = localIso(new Date());
-        return days.findIndex((day) => day.dataset.iso === iso) + 1;
-    };
-    let today = todayPage();
+    const pageFor = (iso: string) => days.findIndex((day) => day.dataset.iso === iso) + 1;
+    let today = pageFor(localIso(new Date()));
     let page = today;
     let flip: Animation | undefined;
     const angle = () => page ? -8 : -26;
@@ -62,7 +59,7 @@ export function initTabletop(root: HTMLElement) {
     function update() {
         const day = days[page - 1];
         const label = day?.dataset.label ?? 'Cover';
-        button('home').textContent = today ? 'Today' : page ? 'Cover' : `Open ${year}`;
+        button('home').textContent = page ? 'Cover' : `Open ${year}`;
         button('previous').disabled = page === 0;
         button('next').disabled = page === days.length;
         get('#label').textContent = label;
@@ -157,7 +154,8 @@ export function initTabletop(root: HTMLElement) {
             go(Number(target.dataset.page), !page);
         }
     };
-    button('home').onclick = () => go(today || (page ? 0 : 1));
+    button('home').onclick = () => go(page ? 0 : 1);
+    button('today').onclick = () => go(pageFor(todayInYear(year)));
     button('previous').onclick = () => go(page - 1);
     button('next').onclick = () => go(page + 1);
     button('rotateBtn').onclick = () => stand.rotate(-45);
@@ -220,7 +218,7 @@ export function initTabletop(root: HTMLElement) {
     });
 
     function rollover() {
-        const current = todayPage();
+        const current = pageFor(localIso(new Date()));
         if (current === today) return;
         const follow = page === today;
         today = current;
