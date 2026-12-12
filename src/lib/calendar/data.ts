@@ -15,6 +15,7 @@ export interface CalendarEvent {
     tier: 'hero' | 'standard' | 'minor';
     source_url: string;
     source_type: string;
+    organizer_url?: string;
     extra_sources?: { url: string; type: string }[];
     confidence: 'historical' | 'confirmed' | 'announced' | 'expected' | 'prediction';
     open_weights?: boolean;

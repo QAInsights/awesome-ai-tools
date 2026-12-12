@@ -5,6 +5,7 @@ import {
     DATA_AS_OF,
     EVENTS,
     formatDate,
+    YEAR,
     type CalendarEvent,
     type MonthView,
 } from './data';
@@ -387,6 +388,63 @@ export function monthFaq(view: MonthView | MonthWithPredictions, theme: MonthThe
     }));
 }
 
+function urlOrigin(url: string): string | undefined {
+    try {
+        return new URL(url).origin;
+    } catch {
+        return undefined;
+    }
+}
+
+function organizerUrl(event: CalendarEvent): string | undefined {
+    return urlOrigin(event.organizer_url?.trim() || event.source_url);
+}
+
+function eventOfferUrl(event: CalendarEvent): string | undefined {
+    const url = event.source_type === 'news'
+        ? event.organizer_url?.trim() ?? event.source_url
+        : event.source_url;
+    return /(?:^|[/.-])(?:cfp|call-for-papers)(?:[/.-]|$)/i.test(new URL(url).pathname) ? undefined : url;
+}
+
+function eventSchemaImage(event: CalendarEvent): Record<string, unknown> {
+    const eventYear = event.date?.slice(0, 4);
+    const url = eventYear === String(YEAR)
+        ? `${SITE}/images/og/pages/calendar/${eventYear}/events/${event.id}.png`
+        : `${SITE}/images/og-image.png`;
+    return { '@type': 'ImageObject', url, width: 1200, height: 630 };
+}
+
+const US_REGION_NAMES = new Set([
+    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida',
+    'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine',
+    'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska',
+    'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio',
+    'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas',
+    'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming', 'District of Columbia',
+]);
+
+function placeSchema(location: string): Record<string, unknown> {
+    const parts = location.split(',').map((part) => part.trim()).filter(Boolean);
+    const address: Record<string, unknown> = { '@type': 'PostalAddress' };
+    if (parts.length === 1) {
+        if (parts[0] === 'Portugal') address.addressCountry = parts[0];
+        else if (US_REGION_NAMES.has(parts[0]!)) address.addressRegion = parts[0];
+        else address.addressLocality = parts[0];
+    } else if (parts.length > 1) {
+        const stateOnly = parts.length === 2 && parts[1] === 'United States' && US_REGION_NAMES.has(parts[0]!);
+        if (stateOnly) address.addressRegion = parts[0];
+        else address.addressLocality = parts[0];
+        if (parts.length > 2) address.addressRegion = parts.slice(1, -1).join(', ');
+        address.addressCountry = parts.at(-1);
+    }
+    return {
+        '@type': 'Place',
+        name: location,
+        address,
+    };
+}
+
 export function schemaItem(event: CalendarEvent): Record<string, unknown> | undefined {
     if (event.confidence === 'historical' && event.date) {
         const organization = { '@type': 'Organization', name: event.entity };
@@ -400,21 +458,31 @@ export function schemaItem(event: CalendarEvent): Record<string, unknown> | unde
             publisher: { ...organization, name: calendarCopy(event.entity) },
         };
     }
-    if (!event.date || event.confidence === 'prediction') return undefined;
+    if (!event.date || event.confidence === 'prediction' || event.category !== 'conference') return undefined;
 
     const location = eventLocation(event);
+    const offerUrl = eventOfferUrl(event);
+    const hostUrl = organizerUrl(event);
+    const host = {
+        '@type': 'Organization',
+        name: calendarCopy(event.entity),
+        ...(hostUrl ? { url: hostUrl } : {}),
+    };
     return {
         '@type': 'Event',
         name: calendarCopy(event.title),
         description: calendarCopy(event.summary),
+        image: eventSchemaImage(event),
         startDate: event.date,
         ...(event.end_date ? { endDate: event.end_date } : {}),
         eventStatus: 'https://schema.org/EventScheduled',
         ...(location ? {
             eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-            location: { '@type': 'Place', name: location },
+            location: placeSchema(location),
         } : {}),
-        organizer: { '@type': 'Organization', name: calendarCopy(event.entity) },
+        organizer: host,
+        performer: { '@type': 'Organization', name: calendarCopy(event.entity) },
+        ...(offerUrl ? { offers: { '@type': 'Offer', url: offerUrl } } : {}),
         url: event.source_url,
     };
 }

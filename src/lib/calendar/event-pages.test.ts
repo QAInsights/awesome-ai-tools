@@ -91,6 +91,59 @@ describe('event pages', () => {
         });
     });
 
+    test('includes Google event fields in every conference schema only', () => {
+        const withoutEventSchema = eventPageEvents(EVENTS, YEAR)
+            .filter((item) => !eventPageSchemaItem(item, YEAR))
+            .map((item) => item.id);
+        expect(withoutEventSchema).toEqual(['eu-ai-act-sandboxes-due', 'eu-ai-act-high-risk-rules-apply']);
+
+        for (const item of eventPageEvents(EVENTS, YEAR)) {
+            const schema = eventPageSchemaItem(item, YEAR);
+            if (!schema) continue;
+            const location = schema.location as { name?: unknown; address?: Record<string, unknown> };
+            const image = schema.image as { url?: unknown };
+            const organizer = schema.organizer as { url?: unknown };
+            const performer = schema.performer as { name?: unknown };
+
+            expect(item.category).toBe('conference');
+            expect(typeof location.name).toBe('string');
+            expect(typeof location.address).toBe('object');
+            expect(Object.keys(location.address ?? {}).length).toBeGreaterThan(1);
+            expect(typeof image.url).toBe('string');
+            expect(typeof organizer.url).toBe('string');
+            expect(typeof performer.name).toBe('string');
+        }
+    });
+
+    test('does not use calls for papers as ticket links', () => {
+        for (const id of ['facct-2027', 'kdd-2027-in-san-jose']) {
+            const item = EVENTS.find((candidate) => candidate.id === id)!;
+            expect(eventPageSchemaItem(item, YEAR)?.offers).toBeUndefined();
+        }
+    });
+
+    test('serializes state-only locations as regions rather than cities', () => {
+        const item = EVENTS.find((candidate) => candidate.id === 'iclr-2027-in-california')!;
+        expect(eventPageSchemaItem(item, YEAR)).toMatchObject({
+            location: {
+                address: {
+                    addressRegion: 'California',
+                    addressCountry: 'United States',
+                },
+            },
+        });
+        const address = (eventPageSchemaItem(item, YEAR)?.location as { address?: Record<string, unknown> }).address;
+        expect(address?.addressLocality).toBeUndefined();
+    });
+
+    test('uses official organizer URLs when the primary source is news', () => {
+        const item = EVENTS.find((candidate) => candidate.id === 'microsoft-build-in-san-francisco')!;
+        expect(eventPageSchemaItem(item, YEAR)).toMatchObject({
+            organizer: { url: 'https://register.buildinfo.microsoft.com' },
+            offers: { url: 'https://register.buildinfo.microsoft.com/' },
+        });
+    });
+
     test('uses encoded calendar links and exclusive end dates', () => {
         const item = event({
             title: 'AI & "Tools"',

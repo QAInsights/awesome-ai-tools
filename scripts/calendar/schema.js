@@ -117,6 +117,10 @@ export function validateDataset(dataset, { year, today = new Date().toISOString(
     if (nonEmpty(event.summary) && event.summary.length > LIMITS.summary) fail(`summary is longer than ${LIMITS.summary} characters`);
     if (event.model != null && !nonEmpty(event.model)) fail('model must be a non-empty string or null');
     if (event.location != null && !nonEmpty(event.location)) fail('location must be a non-empty string when present');
+    if ((event.confidence === 'confirmed' || event.confidence === 'announced') && event.category === 'conference' && !nonEmpty(event.location)) {
+      fail('confirmed or announced conferences need a location');
+    }
+    if (event.organizer_url != null && !isHttpUrl(event.organizer_url)) fail('organizer_url must be an http(s) URL when present');
 
     if (!REGIONS.includes(event.region)) fail(`region must be one of: ${REGIONS.join(', ')}`);
     if (!CATEGORIES.includes(event.category)) fail(`category must be one of: ${CATEGORIES.join(', ')}`);

@@ -86,11 +86,15 @@ describe('calendar visual logic', () => {
     });
 
     test('an explicit null place override beats entity fallback', () => {
-        const [id] = Object.entries(places.events).find(([, city]) => city === null)!;
-        const event = EVENTS.find((item) => item.id === id)!;
-        expect(places.entities[event.entity]).toBeDefined();
-        expect(placeFor({ ...event, id: 'entity-fallback-test' })?.city).toBe(places.entities[event.entity]);
-        expect(placeFor(event)).toBeNull();
+        const event = EVENTS.find((item) => places.entities[item.entity])!;
+        const nullOverride = { ...event, id: 'explicit-null-place-test' };
+        places.events[nullOverride.id] = null;
+        try {
+            expect(placeFor({ ...event, id: 'entity-fallback-test' })?.city).toBe(places.entities[event.entity]);
+            expect(placeFor(nullOverride)).toBeNull();
+        } finally {
+            delete places.events[nullOverride.id];
+        }
     });
 
     test('authored place references exist and resolved regions match', () => {
@@ -106,10 +110,10 @@ describe('calendar visual logic', () => {
         }
     });
 
-    test('pins all 203 placed events and counts five without a place', () => {
+    test('pins all 205 placed events and counts three without a place', () => {
         const { pins, unpinned } = mapPins(EVENTS, YEAR);
-        expect(pins.reduce((sum, pin) => sum + pin.entries.length, 0)).toBe(203);
-        expect(unpinned).toBe(5);
+        expect(pins.reduce((sum, pin) => sum + pin.entries.length, 0)).toBe(205);
+        expect(unpinned).toBe(3);
         for (const pin of pins) expect(pin.counts).toHaveLength(12);
         expect(pins.map((pin) => pin.entries.length)).toEqual(
             [...pins].map((pin) => pin.entries.length).sort((a, b) => b - a),
