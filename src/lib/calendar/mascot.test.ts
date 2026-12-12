@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { EVENTS, YEAR } from './data';
 import { yearCrew } from './event-pages';
-import { entityKind, mascotSlot, mascotSvg, predictionMascotSvg, robotFor } from './mascot';
+import { AVATARS } from '../avatars/pool';
+import { avatarFor, entityKind, mascotSlot, mascotSvg, predictionMascotSvg } from './mascot';
 import { ROBOTS, robotSvg } from 'robo-mascots';
 
 describe('calendar mascot art', () => {
@@ -22,12 +23,15 @@ describe('calendar mascot art', () => {
     });
 
     test('renders deterministic SVGs with the requested motion contract', () => {
+        const avatar = avatarFor('OpenAI');
         expect(mascotSvg('OpenAI', 48)).toBe(mascotSvg('OpenAI', 48));
         expect(mascotSvg('OpenAI', 48)).toContain('width="48"');
-        expect(mascotSvg('OpenAI', 48)).toContain(`data-mascot="${robotFor('OpenAI').name.toLowerCase()}"`);
+        expect(mascotSvg('OpenAI', 48)).toContain(`data-mascot="${avatar.kind === 'robot' ? avatar.name.toLowerCase() : avatar.file}"`);
         expect(mascotSvg('OpenAI', 48)).toContain('data-wf-motion="off"');
         expect(mascotSvg('OpenAI', 48, { motion: 'hover' })).toContain('data-wf-motion="hover"');
-        expect(mascotSvg('OpenAI', 48, { motion: 'idle' })).toContain('data-wf-motion="idle"');
+        expect(mascotSvg('OpenAI', 48, { motion: 'idle' })).toContain(
+            avatar.kind === 'robot' ? 'data-wf-motion="idle"' : 'data-wf-motion="always"',
+        );
     });
 
     test('assigns nine distinct animal mascots to predictions in ascending ID order', () => {
@@ -42,7 +46,7 @@ describe('calendar mascot art', () => {
         expect(svgs).toEqual(ids.map((id) => predictionMascotSvg(id, 48)));
     });
 
-    test('defines thirty-two distinct robots and balances entity assignments', () => {
+    test('assigns stable, distinct avatars to the year crew', () => {
         expect(ROBOTS).toHaveLength(32);
         expect(ROBOTS.map((robot) => robot.name)).toEqual([
             'Bell', 'Dome', 'Leaf', 'Star', 'Drop', 'Hex', 'Shield', 'Bloom', 'Capsule', 'Telly', 'Cog', 'Cloud',
@@ -52,23 +56,75 @@ describe('calendar mascot art', () => {
         expect(ROBOTS.slice(0, 5).map((robot) => robot.name)).toEqual(['Bell', 'Dome', 'Leaf', 'Star', 'Drop']);
         expect(new Set(ROBOTS.map((robot) => robot.name)).size).toBe(32);
         expect(new Set(ROBOTS.map((robot) => robot.color)).size).toBe(32);
-        expect(robotFor('OpenAI')).toBe(robotFor('OpenAI'));
+        expect(AVATARS).toHaveLength(59);
+        expect(AVATARS.slice(0, ROBOTS.length).map((avatar) => avatar.name)).toEqual(ROBOTS.map((robot) => robot.name));
 
         const crew = yearCrew(EVENTS, YEAR)
             .sort((a, b) => mascotSlot(a.entity) - mascotSlot(b.entity));
-        const crewCounts = new Map(ROBOTS.map((robot) => [robot.name, 0]));
+        const firstCrew = crew.slice(0, 39).map(({ entity }) => avatarFor(entity));
+        expect(firstCrew).toHaveLength(39);
+        expect(new Set(firstCrew.map((avatar) => avatar.id)).size).toBe(39);
+        expect(new Set(firstCrew.map((avatar) => avatar.kind))).toEqual(new Set(['robot', 'winkfold']));
         for (const { entity } of crew) {
-            const name = robotFor(entity).name;
-            crewCounts.set(name, crewCounts.get(name)! + 1);
+            expect(avatarFor(entity)).toBe(avatarFor(entity));
         }
-        const firstCrewRobots = crew.slice(0, Math.min(ROBOTS.length, crew.length));
-        expect(new Set(firstCrewRobots.map(({ entity }) => robotFor(entity).name)).size).toBe(firstCrewRobots.length);
-        expect(Math.max(...crewCounts.values())).toBeLessThanOrEqual(2);
 
-        const assigned = new Set(EVENTS.map((event) => robotFor(event.entity).name));
-        expect(assigned.size).toBe(ROBOTS.length);
-        expect(ROBOTS).toContain(robotFor('Unknown entity'));
+        const eventEntities = new Set(EVENTS.map((event) => event.entity));
+        const assignmentCounts = new Map(AVATARS.map((avatar) => [avatar.id, 0]));
+        for (const entity of eventEntities) {
+            const avatar = avatarFor(entity);
+            assignmentCounts.set(avatar.id, assignmentCounts.get(avatar.id)! + 1);
+        }
+        expect(Math.min(...assignmentCounts.values())).toBe(Math.floor(eventEntities.size / AVATARS.length));
+        expect(Math.max(...assignmentCounts.values())).toBe(Math.ceil(eventEntities.size / AVATARS.length));
+        expect(AVATARS).toContain(avatarFor('Unknown entity'));
         expect(mascotSlot('Unknown entity')).toBe(Infinity);
+    });
+
+    test('does not put every Winkfold face in the last eight crew slots', () => {
+        const crew = yearCrew(EVENTS, YEAR)
+            .sort((a, b) => mascotSlot(a.entity) - mascotSlot(b.entity))
+            .slice(0, 39);
+        const winkfoldSlots = crew
+            .map(({ entity }, index) => ({ index, avatar: avatarFor(entity) }))
+            .filter(({ avatar }) => avatar.kind === 'winkfold')
+            .map(({ index }) => index);
+
+        expect(winkfoldSlots.length).toBeGreaterThan(0);
+        expect(winkfoldSlots.some((slot) => slot < crew.length - 8)).toBe(true);
+    });
+
+    test('keeps robot-assigned entity output identical to the legacy renderer', () => {
+        const entity = [...new Set(EVENTS.map((event) => event.entity))]
+            .find((name) => avatarFor(name).kind === 'robot')!;
+        const avatar = avatarFor(entity);
+        const robot = ROBOTS.find((item) => item.name === avatar.name)!;
+        const key = entity.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+        const idPrefix = `rb-${key}`;
+        const expected = robotSvg(robot, { size: 48, idPrefix })
+            .replace('<svg ', `<svg data-mascot="${robot.name.toLowerCase()}" data-wf-motion="hover" `);
+
+        expect(mascotSvg(entity, 48, { motion: 'hover' })).toBe(expected);
+    });
+
+    test('namespaces both robot and Winkfold mascot ids', () => {
+        const robotEntity = [...new Set(EVENTS.map((event) => event.entity))]
+            .find((name) => avatarFor(name).kind === 'robot')!;
+        const winkfoldEntity = Array.from({ length: 1000 }, (_value, index) => `winkfold-test-${index}`)
+            .find((name) => avatarFor(name).id === 'bloom/chuckle')!;
+
+        for (const entity of [robotEntity, winkfoldEntity]) {
+            const first = mascotSvg(entity, 48, { idSuffix: 'first' });
+            const second = mascotSvg(entity, 48, { idSuffix: 'second' });
+            const ids = (svg: string) => [...svg.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]);
+            const references = (svg: string) => [...svg.matchAll(/url\(#([^)]+)\)/g)].map((match) => match[1]);
+
+            expect(ids(first).length).toBeGreaterThan(0);
+            expect(ids(first).every((id) => id?.endsWith('-first'))).toBe(true);
+            expect(ids(second).every((id) => id?.endsWith('-second'))).toBe(true);
+            expect(ids(first).some((id) => ids(second).includes(id))).toBe(false);
+            expect(references(first).every((id) => ids(first).includes(id))).toBe(true);
+        }
     });
 
     test('renders each robot with grouped eyes and unique local ids', () => {
@@ -135,15 +191,4 @@ describe('calendar mascot art', () => {
         }
     });
 
-    test('suffixes SVG ids and their local references per rendered instance', () => {
-        const first = mascotSvg('Government of India', 48, { idSuffix: 'first' });
-        const second = mascotSvg('Government of India', 48, { idSuffix: 'second' });
-        const ids = (svg: string) => [...svg.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]);
-
-        expect(ids(first).length).toBeGreaterThan(1);
-        expect(ids(first).every((id) => id?.endsWith('-first'))).toBe(true);
-        expect(ids(second).every((id) => id?.endsWith('-second'))).toBe(true);
-        expect(ids(first).some((id) => ids(second).includes(id))).toBe(false);
-        expect(first).toContain(`url(#${ids(first)[1]})`);
-    });
 });

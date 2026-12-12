@@ -463,6 +463,8 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     }
 }
 @media (prefers-reduced-motion: reduce) {
+    .cal-body [data-mascot],
+    .cal-body [data-mascot] * { animation: none !important; }
     .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-hover) 85%, var(--cal-ink)); }
     .cal-body:not(.cal-body-print) :is(.cal-pill.is-dark, .cal-chips button[aria-pressed="true"], .cal-toolbar-today):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-ink) 88%, var(--cal-paper)); color: var(--cal-on-ink); }
     .cal-crew-motion-toggle { display: none !important; }
@@ -1066,8 +1068,11 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     .cal-body-print { background: none; }
     .cal-crew-wall { display: none; }
     .cal-crew-motion-toggle { display: none !important; }
-    .cal-body [data-mascot] :is(.rb-body, .rb-eyes) { animation: none !important; }
+    .cal-body [data-mascot],
+    .cal-body [data-mascot] * { animation: none !important; }
 }
+
+.cal-body [data-crew-paused] [data-mascot] * { animation: none !important; }
 
 @media (width < 680px) {
     .cal-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; padding-block: 2px 5px; }

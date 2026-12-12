@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { clearSelection, getSelected, toggleTool } from './compare-state.js';
+import { avatarSrc } from './avatar-pick.js';
 
 let initRenderer;
 let refreshVotingButtons;
@@ -131,6 +132,10 @@ describe('renderer', () => {
         compareBtn = makeEl('button');
         clearBtn = makeEl('button');
         grid = makeGrid();
+        grid.removeAttribute = (name) => { delete grid[name]; };
+        grid.appendChild = (fragment) => {
+            grid._state.rows.push(...fragment.children);
+        };
 
         const elements = {
             compareFloatingBar: bar,
@@ -147,7 +152,18 @@ describe('renderer', () => {
                 }
             },
             getElementById: (id) => elements[id] ?? null,
-            querySelector: () => null
+            querySelector: () => null,
+            createElement: (tag) => {
+                const element = makeEl(tag);
+                element.setAttribute = (name, value) => { element[name] = value; };
+                element.querySelector = () => null;
+                element.querySelectorAll = () => [];
+                return element;
+            },
+            createDocumentFragment: () => ({
+                children: [],
+                appendChild(element) { this.children.push(element); }
+            })
         };
 
         global.window = {
@@ -167,6 +183,25 @@ describe('renderer', () => {
         renderer.hydrateGrid([]);
 
         expect(refreshedRoot).toBe(grid);
+    });
+
+    test('renders client tool rows with the shared avatar source', async () => {
+        const renderer = await import(`./renderer.js?test=${Date.now()}`);
+        renderer.initRenderer(grid);
+        renderer.renderTools([{
+            slug: 'openai',
+            name: 'OpenAI',
+            company: 'OpenAI',
+            category: 'AI assistants',
+            notes: 'An AI assistant.',
+            url: 'https://openai.com'
+        }], '', null);
+
+        const row = grid._state.rows[0];
+        expect(row.innerHTML).toContain(
+            `<img class="tr-avatar" src="${avatarSrc('openai')}" width="24" height="24" alt="" loading="lazy" decoding="async">`,
+        );
+        expect(row.innerHTML.indexOf('<img class="tr-avatar"')).toBeLessThan(row.innerHTML.indexOf('<a href='));
     });
 
     test('refreshes follow buttons through injected context during hydration', async () => {

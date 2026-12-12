@@ -728,6 +728,12 @@
     .tr-name-wrap {
         @apply flex items-center gap-2 flex-1 min-w-0;
     }
+    .tr-avatar {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        border-radius: 7px;
+    }
     .tr-arrow {
         @apply hidden md:inline-block font-mono text-[#737373] text-[16px] opacity-0 -translate-x-2.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-white;
     }
