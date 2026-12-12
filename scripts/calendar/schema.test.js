@@ -85,6 +85,17 @@ describe('validateDataset', () => {
     expect(problems(event({ organizer_url: 'https://example.com' }))).toEqual([]);
     expect(problems(event({ organizer_url: 'not a url' })).join()).toContain('organizer_url must be an http(s) URL');
   });
+
+  test('requires locations for confirmed or announced conferences', () => {
+    const conference = event({
+      confidence: 'confirmed',
+      date: '2027-06-01',
+      category: 'conference',
+      source_type: 'event-site',
+    });
+    expect(problems(conference).join()).toContain('conferences need a location');
+    expect(problems({ ...conference, location: 'Montreal, Canada' })).toEqual([]);
+  });
 });
 
 describe('expected events', () => {

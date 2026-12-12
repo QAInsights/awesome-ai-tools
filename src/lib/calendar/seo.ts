@@ -1,4 +1,3 @@
-import placesData from '../../../data/calendar/places.json';
 import { buildBreadcrumbList } from '../seo-jsonld';
 import {
     buildMonth,
@@ -14,12 +13,6 @@ import { MONTHS, type MonthTheme } from './tokens';
 
 const SITE = 'https://ai.dosa.dev';
 const SOURCE_NOTE = 'Every entry links its source.';
-
-interface PlacesData {
-    events: Record<string, string | null>;
-}
-
-const places = placesData as PlacesData;
 
 export interface MonthSeo {
     title: string;
@@ -79,9 +72,7 @@ function rangeLabel(event: CalendarEvent): string {
 
 export function eventLocation(event: CalendarEvent): string | undefined {
     const location = event.location?.trim();
-    if (location) return calendarCopy(location);
-    const place = places.events[event.id]?.trim();
-    return place ? calendarCopy(place) : undefined;
+    return location ? calendarCopy(location) : undefined;
 }
 
 function eventLocationForCopy(event: CalendarEvent): string | undefined {
@@ -409,10 +400,11 @@ function organizerUrl(event: CalendarEvent): string | undefined {
     return urlOrigin(event.organizer_url?.trim() || event.source_url);
 }
 
-function eventOfferUrl(event: CalendarEvent): string {
-    return event.source_type === 'news'
+function eventOfferUrl(event: CalendarEvent): string | undefined {
+    const url = event.source_type === 'news'
         ? event.organizer_url?.trim() ?? event.source_url
         : event.source_url;
+    return /(?:^|[/.-])(?:cfp|call-for-papers)(?:[/.-]|$)/i.test(new URL(url).pathname) ? undefined : url;
 }
 
 function eventSchemaImage(event: CalendarEvent): Record<string, unknown> {
@@ -424,10 +416,20 @@ function eventSchemaImage(event: CalendarEvent): Record<string, unknown> {
 }
 
 function placeSchema(location: string): Record<string, unknown> {
+    const parts = location.split(',').map((part) => part.trim()).filter(Boolean);
+    const address: Record<string, unknown> = { '@type': 'PostalAddress' };
+    if (parts.length === 1) {
+        if (parts[0] === 'Portugal') address.addressCountry = parts[0];
+        else address.addressLocality = parts[0];
+    } else if (parts.length > 1) {
+        address.addressLocality = parts[0];
+        if (parts.length > 2) address.addressRegion = parts.slice(1, -1).join(', ');
+        address.addressCountry = parts.at(-1);
+    }
     return {
         '@type': 'Place',
         name: location,
-        address: { '@type': 'PostalAddress', name: location },
+        address,
     };
 }
 
@@ -444,9 +446,10 @@ export function schemaItem(event: CalendarEvent): Record<string, unknown> | unde
             publisher: { ...organization, name: calendarCopy(event.entity) },
         };
     }
-    if (!event.date || event.confidence === 'prediction') return undefined;
+    if (!event.date || event.confidence === 'prediction' || event.category !== 'conference') return undefined;
 
-    const location = eventLocation(event) ?? calendarCopy(event.region);
+    const location = eventLocation(event);
+    const offerUrl = eventOfferUrl(event);
     const hostUrl = organizerUrl(event);
     const host = {
         '@type': 'Organization',
@@ -467,7 +470,7 @@ export function schemaItem(event: CalendarEvent): Record<string, unknown> | unde
         } : {}),
         organizer: host,
         performer: { '@type': 'Organization', name: calendarCopy(event.entity) },
-        offers: { '@type': 'Offer', url: eventOfferUrl(event) },
+        ...(offerUrl ? { offers: { '@type': 'Offer', url: offerUrl } } : {}),
         url: event.source_url,
     };
 }

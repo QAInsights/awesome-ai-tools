@@ -49,13 +49,12 @@ const pagePath = eventPagePath(event, YEAR);
 const endDate = event.end_date ?? startDate;
 const location = eventLocation(event);
 const seoItem = eventPageSchemaItem(event, YEAR);
-if (!seoItem) throw new Error(`Event page schema is unavailable for ${event.id}`);
 const pageTitle = `${calendarCopy(event.title)} | Agentic Calendar ${YEAR}`;
 const description = calendarCopy(event.summary);
 const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-        seoItem,
+        ...(seoItem ? [seoItem] : []),
         buildBreadcrumbList([
             { name: 'Home', item: 'https://ai.dosa.dev' },
             { name: `${TITLE} ${YEAR}`, item: `https://ai.dosa.dev/calendar/${YEAR}` },

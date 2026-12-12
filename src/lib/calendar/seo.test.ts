@@ -257,12 +257,14 @@ describe('month JSON-LD and FAQ', () => {
             summary: 'A future AI conference.',
             entity: 'Sample Organizer',
             confidence: 'confirmed',
+            category: 'conference',
             location: 'Montreal',
         }),
         event('scheduled-location', {
             date: '2027-02-20',
             title: 'City Conference',
             confidence: 'announced',
+            category: 'conference',
             location: 'Toronto, Canada',
         }),
         event('licensed-model', {
@@ -324,7 +326,7 @@ describe('month JSON-LD and FAQ', () => {
             location: {
                 '@type': 'Place',
                 name: 'Montreal',
-                address: { '@type': 'PostalAddress', name: 'Montreal' },
+                address: { '@type': 'PostalAddress', addressLocality: 'Montreal' },
             },
             organizer: { '@type': 'Organization', name: 'Sample Organizer', url: 'https://example.com' },
             performer: { '@type': 'Organization', name: 'Sample Organizer' },
@@ -335,7 +337,15 @@ describe('month JSON-LD and FAQ', () => {
         expect(scheduled.url).toBeTruthy();
         expect(locationEvent).toMatchObject({
             eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-            location: { '@type': 'Place', name: 'Toronto, Canada' },
+            location: {
+                '@type': 'Place',
+                name: 'Toronto, Canada',
+                address: {
+                    '@type': 'PostalAddress',
+                    addressLocality: 'Toronto',
+                    addressCountry: 'Canada',
+                },
+            },
         });
         expect(items.map(({ item }) => item.name)).not.toContain('Unscheduled Forecast');
         expect(historical).toMatchObject({
