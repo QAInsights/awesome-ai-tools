@@ -415,14 +415,26 @@ function eventSchemaImage(event: CalendarEvent): Record<string, unknown> {
     return { '@type': 'ImageObject', url, width: 1200, height: 630 };
 }
 
+const US_REGION_NAMES = new Set([
+    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida',
+    'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine',
+    'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska',
+    'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio',
+    'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas',
+    'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming', 'District of Columbia',
+]);
+
 function placeSchema(location: string): Record<string, unknown> {
     const parts = location.split(',').map((part) => part.trim()).filter(Boolean);
     const address: Record<string, unknown> = { '@type': 'PostalAddress' };
     if (parts.length === 1) {
         if (parts[0] === 'Portugal') address.addressCountry = parts[0];
+        else if (US_REGION_NAMES.has(parts[0]!)) address.addressRegion = parts[0];
         else address.addressLocality = parts[0];
     } else if (parts.length > 1) {
-        address.addressLocality = parts[0];
+        const stateOnly = parts.length === 2 && parts[1] === 'United States' && US_REGION_NAMES.has(parts[0]!);
+        if (stateOnly) address.addressRegion = parts[0];
+        else address.addressLocality = parts[0];
         if (parts.length > 2) address.addressRegion = parts.slice(1, -1).join(', ');
         address.addressCountry = parts.at(-1);
     }

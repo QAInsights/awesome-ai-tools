@@ -122,6 +122,20 @@ describe('event pages', () => {
         }
     });
 
+    test('serializes state-only locations as regions rather than cities', () => {
+        const item = EVENTS.find((candidate) => candidate.id === 'iclr-2027-in-california')!;
+        expect(eventPageSchemaItem(item, YEAR)).toMatchObject({
+            location: {
+                address: {
+                    addressRegion: 'California',
+                    addressCountry: 'United States',
+                },
+            },
+        });
+        const address = (eventPageSchemaItem(item, YEAR)?.location as { address?: Record<string, unknown> }).address;
+        expect(address?.addressLocality).toBeUndefined();
+    });
+
     test('uses official organizer URLs when the primary source is news', () => {
         const item = EVENTS.find((candidate) => candidate.id === 'microsoft-build-in-san-francisco')!;
         expect(eventPageSchemaItem(item, YEAR)).toMatchObject({
