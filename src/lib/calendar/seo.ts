@@ -576,6 +576,8 @@ export function calendarLlmsSection(preview: boolean, year: number, publishedMon
         '',
         `- [Agentic Calendar ${year}](${yearUrl}) (Markdown: ${yearUrl}.md)`,
         `- [${year} AI bets](${yearUrl}/bets)`,
+        `- [Subscribe to Agentic Calendar ${year} Events](${SITE}/calendar/subscribe.ics)`,
+        `- [Subscribe to Agentic Calendar ${year} On This Day](${SITE}/calendar/on-this-day.ics)`,
         ...months,
     ];
 }

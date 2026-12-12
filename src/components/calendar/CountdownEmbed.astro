@@ -1,0 +1,44 @@
+---
+import { mascotSvg } from '../../lib/calendar/mascot';
+import { calendarCopy } from '../../lib/calendar/seo';
+import { MONTHS } from '../../lib/calendar/tokens';
+import { eventPagePath, endDateLabel, shortDate } from '../../lib/calendar/event-pages';
+import { YEAR, type CalendarEvent } from '../../lib/calendar/data';
+
+interface Props {
+    event: CalendarEvent;
+    hidden?: boolean;
+    idSuffix?: string;
+}
+
+const { event, hidden = false, idSuffix } = Astro.props;
+if (!event.date) throw new TypeError(`Event ${event.id} has no date`);
+const end = event.end_date ?? event.date;
+const month = MONTHS[Number(event.date.slice(5, 7)) - 1]!;
+const dateLabel = end === event.date
+    ? shortDate(event.date)
+    : `${shortDate(event.date)} to ${endDateLabel(event.date, end)}`;
+const href = `https://ai.dosa.dev${eventPagePath(event, YEAR)}`;
+---
+
+<a
+    class="cal-embed-card"
+    href={href}
+    target="_blank"
+    rel="noopener"
+    style={`--month:${month.color}`}
+    data-countdown-item
+    data-start={event.date}
+    data-end={end}
+    hidden={hidden}
+>
+    <span class="cal-embed-mascot" aria-hidden="true">
+        <Fragment set:html={mascotSvg(event.entity, 56, { motion: 'idle', idSuffix: idSuffix ?? `embed-${event.id}` })} />
+    </span>
+    <span class="cal-embed-copy">
+        <strong class="cal-embed-title">{calendarCopy(event.title)}</strong>
+        <span class="cal-embed-date">{dateLabel}</span>
+        <span class="cal-embed-ticker" data-countdown-label role="timer" aria-live="off"></span>
+    </span>
+    <span class="cal-embed-footer">Agentic Calendar {YEAR} · ai.dosa.dev</span>
+</a>

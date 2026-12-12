@@ -24,6 +24,11 @@ export const EVENT_FIELDS = Object.freeze([
 const EVENT_CONFIDENCES = new Set(['confirmed', 'announced', 'expected']);
 const SITE = 'https://ai.dosa.dev';
 
+export const FEED_PATHS = Object.freeze({
+    events: '/calendar/subscribe.ics',
+    'on-this-day': '/calendar/on-this-day.ics',
+});
+
 function monthForIndex(index) {
     const slug = MONTHS[index - 1]?.slug;
     return slug ? monthBySlug(slug) : undefined;
@@ -110,7 +115,7 @@ function eventSummary(event, kind) {
     return `On this day in ${event.date.slice(0, 4)}: ${calendarCopy(event.title)}`;
 }
 
-export function buildIcs(events, kind, { year, dataAsOf }) {
+export function buildIcs(events, kind, { year, dataAsOf, feed = false }) {
     if (kind !== 'events' && kind !== 'on-this-day') throw new TypeError(`Unknown calendar export kind: ${kind}`);
 
     const name = kind === 'events' ? `Agentic Calendar ${year} Events` : `Agentic Calendar ${year} On This Day`;
@@ -121,6 +126,19 @@ export function buildIcs(events, kind, { year, dataAsOf }) {
         'CALSCALE:GREGORIAN',
         `X-WR-CALNAME:${escapeIcsText(name)}`,
     ];
+    if (feed) {
+        const description = kind === 'events'
+            ? `Dated AI events for ${year} from ai.dosa.dev`
+            : 'This day in AI history, from ai.dosa.dev';
+        lines.push(
+            `NAME:${escapeIcsText(name)}`,
+            `X-WR-CALDESC:${escapeIcsText(description)}`,
+            'REFRESH-INTERVAL;VALUE=DURATION:P1D',
+            'X-PUBLISHED-TTL:P1D',
+            `URL:${SITE}/calendar/${year}`,
+            `SOURCE;VALUE=URI:${SITE}${FEED_PATHS[kind]}`,
+        );
+    }
     const records = events.filter((event) => kind === 'events'
         ? EVENT_CONFIDENCES.has(event.confidence) && typeof event.date === 'string' && event.date.startsWith(`${year}-`)
         : event.confidence === 'historical' && typeof event.date === 'string');
@@ -137,11 +155,13 @@ export function buildIcs(events, kind, { year, dataAsOf }) {
             : `${SITE}/calendar/${year}/${month.slug}#day-${Number(start.slice(8, 10))}`;
         const summary = eventSummary(event, kind);
         const description = `${calendarCopy(event.summary ?? '')}\nSource: ${event.source_url ?? ''}`;
+        const stamp = `${dataAsOf.replaceAll('-', '')}T000000Z`;
 
         lines.push(
             'BEGIN:VEVENT',
             `UID:${escapeIcsText(`${event.id}@ai.dosa.dev`)}`,
-            `DTSTAMP:${dataAsOf.replaceAll('-', '')}T000000Z`,
+            `DTSTAMP:${stamp}`,
+            ...(feed ? [`LAST-MODIFIED:${stamp}`] : []),
             `DTSTART;VALUE=DATE:${icsDate(start)}`,
             `DTEND;VALUE=DATE:${icsDate(end)}`,
             `SUMMARY:${escapeIcsText(summary)}`,

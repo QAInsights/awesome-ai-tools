@@ -6,6 +6,7 @@ import CalendarToolbar from '../../components/calendar/CalendarToolbar.astro';
 import MiniMonth from '../../components/calendar/MiniMonth.astro';
 import YearExplore from '../../components/calendar/YearExplore.astro';
 import DownloadMenu from '../../components/calendar/DownloadMenu.astro';
+import SubscribeMenu from '../../components/calendar/SubscribeMenu.astro';
 import ThemeToggle from '../../components/calendar/ThemeToggle.astro';
 import PredictionCard from '../../components/calendar/PredictionCard.astro';
 import PredictionBetsDialog from '../../components/calendar/PredictionBetsDialog.astro';
@@ -80,6 +81,7 @@ const style = '--month:#FFCB45;--longest:9';
                 <span class="cal-pill is-year">{YEAR}</span>
                 <ThemeToggle />
                 <DownloadMenu subject="year" />
+                <SubscribeMenu subject="year" />
             </div>
         </header>
         <nav class="cal-months" aria-label="Months">

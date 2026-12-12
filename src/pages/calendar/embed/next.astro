@@ -1,0 +1,38 @@
+---
+import CalendarLayout from '../../../layouts/CalendarLayout.astro';
+import CountdownEmbed from '../../../components/calendar/CountdownEmbed.astro';
+import { EVENTS, TITLE, YEAR } from '../../../lib/calendar/data';
+import { eventPageEvents } from '../../../lib/calendar/event-pages';
+
+const events = eventPageEvents(EVENTS, YEAR);
+const first = events[0];
+---
+
+<CalendarLayout
+    title={`Next ${YEAR} AI event | Agentic Calendar`}
+    description={`A live countdown to the next dated event in the ${YEAR} Agentic Calendar.`}
+    canonical={`https://ai.dosa.dev/calendar/embed/next`}
+    noindex
+    ignoreStoredTheme
+>
+    <main class="cal-countdown-embed-page cal-countdown-embed-next" data-countdown-embed data-countdown-next>
+        {events.map((event) => (
+            <CountdownEmbed event={event} hidden idSuffix={`next-${event.id}`} />
+        ))}
+        <p class="cal-countdown-embed-empty" data-countdown-empty hidden>
+            All {YEAR} events are done. <a href={`/calendar/${YEAR}`}>See the {TITLE}.</a>
+        </p>
+    </main>
+    {first && (
+        <noscript>
+            <div class="cal-countdown-embed-page">
+                <CountdownEmbed event={first} idSuffix={`noscript-${first.id}`} />
+            </div>
+        </noscript>
+    )}
+</CalendarLayout>
+
+<script>
+    import { initCountdownEmbed } from '../../../lib/calendar/embed';
+    document.querySelectorAll<HTMLElement>('[data-countdown-embed]').forEach(initCountdownEmbed);
+</script>

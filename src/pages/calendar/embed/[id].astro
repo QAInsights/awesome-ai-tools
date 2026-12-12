@@ -1,0 +1,33 @@
+---
+import CalendarLayout from '../../../layouts/CalendarLayout.astro';
+import CountdownEmbed from '../../../components/calendar/CountdownEmbed.astro';
+import { EVENTS, YEAR, type CalendarEvent } from '../../../lib/calendar/data';
+import { eventPageEvents } from '../../../lib/calendar/event-pages';
+
+export function getStaticPaths() {
+    return eventPageEvents(EVENTS, YEAR).map((event) => ({
+        params: { id: event.id },
+        props: { event },
+    }));
+}
+
+const { event } = Astro.props as { event: CalendarEvent };
+const canonical = `https://ai.dosa.dev/calendar/embed/${event.id}`;
+---
+
+<CalendarLayout
+    title={`${event.title} countdown | Agentic Calendar ${YEAR}`}
+    description={`A live countdown to ${event.title}.`}
+    canonical={canonical}
+    noindex
+    ignoreStoredTheme
+>
+    <main class="cal-countdown-embed-page" data-countdown-embed>
+        <CountdownEmbed event={event} idSuffix={`embed-${event.id}`} />
+    </main>
+</CalendarLayout>
+
+<script>
+    import { initCountdownEmbed } from '../../../lib/calendar/embed';
+    document.querySelectorAll<HTMLElement>('[data-countdown-embed]').forEach(initCountdownEmbed);
+</script>
