@@ -1,0 +1,69 @@
+---
+title: "OpenAI's GPT-6.3 Astra undercuts Claude on coding cost"
+description: "OpenAI ships GPT-6.3 Astra with persistent mode, Amazon opens Ergo's weights, AMD ports CUDA with agents, and a court lets a YouTube scraping claim proceed."
+pubDate: 2026-12-12
+tags: ["news","today-in-ai","openai","open-weights","amazon","chips","copyright","agents"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-12 UTC.
+
+A new OpenAI flagship lands with a long-running agent mode, Amazon puts a trillion-parameter model on Hugging Face, and AMD points agents at CUDA.
+
+## OpenAI ships GPT-6.3 Astra with a persistent mode for long jobs
+
+**What happened:** OpenAI released GPT-6.3 Astra, its new flagship, with native audio and video input and a persistent mode in Codex and the Responses API that lets the model work on one task for hours. OpenAI reports it beats Gemini 4 Neon and Claude Fable 5.2 on Terminal-Bench 4.1 at one-tenth of Fable's cost per task.
+
+**Why it matters:** API pricing holds at $8 per million input and $40 per million output tokens, serving is 25% faster, and ChatGPT Plus, Pro and Business usage limits triple, so long agent runs get cheaper without a migration.
+
+[Source: OpenAI](<https://openai.com/index/introducing-gpt-6-3-astra>)
+
+## Amazon opens the weights on Ergo, a 1.1T-parameter coding model
+
+**What happened:** Amazon released open weights for Ergo, a 1.1 trillion parameter mixture-of-experts model with 55 billion active parameters, on Hugging Face under a custom license that permits commercial use and redistribution. It ranks second among open-weight models on Artificial Analysis's Intelligence Index, behind Kimi K3.1 Pro.
+
+**Why it matters:** Teams that need frontier-class coding without a hosted-only dependency can fine-tune Ergo on SageMaker or run the 4-bit build themselves, though large hosted providers need a separate deal with Amazon.
+
+[Source: DeepLearning.AI](<https://www.deeplearning.ai/the-batch/ergo-turbocharges-u-s-open-models>)
+
+## AMD's MOAT uses AI agents to port CUDA programs to ROCm
+
+**What happened:** AMD's MOAT project, short for Migration Orchestration via Automated Translation, has ported 127 CUDA programs to HIP as of the end of November, opening 119 upstream pull requests of which 38 were merged. It has used about 111 million tokens while screening more than 500 repositories, and the code is MIT licensed on GitHub.
+
+**Why it matters:** If agent-driven porting keeps landing upstream patches, the cost of moving CUDA codebases to AMD hardware drops, which changes the calculus for anyone locked into NVIDIA tooling.
+
+[Source: Phoronix](<https://www.phoronix.com/news/AMD-MOAT-AI-Porting-CUDA-Code>)
+
+## Judge lets DMCA claim over YouTube scraping proceed against Runway
+
+**What happened:** The Southern District of New York denied Runway AI's motion to dismiss a consolidated class action, holding that YouTube creators plausibly alleged Runway circumvented YouTube's technological protection measures to collect videos for AI training under Section 1201(a) of the DMCA. The court rejected the argument that the claim fails because the videos were publicly viewable for free.
+
+**Why it matters:** Building a training corpus by pulling public video through automated tooling now carries DMCA exposure in the US, not just copyright exposure, so scraping pipelines need a legal review before they scale.
+
+[Source: BakerHostetler](<https://www.bakerlaw.com/insights/data-scraping-sparks-another-courtroom-scrap-district-court-allows-dmca-claim-to-proceed-over-youtube-scraping/>)
+
+## Blumenthal asks three agencies to probe Google's school AI push
+
+**What happened:** Sen. Richard Blumenthal sent letters to the Justice Department, FTC and Department of Education calling for an investigation into whether Google's policies on AI in schools are anticompetitive. Google's John Connell responded that schools can opt in or out of Google AI products, but that a school turning Search on will see AI-enabled features that are part of the Search service.
+
+**Why it matters:** Schools are a large distribution channel for AI tools, and an antitrust inquiry into tying Search to AI features could change how vendors bundle products for education buyers.
+
+[Source: POLITICO Pro](<https://subscriber.politicopro.com/article/2026/12/blumenthal-demands-antitrust-investigation-after-google-pushes-ai-on-schools-01206473>)
+
+## Engineer reports an agent-built inference engine beating vLLM by 144%
+
+**What happened:** An arXiv paper by Nvidia engineer Weiliang Liu reports that WeaveLayer, an inference framework built largely by directing coding agents, delivers a median 144% more throughput per GPU than vLLM and 70% more than SGLang serving DeepSeek-V4.1-Flash on GB300 in aggregated mode. The figures are the author's own measurements against baselines dated Nov. 9, and no public repository is linked.
+
+**Why it matters:** Treat the numbers as a claim until someone reproduces them, but the method, agents writing a 393, 000-line Python and 68, 000-line CUDA codebase, is worth watching for serving-stack work.
+
+[Source: Chip Dispatch](<https://chipdispatch.com/articles/nvidia-engineer-s-agent-built-inference-engine-claims-144-over-vllm>)
+
+## Sources
+
+- [OpenAI](<https://openai.com/index/introducing-gpt-6-3-astra>)
+- [DeepLearning.AI](<https://www.deeplearning.ai/the-batch/ergo-turbocharges-u-s-open-models>)
+- [Phoronix](<https://www.phoronix.com/news/AMD-MOAT-AI-Porting-CUDA-Code>)
+- [BakerHostetler](<https://www.bakerlaw.com/insights/data-scraping-sparks-another-courtroom-scrap-district-court-allows-dmca-claim-to-proceed-over-youtube-scraping/>)
+- [POLITICO Pro](<https://subscriber.politicopro.com/article/2026/12/blumenthal-demands-antitrust-investigation-after-google-pushes-ai-on-schools-01206473>)
+- [Chip Dispatch](<https://chipdispatch.com/articles/nvidia-engineer-s-agent-built-inference-engine-claims-144-over-vllm>)
