@@ -121,6 +121,9 @@
     .dock #jump { min-width: 146px; justify-content: space-between; }
     #jump svg:last-child { width: 16px; }
     .dock #resetBtn { padding: 0; width: 44px; }
+    #sound { gap: 4px; min-width: 122px; }
+    #sound[aria-pressed="true"] { background: var(--yellow); }
+    #sound[aria-pressed="true"] .sound-off, #sound[aria-pressed="false"] .sound-on { display: none; }
     .rule { height: 22px; border-left: 1px solid #d8ccbc; }
     #rotateBtn svg { width: 25px; height: 25px; }
     #tip { font: 500 13px Inter; color: #493527; margin-top: 13px; text-shadow: 0 0 8px #fff9; }
@@ -180,6 +183,7 @@
         .controller { bottom: 12px; width: 100%; pointer-events: none; }
         .dock { background: none; border: none; box-shadow: none; padding: 0; gap: 12px; }
         .dock button { background: #fffbf3; border: 1px solid #60472b50; box-shadow: 0 2px 6px #4f311716; pointer-events: auto; font-size: 14px; }
+        #sound { min-width: 114px; padding: 0 8px; }
         .dock #jump { position: absolute; bottom: 78px; min-width: 150px; min-height: 46px; padding: 0 12px; }
         #tip { font-size: 12px; margin-top: 8px; }
         .rule { display: none; }
