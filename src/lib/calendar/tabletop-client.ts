@@ -8,6 +8,25 @@ import { curl } from './tabletop-turn';
 // Calendar flip by Ranne_Madsen (CC0): https://freesound.org/people/Ranne_Madsen/sounds/459657/
 import flipUrl from '../../assets/calendar/single-calendar-flip.mp3?url';
 
+function setupTheme(root: HTMLElement, select: HTMLSelectElement) {
+    const key = 'cal-tabletop-theme';
+    try {
+        select.value = localStorage.getItem(key) ?? 'classic';
+        if (select.selectedIndex < 0) select.value = 'classic';
+    } catch {
+        // Use the default option if browser storage is blocked.
+    }
+    root.dataset.theme = select.value;
+    select.onchange = () => {
+        root.dataset.theme = select.value;
+        try {
+            localStorage.setItem(key, select.value);
+        } catch {
+            // The new theme still applies to this visit.
+        }
+    };
+}
+
 function setupFlipSound(toggle: HTMLButtonElement) {
     const key = 'cal-tabletop-sound';
     let audio: HTMLAudioElement | undefined;
@@ -51,7 +70,9 @@ export function initTabletop(root: HTMLElement) {
     const turn = get('#turn');
     const back = get('#backPrint');
     const dialog = get<HTMLDialogElement>('dialog[aria-labelledby="pickTitle"]');
-    const select = root.querySelector('select')!;
+    const select = dialog.querySelector('select')!;
+    const theme = get('.themePicker').querySelector('select')!;
+    setupTheme(root, theme);
     const playFlip = setupFlipSound(button('sound'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const dates = days.map((day) => day.dataset.iso!);
@@ -286,7 +307,7 @@ export function initTabletop(root: HTMLElement) {
     };
     document.addEventListener('fullscreenchange', () => focusMode(!!document.fullscreenElement));
     document.addEventListener('keydown', (event) => {
-        if (dragging || root.querySelector('dialog[open]') || event.altKey || event.metaKey || event.ctrlKey) return;
+        if (dragging || event.target === theme || root.querySelector('dialog[open]') || event.altKey || event.metaKey || event.ctrlKey) return;
         if (event.key === 'Escape' && !document.fullscreenElement) focusMode(false);
         const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
         if (delta) {
