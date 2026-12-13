@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { EVENTS, YEAR } from './data';
 import { eventsOnDay } from './nav';
 import { tableMonths } from './tabletop';
+import { tabletopTurnTarget } from './tabletop-navigation';
 
 describe('Table top sheets', () => {
     test('numbers each day after the cover, including leap day', () => {
@@ -29,5 +30,28 @@ describe('Table top sheets', () => {
         expect(months[0]!.days.at(-1)!.startsEvent).toBe(true);
         expect(months[1]!.first).toMatchObject({ entries: [conference, history], startsEvent: false });
         expect(months[1]!.days[1]!.entries).toEqual([]);
+    });
+});
+
+describe('Tabletop paper turns', () => {
+    const months = tableMonths(2028, []);
+    const pages = months.map(({ days }) => days.map(({ page }) => page));
+
+    test('turns to the same date on the adjacent month sheet in either direction', () => {
+        expect(tabletopTurnTarget(pages, 0, 15, 1)).toBe(months[1]!.days[14]!.page);
+        expect(tabletopTurnTarget(pages, 1, 15, -1)).toBe(months[0]!.days[14]!.page);
+    });
+
+    test('clamps to the last date of a shorter month', () => {
+        expect(tabletopTurnTarget(pages, 0, 31, 1)).toBe(months[1]!.days[28]!.page);
+        expect(tabletopTurnTarget(pages, 2, 31, -1)).toBe(months[1]!.days[28]!.page);
+    });
+
+    test('turns between the cover and January and stops at both ends', () => {
+        expect(tabletopTurnTarget(pages, -1, 1, 1)).toBe(1);
+        expect(tabletopTurnTarget(pages, 0, 20, -1)).toBe(0);
+        expect(tabletopTurnTarget(pages, -1, 1, -1)).toBeUndefined();
+        expect(tabletopTurnTarget(pages, 11, 1, 1)).toBeUndefined();
+        expect(tabletopTurnTarget([], -1, 1, 1)).toBeUndefined();
     });
 });

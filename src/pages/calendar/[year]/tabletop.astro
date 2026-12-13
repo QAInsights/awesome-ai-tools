@@ -67,7 +67,7 @@ export function getStaticPaths() {
                         <div class="edge l"></div><div class="edge r"></div><div class="edge b"></div>
                         <div class="foil" aria-hidden="true">ai.dosa.dev</div>
                         <div class="leaf" id="paper"></div>
-                        <button id="corner" hidden aria-label="Turn page. Use left or right arrow to change pages." title="Drag up to turn the page"></button>
+                        <button id="corner" hidden aria-label="Turn to the next sheet. Use left or right arrow to change months." title="Drag up to turn the sheet"></button>
                         <div class="leaf" id="turn" inert hidden></div>
                     </div>
                 </div>
@@ -82,8 +82,8 @@ export function getStaticPaths() {
                 <span class="stamp"></span><span class="scribble"></span><span class="tally"></span>
             </button>
             <div class="cal-sr" role="status" id="status"></div>
-            <button class="arrow" id="previous" aria-label="Previous page" title="Previous page (←)"><svg aria-hidden="true"><use href="#left"/></svg></button>
-            <button class="arrow" id="next" aria-label="Next page" title="Next page (→)"><svg aria-hidden="true"><use href="#right"/></svg></button>
+            <button class="arrow" id="previous" aria-label="Previous sheet" title="Previous sheet (←)"><svg aria-hidden="true"><use href="#left"/></svg></button>
+            <button class="arrow" id="next" aria-label="Next sheet" title="Next sheet (→)"><svg aria-hidden="true"><use href="#right"/></svg></button>
             <div class="controller">
                 <div class="dock">
                     <button id="jump" aria-haspopup="dialog" title="Jump to date"><svg aria-hidden="true"><use href="#date"/></svg><span id="label">Cover</span><svg aria-hidden="true"><use href="#down"/></svg></button>

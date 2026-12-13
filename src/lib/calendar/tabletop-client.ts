@@ -1,5 +1,6 @@
 import { localIso } from './live';
 import { todayInYear, viewHref, type CalView } from './nav';
+import { tabletopTurnTarget } from './tabletop-navigation';
 import { createStand } from './tabletop-stand';
 import { setupNotes } from './tabletop-notes';
 import { curl } from './tabletop-turn';
@@ -41,6 +42,9 @@ export function initTabletop(root: HTMLElement) {
     const template = (id: string) => get<HTMLTemplateElement>(`#${id}`).content;
     const year = Number(root.dataset.year);
     const months = template('months').children;
+    const monthPages = Array.from(months, (month) =>
+        Array.from(month.querySelectorAll<HTMLButtonElement>('[data-page]'), (date) => Number(date.dataset.page)),
+    );
     const days = Array.from(template('details').querySelectorAll('aside'));
     const paper = get('#paper');
     const turn = get('#turn');
@@ -61,18 +65,27 @@ export function initTabletop(root: HTMLElement) {
     const stand = createStand(root, angle(), update);
     const monthIndex = (index = page) => index ? Number(days[index - 1]!.dataset.iso!.slice(5, 7)) - 1 : 0;
     const sameMonth = (a: number, b: number) => a > 0 && b > 0 && monthIndex(a) === monthIndex(b);
+    const turnTarget = (direction: -1 | 1) => {
+        const iso = days[page - 1]?.dataset.iso;
+        return tabletopTurnTarget(monthPages, iso ? monthIndex() : -1, iso ? Number(iso.slice(-2)) : 1, direction);
+    };
+    function turnPage(direction: -1 | 1) {
+        const target = turnTarget(direction);
+        if (target !== undefined) go(target);
+    }
     back.appendChild(template('year-grid').cloneNode(true));
 
     function update() {
         const day = days[page - 1];
         const label = day?.dataset.label ?? 'Cover';
+        const atLastSheet = turnTarget(1) === undefined;
         button('home').textContent = page ? 'Cover' : `Open ${year}`;
-        button('previous').disabled = page === 0;
-        button('next').disabled = page === days.length;
+        button('previous').disabled = turnTarget(-1) === undefined;
+        button('next').disabled = atLastSheet;
         get('#label').textContent = label;
         const action = stand.back() ? 'Show front' : page ? 'Face forward' : 'Open calendar';
         button('grip').setAttribute('aria-label', `${action}. Shift and left or right arrow rotates.`);
-        corner.hidden = stand.absAngle() > 48 || page === days.length;
+        corner.hidden = stand.absAngle() > 48 || atLastSheet;
         get('#tip').textContent = stand.back() ? 'Drag to rotate' : !motion.matches || corner.hidden
             ? 'Use the arrows to flip · Drag to rotate' : 'Lift the corner to flip · Drag the stand to rotate';
         const titles = Array.from(day?.querySelectorAll('.entry strong') ?? [], el => el.textContent);
@@ -142,10 +155,13 @@ export function initTabletop(root: HTMLElement) {
         if (refocus) paper.querySelector<HTMLElement>('button.on, .tiles button')?.focus({ preventScroll: true });
     }
 
-    corner.onclick = () => go(page + 1);
+    corner.onclick = () => turnPage(1);
     corner.onpointerdown = event => {
         event.stopPropagation();
         if (!event.isPrimary || event.button !== 0 || !motion.matches || flip || dragging) return;
+        const next = turnTarget(1);
+        if (next === undefined) return;
+        const target = next;
         const stage = get('#stage');
         const start = event.clientY;
         const before = page;
@@ -166,7 +182,7 @@ export function initTabletop(root: HTMLElement) {
                 dragging = true;
                 if (small.matches) stand.face(angle());
                 // Preview only on the inert sheet until release.
-                printSheet(turn, page + 1);
+                printSheet(turn, target);
                 flip = curl(paper, turn, 'drag');
             }
             amount = Math.min(.65, Math.max(0, .65 * moved / distance));
@@ -179,7 +195,7 @@ export function initTabletop(root: HTMLElement) {
             dragging = false;
             const commit = amount > .16 && e.type === 'pointerup' && !root.querySelector('dialog[open]');
             if (commit) {
-                page++;
+                page = target;
                 render();
                 playFlip();
                 if (page === 1) stand.face(angle());
@@ -200,10 +216,7 @@ export function initTabletop(root: HTMLElement) {
             if (stand.absAngle() > 48 || page) stand.face();
             else go(1);
         } else if (target.dataset.step) {
-            const next = months[monthIndex() + Number(target.dataset.step)]!;
-            const dates = next.querySelectorAll<HTMLButtonElement>('[data-page]');
-            const day = Number(days[page - 1]!.dataset.iso!.slice(-2));
-            go(Number(dates[Math.min(day, dates.length) - 1]!.dataset.page));
+            turnPage(target.dataset.step === '-1' ? -1 : 1);
         } else if (target.dataset.page) {
             const targetPage = Number(target.dataset.page);
             go(targetPage, !sameMonth(page, targetPage));
@@ -211,8 +224,8 @@ export function initTabletop(root: HTMLElement) {
     };
     button('home').onclick = () => go(page ? 0 : 1);
     button('today').onclick = () => go(pageFor(todayInYear(year)));
-    button('previous').onclick = () => go(page - 1);
-    button('next').onclick = () => go(page + 1);
+    button('previous').onclick = () => turnPage(-1);
+    button('next').onclick = () => turnPage(1);
     button('rotateBtn').onclick = () => stand.rotate(-45);
     button('resetBtn').onclick = () => stand.face(angle());
 
@@ -266,7 +279,7 @@ export function initTabletop(root: HTMLElement) {
         if (delta) {
             event.preventDefault();
             if (event.shiftKey) stand.rotate(delta * 30);
-            else go(page + delta);
+            else turnPage(delta);
         } else if (event.key === 'Home' || event.key === 'End') {
             event.preventDefault();
             go(event.key === 'Home' ? 0 : days.length);
