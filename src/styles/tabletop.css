@@ -109,7 +109,7 @@
     .monthBlock .grid button { font: 700 25px/1 var(--cal-display); letter-spacing: -0.7px; color: #615e68; background: var(--cream); border: 1.1px dashed #918e95; border-radius: 12px; }
     .monthBlock .grid .eventDay { border: 1.3px solid var(--ink); color: var(--ink); box-shadow: 0 3px var(--ink); }
     .monthBlock .grid .hero { background: var(--month); }
-    .monthBlock .grid button:not(:disabled):hover, .monthHeading button:not(:disabled):hover { background: #ffe98f; color: var(--ink); }
+    .monthBlock .grid button:not(:disabled):hover, .monthHeading button:not(:disabled):hover { background: var(--hover, #ffe98f); color: var(--ink); }
     .monthBlock .grid button.on { border: 1px solid var(--ink); background: var(--ink); color: #fff; box-shadow: 0 3px var(--accent); }
     #picker .eventDay { background: #d2e2f6; border: 2px solid var(--cream); }
     .arrow { position: absolute; top: calc(50% - 54px); transform: translateY(-50%); border-radius: 100%; background: #fffaf1; border: 1px solid #39260947; box-shadow: 0 4px 12px #673a1024; min-width: 56px; min-height: 56px; }

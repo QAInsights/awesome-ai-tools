@@ -1,0 +1,235 @@
+@font-face {
+    font-family: Fraunces;
+    src: url('/fonts/fraunces-calendar.woff2') format('woff2');
+    font-weight: 460;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    font-weight: 400 800;
+    font-display: swap;
+}
+
+#tabletop {
+    .themePicker { position: relative; display: flex; align-items: center; }
+    .themePicker::before {
+        content: ''; position: absolute; left: 21px; width: 13px; height: 13px; border-radius: 50%;
+        background: var(--swatch, #ffcb39); box-shadow: -7px 0 #6571aa, 7px 0 var(--swatch-end, #ed95ad);
+        pointer-events: none;
+    }
+    .themePicker svg {
+        position: absolute; right: 10px; width: 17px; height: 17px; fill: none; stroke: currentColor;
+        stroke-width: 2; pointer-events: none;
+    }
+    #deskTheme {
+        appearance: none; padding: 0 32px 0 48px; background: var(--cal-surface); color: var(--cal-ink);
+        border: 1px solid var(--cal-line); font-size: 14px; text-align: left;
+    }
+    #deskTheme:hover { border-color: currentColor; }
+    &.focus .themePicker { display: none; }
+    @media (min-width: 981px) and (max-width: 1340px) {
+        header { grid-template-columns: auto 1fr auto; padding-inline: 18px; }
+        nav { width: auto; justify-self: center; }
+        h1 span { display: none; }
+    }
+    @media (max-width: 650px) {
+        #deskTheme { height: 40px; }
+    }
+    @media (max-width: 510px), (min-width: 981px) and (max-width: 1070px),
+           (min-width: 651px) and (max-width: 960px) and (max-height: 590px) {
+        #deskTheme { width: 42px; padding: 0; font-size: 16px; text-indent: -999px; }
+        #deskTheme option { text-indent: 0; }
+        .themePicker::before { left: 15px; }
+        .themePicker svg { display: none; }
+        #home, #today { padding-inline: 7px; font-size: 13px; }
+        .tools { gap: 5px; }
+    }
+    @media (max-width: 365px), (min-width: 651px) and (max-width: 750px) and (max-height: 590px) {
+        h1 { display: none; }
+        .tools { grid-column: 1/-1; justify-content: center; }
+        #deskTheme { width: auto; padding-inline: 37px 10px; font-size: 13px; text-indent: 0; }
+    }
+}
+
+#tabletop[data-theme="kyoto"] {
+    color-scheme: light;
+    --ink: #173e35;
+    --cream: #fffcf2;
+    --muted: #546b61;
+    --line: #d6ceba;
+    --highlight: #215647;
+    --selection: #b4432e;
+    --contrast: #fffaf2;
+    --cell: transparent;
+    --hover: #ede6d5;
+    --swatch: #f7d7a0;
+    --swatch-end: #dc6454;
+    --scene: url('../assets/calendar/kyoto-sheet.webp');
+    --heading: Fraunces, Georgia, serif;
+    --desk-art: url('../assets/calendar/kyoto-desk.webp');
+    --desk-base: #f5d3a8;
+    #wire { filter: sepia(.85) saturate(1.85); }
+    .board { background: linear-gradient(135deg, #204f43, #11392f); border-color: #0f3027; }
+    .foil { color: #f8d594; }
+    .quiet strong { font-family: var(--heading); }
+    .monthBlock .grid button { border-radius: 50%; }
+    #pad { background: linear-gradient(160deg, #ffefc7, #fff8e7); }
+    #pad::before { background: repeating-linear-gradient(110deg, #fabca6d9 0 7px, #e89e8cd9 7px 10px); }
+}
+
+#tabletop[data-theme="orbit"] {
+    color-scheme: dark;
+    --ink: #eef6ff;
+    --cream: #0d1c3b;
+    --muted: #aec7eb;
+    --line: #344e73;
+    --highlight: #89eaff;
+    --selection: #81edff;
+    --contrast: #071834;
+    --cell: #14294b;
+    --hover: #234675;
+    --swatch: var(--highlight);
+    --swatch-end: #aa95ff;
+    --scene: url('../assets/calendar/orbit-sheet.webp');
+    --heading: 'JetBrains Mono', monospace;
+    --desk-art: url('../assets/calendar/orbit-desk.webp');
+    --desk-base: #0c1b30;
+    #desk, dialog { color-scheme: dark; }
+    #wire { filter: sepia(.8) saturate(2) hue-rotate(175deg) brightness(1.28); }
+    .board { background: linear-gradient(140deg, #21395d, #14284b); border-color: #10203d; }
+    .cast, .contact { background: #030915; box-shadow: 10px 15px 32px #030915; }
+    .foil { color: #c9dcff; }
+    .edge { filter: brightness(.55) sepia(.9) hue-rotate(175deg); }
+    .leaf::after, #backPrint::after { background: linear-gradient(#0003, transparent 9%); }
+    #corner::after { filter: sepia(.55) hue-rotate(175deg) brightness(.78); }
+    .shade { background: linear-gradient(#000b, #04091633); box-shadow: 8px 14px 28px #02081299; }
+    .quiet b, .monthBlock .grid, .monthBlock .grid button { font-family: var(--heading); }
+    .monthBlock .grid button { border-radius: 6px; }
+    #tip { color: var(--muted); text-shadow: 0 1px 4px #000; }
+    #pad, #notebook {
+        color-scheme: dark; background: linear-gradient(160deg, #213d60, #162c49);
+        border: 1px solid var(--line); box-shadow: 2px 8px 22px #01081b70;
+    }
+    #pad::before { background: repeating-linear-gradient(110deg, #82c5eee0 0 7px, #70b5e0e0 7px 10px); }
+    .stamp, .tally, #notebook :is(small, #count, input:checked + span, .erase button), #notebook ::placeholder { color: var(--muted); }
+    #pad .scribble, #notebook textarea {
+        color: var(--ink);
+        background: repeating-linear-gradient(transparent 0 calc(1lh - 1px), var(--line) calc(1lh - 1px) 1lh);
+    }
+    #notebook #tasks > div { border-color: var(--line); }
+    #notebook #item, #notebook form button, #goCover, .monthNav select {
+        background: var(--cell); color: var(--ink); border-color: var(--line);
+    }
+    #notebook #done, #picker .on { color: var(--contrast); background: var(--highlight); }
+    #picker .eventDay:not(.on) { background: var(--hover); }
+    #notebook .erase button:hover, #goCover:hover, #notebook form button:hover { background: var(--hover); }
+}
+
+#tabletop:is([data-theme="orbit"], [data-theme="kyoto"]) {
+    --cal-ink: var(--ink);
+    --cal-paper: var(--cream);
+    --cal-surface: var(--cream);
+    --cal-line: var(--line);
+    --month: var(--highlight);
+    #desk { background-color: var(--desk-base); background-image: var(--desk-art); }
+    :focus-visible { outline-color: var(--selection); }
+    button:not(:disabled):hover { background-color: var(--hover); color: var(--ink); }
+    .tools button, .arrow, .dock, .tiles button, .monthHeading button, #backPrint, .leaf {
+        background-color: var(--cream); border-color: var(--line);
+    }
+    .rule { border-color: var(--line); }
+    #today, #goEvent, nav a[aria-current], #sound[aria-pressed="true"], .mini .grid .on {
+        color: var(--contrast); background: var(--highlight); box-shadow: none; border-color: transparent;
+    }
+    #today:hover, #goEvent:enabled:hover, #sound[aria-pressed="true"]:hover { filter: brightness(.9); }
+    .headline h2::after, .detail h2::after { background: var(--highlight); }
+    .tiles button { border-top-color: var(--accent); }
+    .tiles button:hover { box-shadow: 0 3px var(--accent); }
+    .dayCard { background: var(--cream); grid-template-columns: 280px 1fr; gap: 0; padding: 0; }
+    .dayCard aside { position: relative; overflow: hidden; background: var(--scene) center / 100% 100%; }
+    .quiet {
+        place-self: stretch; text-align: center; font: 420 18px/1.1 var(--cal-text);
+        padding-top: 54px;
+    }
+    .quiet strong { font-size: 121px; letter-spacing: -6px; padding: 0; }
+    .quiet b { display: block; margin-top: 12px; text-transform: uppercase; letter-spacing: 3px; color: var(--highlight); }
+    .quiet b::after { display: none; }
+    .dayCard .detail {
+        padding: 54px 15px 16px 19px;
+        background-image: linear-gradient(to bottom, var(--cream) 30%, color-mix(in srgb, var(--cream) 88%, transparent)), var(--scene);
+    }
+    .detail h2 { font: 460 30px/1.1 var(--heading); letter-spacing: -1px; }
+    .entry small, .grid i { color: var(--muted); }
+    .monthBlock { padding: 55px 22px 0; border-left: 1px solid var(--line); }
+    .monthHeading { border-bottom: 1px solid var(--line); padding-bottom: 13px; margin-bottom: 12px; }
+    .monthBlock h2 { font: 460 33px/1.15 var(--heading); letter-spacing: -1px; }
+    .monthBlock h2.long { font-size: 29px; }
+    .monthBlock .grid i { font-family: inherit; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+    .monthBlock .grid i:first-child { color: var(--selection); }
+    .monthBlock .grid button {
+        position: relative; border: none; color: var(--ink); background: var(--cell);
+        font-size: 22px; font-weight: 530; box-shadow: none;
+    }
+    .monthBlock .grid .eventDay::before {
+        content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px;
+        border-radius: 50%; background: var(--muted);
+    }
+    .monthBlock .grid .hero::before { width: 6px; height: 6px; background: var(--selection); }
+    .monthBlock .grid button.on { color: var(--contrast); background: var(--selection); }
+    .monthBlock .grid .on::before { background: currentColor; }
+    @media (max-width: 980px) {
+        #desk { background-size: 100% 100%; }
+    }
+    @media (max-width: 650px) {
+        #desk {
+            background-size: 100% 100%, 100% auto;
+            background-position: top;
+            background-image: linear-gradient(transparent 42vw, var(--desk-base) 66vw), var(--desk-art);
+        }
+        .dock { background: none; }
+        .dock button { background: var(--cream); border-color: var(--line); }
+        .monthBlock .grid button { font-size: 27px; }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #tabletop[data-theme="kyoto"] :is(#desk, #paper .quiet) {
+        &::before, &::after {
+            content: ''; position: absolute; top: 42%; left: 14%; width: 13px; height: 8px; pointer-events: none;
+            border-radius: 90% 15%; background: linear-gradient(145deg, #ffe3d9, #ee9289);
+            box-shadow: 76px -48px 1px #ffa796, 102px 22px #ffdace;
+            animation: tabletop-petals 7s linear infinite;
+        }
+        &::after { animation-delay: -3.5s; left: 28%; }
+    }
+    #tabletop[data-theme="kyoto"] #desk {
+        &::before, &::after { top: 7%; left: 2%; animation-delay: -1s; }
+        &::after { top: 4%; left: 10%; animation-delay: -5s; z-index: -1; }
+    }
+    #tabletop[data-theme="orbit"] #paper .quiet {
+        &::before, &::after { content: ''; position: absolute; background: #fff; }
+        &::before {
+            top: 37px; left: 40px; width: 3px; height: 3px; border-radius: 50%;
+            box-shadow: 0 0 5px 1px #89eaff, 198px 38px 2px #fff, 168px 190px 2px #fff, 10px 161px #89eaff;
+            animation: tabletop-stars 2s ease-in-out alternate infinite;
+        }
+        &::after {
+            top: 44%; right: 0; width: 65px; height: 2px; rotate: -17deg; border-radius: 50%;
+            background: linear-gradient(90deg, white, #89eaff80, transparent);
+            animation: tabletop-meteor 6s linear infinite;
+        }
+    }
+}
+@keyframes tabletop-petals {
+    0% { opacity: 0; transform: translateY(0) rotate(0); }
+    15%, 80% { opacity: 1; }
+    50% { transform: translate(95px, 120px) rotate(70deg); }
+    100% { opacity: 0; transform: translate(145px, 305px) rotate(145deg); }
+}
+@keyframes tabletop-stars { from { opacity: .25; } to { opacity: 1; } }
+@keyframes tabletop-meteor {
+    0%, 78% { opacity: 0; transform: translateX(70px); }
+    83% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(-245px); }
+}

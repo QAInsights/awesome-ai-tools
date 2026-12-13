@@ -8,6 +8,7 @@ import { pageOgUrl } from '../../../lib/page-og';
 import config from '../../../../calendar.config.json';
 import '../../../styles/tabletop.css';
 import '../../../styles/tabletop-paper.css';
+import '../../../styles/tabletop-themes.css';
 
 export function getStaticPaths() {
     return [{ params: { year: String(YEAR) } }];
@@ -40,6 +41,14 @@ export function getStaticPaths() {
             <h1><a href="/">ai.dosa.dev</a><span>{TITLE} {YEAR}</span></h1>
             <CalendarViews year={YEAR} date={`${YEAR}-01-01`} current="tabletop" subject="tabletop" />
             <div class="tools">
+                <label class="themePicker" title="Tabletop theme">
+                    <select id="deskTheme" aria-label="Tabletop theme" autocomplete="off">
+                        <option value="classic">Classic</option>
+                        <option value="orbit">Orbit</option>
+                        <option value="kyoto">Kyoto</option>
+                    </select>
+                    <svg aria-hidden="true"><use href="#down"/></svg>
+                </label>
                 <button id="home">Open {YEAR}</button>
                 <button id="today" type="button" title={`Jump to today’s date in ${YEAR}`}>Today</button>
                 <button id="full" aria-label="Enter full screen" title="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
