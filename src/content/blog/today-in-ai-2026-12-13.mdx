@@ -1,0 +1,69 @@
+---
+title: "OpenAI's Astra Misses Sales Goal as Cloudflare Ships Clef 2"
+description: "OpenAI's November enterprise sales land 42% under target, Cloudflare puts a probability-returning decision model on Workers AI, and Samsung eyes Rebellions."
+pubDate: 2026-12-13
+tags: ["news","today-in-ai","openai","cloudflare","chips","agents","copyright","open-weights"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-13 UTC.
+
+Astra's launch day collides with leaked OpenAI sales numbers, while Cloudflare bets that agents want probabilities instead of prose.
+
+## OpenAI's November enterprise sales came in 42% under goal
+
+**What happened:** The Wall Street Journal reported OpenAI missed most of its November revenue targets, with enterprise product sales 42% below goal. Corporate customer sales grew 1% month over month and consumer subscriptions grew 6%, while spending by major customers fell sharply.
+
+**Why it matters:** If enterprise budgets are tightening, expect harder price scrutiny on frontier API calls and more pressure to justify per-task cost in your own stack.
+
+[Source: FourWeekMBA](<https://fourweekmba.com/ai-daily-roundup-12-dec-2026-openai-goal-ipo-odds/>)
+
+## Cloudflare ships Clef 2, a decision model that returns probabilities
+
+**What happened:** Cloudflare released Clef 2 on Workers AI as @cf/cloudflare/clef-2, built on a mixture-of-experts Qwen4 backbone. It returns a probability per allowed answer option, up to 64 questions per call, and takes up to 32 images. Weights are on Hugging Face under Apache 2.0, priced at $0.24 per million input tokens.
+
+**Why it matters:** Agent routing and classification can move off frontier models to a cheap, checkable call, though the benchmark wins are Cloudflare's own numbers, so test on your data.
+
+[Source: AI Weekly](<https://aiweekly.co/alerts/cloudflare-launches-clef-2-qwen4-decision-model-on-workers-ai>)
+
+## Samsung weighs $226M investment in AI chip designer Rebellions
+
+**What happened:** Yonhap reported Samsung Electronics is considering an equity investment of about 300 billion won ($226 million) in South Korean AI chip designer Rebellions, via its U.S. subsidiary. Structure and final size are undetermined and no agreement has been announced.
+
+**Why it matters:** More Korean silicon aimed at inference workloads means another potential non-Nvidia target for teams porting serving stacks off CUDA.
+
+[Source: Investing.com](<https://www.investing.com/news/company-news/samsung-weighs-226-million-investment-in-ai-chipmaker-rebellions--yonhap-5083856>)
+
+## MiniMax open-sources a coding harness that burns 57% fewer tokens
+
+**What happened:** MiniMax published MiniMax Code, an MIT-licensed coding harness, with a technical report comparing it to Claude Code, Codex and other harnesses on 230 tasks. It solved 57.59% versus Claude Code's 58.18%, within the same confidence interval, at 20.7 million tokens per task versus 48.2 million.
+
+**Why it matters:** Context and tool-description bloat is where agent bills come from; the harness techniques are readable and reusable even if you never run MiniMax models.
+
+[Source: Neurohive](<https://neurohive.io/en/news/minimax-code-open-source-agent-harness/>)
+
+## GENIE turns plain English into working FPGA accelerators
+
+**What happened:** Researchers presented GENIE, a coding agent that converts English descriptions of accelerator behavior into FPGA designs using the open-source Coyote v2 framework, simulating and revising in isolation. They reported 91% of 75 Claude design sessions produced an accelerator that worked correctly on the FPGA, at a few tens of dollars per session.
+
+**Why it matters:** Hardware bring-up is usually the slowest part of a custom accelerator project; an agent that drafts and simulates RTL or HLS changes what a small team can attempt.
+
+[Source: LOGIT](<https://www.synapseent.com/logit/en/models/jym37k0timnztrbrmb27nm3orhyn>)
+
+## Shutdown bill hands the Copyright Office to the White House
+
+**What happened:** A bipartisan continuing resolution passed late Friday moved control of the U.S. Copyright Office from the Library of Congress to the executive branch, letting the president nominate the register of copyrights for Senate approval. The Hill reports the change lands amid disputes over AI models ingesting intellectual property.
+
+**Why it matters:** The office shapes copyright guidance and enforcement posture that AI training and output disputes turn on, so who runs it affects how those fights get framed.
+
+[Source: The Hill](<https://thehill.com/homenews/administration/6276743-trump-copyright-office-control-ai-infringement/>)
+
+## Sources
+
+- [FourWeekMBA](<https://fourweekmba.com/ai-daily-roundup-12-dec-2026-openai-goal-ipo-odds/>)
+- [AI Weekly](<https://aiweekly.co/alerts/cloudflare-launches-clef-2-qwen4-decision-model-on-workers-ai>)
+- [Investing.com](<https://www.investing.com/news/company-news/samsung-weighs-226-million-investment-in-ai-chipmaker-rebellions--yonhap-5083856>)
+- [Neurohive](<https://neurohive.io/en/news/minimax-code-open-source-agent-harness/>)
+- [LOGIT](<https://www.synapseent.com/logit/en/models/jym37k0timnztrbrmb27nm3orhyn>)
+- [The Hill](<https://thehill.com/homenews/administration/6276743-trump-copyright-office-control-ai-infringement/>)
