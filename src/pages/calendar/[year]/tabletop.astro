@@ -41,14 +41,20 @@ export function getStaticPaths() {
             <h1><a href="/">ai.dosa.dev</a><span>{TITLE} {YEAR}</span></h1>
             <CalendarViews year={YEAR} date={`${YEAR}-01-01`} current="tabletop" subject="tabletop" />
             <div class="tools">
-                <label class="themePicker" title="Tabletop theme">
-                    <select id="deskTheme" aria-label="Tabletop theme" autocomplete="off">
-                        <option value="classic">Classic</option>
-                        <option value="orbit">Orbit</option>
-                        <option value="kyoto">Kyoto</option>
-                    </select>
-                    <svg aria-hidden="true"><use href="#down"/></svg>
-                </label>
+                <div class="themePicker">
+                    <button id="deskTheme" aria-haspopup="menu" aria-controls="themeMenu" aria-expanded="false" title="Tabletop theme">
+                        <span>Classic</span>
+                        <svg aria-hidden="true"><use href="#down"/></svg>
+                    </button>
+                    <div id="themeMenu" role="menu" aria-label="Tabletop theme" hidden>
+                        {['Classic', 'Orbit', 'Kyoto'].map((name) => (
+                            <button role="menuitemradio" aria-checked="false" tabindex="-1" value={name.toLowerCase()}>
+                                {name}
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <button id="home">Open {YEAR}</button>
                 <button id="today" type="button" title={`Jump to today’s date in ${YEAR}`}>Today</button>
                 <button id="full" aria-label="Enter full screen" title="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
