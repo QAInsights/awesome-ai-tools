@@ -3,6 +3,35 @@ export type Entry = { note: string; tasks: Task[] };
 export const notesPrefix = 'cal-tabletop-notes-v1:';
 type BrowserStorage = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
 
+export function createSheetMemory(
+    storage: () => Pick<BrowserStorage, 'getItem' | 'setItem'>,
+    year: number,
+    dates: readonly string[],
+) {
+    const key = `cal-tabletop-sheet-v1:${year}`;
+    return {
+        read(): number | undefined {
+            try {
+                const saved = storage().getItem(key);
+                if (saved === 'cover') return 0;
+                const index = saved === null ? -1 : dates.indexOf(saved);
+                if (index >= 0) return index + 1;
+            } catch {
+                // Keep the default sheet when storage is unavailable.
+            }
+        },
+        save(page: number) {
+            const value = page === 0 ? 'cover' : dates[page - 1];
+            if (value === undefined) return;
+            try {
+                storage().setItem(key, value);
+            } catch {
+                // The selected sheet still changes for this visit.
+            }
+        },
+    };
+}
+
 function dateFor(key: string | null) {
     if (!key?.startsWith(notesPrefix)) return;
     const iso = key.slice(notesPrefix.length);

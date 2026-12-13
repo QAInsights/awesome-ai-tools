@@ -2,6 +2,7 @@ import { localIso } from './live';
 import { todayInYear, viewHref, type CalView } from './nav';
 import { tabletopTurnTarget } from './tabletop-navigation';
 import { createStand } from './tabletop-stand';
+import { createSheetMemory } from './tabletop-storage';
 import { setupNotes } from './tabletop-notes';
 import { curl } from './tabletop-turn';
 // Calendar flip by Ranne_Madsen (CC0): https://freesound.org/people/Ranne_Madsen/sounds/459657/
@@ -53,9 +54,13 @@ export function initTabletop(root: HTMLElement) {
     const select = root.querySelector('select')!;
     const playFlip = setupFlipSound(button('sound'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    const pageFor = (iso: string) => days.findIndex((day) => day.dataset.iso === iso) + 1;
+    const dates = days.map((day) => day.dataset.iso!);
+    const pageFor = (iso: string) => dates.indexOf(iso) + 1;
+    const sheetMemory = createSheetMemory(() => localStorage, year, dates);
+    const savedPage = sheetMemory.read();
     let today = pageFor(localIso(new Date()));
-    let page = today;
+    let page = savedPage ?? today;
+    let hasSelection = savedPage !== undefined;
     let flip: ReturnType<typeof curl> | undefined;
     let dragging = false;
     const corner = button('corner');
@@ -134,12 +139,20 @@ export function initTabletop(root: HTMLElement) {
         update();
     }
 
-    function go(target: number, turnPage = true) {
+    function selectPage(target: number, remember: boolean) {
+        page = target;
+        if (remember) {
+            hasSelection = true;
+            sheetMemory.save(page);
+        }
+    }
+
+    function go(target: number, turnPage = true, remember = true) {
         if (dragging || target < 0 || target > days.length) return;
         const previous = page;
         const angled = stand.absAngle() > 48;
         const refocus = paper.contains(document.activeElement);
-        page = target;
+        selectPage(target, remember);
         if (angled || !page || !previous || (small.matches && stand.absAngle() > 3.1)) stand.face(angle());
         flip?.cancel();
         flip = undefined;
@@ -195,7 +208,7 @@ export function initTabletop(root: HTMLElement) {
             dragging = false;
             const commit = amount > .16 && e.type === 'pointerup' && !root.querySelector('dialog[open]');
             if (commit) {
-                page = target;
+                selectPage(target, true);
                 render();
                 playFlip();
                 if (page === 1) stand.face(angle());
@@ -289,9 +302,8 @@ export function initTabletop(root: HTMLElement) {
     function rollover() {
         const current = pageFor(localIso(new Date()));
         if (current === today || dragging || notes.open()) return;
-        const follow = page === today;
         today = current;
-        if (follow) go(today, false);
+        if (!hasSelection) go(today, false, false);
         else update();
         if (dialog.open) picker(select.selectedIndex);
     }
