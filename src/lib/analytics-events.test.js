@@ -9,6 +9,14 @@ import {
 } from './analytics-events.js';
 
 describe('analytics event catalog', () => {
+    test('attributes the post-vote alert impression and existing sign-in funnel', () => {
+        const trigger = 'top_pick_alert';
+        expect(sanitizeAuthTrigger(trigger)).toBe(trigger);
+        expect(normalizeClientEvent({ event: EVENTS.TOP_PICK_ALERT_SHOWN, trigger, subject: 'cline' })).toMatchObject({ trigger, subject: 'cline' });
+        for (const event of [EVENTS.SIGNIN_MODAL_SHOWN, EVENTS.SIGNIN_STARTED]) {
+            expect(normalizeClientEvent({ event, trigger })).toMatchObject({ trigger });
+        }
+    });
     test('accepts calendar telemetry triggers and rejects unknown values', () => {
         expect(CALENDAR_DOWNLOAD_TRIGGERS).toEqual(expect.arrayContaining([
             'subscribe_events_apple',

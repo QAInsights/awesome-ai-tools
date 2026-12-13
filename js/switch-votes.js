@@ -2,6 +2,7 @@ import { EVENTS } from '../src/lib/analytics-events.js';
 import { analytics } from './analytics-client.js';
 import { auth } from './auth.js';
 import { takeTurnstileToken, prefetchTurnstileToken } from './turnstile.js';
+import { initializeTopPickAlert } from './top-pick-alert.js';
 
 export function optimisticSwitch(data, target) {
     const counts = new Map(data.counts.map(row => [row.tool, row.votes]));
@@ -96,6 +97,9 @@ export function initializeSwitchVotes(root = document, options = {}) {
     widget.dataset.initialized = 'true';
     const buttons = [...root.querySelectorAll('[data-switch-target]')];
     const topPickStatus = root.querySelector('[data-switch-top-pick-status]');
+    const alertRoot = root.querySelector('[data-top-pick-alert]');
+    const tool = widget.dataset.switchVotes;
+    const topPickAlert = alertRoot ? initializeTopPickAlert(alertRoot, tool, options) : null;
     const names = new Map(buttons.map(button => [button.dataset.switchTarget, button.dataset.switchName]));
     const list = widget.querySelector('[data-switch-results]');
     const total = widget.querySelector('[data-switch-total]');
@@ -106,7 +110,7 @@ export function initializeSwitchVotes(root = document, options = {}) {
     const other = widget.querySelector('[data-switch-other]');
     const otherVote = widget.querySelector('[data-switch-other-vote]');
     const documentRef = widget.ownerDocument;
-    const controller = createSwitchVotes({ ...options, tool: widget.dataset.switchVotes, onChange(state) {
+    const controller = createSwitchVotes({ ...options, tool, onChange(state) {
         widget.setAttribute('aria-busy', String(state.busy));
         total.textContent = state.loaded ? `${state.data.total.toLocaleString()} ${state.data.total === 1 ? 'vote' : 'votes'}` : 'Loading community picks…';
         status.textContent = state.error || (state.saving ? 'Saving…' : state.busy ? 'Loading…' : state.loaded && !state.data.total ? 'Be the first to vote. Pick the tool you switched to.' : state.data.mine ? `Your pick: ${names.get(state.data.mine) ?? state.data.mine}.` : 'Pick the tool you switched to.');
@@ -122,6 +126,7 @@ export function initializeSwitchVotes(root = document, options = {}) {
         for (const button of buttons) {
             const selected = button.dataset.switchTarget === state.data.mine;
             if (button.dataset.switchSurface === 'top_pick') {
+                topPickAlert?.setVoteCurrent(state.loaded && !state.busy && selected);
                 button.disabled = !state.loaded;
                 button.setAttribute('aria-disabled', String(state.busy || selected || !state.loaded));
                 button.textContent = selected && !state.saving ? 'Already voted' : button.dataset.switchLabel;
@@ -150,7 +155,12 @@ export function initializeSwitchVotes(root = document, options = {}) {
         }
     } });
     retry.addEventListener('click', () => { void controller.load(); });
-    for (const button of buttons) button.addEventListener('click', () => controller.vote(button.dataset.switchTarget, { variant: button.dataset.switchSurface }));
+    for (const button of buttons) button.addEventListener('click', async () => {
+        const variant = button.dataset.switchSurface;
+        const saved = await controller.vote(button.dataset.switchTarget, { variant });
+        if (saved && variant === 'top_pick') await topPickAlert?.voteSaved();
+        return saved;
+    });
     undo?.addEventListener('click', () => controller.vote(null));
     other?.addEventListener('change', () => {
         if (otherVote) otherVote.disabled = controller.state.busy || !controller.state.loaded || !other.value;

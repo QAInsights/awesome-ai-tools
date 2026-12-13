@@ -23,7 +23,7 @@ const subjectPolicies = {
     },
 };
 
-export const AUTH_TRIGGERS = Object.freeze(['sidebar', 'favorite_heart', 'follow_bell', 'zap_btn', 'ad_close', 'stack_add', 'news_cta', 'browse_gate', 'one_tap', 'tool_email', 'directory_cta', 'workflow_guide']);
+export const AUTH_TRIGGERS = Object.freeze(['sidebar', 'favorite_heart', 'follow_bell', 'zap_btn', 'ad_close', 'stack_add', 'news_cta', 'browse_gate', 'one_tap', 'tool_email', 'directory_cta', 'workflow_guide', 'top_pick_alert']);
 export const AD_STYLES = Object.freeze(['stickybox', 'fixedfooter']);
 export const BROWSE_GATE_SURFACES = Object.freeze(['wall', 'nudge']);
 export const OUTBOUND_TRIGGERS = Object.freeze(['tool_card', 'tool_detail', 'comparison', 'category', 'unknown']);
@@ -59,6 +59,7 @@ export const EVENTS = Object.freeze({
     GATE_BLOCKED: 'gate_blocked',
     ZAP_CAST: 'zap_cast',
     SWITCH_VOTE: 'switch_vote',
+    TOP_PICK_ALERT_SHOWN: 'top_pick_alert_shown',
     PREDICTION_VOTE: 'prediction_vote',
     PREDICTION_BETS_SHARE: 'prediction_bets_share',
     OUTBOUND_CLICK: 'outbound_click',
@@ -99,6 +100,7 @@ export const EVENT_CATALOG = Object.freeze({
     [EVENTS.GATE_BLOCKED]: { client: true, triggers: ['favorite_heart', 'follow_bell', 'zap_btn', 'news_cta', 'browse_gate', 'tool_email'], subject: subjectPolicies.slug },
     [EVENTS.ZAP_CAST]: { client: true, triggers: ['zap_btn'], subject: subjectPolicies.slug },
     [EVENTS.SWITCH_VOTE]: { client: true, triggers: ['alternatives'], subject: subjectPolicies.slug },
+    [EVENTS.TOP_PICK_ALERT_SHOWN]: { client: true, triggers: ['top_pick_alert'], subject: subjectPolicies.slug },
     [EVENTS.PREDICTION_VOTE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.slug },
     [EVENTS.PREDICTION_BETS_SHARE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.none },
     [EVENTS.OUTBOUND_CLICK]: { client: true, triggers: OUTBOUND_TRIGGERS, subject: subjectPolicies.slug },

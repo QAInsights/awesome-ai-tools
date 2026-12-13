@@ -104,3 +104,6 @@ export function createAuthAttribution({
 }
 
 export const authAttribution = createAuthAttribution();
+
+export let markSignInModalReady;
+export const signInModalReady = new Promise(resolve => { markSignInModalReady = resolve; });

@@ -1,6 +1,6 @@
 import { EVENTS } from '../../src/lib/analytics-events.js';
 import { analytics } from '../analytics-client.js';
-import { authAttribution } from '../auth-attribution.js';
+import { authAttribution, markSignInModalReady } from '../auth-attribution.js';
 import { auth } from '../auth.js';
 import { bindAuthSession } from '../auth-session-binding.js';
 import { clearPendingNewsSubscribe, syncNewsSubscribe } from '../news-subscribe.js';
@@ -146,14 +146,15 @@ export function initAuthManager(callbacks) {
 
             function configureModalForTrigger(trigger) {
                 resetEmailFlow();
-                const emailFirst = trigger === 'follow_bell' || trigger === 'news_cta';
+                const followIntent = trigger === 'follow_bell' || trigger === 'top_pick_alert';
+                const emailFirst = followIntent || trigger === 'news_cta';
                 if (!emailFirst) {
                     resetModalLayout();
                     applySignInCopy(trigger);
                     return;
                 }
                 if (signInHeadline) {
-                    const subject = trigger === 'follow_bell' ? authAttribution.subject() : '';
+                    const subject = followIntent ? authAttribution.subject() : '';
                     if (trigger === 'news_cta') {
                         signInHeadline.textContent = 'Get the daily brief by email';
                     } else if (subject) {
@@ -272,6 +273,7 @@ export function initAuthManager(callbacks) {
                     // Render buttons only when modal opens to ensure container is ready
                     renderSignInButtons();
                 });
+                markSignInModalReady();
 
                 const closeModal = () => {
                     signInModal.classList.add('hidden');

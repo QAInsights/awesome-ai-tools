@@ -13,4 +13,14 @@ const label = `I switched from ${sourceName} to ${targetName}`;
         {label}
     </button>
     <span data-switch-top-pick-status role="status" class="text-sm text-ink-secondary"></span>
+    <div hidden data-top-pick-alert class="basis-full">
+        <button type="button" hidden data-top-pick-signin data-tool-slug={target} data-tool-name={targetName} class="min-h-11 text-left text-sm text-gold underline underline-offset-2">
+            Sign in for email updates about {targetName}
+        </button>
+        <div hidden data-top-pick-follow>
+            <button type="button" class="follow-btn detail" data-tool-slug={target} data-tool-name={targetName} data-follow-default={`Follow ${targetName}`} data-follow-active={`Following ${targetName}`} aria-pressed="false">
+                <span data-follow-label>Follow {targetName}</span>
+            </button>
+        </div>
+    </div>
 </div>
