@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createNotebook, notesPrefix, readNote } from './tabletop-storage';
+import { createNotebook, createSheetMemory, notesPrefix, readNote } from './tabletop-storage';
 
 function browser() {
     const data = new Map([['cal-tabletop-sound', 'on']]);
@@ -12,6 +12,49 @@ function browser() {
     });
     return { data, storage, open: () => createNotebook(storage) };
 }
+
+describe('Tabletop sheet memory', () => {
+    const dates = ['2027-01-01', '2027-01-02'];
+
+    test('restores the selected date and explicit Cover independently per year', () => {
+        const { storage } = browser();
+        const open = () => createSheetMemory(storage, 2027, dates);
+        const nextYear = createSheetMemory(storage, 2028, ['2028-01-01']);
+        expect(open().read()).toBeUndefined();
+        open().save(2);
+        expect(open().read()).toBe(2);
+        expect(nextYear.read()).toBeUndefined();
+        nextYear.save(1);
+        open().save(0);
+        expect(open().read()).toBe(0);
+        expect(nextYear.read()).toBe(1);
+    });
+
+    test('ignores invalid, foreign, or unavailable dates and out-of-range pages', () => {
+        const { data, storage } = browser();
+        const sheet = createSheetMemory(storage, 2027, dates);
+        for (const value of ['2', '2028-01-01', '2027-02-30', '2027-01-03']) {
+            data.set('cal-tabletop-sheet-v1:2027', value);
+            expect(sheet.read()).toBeUndefined();
+        }
+        sheet.save(1);
+        sheet.save(3);
+        expect(sheet.read()).toBe(1);
+        expect(createSheetMemory(storage, 2027, []).read()).toBeUndefined();
+    });
+
+    test('falls back when storage is blocked and tolerates failed writes', () => {
+        const blocked = createSheetMemory(() => { throw new Error('blocked'); }, 2027, dates);
+        expect(blocked.read()).toBeUndefined();
+        expect(() => blocked.save(0)).not.toThrow();
+        const full = createSheetMemory(() => ({
+            getItem: () => dates[0]!,
+            setItem: () => { throw new Error('quota'); },
+        }), 2027, dates);
+        expect(() => full.save(2)).not.toThrow();
+        expect(full.read()).toBe(1);
+    });
+});
 
 describe('Table top notes', () => {
     const first = '2027-01-06';
