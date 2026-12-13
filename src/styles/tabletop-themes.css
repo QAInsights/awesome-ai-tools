@@ -12,43 +12,59 @@
 }
 
 #tabletop {
-    .themePicker { position: relative; display: flex; align-items: center; }
-    .themePicker::before {
-        content: ''; position: absolute; left: 21px; width: 13px; height: 13px; border-radius: 50%;
-        background: var(--swatch, #ffcb39); box-shadow: -7px 0 #6571aa, 7px 0 var(--swatch-end, #ed95ad);
-        pointer-events: none;
+    .themePicker { position: relative; z-index: 2; }
+    .themePicker button::before {
+        content: ''; width: 13px; height: 13px; margin-inline: 7px; border-radius: 50%;
+        background: #ffcb39; box-shadow: -7px 0 #6571aa, 7px 0 #ed95ad;
     }
-    .themePicker svg {
-        position: absolute; right: 10px; width: 17px; height: 17px; fill: none; stroke: currentColor;
-        stroke-width: 2; pointer-events: none;
+    .themePicker [value="orbit"]::before {
+        background: #89eaff; box-shadow: -7px 0 #405ca2, 7px 0 #aa95ff;
     }
+    .themePicker [value="kyoto"]::before {
+        background: #f7d7a0; box-shadow: -7px 0 #34836e, 7px 0 #dc6454;
+    }
+    .themePicker svg { width: 17px; height: 17px; stroke-width: 2; }
     #deskTheme {
-        appearance: none; padding: 0 32px 0 48px; background: var(--cal-surface); color: var(--cal-ink);
-        border: 1px solid var(--cal-line); font-size: 14px; text-align: left;
+        padding: 0 10px 0 14px; background: var(--cal-surface); color: var(--cal-ink);
+        border: 1px solid var(--cal-line);
     }
-    #deskTheme:hover { border-color: currentColor; }
+    #deskTheme span { min-width: 47px; text-align: left; }
+    #deskTheme:is(:hover, [aria-expanded="true"]) { border-color: currentColor; }
+    #deskTheme[aria-expanded="true"] svg { rotate: 180deg; }
+    #themeMenu {
+        position: absolute; top: calc(100% + 8px); left: 0; width: 170px; padding: 6px;
+        background: var(--cal-surface); border: 1px solid var(--cal-line); border-radius: 18px;
+        box-shadow: 0 6px 24px #15122626, 0 2px 5px #1512260d;
+    }
+    #themeMenu button {
+        width: 100%; min-height: 44px; justify-content: flex-start; gap: 10px; padding-inline: 10px;
+        border: none; border-radius: 12px; background: transparent; color: var(--cal-ink);
+        outline-offset: -2px; outline-width: 2px;
+    }
+    #themeMenu button[aria-checked="true"] {
+        background: color-mix(in srgb, var(--month) 18%, var(--cal-surface));
+    }
+    #themeMenu button:hover { background: color-mix(in srgb, var(--cal-ink) 10%, var(--cal-surface)); }
+    #themeMenu svg { margin-left: auto; stroke-width: 2.5; }
+    #themeMenu [aria-checked="false"] svg { visibility: hidden; }
     &.focus .themePicker { display: none; }
     @media (min-width: 981px) and (max-width: 1340px) {
         header { grid-template-columns: auto 1fr auto; padding-inline: 18px; }
         nav { width: auto; justify-self: center; }
         h1 span { display: none; }
     }
-    @media (max-width: 650px) {
-        #deskTheme { height: 40px; }
-    }
     @media (max-width: 510px), (min-width: 981px) and (max-width: 1070px),
            (min-width: 651px) and (max-width: 960px) and (max-height: 590px) {
-        #deskTheme { width: 42px; padding: 0; font-size: 16px; text-indent: -999px; }
-        #deskTheme option { text-indent: 0; }
-        .themePicker::before { left: 15px; }
-        .themePicker svg { display: none; }
+        #deskTheme { width: 42px; padding: 0; }
+        #deskTheme span, #deskTheme svg { display: none; }
         #home, #today { padding-inline: 7px; font-size: 13px; }
         .tools { gap: 5px; }
     }
     @media (max-width: 365px), (min-width: 651px) and (max-width: 750px) and (max-height: 590px) {
         h1 { display: none; }
         .tools { grid-column: 1/-1; justify-content: center; }
-        #deskTheme { width: auto; padding-inline: 37px 10px; font-size: 13px; text-indent: 0; }
+        #deskTheme { width: auto; padding-inline: 8px; font-size: 13px; gap: 5px; }
+        #deskTheme span { display: block; min-width: 0; }
     }
 }
 
@@ -63,8 +79,6 @@
     --contrast: #fffaf2;
     --cell: transparent;
     --hover: #ede6d5;
-    --swatch: #f7d7a0;
-    --swatch-end: #dc6454;
     --scene: url('../assets/calendar/kyoto-sheet.webp');
     --heading: Fraunces, Georgia, serif;
     --desk-art: url('../assets/calendar/kyoto-desk.webp');
@@ -89,8 +103,6 @@
     --contrast: #071834;
     --cell: #14294b;
     --hover: #234675;
-    --swatch: var(--highlight);
-    --swatch-end: #aa95ff;
     --scene: url('../assets/calendar/orbit-sheet.webp');
     --heading: 'JetBrains Mono', monospace;
     --desk-art: url('../assets/calendar/orbit-desk.webp');
