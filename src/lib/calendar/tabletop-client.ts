@@ -60,6 +60,7 @@ export function initTabletop(root: HTMLElement) {
     const angle = () => small.matches ? -3 : page ? -8 : -26;
     const stand = createStand(root, angle(), update);
     const monthIndex = (index = page) => index ? Number(days[index - 1]!.dataset.iso!.slice(5, 7)) - 1 : 0;
+    const sameMonth = (a: number, b: number) => a > 0 && b > 0 && monthIndex(a) === monthIndex(b);
     back.appendChild(template('year-grid').cloneNode(true));
 
     function update() {
@@ -204,7 +205,8 @@ export function initTabletop(root: HTMLElement) {
             const day = Number(days[page - 1]!.dataset.iso!.slice(-2));
             go(Number(dates[Math.min(day, dates.length) - 1]!.dataset.page));
         } else if (target.dataset.page) {
-            go(Number(target.dataset.page));
+            const targetPage = Number(target.dataset.page);
+            go(targetPage, !sameMonth(page, targetPage));
         }
     };
     button('home').onclick = () => go(page ? 0 : 1);
@@ -236,7 +238,8 @@ export function initTabletop(root: HTMLElement) {
         if (!target) return;
         if (!target.dataset.page && target.id !== 'goCover' && target.id !== 'goEvent') return;
         dialog.close();
-        go(target.id === 'goEvent' ? nextEvent() : Number(target.dataset.page ?? 0));
+        const targetPage = target.id === 'goEvent' ? nextEvent() : Number(target.dataset.page ?? 0);
+        go(targetPage, !target.dataset.page || !sameMonth(page, targetPage));
     };
 
     const full = button('full');
