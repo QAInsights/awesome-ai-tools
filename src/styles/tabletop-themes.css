@@ -118,7 +118,7 @@
         background: repeating-linear-gradient(transparent 0 calc(1lh - 1px), var(--line) calc(1lh - 1px) 1lh);
     }
     #notebook #tasks > div { border-color: var(--line); }
-    #notebook #item, #notebook form button, #goCover, #pickTitle {
+    #notebook #item, #notebook form button, #goCover, .monthNav select {
         background: var(--cell); color: var(--ink); border-color: var(--line);
     }
     #notebook #done, #picker .on { color: var(--contrast); background: var(--highlight); }
@@ -139,10 +139,10 @@
         background-color: var(--cream); border-color: var(--line);
     }
     .rule { border-color: var(--line); }
-    #today, nav a[aria-current], #sound[aria-pressed="true"], .mini .grid .on {
+    #today, #goEvent, nav a[aria-current], #sound[aria-pressed="true"], .mini .grid .on {
         color: var(--contrast); background: var(--highlight); box-shadow: none; border-color: transparent;
     }
-    #today:hover, #sound[aria-pressed="true"]:hover { filter: brightness(.9); }
+    #today:hover, #goEvent:enabled:hover, #sound[aria-pressed="true"]:hover { filter: brightness(.9); }
     .headline h2::after, .detail h2::after { background: var(--highlight); }
     .tiles button { border-top-color: var(--accent); }
     .tiles button:hover { box-shadow: 0 3px var(--accent); }
