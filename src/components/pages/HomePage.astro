@@ -123,6 +123,18 @@ const jsonLd = JSON.stringify({
         <symbol id="ic-zap" viewBox="0 0 24 24">
             <path fill="currentColor" d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/>
         </symbol>
+        <symbol id="ic-sort" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 6.5L8 3.5L11 6.5"/>
+            <path d="M5 9.5L8 12.5L11 9.5"/>
+        </symbol>
+        <symbol id="ic-sort-asc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 12.5V3.5"/>
+            <path d="M4.5 7L8 3.5L11.5 7"/>
+        </symbol>
+        <symbol id="ic-sort-desc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3.5V12.5"/>
+            <path d="M4.5 9L8 12.5L11.5 9"/>
+        </symbol>
     </svg>
     <div class="flex h-[100dvh] overflow-hidden">
 
@@ -186,11 +198,11 @@ const jsonLd = JSON.stringify({
 
                 <!-- Table Header -->
                 <div class="table-header hidden md:flex items-center px-8 py-5 border-b border-[#222] text-[14px] font-medium text-[#a3a3a3] bg-black shrink-0 transition-all duration-300 sticky top-[64px] z-10 overflow-y-auto" id="tableHeader">
-                    <div class="reg-col-name text-sm transition-all duration-300 cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="name" id="thName">{t(lang, 'home.thName', 'Name')} <span class="sort-icon opacity-50">↕</span></div>
-                    <div class="reg-col-company text-sm cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="company">{t(lang, 'home.thCompany', 'Company')} <span class="sort-icon opacity-50">↕</span></div>
+                    <div class="reg-col-name text-sm transition-all duration-300 cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="name" id="thName">{t(lang, 'home.thName', 'Name')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
+                    <div class="reg-col-company text-sm cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="company">{t(lang, 'home.thCompany', 'Company')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
                     <div class="reg-col-desc text-sm cursor-pointer hover:text-white select-none" style="pointer-events: none;">{t(lang, 'home.thDesc', 'Description')}</div>
-                    <div class="reg-col-category hidden lg:flex text-sm cursor-pointer hover:text-white select-none items-center justify-center gap-2" data-sort="category">{t(lang, 'home.thCategory', 'Category')} <span class="sort-icon opacity-50">↕</span></div>
-                    <div class="reg-col-zap text-sm cursor-pointer hover:text-white select-none flex items-center justify-center gap-2" data-sort="votes"><svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>Zap <span class="sort-icon opacity-50">↕</span></div>
+                    <div class="reg-col-category hidden lg:flex text-sm cursor-pointer hover:text-white select-none items-center justify-center gap-2" data-sort="category">{t(lang, 'home.thCategory', 'Category')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
+                    <div class="reg-col-zap text-sm cursor-pointer hover:text-white select-none flex items-center justify-center gap-2" data-sort="votes"><svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>Zap <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
                 </div>
 
                 <!-- Browse gate: presumed signed-out visitors get rows past the

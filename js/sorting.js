@@ -84,6 +84,12 @@ export function sortTools(tools) {
     return sorted;
 }
 
+const SORT_ICON_REFS = {
+    none: '#ic-sort',
+    asc: '#ic-sort-asc',
+    desc: '#ic-sort-desc',
+};
+
 /**
  * Update sort UI indicators on table headers
  */
@@ -91,17 +97,24 @@ export function updateSortUI() {
     document.querySelectorAll('[data-sort]').forEach(header => {
         const column = header.dataset.sort;
         const icon = header.querySelector('.sort-icon');
-        
+
         if (!icon) return;
-        
-        if (currentSort.column === column) {
-            icon.textContent = currentSort.direction === 'asc' ? '↑' : '↓';
-            icon.classList.remove('opacity-50');
-            icon.classList.add('text-white');
-        } else {
-            icon.textContent = '↕';
+
+        const dir = currentSort.column === column ? currentSort.direction : 'none';
+        const useEl = icon.querySelector?.('use');
+        if (useEl) {
+            useEl.setAttribute('href', SORT_ICON_REFS[dir] || SORT_ICON_REFS.none);
+        }
+        if (icon.dataset) {
+            icon.dataset.sortDir = dir;
+        }
+
+        if (dir === 'none') {
             icon.classList.add('opacity-50');
             icon.classList.remove('text-white');
+        } else {
+            icon.classList.remove('opacity-50');
+            icon.classList.add('text-white');
         }
     });
 }

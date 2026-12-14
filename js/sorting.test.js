@@ -190,77 +190,70 @@ describe('sorting', () => {
     });
 
     describe('updateSortUI', () => {
+        function createMockSortIcon() {
+            const state = { href: '#ic-sort', dataset: { sortDir: 'none' }, classes: new Set(['opacity-50']) };
+            return {
+                state,
+                icon: {
+                    dataset: state.dataset,
+                    querySelector: (sel) => sel === 'use' ? { setAttribute: (k, v) => { if (k === 'href') state.href = v; } } : null,
+                    classList: {
+                        add: (c) => state.classes.add(c),
+                        remove: (c) => state.classes.delete(c),
+                    },
+                },
+            };
+        }
+
         test('should update sort icons in DOM', () => {
-            // Use mock DOM elements
-            let nameIconText = '-';
-            let votesIconText = '-';
-            
+            const nameMock = createMockSortIcon();
+            const votesMock = createMockSortIcon();
+
             global.document = {
                 querySelectorAll: (selector) => {
                     if (selector === '[data-sort]') {
                         return [
-                            { 
-                                dataset: { sort: 'name' }, 
-                                querySelector: () => { 
-                                    return { 
-                                        textContent: '', 
-                                        set textContent(v) { nameIconText = v; },
-                                        get textContent() { return nameIconText; },
-                                        classList: { add: () => {}, remove: () => {} }
-                                    };
-                                }
-                            },
-                            { 
-                                dataset: { sort: 'votes' }, 
-                                querySelector: () => { 
-                                    return { 
-                                        textContent: '', 
-                                        set textContent(v) { votesIconText = v; },
-                                        get textContent() { return votesIconText; },
-                                        classList: { add: () => {}, remove: () => {} }
-                                    };
-                                }
-                            }
+                            { dataset: { sort: 'name' }, querySelector: () => nameMock.icon },
+                            { dataset: { sort: 'votes' }, querySelector: () => votesMock.icon },
                         ];
                     }
                     return [];
                 }
             };
-            
+
             setSortState('name', 'asc');
             updateSortUI();
-            
-            expect(nameIconText).toBe('↑');
-            expect(votesIconText).toBe('↕');
+
+            expect(nameMock.state.href).toBe('#ic-sort-asc');
+            expect(nameMock.state.dataset.sortDir).toBe('asc');
+            expect(nameMock.state.classes.has('text-white')).toBe(true);
+            expect(nameMock.state.classes.has('opacity-50')).toBe(false);
+
+            expect(votesMock.state.href).toBe('#ic-sort');
+            expect(votesMock.state.dataset.sortDir).toBe('none');
+            expect(votesMock.state.classes.has('opacity-50')).toBe(true);
         });
 
         test('should show down arrow for descending sort', () => {
-            let iconText = '-';
-            
+            const nameMock = createMockSortIcon();
+
             global.document = {
                 querySelectorAll: (selector) => {
                     if (selector === '[data-sort]') {
                         return [
-                            { 
-                                dataset: { sort: 'name' }, 
-                                querySelector: () => { 
-                                    return { 
-                                        set textContent(v) { iconText = v; },
-                                        get textContent() { return iconText; },
-                                        classList: { add: () => {}, remove: () => {} }
-                                    };
-                                }
-                            }
+                            { dataset: { sort: 'name' }, querySelector: () => nameMock.icon },
                         ];
                     }
                     return [];
                 }
             };
-            
+
             setSortState('name', 'desc');
             updateSortUI();
-            
-            expect(iconText).toBe('↓');
+
+            expect(nameMock.state.href).toBe('#ic-sort-desc');
+            expect(nameMock.state.dataset.sortDir).toBe('desc');
+            expect(nameMock.state.classes.has('text-white')).toBe(true);
         });
 
         test('should handle missing icon elements gracefully', () => {
