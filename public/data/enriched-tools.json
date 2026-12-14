@@ -15998,5 +15998,89 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-13"
+  },
+  {
+    "slug": "mastra-factory",
+    "name": "Mastra Factory",
+    "company": "Mastra",
+    "pricing": "open-source",
+    "pricingDetail": "Open-source software factory you can run locally or self-host on your own infrastructure with `--no-platform`. Hosted Mastra platform plans start with Free at $0/month, Starter at $25/month, Team at $250/month and custom Enterprise.",
+    "description": "Mastra Factory is an open-source software factory built on Mastra that turns GitHub, Linear and Slack issues into plans, implementations and reviewed pull requests. Teams configure lifecycle stages, skills and approval gates while persistent coding agents work in isolated cloud sandboxes with live app previews.",
+    "keyFeatures": [
+      "Configurable SDLC stages (Intake, Triage, Planning, Building, Review, Done) with per-stage rules, skills and optional human approval gates",
+      "Persistent coding agents with observational memory running in isolated cloud sandboxes, with live preview links for every change",
+      "Slack-native workflow where teams @-mention Factory in threads to file work, answer questions and approve plans",
+      "GitHub, Linear and Slack intake plus any model provider or OpenAI-compatible endpoint",
+      "Scaffold with `npm create factory@latest` and run on Mastra platform, locally with platform resources, or fully self-hosted via `--no-platform`"
+    ],
+    "bestFor": "Engineering teams that want an open-source, stage-gated software factory taking GitHub or Linear issues through to reviewed pull requests.",
+    "notIdealFor": "Solo developers who only want a lightweight local CLI coding agent without running a factory server or sandboxed workflow.",
+    "recentUpdates": "Launched on Show HN on November 18, 2026 (160 points), where Mastra reported Factory opened and merged 238 PRs in one week on its own repos.",
+    "verdict": "A well-structured open-source software factory with real production proof from the Mastra team and flexible self-hosted or cloud deployment.",
+    "tags": [
+      "Software Factory",
+      "Autonomous Agents",
+      "GitHub PRs",
+      "Slack",
+      "Sandboxes",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-14"
+  },
+  {
+    "slug": "axel",
+    "name": "Axel",
+    "company": "Ludo Galabru",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; runs locally and across your own machines using your existing agent logins or API keys.",
+    "description": "Axel is an open-source Rust agent orchestration layer built for the Rex terminal. It runs multiple coding agents like Claude Code, Codex and OpenCode as their real CLIs inside durable threads with named specialist agents, signed cross-machine sync over Tailscale and a built-in usage dashboard.",
+    "keyFeatures": [
+      "Durable threads that outlive the agent process, terminal pane and laptop, with signed events that merge across machines",
+      "Named specialist agents (e.g. a builder on Codex and a reviewer on Claude Opus), each with its own Ed25519 key, permissions, budget, inbox and skills",
+      "Drives Claude Code, Codex, Antigravity, Hermes Agent, OpenCode, Goose, Cursor, Pi, Devin, Kimi Code, Amp and OpenClaw over ACP and hooks",
+      "Remote execution on other machines over Tailscale (`axel host add mini`) with short-lived per-thread grants so keys stay home",
+      "Unified `AXEL.md` config (pinned in `AXEL.lock`) shared by `CLAUDE.md` and `AGENTS.md`, autopilot guardrails, local Nous proxy and `axel usage` cost dashboard"
+    ],
+    "bestFor": "Terminal-first macOS developers running several coding agents in parallel across local and remote machines who want durable threads and per-agent guardrails.",
+    "notIdealFor": "Windows or Linux-only users looking for a GUI app outside the Rex terminal workflow.",
+    "recentUpdates": "Launched on Product Hunt on December 7, 2026 (#3 Product of the Day); v0.3.201 released December 10, 2026.",
+    "verdict": "A thoughtfully engineered terminal orchestrator that brings durable threads, named specialist agents and multi-machine Tailscale sync to real coding CLIs.",
+    "tags": [
+      "Agent Orchestration",
+      "Terminal",
+      "Rust",
+      "ACP",
+      "Tailscale",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-14"
+  },
+  {
+    "slug": "no-slop-ui",
+    "name": "No Slop UI",
+    "company": "Leo Stehlik",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; a framework-agnostic skill and review checklist with no hosted service or subscription.",
+    "description": "No Slop UI is an open-source frontend design and UI review skill for Claude Code, Codex, OpenClaw and Cursor. It gives coding agents concrete rules, banned-pattern lists and a review checklist to catch generic AI slop in dashboards, forms and tables before code ships.",
+    "keyFeatures": [
+      "Core `SKILL.md` rules and `references/banned-patterns.md` blocking glassmorphism, decorative gradients, oversized rounded cards, fake metric grids, eyebrow filler copy and generic purple/blue dark palettes",
+      "Structured `PASS`, `REVISE` or `ESCALATE` review checklist checking phone, tablet and desktop widths, clipped elements and missing states",
+      "Conservative colour palettes and tested stack recipes for React, Next.js, Vue, Svelte, Tailwind, shadcn/ui and plain HTML/CSS",
+      "Interactive before-and-after examples (release queue dashboard, invite form, empty states and field guide) plus copy-paste agent snippets",
+      "Installable via `npx skills@1.10.1 add` for Claude Code and Codex, ClawHub for OpenClaw, or directly in repo instructions"
+    ],
+    "bestFor": "Developers using Claude Code, Codex, OpenClaw or Cursor to build dashboards, forms and internal tools who want cleaner, task-focused UIs without repeating design feedback.",
+    "notIdealFor": "Teams looking for a prebuilt UI component library or Figma design system rather than agent design rules and a review checklist.",
+    "recentUpdates": "Launched on Show HN on December 12, 2026 (207 points); v0.8.3 released December 12, 2026.",
+    "verdict": "A practical, low-friction skill that curbs the most recognizable AI UI antipatterns and forces coding agents to verify real screen usability.",
+    "tags": [
+      "Agent Skills",
+      "UI Design",
+      "Frontend",
+      "Claude Code",
+      "Codex",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-14"
   }
 ]
