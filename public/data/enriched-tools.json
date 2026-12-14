@@ -15886,5 +15886,117 @@
       "GPU Acceleration"
     ],
     "lastUpdated": "2026-11-25"
+  },
+  {
+    "slug": "evalshift",
+    "name": "EvalShift",
+    "company": "EvalShift",
+    "pricing": "open-source",
+    "pricingDetail": "The CLI (Apache-2.0) and capture SDK (MIT) are free and open source with unlimited local runs and nothing uploaded. The optional hosted CI gate is Starter at $49/month (2 seats, 500 cloud runs, 30-day history) or Pro at $199/month (10 seats, 2,000 cloud runs, 1-year history, audit log) with a 30-day free trial and no card; Enterprise is coming soon.",
+    "description": "EvalShift is an open-source LLM migration and regression testing tool for AI agents. Its SDK captures what your agent really did in production, and the `evalshift` CLI replays those traces on your current and a candidate model, scores outputs, tool calls, cost and latency, and tells you with paired statistics whether a model or provider switch is a real regression.",
+    "keyFeatures": [
+      "Capture SDK (`evalshift-sdk`) records real production model calls, tool calls and final outputs, and `evalshift capture sync` promotes them into golden suites",
+      "Replays suites on the current and candidate model (Anthropic, OpenAI, Google, DeepSeek) with structural, semantic, LLM-as-judge and tool-call evaluators",
+      "Single-file HTML report with paired tests, Cohen's d, 95% confidence intervals and Benjamini-Hochberg correction across prompt, evaluator and slice",
+      "Migration policy verdict with a CI exit code, plus the `evalshift/evalshift-action@v0` GitHub Action that posts one PR comment and sets an `evalshift/regression` status",
+      "Local-first: eval data stays on your machine unless you explicitly log in and push a run to the hosted app"
+    ],
+    "bestFor": "Teams running LLM agents in production who need evidence before switching models, model versions or providers.",
+    "notIdealFor": "Teams looking for end-to-end UI or browser test automation rather than LLM and agent behavior regression testing.",
+    "recentUpdates": "Launched on Show HN on December 8, 2026; CLI v1.7.0 released November 17, 2026.",
+    "verdict": "A rigorous, local-first way to prove a model swap won't break your agent, with real statistics and a ready-made CI gate.",
+    "tags": [
+      "LLM Evaluation",
+      "Regression Testing",
+      "Model Migration",
+      "CI/CD",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-13"
+  },
+  {
+    "slug": "mirabase",
+    "name": "Mirabase",
+    "company": "Mirabase",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license when self-hosted with Docker. Mirabase Cloud starts on a free plan with 1 GiB storage, 10,000 writes and 1,000,000 model tokens a month; paid plans billed in prepaid tokens are coming soon.",
+    "description": "Mirabase is an open-source context layer for AI agents, pitched as an agentic Dropbox. People and agents read and write the same Space of versioned files over REST or MCP, every version is indexed for search, and memories extracted from files and conversations cite their source, so Claude Code, Codex and other MCP clients share the same files, knowledge and memory.",
+    "keyFeatures": [
+      "Versioned file system for agents: read and write by path, with every write versioned and support for diff, revert, branches and snapshots",
+      "Automatic indexing of every version for hybrid search with citations, plus flags for duplicates, superseded content and conflicts",
+      "Long-term memory distilled from files and conversations that cites the source version and sentence, with confirm, correct and forget operations",
+      "Context compiler that fits files, knowledge and memory into a token budget with a citation for every item",
+      "MCP server and official agent skills for Claude Code, Codex, Cursor and other clients, plus TypeScript and Python SDKs and Docker self-hosting"
+    ],
+    "bestFor": "Teams running several coding agents who want shared, versioned files and memory with provenance instead of scattered per-agent context.",
+    "notIdealFor": "Individual developers who only need lightweight local session search and don't want to run a Docker stack or use a hosted API.",
+    "recentUpdates": "Open-sourced with a Show HN launch on December 11, 2026; v0.11.4 released December 12, 2026.",
+    "verdict": "An ambitious open-source shared context store for agents that treats files, knowledge and memory as one versioned, cited dataset.",
+    "tags": [
+      "Agent Memory",
+      "MCP",
+      "Versioned Files",
+      "Knowledge Base",
+      "Self-Hosted",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-13"
+  },
+  {
+    "slug": "ampup-memory",
+    "name": "AmpUp Memory",
+    "company": "AmpUp",
+    "pricing": "open-source",
+    "pricingDetail": "Free to self-host forever under the Apache-2.0 license on your laptop or your own cloud with your own model key, with no metering. Hosted plans: Starter free for 30 days (1,000 episodes, 10,000 credits), Team at $49/month (250,000 credits, 1,000,000 episodes) and custom annual Enterprise.",
+    "description": "AmpUp Memory is an open-source, Rust-based memory for AI agents that improves with use. It grades agent runs, turns what worked into skills and advice served at the start of the next task, and extracts facts from docs, chats, PRs and issues that cite their source, all stored as Apache Iceberg tables you own.",
+    "keyFeatures": [
+      "Trajectory learning: `get_advice` serves a skill learned from successful past runs, and `end_session` feeds back the transcript and outcome",
+      "Facts that quote their source and enforce source-level read permissions",
+      "Storage as Apache Iceberg tables in your own catalog and bucket or on your laptop, with offline model calls through Ollama",
+      "Claude Code plugin that asks for advice at session start and teaches the memory at session end, plus MCP for Codex, Gemini CLI, Cursor and GitHub Copilot",
+      "Published benchmarks including +28.9 points root-cause accuracy on ORCA-bench and +19.1 points on CRMArena-Pro"
+    ],
+    "bestFor": "Engineering teams whose coding agents repeat similar tasks and who want memory that learns team procedures from graded outcomes on storage they control.",
+    "notIdealFor": "Users who mainly need single-fact conversational recall, where the project itself notes Mem0 scores higher on LoCoMo and LongMemEval.",
+    "recentUpdates": "Launched on Show HN on December 11, 2026; v0.2.39 released December 11, 2026.",
+    "verdict": "A distinctive outcome-driven agent memory that learns reusable skills from what actually worked, backed by published benchmarks.",
+    "tags": [
+      "Agent Memory",
+      "Rust",
+      "Apache Iceberg",
+      "MCP",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-13"
+  },
+  {
+    "slug": "cocomem",
+    "name": "cocomem",
+    "company": "CocoIndex",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; runs entirely on your machine with no model or hosted service.",
+    "description": "cocomem gives Claude Code, Codex, Gemini CLI, opencode and Cursor search over their own session history. Built on CocoIndex, it incrementally indexes the session logs the agents already write into a local SQLite database with full-text search, so an agent can find and read back earlier work without any model or curated memories.",
+    "keyFeatures": [
+      "Indexes existing session logs from Claude Code, Codex, Gemini CLI, opencode and Cursor, keeping the index current while sessions run",
+      "Zero-LLM retrieval: SQLite FTS5 full-text search and read-only SQL, with no embeddings or vector database",
+      "`cocomem install <agent>` adds a skill and hooks for Claude Code or an MCP server (`cocomem mcp`) with instructions for other agents",
+      "Claude Code hooks add a brief at session start and a pointer after compaction so the agent can recover earlier turns",
+      "Keeps no copy of your logs: when an agent deletes a session, cocomem forgets it"
+    ],
+    "bestFor": "Developers using Claude Code, Codex or other terminal agents who want agents to recall past decisions and debugging context from their own local logs.",
+    "notIdealFor": "Teams that need shared, cross-machine or hosted team memory rather than local per-machine session search.",
+    "recentUpdates": "Announced December 9, 2026 with a Show HN launch on December 10, 2026; v0.1.4 released December 10, 2026.",
+    "verdict": "A simple, local and model-free way to let coding agents search their own history, with strong benchmark results for its size.",
+    "tags": [
+      "Agent Memory",
+      "Session Search",
+      "SQLite",
+      "MCP",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-13"
   }
 ]
