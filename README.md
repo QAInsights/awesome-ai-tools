@@ -415,6 +415,7 @@ Tools focused on reviewing, securing, and validating code, not generating it.
 | **[PgStack](https://pgstack.io/)** | PgStack | Temporary, recorded PostgreSQL access for engineers and AI coding agents: start expiring sessions (up to 1 hour) from the open-source (MIT) CLI (`pgstack access start --env production --read-only --reason "..."`) and connect with standard Postgres URLs via `psql`, database clients or coding agents without MCP; `--read-only` enforces proxy-level read-only transactions, blocks writes, DDL, CTE writes and unsafe functions, and sets 60-second statement and idle-in-transaction timeouts; records who connected, why, and searchable SQL queries per session, with `extend` and `revoke` commands; free plan includes 1 connected Postgres, 1K recorded session events per month and 30-day retention, with usage-based paid plans and compliance add-ons; install via `https://pgstack.io/install.sh` (macOS, Linux, Windows); CLI v2.1.0 (Nov 13, 2026); [GitHub](https://github.com/pgstack-io/pgstack) |
 
 ---
+| **[AI Code Detector](https://ai-code-detector.com/for-teachers)** | AI Code Detector | Batch-checks whether code files were AI-generated: upload a ZIP of up to 50 files, get per-file AI-likelihood scores, and export PDF/CSV reports; free single-file screening, Pro $9/mo for batch scans; built for teachers reviewing student code |
 
 ## 🧪 AI Testing & Quality Assurance
 Tools designed to autonomously generate, execute, and fix tests.
