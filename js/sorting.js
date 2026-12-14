@@ -90,6 +90,12 @@ const SORT_ICON_REFS = {
     desc: '#ic-sort-desc',
 };
 
+const ARIA_SORT_VALUES = {
+    none: 'none',
+    asc: 'ascending',
+    desc: 'descending',
+};
+
 /**
  * Update sort UI indicators on table headers
  */
@@ -98,9 +104,11 @@ export function updateSortUI() {
         const column = header.dataset.sort;
         const icon = header.querySelector('.sort-icon');
 
+        const dir = currentSort.column === column ? currentSort.direction : 'none';
+        header.setAttribute?.('aria-sort', ARIA_SORT_VALUES[dir] || 'none');
+
         if (!icon) return;
 
-        const dir = currentSort.column === column ? currentSort.direction : 'none';
         const useEl = icon.querySelector?.('use');
         if (useEl) {
             useEl.setAttribute('href', SORT_ICON_REFS[dir] || SORT_ICON_REFS.none);
