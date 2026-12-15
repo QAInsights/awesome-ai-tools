@@ -16071,5 +16071,147 @@
       "LLM"
     ],
     "lastUpdated": "2026-12-15"
+  },
+  {
+    "slug": "nightfalcon",
+    "name": "NightFalcon",
+    "company": "Intuit",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; runs inside your existing Claude Code, Codex, or Cursor setup using your own agent subscriptions or API keys.",
+    "description": "NightFalcon is an open-source multi-client agentic security-review harness from Intuit and OpenAI for Claude Code, Codex, and Cursor. It enforces a nine-phase adversarial review workflow across single- and multi-repo codebases to produce evidence-backed findings, proof-of-concept validation, SARIF output, and executive reports.",
+    "keyFeatures": [
+      "Enforced nine-phase adversarial security review pipeline with evidence-backed findings and blind Devil's Advocate adjudication",
+      "Proof-of-concept review and validation alongside SARIF output, per-repository reports, and cross-repository executive summaries",
+      "Multi-client integrations for Claude Code (`/nightfalcon:nightfalcon`), Codex (`$nightfalcon`), and Cursor (`/nightfalcon`)",
+      "Multi-repo workflow support for auditing distributed services and shared dependencies together",
+      "Open-source Apache-2.0 plugin packages and project-scoped hooks you can inspect and customize locally"
+    ],
+    "bestFor": "Security engineers and development teams running Claude Code, Codex, or Cursor who want structured, adversarial security reviews across one or many repositories.",
+    "notIdealFor": "Teams looking for a hosted, zero-config SaaS scanner that runs outside their local coding-agent workflow.",
+    "recentUpdates": "Released on December 3, 2026 by Intuit and OpenAI; covered by OpenAI, Unite.AI, and CryptoBriefing.",
+    "verdict": "A rigorous, multi-client agentic AppSec harness that brings structured adversarial review, blind adjudication, and SARIF reporting directly into Claude Code, Codex, and Cursor.",
+    "tags": [
+      "Security Review",
+      "AppSec",
+      "SARIF",
+      "Claude Code",
+      "Codex",
+      "Cursor",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-15"
+  },
+  {
+    "slug": "skill-validator",
+    "name": "skill-validator",
+    "company": "Skillland",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; available as an npm CLI/library (`@skillland/validator`), GitHub Action, and browser validator at skillland.io.",
+    "description": "skill-validator is an open-source linter and scorer for `SKILL.md` agent skill folders across Claude Code, Codex, Cursor, and other Agent Skills specification clients. Every rule quotes verbatim the official documentation it relies on and returns 0-100 scores, A-F grades, and line-level fixes.",
+    "keyFeatures": [
+      "Every lint rule quotes word for word its official source (Agent Skills spec, Anthropic/Claude Code, OpenAI/Codex, Cursor, NVIDIA SkillEvaluator, and OWASP Agentic Skills Top 10), marking heuristic thresholds in `ourCall`",
+      "Checks single `SKILL.md` files, full skill folders (including bundled references and scripts), or all locally installed skills via `skillland check --installed`",
+      "Outputs `text`, `json`, or `github` pull-request line annotations with `--min-score` and `--min-area-grade` CI failure gates",
+      "Ships as a TypeScript library (`@skillland/validator`), a GitHub Action (`skillland-io/check-action@v1`), and companion agent skills (`skillland-validate`, `skillland-fix`, `skillland-build`)",
+      "Free browser checker and rule reference published at skillland.io/validate"
+    ],
+    "bestFor": "Developers and teams authoring or maintaining `SKILL.md` agent skills who want deterministic, source-cited linting in local workflows and CI.",
+    "notIdealFor": "Teams seeking live sandboxed benchmark execution of skills against real LLM runs rather than static specification and security linting.",
+    "recentUpdates": "Launched on Show HN on December 14, 2026 (33 points) with CLI, TypeScript library, GitHub Action, and companion skills.",
+    "verdict": "A crisp, well-sourced linter that makes `SKILL.md` quality and security enforceable in CI without guesswork.",
+    "tags": [
+      "Agent Skills",
+      "Linter",
+      "CI/CD",
+      "Claude Code",
+      "Codex",
+      "Cursor",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-15"
+  },
+  {
+    "slug": "grad",
+    "name": "Grad",
+    "company": "Gradiated",
+    "pricing": "open-source",
+    "pricingDetail": "Open source under the MIT license for local (`grad local`) and self-hosted Kubernetes deployments (Postgres + S3); optional hosted Gradiated cloud offers metered training with free starter credits.",
+    "description": "Grad is an open-source post-training stack for developers to turn production traces into small, task-specific models (100M-27B parameters). It provides a CLI, training recipes, cost planning, and multi-language SDKs to train, evaluate, and ship specialized models for routing, classification, decisions, and embeddings.",
+    "keyFeatures": [
+      "CLI (`brew install gradiated/tap/grad`) to import datasets from Hugging Face, Langfuse, Braintrust, or PostHog and run SFT and RL post-training recipes",
+      "`grad train --plan` previews hyperparameters, dataset size, and estimated run cost before launching training jobs with live loss curves",
+      "Targets 100M-27B task-specific models for low-latency, low-cost model routing, safety classifiers, decision models, and embeddings",
+      "Run locally (`grad local`), self-host on Kubernetes backed by Postgres and S3, or deploy on hosted Gradiated while keeping ownership of data and weights",
+      "Official SDKs for Python, TypeScript, Go, and Rust"
+    ],
+    "bestFor": "Developers and AI engineering teams turning production LLM traces into fast, inexpensive task-specific models they own and control.",
+    "notIdealFor": "Teams doing from-scratch foundation-model pretraining or who only want prompt engineering without fine-tuning workflows.",
+    "recentUpdates": "Launched on Show HN on December 14, 2026 (214 points, 26 comments) in public beta.",
+    "verdict": "A developer-friendly post-training stack that lowers the barrier from production traces to deployed task-specific small models.",
+    "tags": [
+      "Post-Training",
+      "Fine-Tuning",
+      "Small Models",
+      "MLOps",
+      "RL",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-15"
+  },
+  {
+    "slug": "orquesta-mesh",
+    "name": "orquesta-mesh",
+    "company": "Orquesta",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; runs locally or across machines using your existing coding-agent CLIs and accounts.",
+    "description": "orquesta-mesh is an open-source mesh-as-code orchestration layer for Claude Code, Codex, Gemini CLI, Kiro CLI, and custom agents working on one codebase. A declarative `mesh.jsonc` controls who may ask whom while routing shared state and live git diffs between agents.",
+    "keyFeatures": [
+      "Declarative `mesh.jsonc` policies with deny-by-default routing, `plan` previews, `apply`, and audited request logs",
+      "Context bundles pass structured state (summary, decisions, open questions) plus unpushed/uncommitted `git diff` between agents and return only the responding agent's diff",
+      "Built-in engines for Claude Code, Codex, Gemini CLI, and Kiro CLI plus a generic `command` engine (stdin/stdout) for CrewAI, LangGraph, or custom scripts",
+      "Safe execution modes: read-only consultas run in throwaway worktrees while code-executing encargos run on isolated branches awaiting owner approval",
+      "Ships with a terminal console, Python API, and cross-machine hub (`pip install orquesta-mesh` or `uv tool install orquesta-mesh`)"
+    ],
+    "bestFor": "Developers and teams coordinating heterogeneous coding agents (Claude Code, Codex, Gemini CLI, custom scripts) across one repository with explicit routing and diff handoffs.",
+    "notIdealFor": "Single-agent users who only run one CLI coding tool without cross-agent delegation.",
+    "recentUpdates": "Launched on Show HN on December 15, 2026 as an alpha open-source release.",
+    "verdict": "A clean, Git-native coordination layer for heterogeneous coding agents that treats inter-agent routing and diff handoffs as auditable code.",
+    "tags": [
+      "Agent Orchestration",
+      "Multi-Agent",
+      "Claude Code",
+      "Codex",
+      "Git",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-15"
+  },
+  {
+    "slug": "agentenv",
+    "name": "agentenv",
+    "company": "UseHandoff",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; local CLI and POSIX shell shims with no hosted service or account required.",
+    "description": "agentenv is an open-source CLI that automatically switches between Claude Code and Codex CLI accounts per folder or per shell without modifying `~/.claude` or `~/.codex`. Lightweight POSIX shims keep work and personal accounts running side by side with zero Node overhead on the hot path.",
+    "keyFeatures": [
+      "Automatic per-folder and per-shell account switching for Claude Code and Codex CLI via `agentenv local <profile>` (or `--no-file` for parent directories)",
+      "Zero footprint on tool configs: keeps existing logins as `system`, stores isolated profiles in `~/.agentenv/profiles/`, and never edits `~/.claude`, `~/.codex`, `CLAUDE.md`, or `AGENTS.md`",
+      "Fast POSIX `sh` shims built only on shell builtins so terminals, IDEs, scripts, and sub-agents incur no Node startup latency",
+      "Safety guards strip overriding API-key and cloud-provider env vars, ignore untrusted `.agentenv` files in cloned repos, and include `agentenv doctor` to catch leaks",
+      "Installs on macOS and Linux (zsh, bash, experimental fish) via npm (`@usehandoff/agentenv`), Homebrew, or mise"
+    ],
+    "bestFor": "Developers juggling multiple Claude Code or Codex CLI accounts (such as work and personal logins) across repositories who want automatic, leak-safe switching.",
+    "notIdealFor": "Windows-native users or developers who only ever use a single Claude Code or Codex account.",
+    "recentUpdates": "Launched on Show HN on December 15, 2026 with npm, Homebrew, and mise distribution.",
+    "verdict": "A focused, zero-overhead utility that solves multi-account Claude Code and Codex switching cleanly without touching underlying tool configs.",
+    "tags": [
+      "CLI",
+      "Claude Code",
+      "Codex",
+      "Account Switching",
+      "Developer Tools",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-15"
   }
 ]
