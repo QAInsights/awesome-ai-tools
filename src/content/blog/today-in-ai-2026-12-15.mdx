@@ -1,0 +1,77 @@
+---
+title: "DeepSeek opens V4.1 Flash weights, Cloudflare signs $8.6B CPU deal"
+description: "DeepSeek ships MIT-licensed V4.1 Flash with a 1M context, Cloudflare signs an $8.6B CPU compute deal, Oracle posts a $24B cash burn, and Perplexity hits $35B."
+pubDate: 2026-12-15
+tags: ["news","today-in-ai","deepseek","open-weights","cloudflare","oracle","perplexity","coding-agents"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-15 UTC.
+
+Open weights, a record compute contract, and a $24 billion cash burn: today's brief is about who is paying for the agent build-out and who is giving the models away.
+
+## DeepSeek opens V4.1 Flash weights under MIT with 1M context
+
+**What happened:** DeepSeek released DeepSeek-V4.1-Flash-1214 across web, app and API, with 763B total parameters, a 1M-token context window and MIT-licensed weights on Hugging Face. Terminal-Bench 4.1 rose from 39.2 to 61.1 and SWE-sweep from 4.9 to 13.1, at the same API price.
+
+**Why it matters:** A frontier-class coding model with open weights and a 1M context at unchanged API pricing gives teams a self-hostable option without renegotiating their integration.
+
+[Source: The Context](<https://thecontext.dev/en/briefing/2026-12-15/>)
+
+## Cloudflare signs $8.6B seven-year CPU compute deal with unnamed AI lab
+
+**What happened:** An 8-K filed December 14 details a $7.9 billion contract for CPU compute infrastructure plus a $750 million-plus pool of funds for cloud services, both with a leading U.S.-based AI company the filing does not name. Cloudflare called it the largest contract in its history by annual value.
+
+**Why it matters:** The deal is a bet that high-volume agent orchestration runs on CPUs, which points to Workers as the place agent workloads get scheduled.
+
+[Source: AI Daily Dev](<https://www.ai-daily.dev/>)
+
+## Oracle cloud revenue jumps 146% as free cash flow hits negative $24.4B
+
+**What happened:** Oracle reported fiscal second-quarter cloud infrastructure revenue up 146% to $10 billion and total revenue up 38% to $22.1 billion, with remaining performance obligations at $638 billion. Capital spending of $30.83 billion drove free cash flow to negative $24.42 billion.
+
+**Why it matters:** Oracle is now the clearest public ledger of AI data center economics: contracted backlog is enormous, but so is the cash going out before any of it is recognized.
+
+[Source: TechCrunch](<https://techcrunch.com/2026/12/14/oracle-thumbs-its-nose-at-ai-bears-says-its-fully-funded-through-2030-for-its-ai-build-out/>)
+
+## Perplexity confirms Nvidia backing at a $35 billion valuation
+
+**What happened:** CEO Aravind Srinivas said Perplexity closed a round with substantial backing from Nvidia, bringing its valuation to $35 billion. He did not disclose the round size or Nvidia's stake; the company last raised $200 million at a $20 billion valuation in September 2025.
+
+**Why it matters:** Nvidia putting money into a company that fine-tunes third-party models for agents is a signal about where it expects Nemotron-based agent workloads to run.
+
+[Source: SiliconANGLE](<https://siliconangle.com/2026/12/14/perplexity-ai-reveals-nvidia-backed-it-with-fresh-funding-at-a-cool-35b-valuation/>)
+
+## ChatGPT Chat, Work and Codex now share one usage meter
+
+**What happened:** OpenAI extended its November Pro-only merge to Plus and Business plans, so Chat, Work and Codex draw from a single allowance shown in Settings, with one reset timer across all three surfaces. Instant chat stays unlimited for Pro, and API pricing is unchanged.
+
+**Why it matters:** Heavy Codex users on Plus and Business will see their chat budget tighten, so teams should check the shared meter before assuming separate quotas.
+
+[Source: AI Daily Dev](<https://www.ai-daily.dev/>)
+
+## Paradigm open-sources Nanocode 1.0, a durable cloud agent harness
+
+**What happened:** Paradigm released Nanocode 1.0, a Rust agent harness that compiles to TypeScript and WASM and stores session state in one append-only log so any stateless worker can resume a session. It ships native backends for Codex, Claude, Antigravity and Pi, and runs in production on Tempo's Pyramid and Paradigm's Centaur.
+
+**Why it matters:** Treating agent sessions as a database problem rather than process memory is a concrete pattern for anyone running long coding agents in the cloud.
+
+[Source: Paradigm](<https://www.paradigm.xyz/writing/nanocode>)
+
+## GitHub says Copilot Fusion uses 41% less energy per attempt
+
+**What happened:** In an analysis with Microsoft's AI for Good Lab, GitHub estimated Copilot Fusion Max used 41% less energy per attempt than the runner-up, Opus 5.5 Max with Claude Code, on Terminal-Bench 4.1, and cost 58% less. Fusion routes each task across models, sometimes having a second model check a draft.
+
+**Why it matters:** Model routing is now being measured on energy as well as cost, which gives teams a second number to weigh when picking a coding agent configuration.
+
+[Source: GitHub](<https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/>)
+
+## Sources
+
+- [The Context](<https://thecontext.dev/en/briefing/2026-12-15/>)
+- [AI Daily Dev](<https://www.ai-daily.dev/>)
+- [TechCrunch](<https://techcrunch.com/2026/12/14/oracle-thumbs-its-nose-at-ai-bears-says-its-fully-funded-through-2030-for-its-ai-build-out/>)
+- [SiliconANGLE](<https://siliconangle.com/2026/12/14/perplexity-ai-reveals-nvidia-backed-it-with-fresh-funding-at-a-cool-35b-valuation/>)
+- [Paradigm](<https://www.paradigm.xyz/writing/nanocode>)
+- [GitHub](<https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/>)
