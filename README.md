@@ -712,6 +712,8 @@ AI-powered tools for managing context, snippets, and developer documentation.
 | **[No Slop UI](https://no-slop-ui.dev/)** | Leo Stehlik | Open-source (MIT) framework-agnostic frontend design and UI review skill for Claude Code, Codex, OpenClaw and Cursor that catches generic AI slop in dashboards, forms and tables using concrete rules (`SKILL.md`), banned-pattern references, conservative colour palettes, stack recipes and a `PASS`/`REVISE`/`ESCALATE` acceptance checklist; blocks glassmorphism, decorative gradients and glow, oversized rounded cards, fake metric grids, eyebrow filler copy, spring hover effects and generic purple/blue dark palettes across React, Next.js, Vue, Svelte, Tailwind, shadcn/ui and plain HTML/CSS; install with `npx skills@1.10.1 add https://github.com/LeoStehlik/no-slop-ui --skill no-slop-ui` (Node.js 22.20+), `openclaw skills install @leostehlik/no-slop-ui`, or by pasting the prompt from `docs/agent-snippets.md`; Show HN launch on Dec 12, 2026 (207 points); v0.8.3 (Dec 12, 2026); [GitHub](https://github.com/LeoStehlik/no-slop-ui) |
 
 ---
+| **[Computer Use Mini](https://github.com/joenayer/computer-use-mini)** | Open Source | Single ~8 MB Rust MCP server (MIT/Apache-2.0) for controlling your real signed-in Chrome browser (MV3 extension), desktop GUI, persistent PTY shells, and local filesystem across Windows, Linux, and macOS over Streamable HTTP with zero Node/Python/Docker runtime; [Docs](https://joenayer.github.io/computer-use-mini/) |
+
 
 ## 🖊️ Editor Platforms with Native AI Features
 Established editors that have shipped first-party AI capabilities.
