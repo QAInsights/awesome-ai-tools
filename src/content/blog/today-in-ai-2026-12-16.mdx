@@ -1,0 +1,69 @@
+---
+title: "Gemini Decision 2 hits frontier as decision models go mainstream"
+description: "Google's Gemini Decision 2 tops the Artificial Analysis Decision Index, Modular opens MAX hardware plugins, and Palantir and Zeta expand their AI data pact."
+pubDate: 2026-12-16
+tags: ["news","today-in-ai","google","decision-models","modular","enterprise-ai","regulation","inference"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-16 UTC.
+
+Google ships a faster decision model, Modular opens up accelerator bringup, and Palantir and Zeta push enterprise data sovereignty.
+
+## Gemini Decision 2 ties for top spot on Decision Index
+
+**What happened:** Google released Gemini Decision 2, which scores 79 on the Artificial Analysis Decision Index, up 13 points, and cuts end-to-end API latency to 120 to 170 ms. It handles text, images, audio, video and PDFs at $0.10 per 1M input tokens with no output-token fees, available in Google AI Studio and Gemini for business.
+
+**Why it matters:** Developers can score hundreds of yes/no or rubric questions against one shared input in milliseconds without paying for generated tokens, which changes the cost math for classification and evaluation pipelines.
+
+[Source: Google](<https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/>)
+
+## Modular opens MAX hardware plugins and Qualcomm accelerator source
+
+**What happened:** Modular launched a plugin system for MAX that centralizes all hardware-specific code for a new accelerator in one place, leaving the Mojo compiler and MAX kernels untouched. It released full source for the plugin powering production support for Qualcomm Cloud AI 100 Ultra and Dragonfly AI 200 accelerators.
+
+**Why it matters:** Teams bringing up a new chip no longer have to patch the compiler, driver, standard library and kernels separately, which shortens the path to running supported models on novel silicon.
+
+[Source: Modular](<https://www.modular.com/blog/accelerating-hardware-bringup-in-max-with-plugins>)
+
+## Palantir and Zeta expand AI pact after Zeta's $525M Tealium deal
+
+**What happened:** Palantir and Zeta Global expanded their partnership to integrate Zeta's newly acquired Tealium data platform into Palantir Foundry, after Zeta's $525 million upfront Tealium acquisition closed December 8. Planned capabilities let eligible Foundry customers fine-tune open-weight models on their own data and own the resulting models.
+
+**Why it matters:** Enterprise teams get a route to train open-weight models on first-party data inside Foundry while keeping ownership of the weights, though no launch timeline or financial terms were disclosed.
+
+[Source: Dealroom](<https://dealroom.co/news/182084-palantir-zeta-extend-ai-pact-after-zeta-s-525m-tealium-deal/>)
+
+## CMA orders Meta to keep rival AI agents on WhatsApp
+
+**What happened:** The UK Competition and Markets Authority issued interim directions requiring Meta to let rival AI assistants and agents message UK phone numbers on terms no worse than other businesses had on the WhatsApp Business Platform on December 8. Meta must change its terms within five working days and must not enforce its AI provider clause against those messages meanwhile.
+
+**Why it matters:** Agent builders targeting UK users get a regulatory floor on WhatsApp access while the CMA's investigation continues, and Meta cannot impose punitive measures against them in the interim.
+
+[Source: AI Early Edition](<https://aiearlyedition.com/rulebook/cma-meta-whatsapp-ai-agents-interim-order/>)
+
+## vLLM and AMD scale Kimi K3.1 Pro across multi-node MI355X clusters
+
+**What happened:** A vLLM community post details multi-node disaggregated inference for Kimi K3.1 Pro on AMD Instinct MI355X, reporting up to 63.1M total tokens per dollar at $1.50 per GPU-hour and 21.9% to 48.4% higher tokens per dollar than single-node MI355X across overlapping interactivity points.
+
+**Why it matters:** Operators serving large open-weight models on AMD hardware now have an upstream vLLM recipe for splitting prefill and decode pools across nodes to raise throughput per dollar.
+
+[Source: vLLM](<https://vllm.ai/blog/2026-12-16-kimi-k31-pro-di-mi355x>)
+
+## Bloomberg: AI-fueled deals push Wall Street toward a $5 trillion year
+
+**What happened:** Bloomberg reports Wall Street came to the cusp of a dealmaking record in 2026, with M&amp;A tied to AI including the Marvell and Lumentum and Dominion and NextEra megamergers plus large investments in OpenAI and Anthropic. Bankers expect the run to continue into 2027.
+
+**Why it matters:** Consolidation among chip, power and model companies shapes which vendors and infrastructure partners builders will be buying from over the next year.
+
+[Source: Bloomberg](<https://www.bloomberg.com/news/articles/2026-12-16/ai-fueled-deals-drive-wall-street-to-brink-of-5-trillion-year>)
+
+## Sources
+
+- [Google](<https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/>)
+- [Modular](<https://www.modular.com/blog/accelerating-hardware-bringup-in-max-with-plugins>)
+- [Dealroom](<https://dealroom.co/news/182084-palantir-zeta-extend-ai-pact-after-zeta-s-525m-tealium-deal/>)
+- [AI Early Edition](<https://aiearlyedition.com/rulebook/cma-meta-whatsapp-ai-agents-interim-order/>)
+- [vLLM](<https://vllm.ai/blog/2026-12-16-kimi-k31-pro-di-mi355x>)
+- [Bloomberg](<https://www.bloomberg.com/news/articles/2026-12-16/ai-fueled-deals-drive-wall-street-to-brink-of-5-trillion-year>)
