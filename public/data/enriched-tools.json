@@ -4633,6 +4633,34 @@
     "lastUpdated": "2026-12-09"
   },
   {
+    "slug": "sakana-code",
+    "name": "Sakana Code",
+    "company": "Sakana AI",
+    "pricing": "free",
+    "pricingDetail": "The desktop app and CLI are free, and the core and CLI are open source under Apache-2.0. Model usage is pay-as-you-go through the Sakana API Platform; Fugu Max v2 is priced at $1.00 / $4.50 / $0.10 per 1M input / output / cached tokens. Eligible accounts receive a one-time $10 launch credit during the promotion.",
+    "description": "Sakana Code is an open-source, extensible coding agent built for Sakana's Fugu Max orchestration model. A frontend-agnostic Rust core powers the `sakana` terminal CLI for macOS and Linux and a macOS desktop app, with local execution, sandboxed project access, sessions, skills, WebAssembly plugins and plugin SDKs.",
+    "keyFeatures": [
+      "Open-source Apache-2.0 Rust core and `sakana` CLI, with official macOS desktop builds",
+      "Built for Fugu Max, which orchestrates a pool of expert models for each step; Namazu is available for Japanese-language and business tasks",
+      "Runs locally under the user's account with Read Only, Workspace Write or Full Access permission modes",
+      "Workspace Write is project-scoped by default, with sandboxed shell commands on macOS and supported Linux kernels",
+      "Shared core includes sessions and transcripts, built-in and WebAssembly tools, sandbox policy, middleware, engine hooks, credentials and configuration"
+    ],
+    "bestFor": "Developers who want a transparent, extensible local coding agent tuned for Sakana's Fugu Max models, especially those working in English or Japanese across terminal and macOS desktop workflows.",
+    "notIdealFor": "Windows users, teams that require fully offline model execution, or organizations unable to send repository content and tool results to Sakana's hosted model API.",
+    "recentUpdates": "Sakana Code launched on December 15, 2026 alongside Fugu Max v2, with the core engine and CLI released on GitHub under Apache-2.0, a macOS desktop app, and a CLI for macOS and Linux.",
+    "verdict": "A promising open coding-agent harness from Sakana AI that pairs a local, permissioned Rust core with the Fugu Max orchestration model; especially compelling for developers who value inspectability and Japanese-language support, but still very new.",
+    "tags": [
+      "AI Coding Agent",
+      "CLI",
+      "Terminal",
+      "Desktop App",
+      "Open Source",
+      "Rust"
+    ],
+    "lastUpdated": "2026-12-15"
+  },
+  {
     "slug": "warp",
     "name": "Warp",
     "company": "Warp",
