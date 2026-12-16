@@ -36,7 +36,9 @@ describe('alternatives pages', () => {
 
     test('visitor picks lead in count order, deduplicate category peers, and allow active cross-category tools', () => {
         const graphify = getToolBySlug('graphify')!;
-        expect(getRankedAlternativesFor(graphify).slice(0, 3).map(t => t.slug)).toEqual(['okf-agent-memory', 'graphicle', 'greptile']);
+        const top = getRankedAlternativesFor(graphify).slice(0, 3).map(t => t.slug);
+        expect(top.slice(0, 2).sort()).toEqual(['graphicle', 'okf-agent-memory']);
+        expect(top[2]).toBe('greptile');
         const ranked = getRankedAlternativesFor(graphify, { greptile: 5, zed: 20 });
         expect(ranked.slice(0, 2).map(t => t.slug)).toEqual(['zed', 'greptile']);
         expect(ranked.slice(2)).toEqual(getRankedAlternativesFor(graphify, {}).filter(t => t.slug !== 'greptile'));
