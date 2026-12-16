@@ -16252,5 +16252,89 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-15"
+  },
+  {
+    "slug": "deskdive",
+    "name": "DeskDive",
+    "company": "lymvista",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under MIT OR Apache-2.0. Users bring their own model API keys, local Ollama or CUDA workers, or any OpenAI-compatible endpoint and pay only their chosen model or infrastructure costs.",
+    "description": "DeskDive is a native Rust desktop-control agent and stdio MCP server for Linux, macOS, and Windows. It combines fast local screen capture and input control with any-model planning, voice or typed sessions, local safety gates, and MCP integration for coding agents such as Claude Code, Codex, Cursor, and OpenCode.",
+    "keyFeatures": [
+      "Single 16.3 MB native Rust binary with no Electron or Chromium shell, distributed for Linux, macOS, and Windows",
+      "Sub-6 ms 1080p capture, 10-15 ms clicks and emergency-stop acknowledgements, and roughly 20 desktop-control actions per second in the reference loop",
+      "Bring-your-own model routing across DeepSeek, Gemini Live, Ollama, OpenAI-compatible endpoints, local CUDA workers, and custom gateways",
+      "Native `deskdive mcp` stdio server and setup skill for Claude Code, Codex, Cursor, and OpenCode",
+      "Physical input deadband pause, double-Escape stop, and destructive-action confirmation overlay that MCP calls cannot bypass"
+    ],
+    "bestFor": "Developers and agent power users who want a fast, local, model-agnostic computer-control layer that coding agents can drive through MCP while retaining physical safety controls.",
+    "notIdealFor": "Users who need mature native Wayland input control, a fully managed cloud-hosted computer-use product, or a GUI-first tool with extensive enterprise administration.",
+    "recentUpdates": "v0.2.0 shipped in December 2026 with prebuilt Linux, macOS, and Windows archives, Wayland feature-gated capture work, MCP integration, and a Show HN launch.",
+    "verdict": "An unusually fast and safety-conscious open desktop-control runtime whose native Rust implementation, any-model routing, and MCP server make it a strong emerging alternative to closed computer-use agents.",
+    "tags": [
+      "Desktop Agent",
+      "Computer Use",
+      "MCP",
+      "Rust",
+      "Open Source",
+      "AI Agents"
+    ],
+    "lastUpdated": "2026-12-16"
+  },
+  {
+    "slug": "claw-orchestrator",
+    "name": "Claw Orchestrator",
+    "company": "Enderfga",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. It uses your installed coding-agent CLIs, subscriptions, API keys, ACP agents, or remote A2A agents; model and agent usage costs remain with those providers.",
+    "description": "Claw Orchestrator is a headless runtime that unifies Claude Code, Codex, Antigravity, Grok Build, Cursor, OpenCode, Agent Client Protocol agents, and remote A2A agents behind one API. It coordinates persistent cross-engine sessions, delegation, swarms, verification contracts, provenance, and spend caps from the `clawo` CLI, dashboard, MCP server, SDK, or editor integrations.",
+    "keyFeatures": [
+      "Persistent sessions across Claude Code, Codex, Antigravity, Grok Build, Cursor, OpenCode, ACP agents, and remote A2A agents behind one runtime API",
+      "Cross-engine delegation, planner-executor splits, fallback handoffs at usage limits, swarms, messaging, fan-out, councils, and multi-agent modes",
+      "Acceptance contracts and evidence bundles: runs finish verified, refuted, or unverified only through checks the agent did not write",
+      "Per-turn ledger recording model, tokens, cost, runtime version, and engine CLI version, plus runtime-enforced `maxBudgetUsd` spend caps",
+      "CLI and local dashboard, MCP server, ACP agent, OpenAI-compatible endpoint, TypeScript SDK, A2A agent, and OpenClaw plugin"
+    ],
+    "bestFor": "Developers running several coding-agent engines who want durable headless orchestration, independent verification, cross-engine fallback, and unified cost/provenance tracking.",
+    "notIdealFor": "Users who only use one coding agent interactively, teams wanting a fully managed SaaS control plane, or environments without Node.js 22+ and locally authenticated engine CLIs.",
+    "recentUpdates": "v8.6.0 (December 2026) added cross-engine access to engine-specific multi-agent modes such as boost, teamwork, workflows, deep research, best-of-n, and review; recent 8.x releases also added swarms, cross-engine messaging, delegation, executor sessions, and fallback engines.",
+    "verdict": "An ambitious open control plane for heterogeneous coding agents, differentiated less by session multiplexing than by cross-engine delegation and verification checks agents cannot edit themselves.",
+    "tags": [
+      "Agent Orchestration",
+      "Multi-Agent",
+      "CLI",
+      "MCP",
+      "ACP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-16"
+  },
+  {
+    "slug": "dropshelf",
+    "name": "dropshelf",
+    "company": "dropshelf",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0 for self-hosting on your own infrastructure. You provide the database, object storage, identity provider, and hosting costs; there is no required hosted subscription.",
+    "description": "dropshelf is a self-hostable artifact shelf for coding agents: a Claude Artifacts-style internal host where Claude Code, Codex, Cursor, OpenCode, and other MCP clients publish dashboards, reports, presentations, and prototypes without vendor lock-in. Drops are versioned static sites with sharing, retention, comments, live data, uploads, and optional company-data connectors.",
+    "keyFeatures": [
+      "Publish agent-built artifacts through MCP, CLI, REST API, or dashboard, with each drop served at its own address",
+      "Versioned drafts and publishes, retention controls, viewer/editor sharing, pinpoint comments, change requests, and agent-readable comment workflows",
+      "Model- and agent-agnostic MCP support for Claude Code, Codex, Cursor, OpenCode, and other MCP clients, plus browser-approved CLI sign-in",
+      "Self-hosted behind company sign-in with Postgres and object storage, keeping files, records, and credentials on your infrastructure",
+      "Interactive drops can use visitor identity, live shared data, uploads, and admin-managed connectors for Postgres, Snowflake, or MCP tools"
+    ],
+    "bestFor": "Teams whose agents produce internal dashboards, reports, prototypes, or operational tools and need those artifacts versioned, permissioned, and retained on company-controlled infrastructure.",
+    "notIdealFor": "Individuals wanting a zero-setup hosted artifact service, or teams that only need simple static file hosting without comments, retention, sharing, and agent workflows.",
+    "recentUpdates": "v0.2.0 (December 15, 2026) revised MCP tools for sharing, describing, updating, and replying to drops; the project also launched on Show HN in December 2026.",
+    "verdict": "A timely open artifact layer for agent-built internal tools: simple static publishing on the surface, but with the versioning, permissions, comments, connectors, and MCP workflow needed for organizational use.",
+    "tags": [
+      "Artifacts",
+      "MCP",
+      "Self-Hosted",
+      "Internal Tools",
+      "Agent Workflow",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-16"
   }
 ]
