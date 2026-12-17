@@ -1,0 +1,78 @@
+---
+title: "Google ships Gemini Titanium and two real-time voice models"
+description: "Google launches Gemini Titanium for vetted cyber defenders and two Gemini Live voice models, while Databricks raises $4B at a $236B valuation and four states sue AI labs."
+pubDate: 2026-12-17
+tags: ["news","today-in-ai","google","cybersecurity","databricks","funding","voice-ai","nvidia"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-17 UTC.
+
+Google put a cybersecurity model behind a vetting gate and shipped two real-time voice models, while Databricks raised $4 billion and four states sued the big AI labs.
+
+## Google launches Gemini Titanium, a cybersecurity model for vetted partners
+
+**What happened:** Google launched Gemini Titanium, a cybersecurity model available only through Fairwind Beacon, a tier for critical infrastructure operators, allied governments and authorized security testers who pass enhanced due diligence. Google says it scored 63.5% on ExploitBench PLUS, against 40.4% for OpenAI's GPT-6.2 Astra and 36.5% for Anthropic's Claude Mythos 5.2.
+
+**Why it matters:** Security teams at approved organizations get a model trained for vulnerability discovery, exploitation and patching, but everyone else cannot call it through the standard Fairwind tier.
+
+[Source: SiliconANGLE](<https://siliconangle.com/2026/12/16/google-launches-gemini-titanium-cybersecurity-model-and-two-new-gemini-live-voice-models/>)
+
+## Databricks raises $4B at a $236B valuation on an $8B revenue run rate
+
+**What happened:** Databricks said it raised $4 billion in a round led by TPG, with Clearlake, J.P. Morgan Asset Management and T. Rowe Price, lifting its valuation 24% to $236 billion. The company said its revenue run rate passed $8 billion in the third quarter, up more than 70% year over year.
+
+**Why it matters:** The money goes to Genie and Unity Ontology, Databricks' push to give enterprise agents shared definitions of company terms so they stop misreading ambiguous queries.
+
+[Source: CNA](<https://www.channelnewsasia.com/business/databricks-valuation-soars-236-billion-investors-chase-ai-growth-6720701>)
+
+## Four US states sue OpenAI, Anthropic and other AI companies
+
+**What happened:** Four US states sued major American and Chinese AI companies, including OpenAI, Anthropic, Google, Meta, SpaceX, Alibaba and DeepSeek, seeking a court order to block development and release of AI systems they say pose unacceptable risk. The states allege the companies' practices constitute abnormally dangerous activity.
+
+**Why it matters:** The suit asks a court to halt high-risk model development without independent safety oversight, a demand that could reshape release schedules for labs and their downstream builders.
+
+[Source: Reuters](<https://www.reuters.com/legal/litigation/five-us-states-sue-american-chinese-ai-giants-demand-independent-safety-2026-12-16/>)
+
+## Google ships Gemini Live 1 and Gemini Live Duplex 1 voice models
+
+**What happened:** Google released Gemini Live 1 and Gemini Live Duplex 1 for real-time audio and video conversation in AI Studio and the Live Interactions API. Duplex 1 sees, listens and speaks at once and debuts at number one on the Artificial Analysis Speech-to-Speech Index, and both models get a 95% discount on cached input tokens.
+
+**Why it matters:** Developers building voice agents can now call a full-duplex model that handles overlapping speech, with cached context billed at a fraction of the input price.
+
+[Source: LLM Digest](<https://www.llm-digest.com/daily>)
+
+## Anthropic in talks to borrow about $17B for Nvidia chips
+
+**What happened:** Anthropic is in talks with lenders to raise roughly $17 billion to buy Nvidia chips, Bloomberg reported, with the Financial Times saying Nvidia would guarantee up to 25% of the chips' residual value. Fortune reported OpenAI has closed $11 billion of a round of up to $20 billion and is struggling to raise the rest.
+
+**Why it matters:** Debt secured against chip values is a new way for labs to fund compute, and the terms lenders accept will set the cost of capacity for everyone renting it.
+
+[Source: FourWeekMBA](<https://fourweekmba.com/ai-daily-roundup-16-dec-2026-anthropic-openai/>)
+
+## GCPU runs AI agent sandboxes inside an Nvidia GPU's memory
+
+**What happened:** Generated Computers released GCPU, an open-source operating system that runs an AI agent's model, files and tools inside an Nvidia GPU's memory, with Bash, Git, Python and SQLite available. The developers claim sandboxes up to 130 times faster than on a CPU, and outside researchers say a modified version runs on an RTX 5070 Ti.
+
+**Why it matters:** Keeping agent tool calls on the GPU removes the CPU round trip that slows multi-step coding agents, and the code is open for teams to test on their own hardware.
+
+[Source: Tom's Hardware](<https://www.tomshardware.com/tech-industry/artificial-intelligence/developers-build-an-open-source-os-that-runs-ai-agents-inside-an-nvidia-gpu-gcpu-ditches-cpu-round-trips-to-run-bash-git-and-python-in-vram-claims-sandboxes-130x-faster-than-on-a-cpu>)
+
+## NVIDIA brings 4-bit KV cache and attention compute to TensorRT LLM
+
+**What happened:** NVIDIA's TensorRT LLM team published NVFP4 MLA, which stores the multi-head latent attention cache in 4-bit block-scaled format and runs attention multiplies at NVFP4 on Tensor Cores. The post covers the decode kernel, speculative decoding with multi-token prediction, disaggregated serving and prefix reuse.
+
+**Why it matters:** Long reasoning traces and multi-turn agent sessions keep growing the KV cache, and 4-bit storage plus 4-bit compute cuts both the memory footprint and the attention time for open MLA models.
+
+[Source: NVIDIA TensorRT LLM](<https://nvidia.github.io/TensorRT-LLM/latest/blogs/tech_blog/blog33_NVFP4_MLA_Unified_4bit_KV_Cache_Storage_and_Attention_Compute_in_TensorRT-LLM.html>)
+
+## Sources
+
+- [SiliconANGLE](<https://siliconangle.com/2026/12/16/google-launches-gemini-titanium-cybersecurity-model-and-two-new-gemini-live-voice-models/>)
+- [CNA](<https://www.channelnewsasia.com/business/databricks-valuation-soars-236-billion-investors-chase-ai-growth-6720701>)
+- [Reuters](<https://www.reuters.com/legal/litigation/five-us-states-sue-american-chinese-ai-giants-demand-independent-safety-2026-12-16/>)
+- [LLM Digest](<https://www.llm-digest.com/daily>)
+- [FourWeekMBA](<https://fourweekmba.com/ai-daily-roundup-16-dec-2026-anthropic-openai/>)
+- [Tom's Hardware](<https://www.tomshardware.com/tech-industry/artificial-intelligence/developers-build-an-open-source-os-that-runs-ai-agents-inside-an-nvidia-gpu-gcpu-ditches-cpu-round-trips-to-run-bash-git-and-python-in-vram-claims-sandboxes-130x-faster-than-on-a-cpu>)
+- [NVIDIA TensorRT LLM](<https://nvidia.github.io/TensorRT-LLM/latest/blogs/tech_blog/blog33_NVFP4_MLA_Unified_4bit_KV_Cache_Storage_and_Attention_Compute_in_TensorRT-LLM.html>)
