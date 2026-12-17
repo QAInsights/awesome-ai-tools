@@ -16336,5 +16336,150 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-16"
+  },
+  {
+    "slug": "lumo-code",
+    "name": "Lumo Code",
+    "company": "Proton",
+    "pricing": "freemium",
+    "pricingDetail": "The GPL-3.0 CLI is open source and available across Lumo plans, but it requires an API key from Lumo or another supported provider. Proton-hosted Lumo API access for personal accounts starts with Lumo Ultra at $39.99/month when billed annually and includes $50 in monthly API credits; Proton Visionary and business Lumo plans also include API access. Local models and OpenAI-compatible third-party endpoints use those providers' pricing.",
+    "description": "Lumo Code is Proton's privacy-first terminal coding agent for macOS, Linux, and Windows. It reads project files, edits code, runs commands and tests with permission controls, supports MCP tools and project memory, and can use Proton Lumo models or OpenAI-compatible local and third-party endpoints.",
+    "keyFeatures": [
+      "Encrypted Lumo requests with no server logs or model training, plus zero-access encryption for sessions saved to a Lumo account",
+      "Privacy mode masks emails, phone numbers, cards, keys, and user-listed terms before requests leave the machine",
+      "Ctrl+R change review with diffs and line comments that feed back to the agent",
+      "Signed, hash-chained session traces verified with `lumo verify`",
+      "MCP servers, skills, hooks, plugins, project instructions, memory, and Hunting mode for investigating production errors into draft merge requests",
+      "Runs on macOS, Linux, and Windows; supports Lumo models, OpenAI-compatible endpoints, Ollama, and LM Studio"
+    ],
+    "bestFor": "Privacy-sensitive developers and teams who want a terminal coding agent from an established privacy company, with encrypted hosted inference plus the option to use local or third-party models.",
+    "notIdealFor": "Developers who need to build the whole agent from public source today, since the repository currently depends on crates in Proton's internal Rust registry, or teams requiring a fully self-hosted first-party inference stack.",
+    "recentUpdates": "Proton launched Lumo Code and the Lumo API on December 10, 2026, alongside new Lumo Basic, Plus, and Ultra plans; launch coverage included ZDNET and CyberInsider.",
+    "verdict": "A compelling privacy-first entry among terminal coding agents, pairing Proton's encryption model with serious review, audit, MCP, and model-choice features; the incomplete public build path is the main open-source caveat.",
+    "tags": [
+      "Terminal",
+      "CLI",
+      "Privacy",
+      "Coding Agent",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "arden",
+    "name": "Arden",
+    "company": "Arden",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Users connect ChatGPT sign-in, OpenAI, Anthropic, Gemini, OpenRouter, local llama.cpp, or another OpenAI-compatible endpoint and pay only their chosen model provider.",
+    "description": "Arden is a local-first personal agent for Mac and iPhone, combining an Electron desktop app, SwiftUI iPhone app, local server, CLI, and self-hosted encrypted relay. It organizes work into Spaces, runs durable Tasks and automations, and provides an Aside overlay for voice, screen-aware assistance, and handoff to the main agent.",
+    "keyFeatures": [
+      "Spaces isolate projects or life areas with their own chats, instructions, and Memory stored locally in SQLite and a Markdown wiki",
+      "Tasks keep running across restarts until completion criteria are met; automations run on schedules or mail, calendar, and notification changes",
+      "Option+Command Aside overlay transcribes mic and Mac audio, can see attached screen content, answers in place, and hands work to Main",
+      "Works across a built-in browser, live terminal, native Mac apps, Google Workspace, interactive UI blocks, and MCP",
+      "iPhone app supports chat replies, work review, and Lock Screen task tracking over X25519 and ChaCha20-Poly1305 end-to-end encrypted sync through a self-hostable relay",
+      "API keys are restricted to allowed hosts and hidden from tool output; supported payment pages use Touch ID confirmation before card entry"
+    ],
+    "bestFor": "Mac and iPhone users who want a local-first personal agent that can operate across apps, browser, terminal, and Apple mobile workflows without giving up model choice or sync control.",
+    "notIdealFor": "Windows, Linux, or Android users; teams needing a mature multi-user enterprise control plane; or users unwilling to run a local server/relay architecture.",
+    "recentUpdates": "Launched on Show HN on December 16, 2026 with the desktop app, iPhone app, local server, CLI, and self-hosted relay in one Apache-2.0 repository.",
+    "verdict": "An unusually complete local-first personal-agent architecture for the Apple ecosystem, especially strong where secure mobile handoff, ambient overlay assistance, and durable background tasks matter.",
+    "tags": [
+      "Personal Agent",
+      "macOS",
+      "iPhone",
+      "Local-First",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "openspans",
+    "name": "OpenSpans",
+    "company": "OpenSpans",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0 for self-hosting. Users pay only their own infrastructure and the observability, eval, storage, or alerting destinations they choose.",
+    "description": "OpenSpans is a Rust OpenTelemetry router for AI-agent traces. Agents send OTLP traces and logs once, then OpenSpans redacts, samples, reshapes, and fans them out per destination to observability, eval, alerting, and storage tools from one YAML configuration.",
+    "keyFeatures": [
+      "Routes OTLP traces and logs to 31 destination presets and 11 sink kinds, including Langfuse, Braintrust, Datadog, LangSmith, S3, Kafka, Slack, ClickHouse, and generic OTLP endpoints",
+      "Per-destination queues, batching, retries, circuit breakers, and isolation so one stalled vendor does not stop other deliveries",
+      "Per-route sampling by rate, session, reservoir, adaptive rules, A/B splits, and daily cost budgets",
+      "PII redaction and transformation per destination: hash, mask, or remove emails, phones, cards, SSNs, IPs, API keys, JWTs, prompts, and completions",
+      "Schema mapping across GenAI, OpenInference, OpenLLMetry, Langfuse, Vercel AI, and Logfire conventions",
+      "Stateless 28 MB distroless image with no database or disk, Prometheus metrics, YAML validation, destination probing, and dry-run output previews"
+    ],
+    "bestFor": "AI platform and observability teams that need one vendor-neutral trace fan-out layer with strict control over cost, sampling, schema shape, and what sensitive data each destination receives.",
+    "notIdealFor": "Teams with a single observability backend and simple low-volume tracing needs, or users wanting a hosted managed service rather than operating a router themselves.",
+    "recentUpdates": "v1.0.0 launched on December 17, 2026 with a Show HN release covering the Rust router, PII redaction, per-destination sampling, and schema mapping.",
+    "verdict": "A well-scoped open trace-control plane for production agents: small to operate, broad in destination support, and focused on the practical cost and privacy problems of multi-tool observability.",
+    "tags": [
+      "OpenTelemetry",
+      "Observability",
+      "AI Agents",
+      "PII Redaction",
+      "Rust",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "rsim",
+    "name": "rsim",
+    "company": "Runtype",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license, distributed through npm, install scripts, and source builds. Users pay only for live model-provider calls they choose to replay or evaluate against.",
+    "description": "rsim is a Rust CLI for context-window testing and simulation of AI agents. It captures or imports model interactions, replays them against changed prompts, models, tools, skills, guardrails, or memory, and grades behavioral differences with deterministic checks, statistical comparisons, and CI-ready release gates.",
+    "keyFeatures": [
+      "MITM proxy records live OpenAI and Anthropic traffic, while imports convert OpenTelemetry or Runtype JSON traces into replayable model calls",
+      "Step replay, episode forking from any recorded turn, and zero-rerun regrading make prompt, model, tool-schema, and guardrail iteration fast",
+      "Layered deterministic SQL, tool, regex, exec, decision-model, and LLM-rubric checks with combinators and CI exit codes",
+      "Paired diffs with confidence intervals, conservative release decisions, abstentions for insufficient evidence, and built-in calibration",
+      "Context diagnostics break down token use by prompt section, detect KV-cache prefix instability, and run leave-one-out ablations",
+      "Outputs machine-readable JSON/JSONL, standalone HTML reports, and composable artifacts for coding-agent-driven hillclimbing"
+    ],
+    "bestFor": "Agent engineering teams regression-testing production agents, model swaps, prompt decompositions, tool-schema changes, and guardrails with replayed real traffic rather than broad synthetic evals alone.",
+    "notIdealFor": "Teams that need a fully sandboxed execution environment by default, since unmapped external calls are not intercepted, or users looking for a hosted no-code evaluation dashboard.",
+    "recentUpdates": "Launched on Show HN on December 14, 2026 as the open-source core of Runtype's simulation engine, with npm and binary installs for macOS, Linux, and Windows.",
+    "verdict": "A sharp, engineering-oriented agent-testing primitive: its trace replay, cheap regrading, statistical release gates, and context diagnostics make it especially useful for tightly iterating on production agent behavior.",
+    "tags": [
+      "Agent Testing",
+      "Simulation",
+      "Evals",
+      "CLI",
+      "Rust",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "unc",
+    "name": "unc",
+    "company": "uncooks",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under AGPL-3.0 for self-hosting. Users provide the control plane, runtime infrastructure, agent CLI accounts or API keys, and model usage.",
+    "description": "unc is a self-hosted orchestrator for Claude Code, Codex, and OpenCode agents. It runs tasks as one agent or coordinated teams in real Git worktrees on Docker or Kata VM runtimes, with shared project memory, custom workflows, validator agents, loops, Slack/GitHub/GitLab integrations, and web or phone steering.",
+    "keyFeatures": [
+      "Coordinator and worker roles execute tasks in isolated Git worktrees with full terminals on self-hosted runtimes",
+      "Project memory is shared across harnesses using small linked Markdown notes, local embeddings, and Postgres/pgvector hybrid search",
+      "Custom workflows define agent teams, instructions, validation effort, and reviewer roles; validator agents check plans before work and code before completion",
+      "Goals split large objectives into child tasks and merge completed branches; loops react to schedules, webhooks, Slack mentions, and GitHub or GitLab events",
+      "Web and mobile PWA interfaces surface questions, plan approvals, reviews, blockers, live dev-server previews, Playwright browsers, and annotated wireframes",
+      "Docker Compose control plane uses Postgres as the durable source of truth while runtimes own agent processes, PTYs, credentials, worktrees, and cleanup"
+    ],
+    "bestFor": "Small teams and power users who want a self-hosted software-factory control plane for heterogeneous coding agents, especially when shared memory, validation, and mobile steering matter.",
+    "notIdealFor": "Users who want a simple local terminal multiplexer, a stable production-ready SaaS, or strict permission prompting; unc is alpha and warns that runtime agents execute without permission prompts.",
+    "recentUpdates": "Show HN launch on December 14, 2026 introduced the self-hosted orchestrator, shared cross-harness memory, workflows, loops, and web/mobile steering.",
+    "verdict": "A dense, ambitious self-hosted agent orchestration system whose cross-harness memory and validator-driven workflows stand out, best approached as an alpha platform for teams comfortable operating their own control plane.",
+    "tags": [
+      "Agent Orchestration",
+      "Self-Hosted",
+      "Claude Code",
+      "Codex",
+      "OpenCode",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
   }
 ]
