@@ -16481,5 +16481,34 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "nono",
+    "name": "nono",
+    "company": "nolabs.ai",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0; no paid CLI tier is listed. Users provide their own agents, model access, and infrastructure.",
+    "description": "nono is a Rust agent-runtime security CLI that wraps AI agents, scripts, and build tools in unprivileged kernel-enforced sandboxes. It combines filesystem isolation, network and HTTP policy, credential brokering, signed composable profiles, supply-chain attestation, tamper-evident audit, and atomic rollback for coding agents on macOS, Linux, and Windows through WSL2.",
+    "keyFeatures": [
+      "Default-deny filesystem isolation using OS sandboxing primitives, with sensitive paths such as SSH and cloud credential directories blocked unless explicitly allowed",
+      "Per-tool ephemeral micro-sandboxes scope each invocation to only the files, arguments, network routes, environment variables, and credentials it needs",
+      "Network filtering controls domains plus HTTP methods and paths, helping prevent exfiltration, SSRF, and command-and-control callbacks",
+      "Credential injection keeps real API keys in the supervisor or keychain while sandboxed tools receive phantom tokens brokered through the local proxy",
+      "Composable JSON profiles can be scaffolded, extended, shared, or pulled from registry.nono.sh for Claude Code, Codex, Copilot, OpenCode, Goose, OpenClaw, Hermes, Pi, and custom agents",
+      "Sigstore-backed verification covers skills, hooks, and instruction files, while hash-chained audit records and verified snapshots support integrity checks and rollback"
+    ],
+    "bestFor": "Security-conscious developers and platform teams running terminal coding agents or custom agent frameworks who need enforceable local runtime boundaries without root, a daemon, or heavyweight VM setup.",
+    "notIdealFor": "Teams wanting a fully stabilized 1.0 API today, native Windows support outside WSL2, or a managed hosted control plane rather than composable local policy files and CLI workflows.",
+    "recentUpdates": "v0.84.0 was released on December 16, 2026. The project notes that APIs are stabilizing ahead of a 1.0 release, with any remaining changes kept to a minimum.",
+    "verdict": "An unusually comprehensive open runtime-security layer for coding agents: kernel-enforced isolation is only the base, with credential brokering, L7 policy, signed supply-chain trust, audit, and recovery making it closer to a full agent security workflow than a simple sandbox wrapper.",
+    "tags": [
+      "Agent Security",
+      "Sandboxing",
+      "Credentials",
+      "Supply Chain",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
   }
 ]
