@@ -420,6 +420,7 @@ Tools focused on reviewing, securing, and validating code, not generating it.
 | **[NightFalcon](https://github.com/intuit/nightfalcon)** | Intuit | Open-source (Apache-2.0) multi-client agentic security-review harness from Intuit and OpenAI for Claude Code, Codex and Cursor across single- and multi-repo workflows: enforces a nine-phase adversarial review pipeline producing evidence-backed findings, blind Devil's Advocate adjudication, proof-of-concept validation, SARIF output, per-repository reports and a cross-repository executive report; installs as a Claude Code plugin (`/nightfalcon:nightfalcon`), a Codex plugin (`$nightfalcon`) or project-scoped Cursor hooks and phase scripts (`/nightfalcon`); released Dec 3, 2026 and covered by OpenAI, Unite.AI and CryptoBriefing |
 
 ---
+| **[AI Code Detector](https://ai-code-detector.com/for-teachers)** | AI Code Detector | Batch-checks whether code files were AI-generated: upload a ZIP of up to 50 files, get per-file AI-likelihood scores, and export PDF/CSV reports; free single-file screening, Pro $9/mo for batch scans; built for teachers reviewing student code |
 
 ## 🧪 AI Testing & Quality Assurance
 Tools designed to autonomously generate, execute, and fix tests.
