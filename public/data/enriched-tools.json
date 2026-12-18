@@ -16481,5 +16481,150 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "nono",
+    "name": "nono",
+    "company": "nolabs.ai",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0; no paid CLI tier is listed. Users provide their own agents, model access, and infrastructure.",
+    "description": "nono is a Rust agent-runtime security CLI that wraps AI agents, scripts, and build tools in unprivileged kernel-enforced sandboxes. It combines filesystem isolation, network and HTTP policy, credential brokering, signed composable profiles, supply-chain attestation, tamper-evident audit, and atomic rollback for coding agents on macOS, Linux, and Windows through WSL2.",
+    "keyFeatures": [
+      "Default-deny filesystem isolation using OS sandboxing primitives, with sensitive paths such as SSH and cloud credential directories blocked unless explicitly allowed",
+      "Per-tool ephemeral micro-sandboxes scope each invocation to only the files, arguments, network routes, environment variables, and credentials it needs",
+      "Network filtering controls domains plus HTTP methods and paths, helping prevent exfiltration, SSRF, and command-and-control callbacks",
+      "Credential injection keeps real API keys in the supervisor or keychain while sandboxed tools receive phantom tokens brokered through the local proxy",
+      "Composable JSON profiles can be scaffolded, extended, shared, or pulled from registry.nono.sh for Claude Code, Codex, Copilot, OpenCode, Goose, OpenClaw, Hermes, Pi, and custom agents",
+      "Sigstore-backed verification covers skills, hooks, and instruction files, while hash-chained audit records and verified snapshots support integrity checks and rollback"
+    ],
+    "bestFor": "Security-conscious developers and platform teams running terminal coding agents or custom agent frameworks who need enforceable local runtime boundaries without root, a daemon, or heavyweight VM setup.",
+    "notIdealFor": "Teams wanting a fully stabilized 1.0 API today, native Windows support outside WSL2, or a managed hosted control plane rather than composable local policy files and CLI workflows.",
+    "recentUpdates": "v0.84.0 was released on December 16, 2026. The project notes that APIs are stabilizing ahead of a 1.0 release, with any remaining changes kept to a minimum.",
+    "verdict": "An unusually comprehensive open runtime-security layer for coding agents: kernel-enforced isolation is only the base, with credential brokering, L7 policy, signed supply-chain trust, audit, and recovery making it closer to a full agent security workflow than a simple sandbox wrapper.",
+    "tags": [
+      "Agent Security",
+      "Sandboxing",
+      "Credentials",
+      "Supply Chain",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-17"
+  },
+  {
+    "slug": "openqodex",
+    "name": "OpenQodex",
+    "company": "Qodex",
+    "pricing": "open-source",
+    "pricingDetail": "The CLI, GitHub Action, and Node library are free and open source under Apache-2.0, with no OpenQodex account or key required locally. Model reviews use your existing Claude Code, Codex, Antigravity, or keyed-provider access. Optional hosted pull-request review has free and paid plans; self-hosted users otherwise pay only their own CI and model-provider costs.",
+    "description": "OpenQodex is an open-source AI code review tool for pre-push review and CI, positioned as an open alternative to CodeRabbit and Greptile. It combines deterministic scanners, dependency checks, a local code graph, fresh reviewer agents, quote verification, and verifier passes so a separate reviewer checks each change before it reaches a Git host or pull request.",
+    "keyFeatures": [
+      "Pre-push `openqodex review` covers unpushed commits plus uncommitted changes, with an opt-in severity-blocking push gate for Claude Code, Codex, Cursor, Cline, and Goose setups",
+      "Twenty-two built-in scanners cover secrets, security, dependencies, lint, GitHub Actions, Docker, Terraform, Kubernetes, CloudFormation, SQL, and migrations, with osv.dev lockfile checks",
+      "Fresh Claude Code, Codex, Antigravity, or OpenAI-compatible keyed-provider reviewers work through staged or one-step review modes, with fallback and side-by-side reviewer configurations",
+      "A local code graph maps functions, classes, types, calls, imports, routes, and tests, and is exposed to agents through MCP for caller, impact, and test questions",
+      "Reviewer-quoted evidence is checked against the code, verifier sessions confirm or refute scanner and model findings, and reports are written as HTML, Markdown, JSON, and SARIF",
+      "Pull requests can be reviewed locally, through the self-hostable GitHub Action and Node library, or through an optional hosted service"
+    ],
+    "bestFor": "Teams using coding agents who want an independent pre-push review gate and scanner-plus-LLM verification without surrendering control of infrastructure, model choice, or CI.",
+    "notIdealFor": "Windows-first teams, since only macOS and Linux are tested; teams needing a stable 1.0 CLI/configuration surface; or setups where neither Claude Code, Codex, Antigravity, nor a keyed OpenAI-compatible reviewer is available.",
+    "recentUpdates": "openqodex@0.31.0 was released on December 17, 2026, with active commits through December 18 and a Product Hunt launch.",
+    "verdict": "A strong open pre-push review layer for agent-written code: its value is less the model invocation than the surrounding scanner selection, code-graph context, evidence checking, verifier passes, and explicit opt-in gates.",
+    "tags": [
+      "Code Review",
+      "Pre-Push",
+      "Security Scanning",
+      "MCP",
+      "CI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-18"
+  },
+  {
+    "slug": "harnessx",
+    "name": "HarnessX",
+    "company": "Darwin Agent Team",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Users provide their own model API access, training compute, sandbox infrastructure, and messaging-channel accounts.",
+    "description": "HarnessX is a typed Python agent-harness foundry for composing, adapting, and evolving agent behavior without rewriting the agent. It separates model configuration from harness configuration, provides a CLI, Python SDK, FastAPI/React Lab UI, messaging gateway, benchmarks, and training hooks for harness/model co-evolution.",
+    "keyFeatures": [
+      "Compose behavior pipelines from reusable processors and bundles across context, control, evaluation, memory, multi-model routing, observability, and tool dimensions",
+      "Use `agent = model.agentic(harness)` with provider routing, fallback, and per-role model assignment across multiple model backends",
+      "`hx` CLI supports interactive and non-interactive runs, YAML configs, session resume, and a local Lab UI at localhost",
+      "IM gateway connects agents to Feishu, Telegram, Slack, Discord, and DingTalk with a React management console",
+      "Light-Memory, sandbox backends, OpenTelemetry/journal tracing, checkpoints, metrics, skills, and tool schema adapters are built in",
+      "Harness evolution analyzes reward-annotated trajectories to search better configurations, while VERL and slime integrations feed SFT/RL model training"
+    ],
+    "bestFor": "Agent researchers and platform engineers experimenting with behavior composition, memory, guardrails, evaluation loops, and harness or model evolution across benchmarks.",
+    "notIdealFor": "Teams needing a mature production-stable framework, a simple single-agent runtime, or a hosted managed control plane; the project is beta at v0.1.0 and its main branch was last active in November 2026.",
+    "recentUpdates": "The repository currently presents v0.1.0 beta, with main-branch commits through November 2026 and implemented Light-Memory, MetaHarness, Lab UI, and VERL integration work.",
+    "verdict": "An ambitious research-grade harness foundry with a clean separation between model and behavior; especially interesting for evolution experiments, though its beta status and inactive recent commit cadence matter for production adoption.",
+    "tags": [
+      "Agent Harness",
+      "Python",
+      "RL Training",
+      "Memory",
+      "Lab UI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-18"
+  },
+  {
+    "slug": "formal",
+    "name": "formal",
+    "company": "yamafaktory",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. It runs no model and needs no API key; users only provide the coding agent and compute used to write specs and proofs.",
+    "description": "formal is a Rust CLI and local HTTP server that lets coding agents write Lean 4 specifications and proofs for pure code. It checks proofs, searches counterexamples, compares models against real code outputs, walks state machines, caches accepted proofs, and independently replays proofs without trusting the agent.",
+    "keyFeatures": [
+      "Checks Lean 4 proofs in warm Lean processes, retries failures with automatic tactic chains and Mathlib premise search, and audits the axioms behind accepted proofs",
+      "Plausible counterexample search plus code/spec output comparisons expose cases where the formal model does not match the implementation",
+      "State-machine walking checks reachable states, invariants, liveness, induction, and recorded traces, returning short counterexample traces where found",
+      "Independent-kernel replay verifies every accepted proof again without running proof code, while the proof cache makes repeated checks fast",
+      "Approval locks hash approved specs and declaration-level changes so CI can fail when an agent weakens or edits a spec without reapproval",
+      "Ships an agent skill, staged HTTP workflow, one-shot `formal check`, GitHub Action, proof cache, Linux and macOS binaries, and source installs through Cargo"
+    ],
+    "bestFor": "Developers and coding agents working on non-trivial pure logic, protocols, or state machines who want machine-checked Lean evidence rather than model-generated confidence.",
+    "notIdealFor": "Side-effecting application code such as database, HTTP, or file workflows; teams unwilling to have a human read and approve Lean specifications; or Windows-first environments without a suitable Linux/macOS runner.",
+    "recentUpdates": "v3.3.0 was released on December 18, 2026, following the project's Show HN launch on December 14, 2026.",
+    "verdict": "An unusually rigorous agent-adjacent verification tool: it does not trust the model, instead forcing claims into Lean, checking spec-code correspondence, and making spec approval an explicit human-controlled gate.",
+    "tags": [
+      "Formal Verification",
+      "Lean 4",
+      "Proofs",
+      "State Machines",
+      "CLI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-18"
+  },
+  {
+    "slug": "polyact-cli",
+    "name": "PolyAct CLI",
+    "company": "ringlochid",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Users pay only for the Codex, Pi-provider, local-model, or custom Responses API model access they configure.",
+    "description": "PolyAct CLI is a parallel coding-agent harness forked from OpenAI Codex CLI. A scheduler opens and reuses worker threads that share a compact log, review one another's results, and continue goals across sessions, with support for multiple model providers, Git worktrees, and cross-platform terminal use.",
+    "keyFeatures": [
+      "Scheduler mode coordinates multiple worker threads that share a log and read details on demand, with eight concurrent threads by default",
+      "Threads, questions, and answers form persistent nodes with queued, running, merged, failed, abandoned, and inherited states",
+      "Per-role scheduler and thread model settings support Codex native access, Pi providers, OpenRouter, Ollama, LM Studio, and custom Responses API endpoints",
+      "Goals, follow-up control, session resume, named sessions, process forking, cross-process references, and optional memory support long-running work",
+      "Workers can share the checkout or use separate Git worktrees, with diff review, squash-merge-aware cleanup, and archive branches",
+      "Installs through shell script, PowerShell, or npm as `@polyact/cli` on Linux, macOS, and Windows"
+    ],
+    "bestFor": "Power users who want one terminal harness to pursue several related coding or research tasks in parallel while preserving shared context and reviewable worker state.",
+    "notIdealFor": "Users who need the officially supported OpenAI Codex CLI, a simple single-threaded agent, or a mature enterprise orchestration platform; PolyAct is a young research-oriented fork.",
+    "recentUpdates": "v0.177.6 was released on December 17, 2026, following a Show HN launch on December 16, 2026.",
+    "verdict": "A promising parallel evolution of the Codex CLI model: its shared-log scheduler and persistent worker threads address real multi-task context problems, though the research fork should be evaluated carefully before critical workflows.",
+    "tags": [
+      "Terminal",
+      "CLI",
+      "Parallel Agents",
+      "Codex",
+      "Worktrees",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-18"
   }
 ]
