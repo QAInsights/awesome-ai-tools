@@ -5,7 +5,7 @@
  * Generated for every tool with same-category alternatives (see
  * getAlternativesPageTools); thin pages are noindexed by the indexing rules.
  * Targets "best X alternative" / "X alternatives" queries. Visitor picks
- * lead, followed by category peers with head-to-head pages, then other peers.
+ * lead when available, otherwise hand-picked tools lead where configured.
  * Fully pre-rendered at build time so
  * search engines and AI crawlers get the full list in the initial HTML.
  */
@@ -18,7 +18,7 @@ import ToolNewsMentions from '../../../components/ToolNewsMentions.astro';
 import TopPickVote from '../../../components/TopPickVote.astro';
 import { formatDate, getAllTools, getCategorySlug, getToolBySlug, maxLastUpdated, type Tool } from '../../../lib/tools';
 import { robotsFor } from '../../../lib/indexing';
-import { getAlternativesPageTools, getComparisonsForTool, getRankedAlternativesFor, hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
+import { getAlternativesPageTools, getComparisonsForTool, getCuratedAlternativeSlugs, getRankedAlternativesFor, hasAlternativesPage, hasPricingPage } from '../../../lib/compare';
 import { alternativePriceLabel, bestAlternativeAnswer, blogPostsLinkingTo, buildAlternativesSeo, getSwitchGuidance, openSourceLabel, whySwitch } from '../../../lib/alternatives';
 import { getNewsMentionsForTool } from '../../../lib/tool-news';
 import { entryLabel } from '../../../lib/folio';
@@ -95,7 +95,7 @@ if (freeAlts.length > 0) {
 }
 faqs.push({
     q: `How were these ${displayName} alternatives chosen?`,
-    a: `Tools that visitors frequently opened after landing on this page appear first where we have enough data. The remaining picks are from ${tool.categoryClean}, ordered with head-to-head comparisons first, then entries with fuller tool profiles.`,
+    a: `Tools that visitors frequently opened after landing on this page appear first where we have enough data.${getCuratedAlternativeSlugs(tool.slug).length ? ' Otherwise, hand-picked tools appear first.' : ''} The remaining picks are from ${tool.categoryClean}, ordered with head-to-head comparisons first, then entries with fuller tool profiles.`,
 });
 
 const jsonLd = JSON.stringify({

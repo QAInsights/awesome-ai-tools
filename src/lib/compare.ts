@@ -9,6 +9,7 @@
 
 import alternativesPicksJson from '../../data/alternatives-picks.json';
 import comparisonsJson from '../../data/comparisons.json';
+import curatedAlternativesJson from '../../data/curated-alternatives.json';
 import { getAlternativesFor, getAllTools, getToolBySlug, type Tool } from './tools';
 import { isRecommendationCandidate } from './tool-availability.js';
 
@@ -69,16 +70,26 @@ export function rankAlternatives(alternatives: Tool[], comparedSlugs: ReadonlySe
 }
 
 const alternativePicks: Readonly<Record<string, Readonly<Record<string, number>>>> = alternativesPicksJson.picks;
+const curatedAlternatives = new Map<string, readonly string[]>(Object.entries(curatedAlternativesJson.alternatives));
 
-export function getRankedAlternativesFor(tool: Tool, counts = alternativePicks[tool.slug] ?? {}): Tool[] {
+export function getCuratedAlternativeSlugs(slug: string): readonly string[] {
+    return curatedAlternatives.get(slug) ?? [];
+}
+
+export function getRankedAlternativesFor(
+    tool: Tool,
+    counts = alternativePicks[tool.slug] ?? {},
+    curatedSlugs = getCuratedAlternativeSlugs(tool.slug),
+): Tool[] {
+    const resolvePick = (slug: string): Tool[] => {
+        const pick = getToolBySlug(slug);
+        return pick && pick.slug !== tool.slug && isRecommendationCandidate(pick) ? [pick] : [];
+    };
     const picks = Object.entries(counts)
         .sort(([, a], [, b]) => b - a)
-        .flatMap(([slug]) => {
-            const pick = getToolBySlug(slug);
-            return pick && pick.slug !== tool.slug && isRecommendationCandidate(pick) ? [pick] : [];
-        });
+        .flatMap(([slug]) => resolvePick(slug));
     const comparedSlugs = new Set(getComparisonsForTool(tool.slug).map(c => c.a === tool.slug ? c.b : c.a));
-    return rankAlternatives(getAlternativesFor(tool), comparedSlugs, picks);
+    return rankAlternatives(getAlternativesFor(tool), comparedSlugs, picks.length ? picks : [...new Set(curatedSlugs)].flatMap(resolvePick));
 }
 
 let _topCompared: Tool[] | null = null;
