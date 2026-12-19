@@ -19,9 +19,9 @@ const ad = bannerAds.find((entry) => entry.active);
         aria-label="Sponsored"
         data-ad-id={ad.id}
         data-dismissed="false"
-        class="top-ad-banner relative border-b border-border"
+        class="top-ad-banner relative w-full shrink-0 border-b border-border"
     >
-        <div class="flex items-center justify-between gap-2.5 px-3.5 md:px-6 min-h-[50px] md:min-h-[48px] py-1.5">
+        <div class="flex items-center justify-between gap-2.5 px-4 md:px-6 min-h-[50px] md:min-h-[48px] py-1.5">
             <a
                 href={ad.url}
                 target="_blank"
@@ -39,10 +39,7 @@ const ad = bannerAds.find((entry) => entry.active);
                     </svg>
                 </span>
                 <div class="min-w-0 flex-1 leading-tight md:flex md:items-center md:gap-2">
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-[13px] font-semibold text-ink">{ad.name}</span>
-                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gold/15 text-gold-hi leading-none tracking-wide">{ad.label}</span>
-                    </div>
+                    <span class="text-[13px] font-semibold text-ink shrink-0">{ad.name}</span>
                     <span class="text-[12px] md:text-[13px] text-ink-secondary block truncate group-hover:text-ink transition-colors">
                         {ad.tagline}
                     </span>
