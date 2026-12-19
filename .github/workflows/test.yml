@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - 'enrichment/refresh-*'
 
 permissions:
   contents: read
@@ -18,5 +19,42 @@ jobs:
         with:
           # Pin to 1.4.5: Bun 1.5.0 flips import.meta.env.DEV to true under `bun test`, breaking 3 prod-branch tests.
           bun-version: 1.4.5
-      - run: bun install --frozen-lockfile
+      - id: install
+        run: bun install --frozen-lockfile
+      - run: bun run validate:enriched
+        if: startsWith(github.ref, 'refs/heads/enrichment/refresh-') || startsWith(github.head_ref, 'enrichment/refresh-')
       - run: bun test --isolate
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+  enrichment-pr:
+    needs: test
+    # The cross-repo token can push branches but cannot create pull requests.
+    # Test the push itself, since bot-created PRs may require workflow approval.
+    if: >-
+      github.event_name == 'push' && github.event.created &&
+      startsWith(github.ref, 'refs/heads/enrichment/refresh-') && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    steps:
+      - name: Propose the refresh for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.test.result }}
+        run: |
+          set -euo pipefail
+          existing=$(gh pr list --head "$GITHUB_REF_NAME" --base main --state all --json url --jq '.[0].url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Already proposed at $existing"
+            exit 0
+          fi
+          flags=()
+          if [[ "$RESULT" != success ]]; then
+            flags+=(--draft)
+          fi
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh pr create --base main --head "$GITHUB_REF_NAME" "${flags[@]}" \
+            --title "Refresh enriched tool profiles" \
+            --body "The [initial coverage check and site tests]($run) finished with status **$RESULT**."
