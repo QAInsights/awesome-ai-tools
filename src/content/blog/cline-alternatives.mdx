@@ -1,0 +1,262 @@
+---
+title: "Cline Alternatives After the Replit Acquisition: 6 Open and First-Party Coding Agents"
+description: "Compare six Cline alternatives after Replit acquired Cline: Kilo Code, Roo Code, OpenCode, Goose, Codex CLI and Claude Code, plus export steps and shutdown dates."
+pubDate: 2026-12-19
+featured: true
+tags: ["cline", "replit", "coding-agents", "vs-code", "open-source", "roundup"]
+keyFacts:
+  changed:
+    date: "2026-12-16"
+    text: "Replit acquired Cline. New Cline account sign-ups, credit purchases, ClinePass sign-ups and Cline Cloud tasks closed immediately."
+    source: "https://docs.cline.bot/joining-replit"
+  unchanged:
+    date: "2026-12-16"
+    text: "Cline remains Apache-2.0 open source on GitHub, and its VS Code, JetBrains, CLI and Desktop apps continue working locally with BYOK providers or local models."
+    source: "https://docs.cline.bot/joining-replit"
+  switch:
+    date: "2027-01-15"
+    text: "Cline credits, ClinePass, sign-in, account dashboard and Desktop connectors stop working on January 15, 2027, with account data deleted by February 12, 2027."
+    source: "https://docs.cline.bot/joining-replit"
+---
+
+In this blog post, we will see which Cline alternatives I would shortlist after Replit acquired Cline, what shuts down on January 15, 2027, and what to check before moving your editor or terminal workflow. This builds on our [earlier comparison of Cline, Roo Code and Kilo Code](/blog/cline-vs-roo-code-vs-kilo-code), updated for the acquisition timeline and current releases.
+
+Facts, licences, prices and release links were checked on December 19, 2026. This is a source-based comparison, not a claim that I installed and benchmarked all six tools.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What happened to Cline](#what-happened-to-cline)
+3. [How to export your Cline data](#how-to-export-your-cline-data)
+4. [Kilo Code](#kilo-code)
+5. [Roo Code](#roo-code)
+6. [OpenCode](#opencode)
+7. [Goose](#goose)
+8. [Codex CLI](#codex-cli)
+9. [Claude Code](#claude-code)
+10. [Side-by-side comparison](#side-by-side-comparison)
+11. [Which one I would switch to](#which-one-i-would-switch-to)
+12. [Honest Pros and Cons](#honest-pros-and-cons)
+13. [FAQ](#faq)
+14. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+15. [Final Words](#final-words)
+16. [Sources](#sources)
+
+## The short answer
+
+The closest Cline alternatives are Kilo Code for an actively maintained open-source IDE extension across VS Code, JetBrains, CLI and desktop, Roo Code if you want the original VS Code fork layout (with a maintenance caveat noted below), and OpenCode or Goose for open-source BYOK agents outside the IDE. If you prefer a first-party harness, Codex CLI and Claude Code cover terminal and IDE workflows directly. You do not need to uninstall Cline today: the Apache-2.0 clients keep working locally with your own API keys or local models, while Cline accounts, Cline credits, ClinePass and Desktop connectors end on January 15, 2027.
+
+## What happened to Cline
+
+[Cline](/tools/cline), the open-source AI coding agent founded by Saoud Rizwan, has been acquired by Replit. Replit announced the acquisition on December 16, 2026, stating that the entire Cline team is joining Replit immediately to expand its enterprise and on-premises agent deployment capabilities.
+
+The operational source of truth is Cline's [joining Replit transition guide](https://docs.cline.bot/joining-replit), paired with [Replit's official announcement](https://replit.com/news/replit-acquires-cline) and [Cline's homepage FAQ](https://cline.bot/). [The Information](https://www.theinformation.com/newsletters/ai-agenda/replit-buys-small-coding-rival-paying-6-5-million-per-employee) independently reported the acquisition on December 16, 2026.
+
+| Date | What changes | What I would do |
+| --- | --- | --- |
+| December 16, 2026 | Replit announces the acquisition. New Cline account sign-ups, credit purchases, ClinePass sign-ups and organization creation close. Auto-renewal and credit auto top-up stop. Cline Cloud tasks are deprecated immediately and existing Cloud sessions no longer appear in the apps. Active Cline Teams purchases are automatically refunded, with Teams usable until January 15, 2027. | Update Cline to v4.1.30 or newer so the app displays the wind-down notices. Request a refund at app.cline.bot/refund-request if you have unused balance or a subscription you will not finish. |
+| January 15, 2027 | Cline credits and ClinePass end. Cline and ClinePass disappear from provider lists. Sign-in, the account dashboard and Cline Desktop connectors (such as Gmail) stop working. | Switch Cline to OpenRouter, Vercel AI Gateway, a direct provider key or a local model before this date, or move active repos to a replacement tool. |
+| By February 12, 2027 | All Cline account user data is deleted in accordance with the privacy notice, except where retention is required for legal, regulatory, tax, accounting, security or other legitimate business purposes. | Download any invoices or account records you need from the dashboard before January 15, when sign-in stops working. |
+
+Cline's [v4.1.30 release](https://github.com/cline/cline/releases/tag/v4.1.30) shipped on December 16, 2026. Cline's homepage also notes a 1-month free Replit Core coupon for ClinePass users. Because the VS Code extension, JetBrains plugin, CLI and desktop app run locally and remain Apache-2.0 licensed, you can keep running Cline with your own keys, though you should decide whether you want to rely on a repo whose core team has moved to Replit.
+
+## How to export your Cline data
+
+Cline stores task history, settings, rules and saved API keys on your computer rather than only in a hosted cloud, so local work does not vanish on January 15, 2027. Still, hosted account records, billing and Cloud tasks are winding down. I would follow five steps:
+
+1. **Handle refunds and billing records before January 15, 2027.** Use Cline's [refund request page](https://app.cline.bot/refund-request) if you want a refund on credits or ClinePass. Active Cline Teams purchases are refunded automatically. Save any receipts before account sign-in shuts off on January 15.
+2. **Back up your project instructions and MCP setup.** Copy `.clinerules` files from your repositories and record your MCP server definitions and custom prompts. Most alternatives below support MCP servers and markdown instruction files, even if the filename changes.
+3. **If you plan to stay on Cline locally, switch providers now.** Cline's [transition guide](https://docs.cline.bot/joining-replit#keep-using-cline) documents moving to OpenRouter (`openrouter/free` or paid credits), Vercel AI Gateway, direct provider keys (Anthropic, OpenAI, Gemini) or local models via Ollama or LM Studio (`cline local` in the CLI).
+4. **Update Cline to the latest release.** Cline warns that older versions do not know about the January 15 cutoff and will fail without explanation when calling Cline credits or ClinePass after that date.
+5. **Migrate one repository first.** Install your chosen alternative on a single active branch, port your project rules and MCP servers, run a small task and inspect the diff before switching your whole team.
+
+Steps 1, 3 and 4 come directly from Cline's official transition guide. Steps 2 and 5 are my migration precautions. Do not assume another tool will import Cline's local task history database automatically.
+
+## Kilo Code
+
+[Kilo Code](/tools/kilo-code) is the first Cline alternative I would try if you want an actively maintained, open-source drop-in across VS Code, JetBrains, the terminal and desktop.
+
+**Why it fits:** Built from the same VS Code agent lineage as Cline and Roo Code, the [official repository](https://github.com/Kilo-Org/kilocode) covers VS Code, JetBrains, a standalone CLI and Kilo Desktop, with structured modes (Architect, Code, Debug, Orchestrator), MCP support and bring-your-own-key access to any model provider.
+
+**Verified facts:** MIT, [v7.10.0](https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0) (December 18, 2026). The [official pricing page](https://kilo.ai/pricing) lists Free & Open Source at $0 for individuals (AI inference usage billed separately through your provider or Kilo balance), Teams at $15/user/month with a 14-day Enterprise trial (shared BYOK, centralized billing, usage analytics and data privacy controls), and custom Enterprise plans with SSO, OIDC, SCIM and audit logs.
+
+**Try it**, from the official README:
+
+Install the extension from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code), or install the CLI:
+
+```bash
+npm install -g @kilocode/cli
+```
+
+Or use the shell installer `curl -fsSL https://kilo.ai/cli/install | bash`.
+
+**Honest limitation:** Kilo Code's broad surface area (IDE extensions, CLI, desktop app and optional hosted team features) means more settings to audit if you only want a minimal single-editor extension.
+
+## Roo Code
+
+[Roo Code](/tools/roo-code) is the original open-source VS Code fork of Cline and stays closest to Cline's editor panel and custom-mode workflow, with an important caveat about its release cadence.
+
+**Why it fits:** The [official repository](https://github.com/RooCodeInc/Roo-Code) keeps the familiar VS Code sidebar, custom modes, approval controls and BYOK model configuration without tying you to a hosted billing account.
+
+**Verified facts:** Apache-2.0, [v3.54.0](https://github.com/RooCodeInc/Roo-Code/releases/tag/v3.54.0) (May 15, 2026). The extension is free and open source; you pay your model provider directly for API usage.
+
+**Try it:** Install directly from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=RooVeterinaryInc.roo-cline) and review the [official documentation](https://roocodeinc.github.io/Roo-Code/).
+
+**Honest limitation:** The last release on `RooCodeInc/Roo-Code` was v3.54.0 on May 15, 2026, and [roocode.com](https://roocode.com) now redirects its product focus to Roomote, a self-hosted cloud coding agent from the same creators. After leaving Cline because its team moved on, weigh whether a slower-moving VS Code repo fits your long-term needs compared with Kilo Code.
+
+## OpenCode
+
+[OpenCode](/tools/opencode) is my pick if you used Cline mostly for its open-source BYOK flexibility and are happy moving from an IDE sidebar into a fast terminal or desktop app.
+
+**Why it fits:** The [official repository](https://github.com/anomalyco/opencode) ships a full-screen TUI, a native desktop app, a web interface and Docker support, with multi-provider BYOK routing, local model support, MCP servers, skills, snapshots and permission controls.
+
+**Verified facts:** MIT, [v2.6.4](https://github.com/anomalyco/opencode/releases/tag/v2.6.4) (December 18, 2026). OpenCode is free and open source; you supply your own model provider keys or local models.
+
+**Try it**, from the official README:
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+Or install via npm (`npm i -g @opencode/cli@latest`), Homebrew (`brew install anomalyco/tap/opencode-v2`), or the macOS desktop cask (`brew install --cask opencode-desktop`).
+
+**Honest limitation:** OpenCode is terminal- and desktop-first rather than a native VS Code sidebar extension. If your workflow depends on inline editor diff decorations inside VS Code, Kilo Code is a closer fit.
+
+## Goose
+
+[Goose](/tools/goose) is a strong choice if you want a vendor-neutral, Apache-2.0 local agent stewarded under the Agentic AI Foundation rather than a single venture-backed startup.
+
+**Why it fits:** The [official repository](https://github.com/aaif-goose/goose) provides both a native Desktop app (macOS, Linux, Windows) and a CLI, connects to any major cloud or local LLM provider, and treats MCP servers as first-class extensions for reading code, running commands and automating developer tasks.
+
+**Verified facts:** Apache-2.0, [v1.64.0](https://github.com/aaif-goose/goose/releases/tag/v1.64.0) (December 17, 2026). Goose is free and open source; you pay only for the model provider APIs you configure or run local models for free.
+
+**Try it**, from the [official installation guide](https://goose-docs.ai/docs/getting-started/installation):
+
+Download the Desktop app for macOS, Linux or Windows, or install the CLI:
+
+```bash
+curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
+```
+
+**Honest limitation:** Goose is a standalone desktop app and CLI rather than an embedded VS Code extension. You review diffs in Git or your editor alongside it rather than inside a single IDE sidebar.
+
+## Codex CLI
+
+[Codex CLI](/tools/codex-cli) makes sense if your team already standardizes on OpenAI models and wants an open-source client with both terminal and IDE coverage.
+
+**Why it fits:** The [official repository](https://github.com/openai/codex) is a Rust-native CLI for macOS, Linux and Windows, paired with [official IDE extensions](https://developers.openai.com/codex/ide) for VS Code, Cursor and Windsurf. It supports sandboxed command execution, repository context and MCP tools.
+
+**Verified facts:** Apache-2.0, [rust-v0.179.0](https://github.com/openai/codex/releases/tag/rust-v0.179.0) (December 17, 2026). The CLI itself is open source; usage requires an OpenAI API key or an eligible ChatGPT subscription (verify current tiers on [OpenAI's Codex docs](https://developers.openai.com/codex/ide)).
+
+**Try it**, from the official README:
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+```
+
+On Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+```
+
+**Honest limitation:** Codex CLI is built around OpenAI's models and auth stack. If multi-provider BYOK or local Ollama models were your main reason for choosing Cline, OpenCode, Kilo Code or Goose will match your workflow better.
+
+## Claude Code
+
+[Claude Code](/tools/claude-code) is the pragmatic choice if you already used Cline primarily with Anthropic's Claude models and want a first-party harness across CLI and IDE.
+
+**Why it fits:** Anthropic's official agent runs in the terminal and integrates with VS Code and JetBrains, with project instruction files (`CLAUDE.md`), hooks, skills, subagents and MCP server support.
+
+**Verified facts:** Proprietary licence (Anthropic Commercial Terms), [v2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) (December 18, 2026). Usage requires a paid Claude plan or API billing via Anthropic, Amazon Bedrock or Google Vertex AI; verify current plans on [Claude's pricing page](https://claude.com/pricing).
+
+**Try it**, from the official README (note that npm installation is now deprecated):
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Or on macOS/Linux via Homebrew (`brew install --cask claude-code`) and on Windows via `winget install Anthropic.ClaudeCode`.
+
+**Honest limitation:** Claude Code is proprietary and tied to Claude models. It does not replace Cline's open-source licence or one-click local Ollama/LM Studio workflow.
+
+## Side-by-side comparison
+
+All six tools support agentic file edits, terminal execution and MCP integrations. These are architecture and licensing differences, not benchmark claims.
+
+| Tool | Surfaces | BYOK / Local models | Licence | Release checked |
+| --- | --- | --- | --- | --- |
+| [Kilo Code](/tools/kilo-code) | VS Code, JetBrains, CLI, Desktop | Yes (any provider + local) | MIT | v7.10.0 (Dec 18, 2026) |
+| [Roo Code](/tools/roo-code) | VS Code | Yes (any provider + local) | Apache-2.0 | v3.54.0 (May 15, 2026) |
+| [OpenCode](/tools/opencode) | CLI/TUI, Desktop, Web, Docker | Yes (multi-provider + local) | MIT | v2.6.4 (Dec 18, 2026) |
+| [Goose](/tools/goose) | Desktop (macOS, Linux, Windows), CLI | Yes (multi-provider + local) | Apache-2.0 | v1.64.0 (Dec 17, 2026) |
+| [Codex CLI](/tools/codex-cli) | CLI, VS Code, Cursor, Windsurf | OpenAI API / ChatGPT auth | Apache-2.0 | rust-v0.179.0 (Dec 17, 2026) |
+| [Claude Code](/tools/claude-code) | CLI, VS Code, JetBrains, Desktop, Web | Anthropic / Bedrock / Vertex | Proprietary | v2.1.353 (Dec 18, 2026) |
+
+Pricing details stay in the linked per-tool sections above. A free open-source client does not make frontier model inference free.
+
+## Which one I would switch to
+
+**If I want the closest drop-in replacement inside VS Code or JetBrains, I would start with Kilo Code.** It preserves the Cline-style sidebar and modes, supports JetBrains and CLI too, ships weekly releases under MIT, and lets individuals stay on BYOK for free.
+
+**If I want an open-source BYOK agent in the terminal or desktop, I would pick OpenCode.** Its pace of releases and multi-provider support make it easy to move away from any single vendor account.
+
+**If governance and foundation stewardship matter after watching another startup get acquired, I would shortlist Goose.** Moving under the Agentic AI Foundation under Apache-2.0 reduces single-company acquisition risk.
+
+**If I only ever pointed Cline at Anthropic or OpenAI models anyway, I would evaluate Claude Code or Codex CLI.** Cutting out the middle layer removes one extra extension to configure, at the cost of vendor lock-in.
+
+## Honest Pros and Cons
+
+**Pros:** Because Cline was open source and stored tasks locally, you are not facing an immediate local lockout. Switching to Kilo Code, OpenCode or Goose keeps your BYOK freedom and avoids rebuilding your MCP tooling from scratch.
+
+**Cons:** Moving off a hosted billing layer like ClinePass means managing your own API keys, spend limits and provider accounts (such as OpenRouter or direct vendor keys). None of the alternatives imports Cline's local task database automatically, and leaving an actively maintained startup extension means checking the health of your next tool's maintainer model too.
+
+## FAQ
+
+### Is Cline shutting down completely?
+
+No. Cline's hosted accounts, Cline credits, ClinePass, account dashboard and Cline Desktop connectors end on January 15, 2027, and Cline Cloud tasks were deprecated on December 16, 2026. The open-source Apache-2.0 VS Code extension, JetBrains plugin, CLI and desktop app remain on GitHub and continue working locally with your own API keys or local models.
+
+### When does Cline delete user data?
+
+Cline's [joining Replit guide](https://docs.cline.bot/joining-replit#your-data) states that account data will be deleted by February 12, 2027, except where retention is required for legal, regulatory, tax, accounting, security or other legitimate business purposes. Local task history and settings stored on your computer stay where they are.
+
+### How do I get a refund for Cline credits or ClinePass?
+
+Use Cline's [refund request page](https://app.cline.bot/refund-request). Active Cline Teams purchases are automatically refunded while remaining usable until January 15, 2027. ClinePass subscriptions do not auto-renew, and ClinePass users also receive a 1-month free Replit Core coupon.
+
+### Can I keep using Cline without a Cline account?
+
+Yes. Update to the latest Cline version and switch API Provider to OpenRouter, Vercel AI Gateway, a direct provider key (Anthropic, OpenAI, Google Gemini) or local models through Ollama or LM Studio.
+
+### Which Cline alternative is closest in VS Code?
+
+Kilo Code is the closest actively maintained VS Code replacement, with JetBrains, CLI and Desktop support as well. Roo Code shares the same Cline lineage in VS Code, though its open-source extension has not had a release since v3.54.0 in May 2026 as the creators shifted focus to Roomote.
+
+### What happened to Continue as an alternative?
+
+[Continue](/tools/continue) was acquired by Cursor in June 2026, with its hosted product shut down and its open-source codebase frozen at v2.0.0. That is why it is not recommended as a fresh migration target here.
+
+## How this ties to ai.dosa.dev
+
+The [Cline catalog page](/tools/cline) now records the Replit acquisition, the December 16 sign-up freeze, the January 15, 2027 end date for Cline credits and ClinePass, and the February 12, 2027 account data deletion window. Our earlier [Cline vs Roo Code vs Kilo Code](/blog/cline-vs-roo-code-vs-kilo-code) breakdown remains useful for understanding the shared lineage, while this guide reflects the post-acquisition state of every project.
+
+Use the linked tool pages on ai.dosa.dev to compare licences and surfaces, then verify current releases and pricing at the primary sources before rolling a replacement out to your team.
+
+## Final Words
+
+If you used Cline credits or ClinePass, request any needed refund and switch your provider or replacement tool well before January 15, 2027. If you already used Cline with your own API keys or local models, you have time to evaluate Kilo Code, OpenCode or Goose on a single low-risk branch before deciding whether to stay or move.
+
+Happy Testing! Are you keeping Cline locally with OpenRouter or Ollama, or moving to another agent?
+
+## Sources
+
+Checked December 19, 2026. Official sources are used for timelines, licences, installation, prices and releases; reporting supplies acquisition context.
+
+- Cline and Replit acquisition (December 16, 2026): [Replit official announcement](https://replit.com/news/replit-acquires-cline), [Cline homepage FAQ](https://cline.bot/), [Cline joining Replit transition guide](https://docs.cline.bot/joining-replit), [Cline v4.1.30 release](https://github.com/cline/cline/releases/tag/v4.1.30), [The Information report](https://www.theinformation.com/newsletters/ai-agenda/replit-buys-small-coding-rival-paying-6-5-million-per-employee).
+- Kilo Code: [README, MIT licence and install](https://github.com/Kilo-Org/kilocode), [v7.10.0 release](https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0), [official pricing](https://kilo.ai/pricing), [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code).
+- Roo Code: [README and Apache-2.0 licence](https://github.com/RooCodeInc/Roo-Code), [v3.54.0 release](https://github.com/RooCodeInc/Roo-Code/releases/tag/v3.54.0), [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=RooVeterinaryInc.roo-cline), [Roomote site](https://roocode.com).
+- OpenCode: [README, MIT licence and install](https://github.com/anomalyco/opencode), [v2.6.4 release](https://github.com/anomalyco/opencode/releases/tag/v2.6.4), [official CLI docs](https://opencode.ai/docs/cli/).
+- Goose: [README and Apache-2.0 licence](https://github.com/aaif-goose/goose), [v1.64.0 release](https://github.com/aaif-goose/goose/releases/tag/v1.64.0), [official installation docs](https://goose-docs.ai/docs/getting-started/installation).
+- Codex CLI: [README, Apache-2.0 licence and install](https://github.com/openai/codex), [rust-v0.179.0 release](https://github.com/openai/codex/releases/tag/rust-v0.179.0), [official Codex IDE docs](https://developers.openai.com/codex/ide).
+- Claude Code: [README and install](https://github.com/anthropics/claude-code), [v2.1.353 release](https://github.com/anthropics/claude-code/releases/tag/v2.1.353), [official Claude pricing](https://claude.com/pricing).
