@@ -23,6 +23,7 @@ describe('facetScore', () => {
         const android = getBestFacets().find(facet => facet.slug === 'ai-coding-tools-for-android')!;
         expect(facetScore(android, tool('agent', { description: 'Runs on legacy Android devices.' }))).toBe(0);
         expect(facetScore(android, tool('ide', { description: 'Supports Android development.' }))).toBeGreaterThan(0);
+        expect(facetScore(android, tool('qa', { description: 'Android automation on physical devices.' }))).toBeGreaterThan(0);
     });
 
     test('weights where a match appears', () => {
