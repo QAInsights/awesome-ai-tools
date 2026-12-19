@@ -16626,5 +16626,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-18"
+  },
+  {
+    "slug": "fredrin",
+    "name": "Fredrin",
+    "company": "Fredrin",
+    "pricing": "freemium",
+    "pricingDetail": "Free forever for solo developers and teams of up to 5 members, including unlimited private repos, remote agents, 14 built-in apps and $5 of starter credit for Fredrin AI and Cloud compute. Pro starts at $20/month. Coding agents run on your existing Claude Max or ChatGPT plan or your own API keys.",
+    "description": "Fredrin is a multiplayer software factory where engineering teams and AI coding agents plan, file tickets via customizable orchestrator bots, build and ship together. It runs Claude Code on your Claude Max plan, Codex on your ChatGPT plan or direct API keys with per-ticket model selection, supports paired remote worker machines and cloud agents, and includes a self-learning project memory ('Brain') plus 14 integrated workspace apps.",
+    "keyFeatures": [
+      "Multiplayer workspace where teammates and AI workers collaborate per ticket",
+      "Bring your existing Claude Code (Claude Max), Codex (ChatGPT) or API-key subscriptions",
+      "Customizable orchestrator bots that turn chat discussions into structured tickets",
+      "Cloud agents and paired remote worker machines with unlimited concurrent ticket workers",
+      "Self-learning project Brain and 14 built-in apps including Terminal, Tickets, Automations, Code, Vercel, Railway, Neon and Meets"
+    ],
+    "bestFor": "Small to mid-sized product teams that want a shared multiplayer workspace for orchestrating Claude Code and Codex workers across tickets.",
+    "notIdealFor": "Developers who prefer an open-source, strictly local CLI or single-editor extension without an all-in-one cloud workspace.",
+    "recentUpdates": "Launched Cloud Agents and featured on Show HN on December 18, 2026 (49 points), with a free tier for up to 5 team members.",
+    "verdict": "A well-packaged collaborative workspace for teams already paying for Claude Code or Codex subscriptions who want shared ticket orchestration and cloud workers.",
+    "tags": [
+      "Autonomous Agents",
+      "Multi-Agent",
+      "Cloud Agents",
+      "Team Collaboration",
+      "Claude Code",
+      "Codex"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "agentic-qe",
+    "name": "Agentic QE",
+    "company": "Dragan Spiridonov",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Users pay only for the underlying coding agent or model provider they connect.",
+    "description": "Agentic QE (Agentic QE Fleet) is an open-source AI-powered quality engineering platform built for coding agents such as Claude Code. It provides specialized QE agents and skills to generate tests, investigate coverage gaps, analyze flaky test behavior and coordinate quality checks across the software development lifecycle with inspectable evidence.",
+    "keyFeatures": [
+      "Specialized quality engineering agents and skills designed for coding agents including Claude Code",
+      "Automated test generation, coverage-gap investigation and flaky-test analysis",
+      "Evidence-first quality checks coordinated across stages of the SDLC",
+      "MIT-licensed open-source repository with active releases (v3.16.0)"
+    ],
+    "bestFor": "QA engineers and development teams using Claude Code or similar coding agents who want structured, repeatable quality engineering workflows.",
+    "notIdealFor": "Teams looking for a hosted no-code browser QA SaaS with zero local agent configuration.",
+    "recentUpdates": "Released v3.16.0 on December 18, 2026, reaching 550 GitHub stars and 109 forks.",
+    "verdict": "A mature, actively maintained MIT-licensed quality engineering toolkit that gives coding agents structured test-generation and flakiness-investigation workflows.",
+    "tags": [
+      "AI Testing",
+      "Quality Engineering",
+      "Agent Skills",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "takt",
+    "name": "Takt",
+    "company": "Carmine Paolino",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source. Runs locally on macOS, Linux and Windows with no paid subscription required.",
+    "description": "Takt is a free, open-source job scheduler and resource manager for running multiple Claude Code and Codex coding agents without bogging down your computer. It isolates builds and tests, cleans up temporary files, runs what fits within local CPU and RAM budgets while queuing excess jobs, shows a live hardware-pressure dashboard, and can share work with another connected machine.",
+    "keyFeatures": [
+      "Resource-aware job scheduler that runs concurrent Claude Code and Codex builds/tests within local CPU and memory limits",
+      "Automatic queuing of excess agent tasks and cleanup of temporary build artifacts",
+      "Live terminal dashboard displaying CPU load, memory pressure, disk/network I/O and queue wait times",
+      "Optional work sharing across a second connected machine",
+      "Single-command installers for macOS, Linux and Windows"
+    ],
+    "bestFor": "Developers running several parallel Claude Code or Codex sessions on a laptop who want builds and tests throttled and isolated so their machine stays responsive.",
+    "notIdealFor": "Developers running only one coding agent at a time or offloading all execution to remote cloud sandboxes.",
+    "recentUpdates": "Released v0.3.0 stable on December 19, 2026, following its December 16 Show HN launch (135 GitHub stars).",
+    "verdict": "A practical, lightweight scheduler that solves a real day-to-day bottleneck for parallel coding-agent users: keeping local laptops fast under heavy build and test load.",
+    "tags": [
+      "Developer Productivity",
+      "Parallel Agents",
+      "Job Scheduler",
+      "Claude Code",
+      "Codex",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "wigolo",
+    "name": "Wigolo",
+    "company": "Towhid Khan",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the AGPL-3.0 license. Local-first with no API keys, no cloud account and $0 per query.",
+    "description": "Wigolo is an open-source (AGPL-3.0) local-first web intelligence MCP server for AI coding agents. It gives Claude Code, Cursor, Codex, Gemini CLI, OpenCode, VS Code, Windsurf, Zed and Antigravity local web search, page fetching, crawling and research without external search API keys or metered cloud bills.",
+    "keyFeatures": [
+      "Local-first web search, page fetch, crawl and research exposed over MCP",
+      "Zero API keys, zero cloud dependency and $0 per query",
+      "Works across Claude Code, Cursor, Codex, Gemini CLI, OpenCode, VS Code, Windsurf, Zed and Antigravity",
+      "AGPL-3.0 open-source repository with active community adoption"
+    ],
+    "bestFor": "Developers who want their coding agents to search and read up-to-date web docs locally over MCP without paying for metered search APIs.",
+    "notIdealFor": "Organizations whose legal policies prohibit AGPL-3.0 tools or teams requiring a managed SLA-backed search API.",
+    "recentUpdates": "Released v0.4.0 on December 14, 2026, with over 5,700 GitHub stars and active daily commits.",
+    "verdict": "A high-utility, zero-cost local MCP server that replaces paid web-search APIs for nearly every major coding agent.",
+    "tags": [
+      "MCP",
+      "Web Search",
+      "Local-First",
+      "Developer Productivity",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "devbeacon",
+    "name": "DevBeacon",
+    "company": "Cotton & Dickens",
+    "pricing": "paid",
+    "pricingDetail": "€24.99 one-time personal Mac licence covering all Macs you own (sold via Gumroad), with a 14-day free trial requiring no account or payment details. Companion iOS app available on the App Store.",
+    "description": "DevBeacon is a native macOS notch and menu-bar monitor (macOS 26+) with an iOS companion app that keeps AI coding agents like Claude Code and Codex visible at a glance. It shows which agents are working, finished or waiting for approval, lets you inspect active tool calls and Git diffs from the notch, and jumps straight back into your editor.",
+    "keyFeatures": [
+      "macOS notch and menu-bar Glance view showing live Claude Code and Codex session status",
+      "Immediate alerts when an agent finishes or pauses waiting for human approval",
+      "Session inspection for active tool calls, Git changes and one-click jump back to your editor",
+      "Native iOS companion app on the App Store for monitoring sessions away from your desk",
+      "One-time personal licence with a 14-day no-account trial"
+    ],
+    "bestFor": "macOS developers running multiple Claude Code or Codex sessions who want unobtrusive notch/menu-bar visibility and iPhone notifications without a monthly subscription.",
+    "notIdealFor": "Windows or Linux developers, or macOS users on versions older than macOS 26.",
+    "recentUpdates": "Shipped v1.1.0 stable release with an App Store iOS companion and launched on Show HN on December 14, 2026.",
+    "verdict": "A polished, single-purchase Mac utility that turns the notch into a focused status HUD for parallel coding agents.",
+    "tags": [
+      "macOS",
+      "Agent Monitoring",
+      "Developer Productivity",
+      "Claude Code",
+      "Codex"
+    ],
+    "lastUpdated": "2026-12-19"
   }
 ]
