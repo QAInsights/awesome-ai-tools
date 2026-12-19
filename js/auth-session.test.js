@@ -29,4 +29,11 @@ describe('auth session configuration', () => {
             '/category/ai-ides#fragment', '/category/ai-ides\n', `/tools/${'a'.repeat(129)}`, null,
         ]) expect(resolveAuthReturnPath(path)).toBe('/');
     });
+
+    test('allows only the canonical alternatives route for tool subpages', () => {
+        expect(resolveAuthReturnPath('/tools/grok-build/alternatives/')).toBe('/tools/grok-build/alternatives');
+        for (const path of ['/tools/grok-build/alternatives/extra', '//evil.example/tools/grok-build/alternatives', '/tools/grok-build/alternatives?next=//evil.example', '/tools/%2F%2Fevil.example/alternatives', `/tools/${'a'.repeat(129)}/alternatives`]) {
+            expect(resolveAuthReturnPath(path)).toBe('/');
+        }
+    });
 });

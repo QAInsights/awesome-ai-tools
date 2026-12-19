@@ -19,6 +19,7 @@ export const AUTH_RETURN_PATHS = Object.freeze([
 
 const authReturnPaths = new Set(AUTH_RETURN_PATHS);
 const directoryReturnPath = /^\/(?:tools|category)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
+const alternativesReturnPath = /^\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)\/alternatives\/?$/;
 
 export function resolveAuthReturnPath(path) {
     if (typeof path !== 'string') return '/';
@@ -30,7 +31,7 @@ export function resolveAuthReturnPath(path) {
         if (!zh) return bare;
         return bare === '/' ? '/zh/' : `/zh${bare}`;
     }
-    const match = bare.match(directoryReturnPath);
+    const match = bare.match(directoryReturnPath) ?? bare.match(alternativesReturnPath);
     if (match && match[0] === bare && match[1].length <= 128) {
         const clean = bare.replace(/\/$/, '');
         return zh ? `/zh${clean}` : clean;
