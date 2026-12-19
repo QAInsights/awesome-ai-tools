@@ -53,6 +53,32 @@ describe('alternatives pages', () => {
         expect(getRankedAlternativesFor(ponytail)).toEqual(getRankedAlternativesFor(ponytail, {}));
     });
 
+    test('Ponytail leads with the curated tools in file order, followed by its usual peers', () => {
+        const ponytail = getToolBySlug('ponytail')!;
+        expect(ponytail.categoryClean).toBe('Developer Productivity & Workflow');
+        const curated = ['agent-skills', 'matt-pocock-skills', '100x-engineer-skill', 'modern-web-guidance', 'unslop'];
+        const ranked = getRankedAlternativesFor(ponytail).map(t => t.slug);
+        const usual = getRankedAlternativesFor(ponytail, {}, []).map(t => t.slug);
+        expect(ranked).toEqual([...curated, ...usual.filter(slug => !curated.includes(slug))]);
+    });
+
+    test('eligible visitor picks override the curated list', () => {
+        const ponytail = getToolBySlug('ponytail')!;
+        const counts = { zed: 10 };
+        const ranked = getRankedAlternativesFor(ponytail, counts);
+        expect(ranked[0]?.slug).toBe('zed');
+        expect(ranked).toEqual(getRankedAlternativesFor(ponytail, counts, []));
+    });
+
+    test('curated alternatives include active cross-category tools but skip invalid slugs and duplicates', () => {
+        const ponytail = getToolBySlug('ponytail')!;
+        const zed = getToolBySlug('zed')!;
+        expect(zed.category).not.toBe(ponytail.category);
+        const usual = getRankedAlternativesFor(ponytail, {}, []);
+        const ranked = getRankedAlternativesFor(ponytail, { 'unknown-pick': 5 }, ['unknown-tool', 'ponytail', 'conductor', 'zed', 'zed']);
+        expect(ranked).toEqual([zed, ...usual]);
+    });
+
     test('why-switch copy comes only from bestFor / notIdealFor', () => {
         expect(whySwitch(makeTool('a', { bestFor: 'Teams that live in the terminal.' }))).toBe('Teams that live in the terminal.');
         expect(whySwitch(makeTool('a', null))).toBe('');
