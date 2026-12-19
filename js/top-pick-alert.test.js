@@ -49,3 +49,22 @@ test('continues once after OAuth only on the matching page and before expiry', a
     await Promise.resolve();
     expect(reloaded.follow.hidden).toBe(true);
 });
+
+test('a guest returning from cancelled OAuth can retry only while the saved vote is current', async () => {
+    const guest = setup();
+    guest.alert.setVoteCurrent(true);
+    await guest.alert.voteSaved();
+    await guest.click();
+    expect(guest.signIn.hidden).toBe(false);
+
+    const returned = setup({ storage: guest.storage });
+    await Promise.resolve();
+    expect(returned.signIn.hidden).toBe(true);
+    returned.alert.setVoteCurrent(true);
+    expect(returned.signIn.hidden).toBe(false);
+    expect(returned.follow.hidden).toBe(true);
+    await returned.click();
+    expect(returned.calls).toEqual([['top_pick_alert', 'Cline']]);
+    returned.alert.setVoteCurrent(false);
+    expect(returned.signIn.hidden).toBe(true);
+});

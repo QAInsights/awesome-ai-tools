@@ -16,6 +16,7 @@ export function initializeTopPickAlert(root, source, {
     const { toolSlug: target, toolName } = signIn.dataset;
     let guestSaved = false;
     let voteCurrent = false;
+    let authReady = false;
     let signedIn = false;
     let impressed = false;
     let intentUntil = 0;
@@ -30,7 +31,7 @@ export function initializeTopPickAlert(root, source, {
     }
 
     function render() {
-        signIn.hidden = signedIn || !guestSaved || !voteCurrent;
+        signIn.hidden = !authReady || signedIn || !voteCurrent || !(guestSaved || readIntent());
         root.hidden = signIn.hidden && follow.hidden;
         if (!signIn.hidden && !impressed) {
             impressed = true;
@@ -61,7 +62,10 @@ export function initializeTopPickAlert(root, source, {
         attribution.open(TRIGGER, toolName);
     });
     authManager.onAuthChange(syncAuth);
-    const ready = modalReady.then(syncAuth);
+    const ready = modalReady.then(() => {
+        authReady = true;
+        syncAuth();
+    });
     return {
         setVoteCurrent(current) {
             voteCurrent = current;
