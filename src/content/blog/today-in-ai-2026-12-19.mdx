@@ -1,0 +1,60 @@
+---
+title: "Google ships Gemini Helium, a cheaper model for high-volume work"
+description: "Gemini Helium cuts output tokens 40% and coding costs up to 30%, LangChain launches raven-1 for agent evals, and OpenAI models tune kernels for Etched silicon."
+pubDate: 2026-12-19
+tags: ["news","today-in-ai","google","gemini","langchain","agents","openai","chips"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-19 UTC.
+
+Google's new midrange model leads a day of developer-facing releases: cheaper agent evals from LangChain and models writing kernels for unfamiliar chips.
+
+## Google ships Gemini Helium, a cheaper model for high-volume work
+
+**What happened:** Google DeepMind released Gemini Helium, which at its default thinking setting matches Gemini Hydrogen's top intelligence score while using over 40% fewer output tokens. Google says it cuts live coding costs by 20% to 30% at medium thinking and is live in the Gemini API, AI Studio, the Gemini app and Search.
+
+**Why it matters:** Teams running parallel subagents or high-volume coding jobs can swap the model name in existing configs and compare bills, with Google claiming the same top score at lower token spend.
+
+[Source: Google DeepMind](<https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/>)
+
+## LangChain releases raven-1 to evaluate agent trajectories
+
+**What happened:** LangChain released raven-1, a model built to evaluate full agent trajectories, returning evidence spans that point to the messages and tool calls behind a result. It costs $0.00075 per request plus $0.0025 per million input tokens, and LangChain says it delivers 90% of Opus 5.5's accuracy at 450x lower cost.
+
+**Why it matters:** At that price, teams can evaluate every production agent run instead of sampling a fraction, and jump straight to the tool call that caused a failure.
+
+[Source: LangChain](<https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories>)
+
+## OpenAI models write a Kimi-K3 kernel for Etched silicon in 28 hours
+
+**What happened:** OpenAI and Etched say OpenAI models, given documentation for Etched's programming model and architecture, built a numerically accurate Kimi-K3 Gated MLA kernel and optimized it to 97% of roofline in 28 hours. The models also raised prefill throughput per chip by 14.2% on an already optimized implementation in 30 hours.
+
+**Why it matters:** If kernel work for unfamiliar accelerators can be automated in hours, porting inference to non-Nvidia hardware stops being a months-long engineering project.
+
+[Source: OpenAI](<https://openai.com/index/faster-inference-with-etched/>)
+
+## Second Circuit revives DMCA claims against OpenAI over training data
+
+**What happened:** A divided Second Circuit panel vacated the dismissal of two news publishers' claims that OpenAI stripped copyright management information from their articles before using them to train ChatGPT, in In re OpenAI, Inc. Copyright Infringement Litigation.
+
+**Why it matters:** The ruling reopens a threshold question that had disposed of many copyright management information claims in AI training cases, so dataset provenance and metadata handling are back in play for builders.
+
+[Source: Law.com](<https://www.law.com/newyorklawjournal/2026/12/18/second-circuit-revives-dmca-claims-against-openai-over-ai-training-/>)
+
+## OpenAI and Meta join Google with new models on the same day
+
+**What happened:** SiliconANGLE reports OpenAI introduced GPT-Live-1.2, which can ingest video footage and generate prompt responses at the same time, and Meta released Muse Glimmer 1.5, designed to run on consumer desktops, alongside Google's Gemini Helium.
+
+**Why it matters:** Builders get a live video-capable model and a desktop-class open model in the same week as a cheaper midrange Gemini, widening the options for on-device and real-time apps.
+
+[Source: SiliconANGLE](<https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models/>)
+
+## Sources
+
+- [Google DeepMind](<https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/>)
+- [LangChain](<https://www.langchain.com/blog/raven-1-evaluating-agent-trajectories>)
+- [OpenAI](<https://openai.com/index/faster-inference-with-etched/>)
+- [Law.com](<https://www.law.com/newyorklawjournal/2026/12/18/second-circuit-revives-dmca-claims-against-openai-over-ai-training-/>)
+- [SiliconANGLE](<https://siliconangle.com/2026/12/18/google-openai-and-meta-release-new-ai-models/>)

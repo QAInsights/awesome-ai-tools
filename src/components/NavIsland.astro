@@ -257,7 +257,7 @@ const linkAttrs = (item: NavItem) => ({
         --ni-open-w: min(1080px, calc(100vw - 32px));
         --ni-ease: cubic-bezier(0.22, 1, 0.36, 1);
         position: fixed;
-        top: 10px;
+        top: calc(var(--ad-banner-h, 0px) + 10px);
         left: 50%;
         z-index: 45;
         width: var(--ni-w);
@@ -269,7 +269,7 @@ const linkAttrs = (item: NavItem) => ({
         border: 1px solid #2a2a2a;
         box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 20px 50px -20px rgba(226, 196, 138, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.04);
         will-change: width;
-        transition: width 0.16s var(--ni-ease), border-radius 0.16s var(--ni-ease), box-shadow 0.14s ease;
+        transition: top 0.2s var(--ni-ease), width 0.16s var(--ni-ease), border-radius 0.16s var(--ni-ease), box-shadow 0.14s ease;
     }
     @media (min-width: 1280px) {
         .ni { --ni-w: min(520px, calc(100vw - 960px)); }
