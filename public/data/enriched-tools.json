@@ -2049,10 +2049,10 @@
   {
     "slug": "cline",
     "name": "Cline",
-    "company": "Cline",
+    "company": "Cline (Replit)",
     "pricing": "open-source",
-    "pricingDetail": "Cline is free and open-source. Users pay directly for AI model usage based on their chosen provider's pricing, or they may utilize an optional ClinePass subscription ($9.99/month) for increased usage on specific models.",
-    "description": "Cline is an open-source AI coding agent available as a VS Code extension, JetBrains plugin, CLI, and desktop application. It operates by reading your codebase, executing terminal commands, and performing file edits through a natural language conversation, requiring your explicit approval for every action.",
+    "pricingDetail": "Cline remains free and open source under Apache-2.0 with BYOK providers (OpenRouter, Vercel AI Gateway, direct Anthropic/OpenAI/Gemini keys) or local models (Ollama/LM Studio). Following Replit's December 16, 2026 acquisition, new Cline account sign-ups, credit purchases and ClinePass sign-ups are closed. Existing Cline credits and ClinePass subscriptions work until January 15, 2027 without auto-renewal; refunds are available at app.cline.bot/refund-request and active Teams purchases are automatically refunded.",
+    "description": "Cline is an open-source (Apache-2.0) AI coding agent available as a VS Code extension, JetBrains plugin, CLI, and desktop application with Plan and Act modes and human-in-the-loop approvals. Replit acquired Cline on December 16, 2026: new Cline account sign-ups, credit purchases, ClinePass sign-ups and Cline Cloud tasks closed immediately, while existing credits, ClinePass, sign-in and Desktop connectors stop working on January 15, 2027 and account data is deleted by February 12, 2027. The open-source local apps continue working with BYOK providers or local models.",
     "keyFeatures": [
       "Autonomous agentic workflow with Plan and Act modes",
       "Human-in-the-loop approval for all file edits and terminal commands",
@@ -2060,18 +2060,19 @@
       "Project-specific rules and conventions via .clinerules files",
       "Multi-surface support covering VS Code, JetBrains, CLI, and native desktop app"
     ],
-    "bestFor": "Developers who want a free, flexible, and agent-first coding assistant that runs on their own hardware and supports custom model configurations.",
-    "notIdealFor": "Users who prefer a single, all-inclusive price for both the software and model inference, or those who require fully autonomous, unmonitored execution without carefully managing safety settings.",
-    "recentUpdates": "The October 2026 releases (v0.0.49 for Desktop, v4.1.26 for Extensions) introduced a new Changes pane for diff reviews, integrated project file trees, terminal panels, and improved local model management, alongside critical fixes for session compaction and task reattachment.",
-    "verdict": "Cline is a powerful, highly transparent, and flexible agentic coding tool that excels at integrating deep codebase context with external tools, making it a top choice for developers seeking an extensible and non-proprietary AI assistant.",
+    "bestFor": "Existing Cline users running local or BYOK models who want to keep their workflow while evaluating long-term alternatives after the Replit acquisition.",
+    "notIdealFor": "Teams looking for a hosted Cline account, ClinePass billing, Cline Cloud tasks or Desktop connectors, all of which are shutting down by January 15, 2027.",
+    "recentUpdates": "Replit acquired Cline on December 16, 2026, with the entire Cline team joining Replit. New account sign-ups, credit purchases, ClinePass sign-ups and Cline Cloud tasks closed December 16; existing Cline credits, ClinePass, sign-in and Desktop connectors end January 15, 2027; and account data is deleted by February 12, 2027. Latest open-source release: v4.1.30 (December 16, 2026).",
+    "verdict": "The Apache-2.0 local clients still work with OpenRouter, Vercel AI Gateway, direct API keys or local models, but hosted Cline accounts and ClinePass end January 15, 2027. Request any needed refund early and evaluate actively maintained alternatives such as Kilo Code, OpenCode or Goose.",
     "tags": [
       "AI Coding Assistant",
       "Agentic Workflow",
       "IDE Extension",
       "Open Source",
-      "Terminal Integration"
+      "Terminal Integration",
+      "Acquired"
     ],
-    "lastUpdated": "2026-11-25"
+    "lastUpdated": "2026-12-19"
   },
   {
     "slug": "kilo-code",
