@@ -1,0 +1,130 @@
+---
+/**
+ * TopAdvertBanner - dismissable top sponsor strip (Warm Gradient Strip).
+ *
+ * Reads the active entry from src/data/banner-ads.json and renders it above
+ * the header chrome. Persists dismissal per ad ID in localStorage before first
+ * paint to avoid flash/layout shift, and exposes its rendered height as
+ * --ad-banner-h so NavIsland clears it cleanly on desktop.
+ */
+import bannerAds from '../data/banner-ads.json';
+
+const ad = bannerAds.find((entry) => entry.active);
+---
+
+{ad && (
+    <div
+        id="topAdvertBanner"
+        role="region"
+        aria-label="Sponsored"
+        data-ad-id={ad.id}
+        data-dismissed="false"
+        class="top-ad-banner relative border-b border-border"
+    >
+        <div class="flex items-center justify-between gap-2.5 px-3.5 md:px-6 min-h-[50px] md:min-h-[48px] py-1.5">
+            <a
+                href={ad.url}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                class="flex items-center gap-2.5 min-w-0 flex-1 no-underline group"
+            >
+                <span
+                    class="w-6 h-6 md:w-5 md:h-5 rounded-md bg-gradient-to-br from-gold-hi to-gold-lo text-black flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                >
+                    <svg class="w-3.5 h-3.5 md:w-3 md:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                </span>
+                <div class="min-w-0 flex-1 leading-tight md:flex md:items-center md:gap-2">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[13px] font-semibold text-ink">{ad.name}</span>
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gold/15 text-gold-hi leading-none tracking-wide">{ad.label}</span>
+                    </div>
+                    <span class="text-[12px] md:text-[13px] text-ink-secondary block truncate group-hover:text-ink transition-colors">
+                        {ad.tagline}
+                    </span>
+                </div>
+            </a>
+            <a
+                href={ad.url}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                class="shrink-0 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-hi to-gold-lo text-black font-semibold text-[12px] px-3 md:px-3.5 py-1.5 whitespace-nowrap no-underline hover:brightness-110 active:scale-[0.98] transition-all"
+            >
+                <span class="md:hidden">{ad.mobileCta}</span>
+                <span class="hidden md:inline">{ad.cta}</span>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+            <button
+                type="button"
+                data-dismiss-ad-banner
+                aria-label="Dismiss sponsor banner"
+                title="Dismiss"
+                class="shrink-0 flex items-center justify-center w-11 h-11 -mr-2 md:w-8 md:h-8 md:mr-0 rounded-full text-ink-muted hover:text-ink hover:bg-white/10 active:scale-95 transition-colors cursor-pointer"
+            >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <style>
+        .top-ad-banner {
+            background: linear-gradient(
+                90deg,
+                rgba(242, 192, 64, 0.1) 0%,
+                rgba(15, 13, 10, 0.98) 42%,
+                rgba(226, 196, 138, 0.07) 100%
+            );
+            overflow: hidden;
+            transition: max-height 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, border-color 180ms ease;
+        }
+        .top-ad-banner[data-dismissed='true'] {
+            display: none;
+        }
+    </style>
+
+    <script is:inline>
+        (() => {
+            const banner = document.getElementById('topAdvertBanner');
+            if (!banner) return;
+
+            const adId = banner.dataset.adId || 'default';
+            const storageKey = `dosa:ad-banner-dismissed:${adId}`;
+            const root = document.documentElement;
+
+            const syncHeight = () => {
+                const visible = banner.isConnected && banner.dataset.dismissed !== 'true';
+                root.style.setProperty('--ad-banner-h', visible ? `${banner.offsetHeight}px` : '0px');
+            };
+
+            try {
+                if (localStorage.getItem(storageKey) === '1') {
+                    banner.dataset.dismissed = 'true';
+                    syncHeight();
+                    return;
+                }
+            } catch {}
+
+            syncHeight();
+
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(syncHeight).observe(banner);
+            }
+            window.addEventListener('resize', syncHeight, { passive: true });
+
+            const dismissBtn = banner.querySelector('[data-dismiss-ad-banner]');
+            dismissBtn?.addEventListener('click', () => {
+                banner.dataset.dismissed = 'true';
+                syncHeight();
+                try {
+                    localStorage.setItem(storageKey, '1');
+                } catch {}
+            });
+        })();
+    </script>
+)}
