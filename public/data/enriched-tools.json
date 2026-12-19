@@ -10334,7 +10334,7 @@
     ],
     "bestFor": "Teams that want shared, code-aware memory and code intelligence for their coding agents on their own infrastructure.",
     "notIdealFor": "Individuals who want a zero-setup hosted memory service.",
-    "recentUpdates": "ClickHouse Loom v1.3.0 (November 20, 2026) shipped SDK, recall-key and build fixes plus more resilient image downloads.",
+    "recentUpdates": "ClickHouse Loom v1.4.2 (December 3, 2026) fixed two ways memory writes failed in 1.4.1: a namespace erasure now holds back only writes to that namespace, and deleted memories no longer make later writes fail as too large.",
     "verdict": "A solid, officially backed option for agent memory and code intelligence; best if you are comfortable self-hosting ClickHouse.",
     "tags": [
       "MCP",
@@ -10343,7 +10343,7 @@
       "ClickHouse",
       "Open Source"
     ],
-    "lastUpdated": "2026-12-01"
+    "lastUpdated": "2026-12-17"
   },
   {
     "slug": "pieces-for-developers",
