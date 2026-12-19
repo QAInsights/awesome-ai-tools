@@ -19,6 +19,12 @@ function tool(slug: string, enriched: FacetTool['enriched'], category = 'AI-Nati
 }
 
 describe('facetScore', () => {
+    test('distinguishes Android development from running on Android devices', () => {
+        const android = getBestFacets().find(facet => facet.slug === 'ai-coding-tools-for-android')!;
+        expect(facetScore(android, tool('agent', { description: 'Runs on legacy Android devices.' }))).toBe(0);
+        expect(facetScore(android, tool('ide', { description: 'Supports Android development.' }))).toBeGreaterThan(0);
+    });
+
     test('weights where a match appears', () => {
         expect(facetScore(FACET, tool('a', { pricing: 'Free' }))).toBe(2);
         expect(facetScore(FACET, tool('b', {}, '⌨️ Terminal & CLI Agents'))).toBe(4);

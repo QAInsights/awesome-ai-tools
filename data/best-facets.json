@@ -110,8 +110,8 @@
   {
     "slug": "ai-coding-tools-for-java", "title": "Best AI Coding Tools for Java & JVM", "short": "Java", "keyword": "AI coding tools for Java",
     "intro": "Enterprise Java and Spring Boot codebases rely on multi-module Maven or Gradle builds, strict typing, and deep IDE refactoring. These tools explicitly document support for Java, JVM languages, or Spring workflows.",
-    "criteria": "Tools whose review mentions Java, Spring Boot, Maven, Gradle, or the JVM.",
-    "include": { "patterns": ["\\bJava\\b(?!Script)", "Spring Boot", "\\bMaven\\b", "\\bGradle\\b", "\\bJVM\\b"] }
+    "criteria": "Java IDEs and modernization tools, plus tools whose review mentions Java, Spring Boot, Maven, Gradle, or the JVM.",
+    "include": { "slugs": ["jetbrains-ides", "bob"], "patterns": ["\\bJava\\b(?!Script)", "Spring Boot", "\\bMaven\\b", "\\bGradle\\b", "\\bJVM\\b"] }
   },
   {
     "slug": "ai-coding-tools-for-cpp", "title": "Best AI Coding Tools for C++ & Systems Programming", "short": "C++", "keyword": "AI coding tools for C++",
@@ -129,7 +129,7 @@
     "slug": "ai-coding-tools-for-android", "title": "Best AI Coding Tools for Android & Kotlin", "short": "Android & Kotlin", "keyword": "AI coding tools for Android",
     "intro": "Android development spans Kotlin, Jetpack Compose, Gradle builds, and emulator testing. This list covers assistants, agents, and mobile QA tools that support Android and Kotlin workflows.",
     "criteria": "Tools whose review mentions Android app development, Android SDK/Studio/testing, Kotlin, or Jetpack Compose.",
-    "include": { "patterns": ["Android (app|dev|SDK|Studio|UI|test|emulator|project)", "\\bKotlin\\b", "Jetpack Compose", "android[- ]skills"] }
+    "include": { "patterns": ["Android (app|dev(?:elop\\w*)?\\b|SDK|Studio|UI|test|emulator|project)", "\\bKotlin\\b", "Jetpack Compose", "android[- ]skills"] }
   },
   {
     "slug": "ai-coding-tools-for-mobile-apps", "title": "Best AI Coding Tools for Mobile App Development", "short": "Mobile apps", "keyword": "AI coding tools for mobile app development",
