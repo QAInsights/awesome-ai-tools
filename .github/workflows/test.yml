@@ -19,10 +19,12 @@ jobs:
         with:
           # Pin to 1.4.5: Bun 1.5.0 flips import.meta.env.DEV to true under `bun test`, breaking 3 prod-branch tests.
           bun-version: 1.4.5
-      - run: bun install --frozen-lockfile
+      - id: install
+        run: bun install --frozen-lockfile
       - run: bun run validate:enriched
         if: startsWith(github.ref, 'refs/heads/enrichment/refresh-') || startsWith(github.head_ref, 'enrichment/refresh-')
       - run: bun test --isolate
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
 
   enrichment-pr:
     needs: test
