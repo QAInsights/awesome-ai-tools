@@ -29,7 +29,7 @@ const CATALOG_SLUGS = new Set(
 const PERSONA_EXPECTATIONS = {
   'agentic-pro': ['Grok Build', 'Claude Code', 'CodeRabbit'],
   'indie-shipper': ['Grok Build', 'Aider', 'Kodus'],
-  'local-private': ['Cline', 'Aider', 'Kodus'],
+  'local-private': ['Kilo Code', 'Aider', 'Kodus'],
   'terminal-native': ['Claude Code', 'OpenCode', 'CodeRabbit'],
 };
 
