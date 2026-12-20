@@ -16762,5 +16762,141 @@
       "Codex"
     ],
     "lastUpdated": "2026-12-19"
+  },
+  {
+    "slug": "xibe",
+    "name": "xibe",
+    "company": "xibe-ai",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Bring your existing Claude, ChatGPT or GitHub Copilot subscription, provider API keys or local models.",
+    "description": "xibe (formerly agentty) is an open-source C++ terminal coding-agent harness shipped as a single static native binary for Linux, macOS and Windows. It starts in around 47 ms using roughly 21 MB of idle RAM and handles planning, repo mapping, editing, patching, test execution and subagent dispatch across commercial subscriptions, API keys or local models.",
+    "keyFeatures": [
+      "Single static native C++ binary with ~47 ms startup time and ~21 MB idle memory footprint",
+      "Works with existing Claude, ChatGPT and GitHub Copilot plans, API keys or local models",
+      "End-to-end terminal coding workflow including planning, repo mapping, patching, test runs and subagents",
+      "Cross-platform installers for Linux, macOS and Windows PowerShell",
+      "MIT-licensed open-source repository with frequent releases"
+    ],
+    "bestFor": "Terminal-first developers who want a fast, low-memory native coding agent without Node.js or Python runtime overhead.",
+    "notIdealFor": "Developers who prefer a graphical IDE experience or managed cloud agent execution.",
+    "recentUpdates": "Released v0.9.82 on December 20, 2026 and launched on Show HN the same day (576 GitHub stars).",
+    "verdict": "A lean, native C++ terminal agent harness that stands out for instant startup and tiny memory usage while supporting existing model subscriptions.",
+    "tags": [
+      "Terminal Agent",
+      "CLI",
+      "C++",
+      "Multi-Model",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-20"
+  },
+  {
+    "slug": "spannercg",
+    "name": "SpannerCG",
+    "company": "Google Cloud",
+    "pricing": "open-source",
+    "pricingDetail": "Open-source (MIT) CLI, MCP server and agent plugins. Runs against a shared Google Cloud Spanner instance (standard GCP usage costs) or locally on a single machine via Spanner Omni.",
+    "description": "SpannerCG (Spanner Code Graph) is an open-source MCP server and codebase indexer from Google Cloud that publishes repository code graphs to a shared Cloud Spanner instance or local Spanner Omni deployment. Platform teams index repos once so every engineer's coding agent can query exact source, call paths and blast radius across cloned and uncloned repositories in a single call.",
+    "keyFeatures": [
+      "Shared enterprise code graph hosted on Cloud Spanner so engineers avoid per-repo local indexing",
+      "MCP server and agent plugins for Claude Code, Google Antigravity, OpenAI Codex and other MCP clients",
+      "Returns exact source, call paths and blast radius across cloned and uncloned repositories",
+      "Reported up to 50% fewer agent tokens and up to 65% fewer tool calls in Google internal A/B tests",
+      "Supports single-machine local deployment via Spanner Omni alongside shared cloud instances"
+    ],
+    "bestFor": "Engineering organizations with multi-repo or large codebases that want a shared, graph-backed MCP context layer for coding agents.",
+    "notIdealFor": "Solo developers working on small single repositories who prefer zero-infrastructure local grep or SQLite indexers.",
+    "recentUpdates": "Open-sourced by Google Cloud in December 2026 with a Google Codelab walkthrough and 220 GitHub stars.",
+    "verdict": "A practical enterprise code-graph MCP server that turns shared Cloud Spanner indexing into measurable token and tool-call savings for coding agents.",
+    "tags": [
+      "Code Graph",
+      "MCP",
+      "Codebase Intelligence",
+      "Google Cloud",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-20"
+  },
+  {
+    "slug": "openharness",
+    "name": "OpenHarness",
+    "company": "Autonomous AI",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license across the desktop app, CLI, daemon and relay.",
+    "description": "OpenHarness is an open-source multi-agent, multi-machine command center from Autonomous AI for running Claude Code, Codex, Cursor, OpenCode, Devin, Amp, Copilot and other agents side by side. It links laptops, home servers and GPU boxes with password-based end-to-end encrypted relays so teams can orchestrate agents across machines without SSH keys, Tailscale or port forwarding.",
+    "keyFeatures": [
+      "Side-by-side command center for Claude Code, Codex, Cursor, OpenCode, Devin, Amp, Copilot and more",
+      "Multi-machine orchestration across laptops, home servers and GPU boxes without SSH keys or port forwarding",
+      "End-to-end encrypted relay sealing code, keys and keystrokes on user machines",
+      "Keyboard-first pane management with quick jump to waiting agents and remappable shortcuts",
+      "Extensible domain-specific harnesses beyond software engineering"
+    ],
+    "bestFor": "Developers running multiple coding agents across local laptops, remote servers and GPU boxes who want one encrypted, keyboard-driven control plane.",
+    "notIdealFor": "Developers working with a single local agent session who only need a standard terminal tab.",
+    "recentUpdates": "Released v0.7.76_cli on December 20, 2026 with over 1,600 GitHub stars and active daily commits.",
+    "verdict": "A capable open-source command center that removes the networking friction of coordinating parallel coding agents across multiple machines.",
+    "tags": [
+      "Agent Harness",
+      "Multi-Agent",
+      "Remote Machines",
+      "Developer Productivity",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-20"
+  },
+  {
+    "slug": "tastelab",
+    "name": "TasteLab",
+    "company": "PostHog",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Single local Rust binary with no cloud account required.",
+    "description": "TasteLab is an open-source Rust local web interface and MCP server built by PostHog for iterative UI, motion and copy calibration between humans and AI coding agents. When an agent calls create_round over MCP, TasteLab opens a local browser UI where developers review HTML sketches, edit UI copy inline or sketch on a canvas and return structured feedback before production code is written.",
+    "keyFeatures": [
+      "Local MCP server (tastelab mcp) with ready-made setup for Claude Code, Codex and OpenCode",
+      "Interactive browser review UI on 127.0.0.1:4179 for HTML sketches, motion and copy variants",
+      "Inline copy editing and canvas drawing that return structured feedback to the coding agent",
+      "Fast single-binary Rust installation via shell script, Windows release archive or Cargo",
+      "MIT-licensed open-source project from PostHog"
+    ],
+    "bestFor": "Frontend engineers and designers iterating on UI polish, motion and microcopy with coding agents before committing production code.",
+    "notIdealFor": "Backend-only or CLI workflows with no visual UI or copy review loop.",
+    "recentUpdates": "Released v0.1.0 on December 9, 2026 and launched on Show HN on December 16, 2026 (556 GitHub stars).",
+    "verdict": "A clever human-in-the-loop MCP server that replaces vague chat feedback with concrete browser-based UI and copy calibration.",
+    "tags": [
+      "MCP",
+      "UI Design",
+      "Rust",
+      "Developer Productivity",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-20"
+  },
+  {
+    "slug": "patchbay",
+    "name": "Patchbay",
+    "company": "ktataa",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Runs locally with zero npm dependencies.",
+    "description": "Patchbay is a zero-dependency, open-source local dashboard that maps what your Claude Code, Codex and OpenCode agents are doing live on your machine. Running on localhost:4317 from Node.js 20+, it reads local transcripts and the OpenCode service without modifying agents, showing sessions by project, spawned subagents, active tools, waiting states, animated prompt replay and repeated work.",
+    "keyFeatures": [
+      "Live local map of Claude Code, Codex and OpenCode sessions grouped by project folder",
+      "Visualizes spawned subagents, running tools, shell commands and sessions waiting for human input",
+      "Animated prompt replay and detection of work agents repeatedly redo across sessions",
+      "Read-only, local-first architecture with zero npm dependencies and no external data transfer",
+      "Instant launch via npx github:ktataa/patchbay on Node.js 20+"
+    ],
+    "bestFor": "Developers running parallel Claude Code, Codex or OpenCode sessions who want a lightweight, zero-dependency local observability map.",
+    "notIdealFor": "Teams needing centralized cloud telemetry, hosted dashboards or remote agent orchestration.",
+    "recentUpdates": "Launched on Show HN on December 19, 2026 (27 points) with active commits through December 20, 2026.",
+    "verdict": "A clean, zero-dependency local visualizer that makes multi-session and subagent activity immediately legible without touching agent configs.",
+    "tags": [
+      "Agent Monitoring",
+      "Observability",
+      "Claude Code",
+      "Codex",
+      "OpenCode",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-20"
   }
 ]
