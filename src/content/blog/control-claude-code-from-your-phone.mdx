@@ -43,7 +43,7 @@ The shared idea: agents got good enough that the slow part is you. A Claude Code
 
 Before the apps, the core concept. Every tool below does two jobs: it tells you when the agent needs you, and it carries your answer back. The first job is small enough to do yourself with a Claude Code [Notification hook](https://code.claude.com/docs/en/hooks-guide) and [ntfy](https://docs.ntfy.sh/publish/), a free push service with Android and iOS apps.
 
-Claude Code passes the hook a JSON object on stdin with `message`, `cwd` and `notification_type`. The `permission_prompt` type fires once a permission prompt has waited about six seconds. This script forwards only the "needs you" types:
+Claude Code passes the hook a JSON object on stdin with `message`, `cwd` and `notification_type`. The `permission_prompt` type fires once a permission prompt has waited about six seconds. This script forwards only the types where the agent is waiting on you: a permission prompt, a question, or `idle_prompt`, which means Claude finished about 60 seconds ago and is waiting for your next instruction:
 
 ```python
 #!/usr/bin/env python3
@@ -173,12 +173,12 @@ The repo carries about 2,000 open issues on GitHub, so expect rough edges. Mobil
 
 ```bash
 uv tool install ccgram
-mkdir -p ~/.ccgram
-printf 'TELEGRAM_BOT_TOKEN=...\nALLOWED_USERS=your_telegram_user_id\n' > ~/.ccgram/.env
+mkdir -p ~/.ccgram && touch ~/.ccgram/.env && chmod 600 ~/.ccgram/.env
+printf 'TELEGRAM_BOT_TOKEN=...\nALLOWED_USERS=your_telegram_user_id\n' >> ~/.ccgram/.env
 ccgram
 ```
 
-Create the bot with @BotFather first. Then, in a Telegram topic, one line like `claude:safe myrepo refactor the parser` starts a session and forwards the instruction.
+Create the bot with @BotFather first. The `chmod 600` keeps the token readable only by you, and `>>` appends, so an existing `.env` keeps its other settings. Then, in a Telegram topic, one line like `claude:safe myrepo refactor the parser` starts a session and forwards the instruction.
 
 ### Honest limitation
 
