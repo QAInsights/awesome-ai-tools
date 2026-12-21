@@ -427,6 +427,7 @@ Tools focused on reviewing, securing, and validating code, not generating it.
 | **[formal](https://yamafaktory.github.io/formal/)** | yamafaktory | Open-source (MIT) Rust CLI and local HTTP server that lets coding agents write Lean 4 specifications and proofs for pure code: finds counterexamples with Plausible, compares spec answers against real code outputs, walks state machines, checks invariants, liveness and traces, retries failed proofs with tactic chains and Mathlib premise search, audits axioms, caches proofs, detects stale properties, and replays accepted proofs in an independent kernel; no model or API key, agent skill, approval locks, GitHub Action, Linux and macOS binaries; v3.3.0 (Dec 18, 2026); Show HN Dec 14, 2026; [GitHub](https://github.com/yamafaktory/formal) |
 
 ---
+| **[AI Code Detector](https://ai-code-detector.com/for-teachers)** | AI Code Detector | Batch-checks whether code files were AI-generated: upload a ZIP of up to 50 files, get per-file AI-likelihood scores, and export PDF/CSV reports; free single-file screening, Pro $9/mo for batch scans; built for teachers reviewing student code |
 
 ## 🧪 AI Testing & Quality Assurance
 Tools designed to autonomously generate, execute, and fix tests.
