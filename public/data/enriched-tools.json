@@ -16898,5 +16898,142 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-20"
+  },
+  {
+    "slug": "agnes-harness",
+    "name": "Agnes Harness",
+    "company": "Agnes AI",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license (developer preview). Bring your own model accounts or model-adapter plugins.",
+    "description": "Agnes Harness (AGH) is an open-source, pluggable agent harness built for Forward Deployed Engineering. It pairs LLM reasoning with the Agnes Sys1 structured-judgment side-model, durable task context and a single App Server serving Web workbench, CLI, terminal UI and SDK clients, letting teams package tools, agent loops, UI panels, MCP servers and Skills as reusable plugins.",
+    "keyFeatures": [
+      "Unified App Server powering Web workbench, CLI, terminal UI and SDK clients with durable task context",
+      "Plugin architecture for packaging business loops, tools, model adapters, UI panels, MCP servers and Skills",
+      "Agnes Sys1 side-model for structured judgment alongside main LLM reasoning",
+      "Default human approval prompts for command execution and a Trace view recording model and tool timelines",
+      "Agnes MHS device protocol for connecting agents to physical instruments and field workflows"
+    ],
+    "bestFor": "Forward-deployed engineers and teams building reusable, human-supervised agent workflows across customer systems.",
+    "notIdealFor": "Developers seeking a turnkey packaged binary or production-stable release without building from source on Node.js 24.10+.",
+    "recentUpdates": "Active developer preview with daily commits through December 21, 2026 and over 4,800 GitHub stars.",
+    "verdict": "An ambitious, pluggable open-source agent harness that treats site-specific integrations, approvals and trace auditing as first-class deployment primitives.",
+    "tags": [
+      "Agent Harness",
+      "Autonomous Agent",
+      "Plugins",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-21"
+  },
+  {
+    "slug": "agentic-os",
+    "name": "Agentic OS",
+    "company": "KbWen",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license.",
+    "description": "Agentic OS is a governance-first workflow and guardrail layer for AI coding agents such as Claude Code, Codex, Cursor, GitHub Copilot and Antigravity. Rather than relying on prompt rules alone, it enforces a five-step plan, build, review, test and ship lifecycle through AGENTS.md, git hooks, CI checks and a local evidence validator that blocks commits with leaked secrets or missing phase evidence.",
+    "keyFeatures": [
+      "Drop-in AGENTS.md rules and guardrails for Claude Code, Codex, Cursor, GitHub Copilot and Antigravity",
+      "Enforces a five-step plan, build, review, test and ship workflow with recorded phase evidence",
+      "Git hooks and CI checks that block leaked secrets and unverified completion claims",
+      "Local validator checking agent work trails for missing phases or missing test evidence",
+      "MIT-licensed Python tooling with active releases and CI validation"
+    ],
+    "bestFor": "Engineering teams that want deterministic git-hook, CI and evidence-validation backstops around AI coding agents.",
+    "notIdealFor": "Developers doing quick throwaway prototypes who do not want structured multi-phase workflow gates.",
+    "recentUpdates": "Released v1.8.41 on December 13, 2026 with over 250 GitHub stars.",
+    "verdict": "A practical governance layer that turns passive AGENTS.md instructions into enforceable git hooks, CI gates and evidence checks.",
+    "tags": [
+      "Guardrails",
+      "Governance",
+      "Security",
+      "AGENTS.md",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-21"
+  },
+  {
+    "slug": "yoji",
+    "name": "yoji",
+    "company": "Firecrawl",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license. Runs on a free Convex Cloud project or self-hosted Convex backend with your own model API keys (BYOK).",
+    "description": "yoji is an open-source, minimal agentic desktop workspace from Firecrawl that brings a keyboard-driven task list, calendar, unified Slack and Asana inbox and AI agent chats into one app. All workspace data lives in a Convex deployment you own, while yoji Agent, Chats and AI task drafts connect to Anthropic, OpenAI or OpenAI-compatible models plus streamable HTTP MCP servers.",
+    "keyFeatures": [
+      "Desktop workspace combining keyboard-driven tasks, calendar planning, Slack/Asana inbox and AI agent chats",
+      "User-owned data stored in your own Convex Cloud or self-hosted Convex deployment",
+      "BYOK support for Anthropic, OpenAI and any OpenAI-compatible model endpoint",
+      "Streamable HTTP MCP server support for extending yoji Agent with external tools",
+      "Apple Silicon macOS builds plus Windows and Linux preview installers"
+    ],
+    "bestFor": "Developers and technical operators who want a single keyboard-first desktop workspace uniting tasks, calendar, inbox and personal AI agents on data they own.",
+    "notIdealFor": "Teams needing multi-user shared workspaces or a mature mobile app, as yoji is single-owner per deployment and early software.",
+    "recentUpdates": "Released v0.1.16 on December 21, 2026 with nearly 700 GitHub stars.",
+    "verdict": "A focused, open-source personal agent workspace with clean self-owned Convex storage and BYOK model flexibility.",
+    "tags": [
+      "Personal Agent",
+      "Workspace",
+      "Desktop App",
+      "MCP",
+      "BYOK",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-21"
+  },
+  {
+    "slug": "jev-mcp",
+    "name": "Jev MCP",
+    "company": "jkudish",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license. Requires API credentials for TypeSafe, OpenRouter, Cloudflare Workers AI, Vercel AI Gateway or a compatible System One endpoint.",
+    "description": "Jev MCP is an open-source MCP server that equips AI coding agents with twelve fast, typed judgment tools powered by TypeSafe's Jev System One model. Returning calibrated probabilities and confidence scores in roughly 150 to 500 ms, it handles claim verification, prompt-injection screening, retrieval reranking, diff scoring and completion gating without calling a slow frontier model.",
+    "keyFeatures": [
+      "Twelve typed judgment MCP tools including jev_verify, jev_screen, jev_rerank, jev_review and jev_gate",
+      "Calibrated probabilities and confidence scores in ~150-500 ms for a fraction of a cent per call",
+      "Multi-provider support across TypeSafe direct, OpenRouter, Cloudflare Workers AI, Vercel AI Gateway and compatible endpoints",
+      "Supports Vercel AI Gateway zero-data-retention routing and per-call token usage reporting",
+      "Works with any MCP-compatible coding agent or hook gate workflow"
+    ],
+    "bestFor": "Agent builders and developers who want fast, low-cost typed verification, screening and diff-gating inside MCP-compatible coding agents.",
+    "notIdealFor": "Developers looking for an offline local-only tool with no external model API calls.",
+    "recentUpdates": "Actively maintained through December 16, 2026 with over 600 GitHub stars and 72 forks.",
+    "verdict": "A sharp MCP integration that brings TypeSafe's Jev System One decision model directly into everyday agent verification and review loops.",
+    "tags": [
+      "MCP",
+      "Jev",
+      "TypeSafe",
+      "Verification",
+      "Code Review",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-21"
+  },
+  {
+    "slug": "coven",
+    "name": "Coven",
+    "company": "OpenCoven",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via npm (@opencoven/cli).",
+    "description": "Coven is an open-source, local-first Rust runtime substrate for running project-scoped AI coding-agent sessions across macOS, Linux and Windows x64. Built for developers using command-line harnesses such as Codex, Claude Code and GitHub Copilot CLI, it provides durable state, explicit local project and authority boundaries, and one neutral layer to launch, observe, attach to and coordinate agents.",
+    "keyFeatures": [
+      "Local-first Rust runtime substrate for project-scoped AI coding-agent sessions",
+      "Multi-harness interoperability across Codex, Claude Code, GitHub Copilot CLI and future CLIs",
+      "Durable session state with explicit local project and authority boundaries",
+      "Launch, observe, attach to and coordinate CLI agent sessions from one neutral runtime",
+      "Cross-platform distribution via @opencoven/cli on macOS, Linux and Windows x64"
+    ],
+    "bestFor": "CLI-first developers running multiple coding-agent harnesses across projects who want a durable, local-first runtime with clear project boundaries.",
+    "notIdealFor": "Teams wanting a polished GUI IDE or hosted cloud runtime, as Coven is an early-MVP CLI substrate.",
+    "recentUpdates": "Released v0.5.3 on December 12, 2026 with active daily commits through December 21, 2026.",
+    "verdict": "A clean, Rust-based local runtime substrate that brings durable state and clear project boundaries to multi-harness CLI coding workflows.",
+    "tags": [
+      "Agent Runtime",
+      "Rust",
+      "CLI",
+      "Multi-Agent",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-21"
   }
 ]
