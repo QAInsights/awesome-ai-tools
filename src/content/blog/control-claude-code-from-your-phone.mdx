@@ -174,7 +174,7 @@ The repo carries about 2,000 open issues on GitHub, so expect rough edges. Mobil
 ```bash
 uv tool install ccgram
 mkdir -p ~/.ccgram && touch ~/.ccgram/.env && chmod 600 ~/.ccgram/.env
-printf 'TELEGRAM_BOT_TOKEN=...\nALLOWED_USERS=your_telegram_user_id\n' >> ~/.ccgram/.env
+printf '\nTELEGRAM_BOT_TOKEN=...\nALLOWED_USERS=your_telegram_user_id\n' >> ~/.ccgram/.env
 ccgram
 ```
 
