@@ -1,0 +1,242 @@
+---
+title: "How to Control Claude Code from Your Phone: Remote Control, T3 Code, Orca, Paseo and CCGram"
+description: "Control Claude Code from your phone with Remote Control, T3 Code, Orca, Paseo or CCGram. Installs, pairing, licences and limits, checked December 21, 2026."
+pubDate: 2026-12-21
+tags: ["claude-code", "codex", "mobile", "remote-control", "open-source", "roundup", "t3-code", "orca", "paseo", "ccgram"]
+tools: ["claude-code", "t3-code", "orca", "paseo", "ccgram"]
+---
+
+In this blog post, we will see how to control Claude Code from your phone, why five different projects shipped phone features in the same week, and which one fits how you already work. I also wrote a 22 line hook that pings your phone when an agent is stuck, because that turned out to be the part most people actually need. Every version, licence, price and star count below was checked on December 21, 2026.
+
+This is a source-based roundup. Outbound network on my test machine is locked down, so the only code I ran end to end is the hook script. The install commands are copied from each project's official docs, and I say so where it matters.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [Why phone control is trending this week](#why-phone-control-is-trending-this-week)
+3. [What "phone control" really means: a 22 line hook](#what-phone-control-really-means-a-22-line-hook)
+4. [Claude Code Remote Control](#claude-code-remote-control)
+5. [T3 Code](#t3-code)
+6. [Orca](#orca)
+7. [Paseo](#paseo)
+8. [CCGram](#ccgram)
+9. [Side by side](#side-by-side)
+10. [Which one I would install first](#which-one-i-would-install-first)
+11. [FAQ](#faq)
+12. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+
+## The short answer
+
+To control Claude Code from your phone, keep the agent running on your computer and connect a phone client to it. Anthropic's built-in Remote Control is the fastest path on a Pro or Max plan. T3 Code, Orca and Paseo add free iOS and Android apps that also drive Codex and other CLIs. CCGram does it through Telegram.
+
+## Why phone control is trending this week
+
+Here is what showed up across independent sources between December 7 and December 21:
+
+- **GitHub momentum.** [stablyai/orca](https://github.com/stablyai/orca) gained about 19,000 stars in seven days according to both [MostStarred](https://moststarred.com/trending/week) (+19,285) and [OSS Radar](https://ossradar.net/trending/ai-repos-this-week) (+18k), the fastest growing AI repo of the week. [pingdotgg/t3code](https://github.com/pingdotgg/t3code), pitched as "the best way to control Claude Code, Codex and more from any computer or phone", sat on the same MostStarred weekly list.
+- **Mobile releases.** T3 Code Mobile 2.6 shipped to iOS and Android on December 15 with smarter push alerts and bulk thread triage. Orca [v1.4.314](https://github.com/stablyai/orca/releases/tag/v1.4.314) (December 18) gave its phone app a new Home and account switching when you hit a usage limit. [Paseo 0.22.2](https://github.com/getpaseo/paseo/blob/main/CHANGELOG.md) landed today.
+- **Show HN.** Hotline ("text or call local Claude Code and Codex from your phone") posted on December 8, and Fardesk ("WhatsApp style chat for local Claude Code sessions") on December 11.
+
+The shared idea: agents got good enough that the slow part is you. A Claude Code session that waits 40 minutes for a "yes" is a wasted 40 minutes, and phone control is about answering that prompt from wherever you are.
+
+## What "phone control" really means: a 22 line hook
+
+Before the apps, the core concept. Every tool below does two jobs: it tells you when the agent needs you, and it carries your answer back. The first job is small enough to do yourself with a Claude Code [Notification hook](https://code.claude.com/docs/en/hooks-guide) and [ntfy](https://docs.ntfy.sh/publish/), a free push service with Android and iOS apps.
+
+Claude Code passes the hook a JSON object on stdin with `message`, `cwd` and `notification_type`. The `permission_prompt` type fires once a permission prompt has waited about six seconds. This script forwards only the "needs you" types:
+
+```python
+#!/usr/bin/env python3
+"""Claude Code Notification hook: push "needs you" events to your phone via ntfy."""
+import json
+import os
+import sys
+import urllib.request
+
+event = json.load(sys.stdin)
+kind = event.get("notification_type", "unknown")
+if kind not in {"permission_prompt", "idle_prompt", "agent_needs_input"}:
+    sys.exit(0)
+
+project = os.path.basename(event.get("cwd", "")) or "claude"
+body = f"[{project}] {event.get('message', 'Claude Code needs you')}"
+topic_url = os.environ.get("NTFY_URL")  # e.g. https://ntfy.sh/your-secret-topic
+
+if not topic_url:
+    print(f"DRY RUN ({kind}): {body}")
+    sys.exit(0)
+
+req = urllib.request.Request(topic_url, data=body.encode(), headers={"Title": f"Claude Code: {kind}"})
+urllib.request.urlopen(req, timeout=5)
+```
+
+I fed it a sample event shaped like the one in the hooks reference, with Python 3.12:
+
+```bash
+echo '{"session_id":"abc123","cwd":"/home/me/checkout-api","hook_event_name":"Notification","message":"Claude needs your permission to use Bash","notification_type":"permission_prompt"}' \
+  | python3 notify_phone.py
+```
+
+The output is as shown below:
+
+```
+DRY RUN (permission_prompt): [checkout-api] Claude needs your permission to use Bash
+```
+
+An `auth_success` event exits silently with code 0, which is what you want: no push for noise. To wire it up, set `NTFY_URL` to a hard-to-guess topic (ntfy topics are effectively passwords), subscribe to the same topic in the ntfy app, and register the script under `hooks.Notification` in `~/.claude/settings.json` with an empty matcher.
+
+That covers half the problem. You now know the agent is stuck, but you still have to walk back to your desk to answer it. Carrying the answer back, safely, is what the five tools below are for.
+
+## Claude Code Remote Control
+
+[Remote Control](https://code.claude.com/docs/en/remote-control) is Anthropic's own answer. It connects claude.ai/code or the Claude app for iOS and Android to a Claude Code session running on your machine, so files, MCP servers and project config stay local.
+
+**Who it is for:** Claude Code users on a Pro, Max, Ultra, Team or Enterprise plan who only need Claude, not Codex.
+
+### Try it
+
+1. Sign in with `/login` through claude.ai (API keys are not supported).
+2. In your project folder run `claude remote-control`, or type `/remote-control` inside a running session.
+3. Answer `y` to the one-time "Enable Remote Control?" prompt, then open the session from claude.ai/code or the Claude app on your phone.
+
+### Honest limitation
+
+It is Claude only and subscription only. The docs list it as unavailable on Bedrock, Google Cloud, Microsoft Foundry, or when `ANTHROPIC_BASE_URL` points at a gateway, and Team and Enterprise need an Owner to switch it on. Your computer and the `claude` process must stay running. Latest Claude Code release: [v2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353), December 18.
+
+## T3 Code
+
+[T3 Code](/tools/t3-code) from T3 Tools (Theo and Julius) is an MIT licensed interface that drives the agent CLIs already on your machine: Codex, Claude Code, Google Antigravity, Grok Build and ACP agents. The phone app is a full client: start runs, review diffs, push, even open a terminal.
+
+**Who it is for:** people running more than one agent CLI who want one native mobile app for all of them.
+
+### Try it
+
+From the [install docs](https://t3.codes/docs/install), on the machine where your agents run:
+
+```bash
+curl -fsSL https://t3.codes/install.sh | sh
+t3 up      # remote access (T3 Connect and/or LAN) plus a background service
+t3 pair    # one-time pairing URL / QR code for your phone
+```
+
+To try it without installing, `npx t3@latest` runs the latest stable release.
+
+### Honest limitation
+
+It moves fast: stable [v0.1.17](https://github.com/pingdotgg/t3code/releases/tag/v0.1.17) shipped December 19 with "2562 changes from 240 contributors", and nightlies land several times a day. T3 Connect is free for 3 host machines per account; beyond that you need a paid T3 Chat plan, or you pair over LAN or Tailscale yourself.
+
+## Orca
+
+[Orca](/tools/orca) by Stably AI is an MIT licensed agent development environment that runs Claude Code, Codex, OpenCode, Grok and other CLIs side by side, each in its own worktree. Its [mobile companion](https://orca.dev/docs/mobile) shows agent status, chat transcripts, terminal scrollback, files and source control.
+
+**Who it is for:** people already running parallel agents on the desktop who want to keep an eye on all of them from a phone. About 201,000 stars as of today.
+
+### Try it
+
+1. Install Orca desktop from [orca.dev](https://orca.dev/) and sign in to at least one agent CLI.
+2. Install Orca from the App Store or Google Play (package `dev.orca.app`).
+3. On desktop, open the pairing flow, scan the code, and pick Orca Relay for access away from home or LAN for the same network.
+
+### Honest limitation
+
+Orca is a big desktop app first; if all you want is "answer a prompt from the couch", it is a lot of software. Phone features also need a matching mobile build: the v1.4.314 notes warn that the new Home "needs a mobile app update, not delivered over the air", and store review can take 1 to 2 days. Relay needs an Orca sign-in.
+
+## Paseo
+
+[Paseo](/tools/paseo) runs a daemon that manages your agents, and every client (desktop, web, CLI, iOS, Android) connects to it. Version 0.22.2 shipped today and added a Mistral Vibe provider. Licence: Apache-2.0 for Paseo's own code. About 28,500 stars.
+
+**Who it is for:** anyone with a headless dev box or home server, because the daemon is a plain npm package.
+
+### Try it
+
+From the [installation docs](https://paseo.sh/docs/installation) and [connectivity docs](https://paseo.sh/docs/connectivity):
+
+```bash
+npm install -g @getpaseo/cli
+paseo              # starts the daemon, offers the end-to-end encrypted relay
+paseo daemon pair  # prints a QR code and pairing link for the phone app
+```
+
+If you skip the relay, add the host in the phone app over Tailscale with Settings, Add host, Direct connection.
+
+### Honest limitation
+
+The repo carries about 2,000 open issues on GitHub, so expect rough edges. Mobile releases go through store review and can trail desktop and CLI releases.
+
+## CCGram
+
+[CCGram](/tools/ccgram) by Alexei Ledenev is the odd one out: no app at all. It bridges Telegram topics to tmux (or herdr or agterm) windows, so Claude Code, Codex, Gemini, Pi and plain shells stay exactly where they are, and you can still `tmux attach` at your desk. MIT, about 290 stars, latest release [4.25.0](https://pypi.org/project/ccgram/) on November 18.
+
+**Who it is for:** terminal people who already live in tmux and already have Telegram on their phone.
+
+### Try it
+
+```bash
+uv tool install ccgram
+mkdir -p ~/.ccgram
+printf 'TELEGRAM_BOT_TOKEN=...\nALLOWED_USERS=your_telegram_user_id\n' > ~/.ccgram/.env
+ccgram
+```
+
+Create the bot with @BotFather first. Then, in a Telegram topic, one line like `claude:safe myrepo refactor the parser` starts a session and forwards the instruction.
+
+### Honest limitation
+
+It needs Python 3.14 or newer, which ruled out my Ubuntu box with Python 3.12 even before the network did. Your agent output also flows through Telegram's servers, which some teams will not accept. And the one-line start runs the agent in YOLO mode unless you pick a safer mode such as `claude:safe`.
+
+## Side by side
+
+| | Remote Control | T3 Code | Orca | Paseo | CCGram |
+| --- | --- | --- | --- | --- | --- |
+| Agents | Claude Code only | Codex, Claude Code, Antigravity, Grok Build, ACP agents | Claude Code, Codex, OpenCode, Grok and other CLIs | Claude Code, Codex, Mistral Vibe and more | Claude Code, Codex, Gemini, Pi, shell |
+| Phone client | Claude app or browser | Native iOS and Android | Native iOS and Android (beta) | Native iOS and Android, web | Telegram |
+| Away-from-home path | Anthropic's service | T3 Connect, LAN, Tailscale | Orca Relay or LAN | E2E relay, Tailscale, SSH | Telegram |
+| Licence | Proprietary | MIT | MIT | Apache-2.0 | MIT |
+| Price | Included in Claude plans | Free; T3 Connect free for 3 hosts | Free | Free | Free |
+| Latest release (checked Dec 21) | v2.1.353, Dec 18 | v0.1.17, Dec 19 | v1.4.316, Dec 20 | 0.22.2, Dec 21 | 4.25.0, Nov 18 |
+
+## Which one I would install first
+
+1. **Only Claude Code, on a personal plan:** Remote Control. Nothing to install.
+2. **Claude Code plus Codex, phone-first:** T3 Code. It is the most complete mobile client in this list.
+3. **Already running parallel agents on a desktop:** Orca, since the phone app mirrors what you already have open.
+4. **A headless server or homelab box:** Paseo. `npm install -g` and a QR code is the shortest path I found.
+5. **You never leave tmux:** CCGram, if Python 3.14 and Telegram are acceptable.
+
+What I would skip: exposing any of these on a public port. Every tool here is a remote shell as your user by design. Use the relay each project ships, or Tailscale.
+
+## FAQ
+
+### Can I control Claude Code from my phone?
+
+Yes. Run `claude remote-control` on your computer and scan the QR code with the Claude app, or pair a third-party app such as T3 Code, Orca or Paseo. Claude Code keeps running locally; the phone is only a window into that session.
+
+### Does Claude Code Remote Control work with an API key?
+
+No. Remote Control needs a claude.ai login on a Pro, Max, Ultra, Team or Enterprise plan. It also does not work through Bedrock, Google Cloud, Microsoft Foundry or a custom `ANTHROPIC_BASE_URL`, so use a third-party app or a hook in those setups.
+
+### Can I approve Claude Code permission prompts from my phone?
+
+Yes. Remote Control, T3 Code, Orca and Paseo all show prompts on the phone. If you only want an alert, a Notification hook with the `permission_prompt` matcher fires after a prompt has waited about six seconds.
+
+### Can I run Codex from my phone too?
+
+Yes, through a multi-agent client. T3 Code, Orca and Paseo drive Codex CLI alongside Claude Code, and CCGram forwards Codex sessions running in tmux to Telegram.
+
+### Does my computer have to stay on?
+
+Yes, for every tool here. The agent runs on your machine or server, and the phone only talks to it. A small always-on server with Paseo or T3 Code avoids keeping a laptop awake.
+
+## How this ties to ai.dosa.dev
+
+Four of the five are already in the directory: [T3 Code](/tools/t3-code), [Orca](/tools/orca) and [Paseo](/tools/paseo) in the [AI IDEs category](/category/ai-ides), and [CCGram](/tools/ccgram) in Developer Productivity. [Claude Code](/tools/claude-code) sits under Terminal and CLI Agents. Close cousins I did not cover in depth: [Fardesk](/tools/fardesk) (iPhone only, Tailscale only), [Sillage](/tools/sillage) (hands-free agent control) and [Hotline](/tools/hotline) (text or call your agents).
+
+If the phone is how you supervise parallel agents, read our guide on [how to run multiple coding agents in parallel](/blog/run-multiple-coding-agents-in-parallel) and the [OpenChamber vs Superset vs Orca](/blog/openchamber-vs-superset-vs-orca) comparison. Since every tool here can run commands unattended, pair it with [open source sandboxes for AI coding agents](/blog/open-source-sandboxes-for-ai-coding-agents).
+
+Happy Testing!
+
+What is the longest a coding agent of yours has sat waiting on a "yes" before you noticed?
+
+---
+
+*Sources checked on December 21, 2026: code.claude.com Remote Control, mobile, hooks and hooks guide docs; anthropics/claude-code v2.1.353 release; pingdotgg/t3code README and v0.1.17 release, t3.codes install, remote access and FAQ docs, T3 Code Google Play listing; stablyai/orca README, LICENSE, v1.4.314 and v1.4.316 releases, orca.dev mobile docs; getpaseo/paseo README, LICENSE and CHANGELOG, paseo.sh installation, connectivity and download pages, @getpaseo/cli on npm; alexei-led/ccgram README and docs/guides.md, ccgram on PyPI; MostStarred and OSS Radar weekly rankings; the Hotline and Fardesk Show HN posts; docs.ntfy.sh publishing docs. Star counts come from GitHub metadata in search snapshots and RepositoryStats on December 21 and are approximate. The hook script was run with Python 3.12.16. Outbound network is locked down on my test machine, so I could not execute the app installs; those commands are copied from each project's official docs.*
