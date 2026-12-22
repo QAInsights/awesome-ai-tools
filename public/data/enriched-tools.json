@@ -17035,5 +17035,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-21"
+  },
+  {
+    "slug": "hunk",
+    "name": "Hunk",
+    "company": "Modem",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; standalone binaries, Homebrew, npm (hunkdiff) and mise.",
+    "description": "Hunk is an open-source, review-first terminal diff viewer built on OpenTUI and Pierre diffs for inspecting code changes written by AI coding agents. It provides a multi-file review stream with sidebar navigation, inline AI and agent annotations beside the code, watch mode for live Git and Jujutsu (jj) diffs, and a local browser view for mouse-based line-range notes.",
+    "keyFeatures": [
+      "Multi-file review stream with sidebar navigation and split, unified or responsive auto layouts",
+      "Inline AI and coding-agent annotations displayed beside the diff",
+      "Watch mode for auto-reloading local file, Git and native Jujutsu (jj) reviews",
+      "Local browser review mode with mouse line-range comments alongside terminal keyboard and mouse controls",
+      "Standalone macOS/Linux binaries plus Homebrew, npm (hunkdiff), mise and Nix distribution"
+    ],
+    "bestFor": "Terminal-first developers reviewing large multi-file agent changesets across Git or Jujutsu repositories.",
+    "notIdealFor": "Teams looking for a hosted cloud PR review bot that comments directly on GitHub pull requests.",
+    "recentUpdates": "Released v0.26.0 on December 14, 2026 with active commits through December 22, 2026 and over 10,000 GitHub stars.",
+    "verdict": "A fast, thoughtfully built terminal diff viewer purpose-made for reviewing high-volume agent-generated diffs.",
+    "tags": [
+      "Code Review",
+      "Diff Viewer",
+      "Terminal",
+      "Jujutsu",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-22"
+  },
+  {
+    "slug": "herdr-reviewr",
+    "name": "herdr-reviewr",
+    "company": "persiyanov",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; requires herdr >= 0.9.3 and Git.",
+    "description": "herdr-reviewr is an open-source terminal code-review pane plugin for herdr that sits alongside your coding-agent chat on macOS, Linux and Windows. It renders syntax-highlighted diffs across uncommitted, branch, last-turn and commit scopes, lets you attach comments to lines or ranges and send them back to Claude Code, Codex, OpenCode or Pi in one batch, and remains strictly read-only.",
+    "keyFeatures": [
+      "Four diff scopes including last-turn diff to isolate only what the agent changed most recently",
+      "Line and range comments sent directly back to Claude Code, Codex, OpenCode or Pi in one go",
+      "Worktree switching to follow agents across Git worktrees plus fff-powered file and content search",
+      "Read-only PR view integrating with gh, glab and Azure DevOps CLI, plus Markdown preview",
+      "Strictly read-only design that never modifies files, sends unsolicited messages or posts to PRs"
+    ],
+    "bestFor": "Developers using herdr with terminal coding agents who want a fast side-by-side diff and inline feedback loop without leaving the terminal.",
+    "notIdealFor": "Developers who do not use herdr or prefer a standalone GUI diff application.",
+    "recentUpdates": "Released v0.52.2 on November 15, 2026 with active commits through December 19, 2026 and over 1,000 GitHub stars.",
+    "verdict": "A focused, read-only terminal review pane that tightens the human-in-the-loop feedback cycle for herdr agent workflows.",
+    "tags": [
+      "Code Review",
+      "Diff Viewer",
+      "Terminal",
+      "Plugin",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-22"
+  },
+  {
+    "slug": "diffity",
+    "name": "Diffity",
+    "company": "nilbuild",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; uses your existing Claude Code, Codex, OpenCode or Pi sign-in.",
+    "description": "Diffity is an open-source native desktop app for macOS and Linux that lets you review code written by you or your coding agent in a GitHub-style diff interface with an agent in the loop. You can comment on lines, files or an entire diff and send those comments directly to Claude Code, Codex, OpenCode or Pi to fix.",
+    "keyFeatures": [
+      "GitHub-style desktop diff reviewer for local code changes authored by humans or agents",
+      "Inline comments on lines, files or whole diffs sent directly to Claude Code, Codex, OpenCode or Pi to fix",
+      "Native macOS (Apple Silicon and Intel) and Linux (.deb, .rpm, .AppImage) builds",
+      "System keyring GitHub token storage or GitHub CLI sign-in without a separate cloud account",
+      "Keyboard-driven review workflow designed for fast local human-in-the-loop iteration"
+    ],
+    "bestFor": "macOS and Linux developers who want a native GitHub-style GUI to review agent diffs and dispatch inline fix comments.",
+    "notIdealFor": "Windows-only developers or teams looking for a headless CI code-review tool.",
+    "recentUpdates": "Released v0.17.0 on December 20, 2026 with active commits through December 22, 2026 and over 940 GitHub stars.",
+    "verdict": "A clean native desktop diff reviewer that bridges GitHub-style inline commenting with local coding agents.",
+    "tags": [
+      "Code Review",
+      "Diff Viewer",
+      "Desktop App",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-22"
+  },
+  {
+    "slug": "jev-code",
+    "name": "jev-code",
+    "company": "FrancoisChastel",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; requires TypeSafe or OpenRouter API credentials for Jev.",
+    "description": "jev-code is an open-source stdio MCP server and native Pi extension that integrates TypeSafe's Jev System One decision model directly into Claude Code, Codex, Pi and OpenCode. It provides typed classification, yes/no checks, scoring, ranking and question-answering tools with calibrated probabilities in a few hundred milliseconds, plus a bundled skill teaching agents when to invoke Jev.",
+    "keyFeatures": [
+      "One-command setup (npx -y @french-castle/jev-code@latest setup) across Claude Code, Codex, Pi and OpenCode",
+      "Typed jev_classify, jev_check, score, rank and ask tools returning calibrated probabilities without prose",
+      "Dual transport: stdio MCP server for Claude Code, Codex and OpenCode plus native extension for Pi",
+      "Routes to TypeSafe's hosted Jev API or OpenRouter with built-in doctor diagnostics",
+      "Ships an agent skill teaching coding harnesses when to use Jev for fast triage and verification"
+    ],
+    "bestFor": "Developers using Claude Code, Codex, Pi or OpenCode who want fast, calibrated classification and triage without spending frontier-model turns.",
+    "notIdealFor": "Developers who need a fully offline local classifier with no external API calls.",
+    "recentUpdates": "Released v0.5.1 on November 18, 2026 with commits through December 19, 2026 and npm publication under @french-castle/jev-code.",
+    "verdict": "A well-packaged multi-harness integration that brings TypeSafe's Jev System One classifier into four major coding agents with one command.",
+    "tags": [
+      "MCP",
+      "Jev",
+      "TypeSafe",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-22"
+  },
+  {
+    "slug": "unrefuse",
+    "name": "unrefuse",
+    "company": "day50-dev",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source on GitHub; uses your existing Pi/OpenCode models or OpenRouter, DeepSeek, OpenAI or custom OpenAI-compatible API keys.",
+    "description": "unrefuse is an open-source plugin for Pi, Claude Code and OpenCode that detects when a model refuses a turn and automatically or interactively retries it on another model. In Pi and OpenCode it works with zero configuration across all configured providers, while in Claude Code its /elsewhere command routes declined turns to OpenRouter, DeepSeek, OpenAI or any OpenAI-compatible endpoint.",
+    "keyFeatures": [
+      "Automatic refusal detection with interactive picker or hands-free autopilot mode (UNREFUSE_AUTO=1)",
+      "Zero-config support across all configured models in Pi and OpenCode (2.6+)",
+      "Claude Code plugin with /elsewhere fallback to OpenRouter, DeepSeek, OpenAI or custom OpenAI-compatible endpoints",
+      "Supports explicit target selection (such as /elsewhere openrouter/qwen/qwen3-coder)",
+      "Lightweight install via pi install, opencode plugin add or claude plugin install"
+    ],
+    "bestFor": "Developers hitting false-positive over-refusals in Pi, OpenCode or Claude Code who want fast fallback to another model.",
+    "notIdealFor": "Teams with strict single-vendor data-residency policies that prohibit routing prompts to secondary providers.",
+    "recentUpdates": "Launched on December 22, 2026 on GitHub and Show HN (123 points, 23 comments).",
+    "verdict": "A practical, lightweight plugin for keeping coding-agent workflows moving when a model triggers an over-refusal.",
+    "tags": [
+      "Plugin",
+      "Model Routing",
+      "Claude Code",
+      "OpenCode",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-22"
   }
 ]
