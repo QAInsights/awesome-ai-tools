@@ -1,0 +1,257 @@
+---
+title: "OpenHands Alternatives After the micro1 Acquisition: 6 Open and First-Party Coding Agents"
+description: "Compare six OpenHands alternatives after micro1 agreed to acquire OpenHands: OpenCode, Goose, OpenChamber, Kilo Code, Codex CLI and Claude Code, plus export steps and data-sharing details."
+pubDate: 2026-12-22
+featured: true
+tags: ["openhands", "micro1", "coding-agents", "autonomous-agents", "open-source", "roundup"]
+keyFacts:
+  changed:
+    date: "2026-12-21"
+    text: "micro1 agreed to acquire OpenHands for more than $100 million (including retention packages). OpenHands Enterprise will integrate with micro1 Cortex, and SaaS and open-source users will be offered opt-in free tokens in exchange for sharing data with micro1."
+    source: "https://www.openhands.dev/blog/openhands-joins-micro1"
+  unchanged:
+    date: "2026-12-21"
+    text: "OpenHands remains MIT-licensed open source on GitHub, supports BYOK without sharing data back, and announced no sign-up freeze, shutdown, refund or data deletion dates."
+    source: "https://www.openhands.dev/blog/openhands-joins-micro1"
+  switch:
+    date: "2026-12-21"
+    text: "No urgent shutdown deadline exists. Evaluate an alternative if your team's vendor-risk policy rules out an agent platform owned by an AI training-data company or if you prefer a lighter local CLI."
+    source: "https://www.micro1.ai/blog/micro1-acquires-openhands"
+---
+
+In this blog post, we will see which OpenHands alternatives I would shortlist after micro1 agreed to acquire OpenHands, what actually changes under the new ownership, and how to back up your local OpenHands state if you decide to trial another coding agent. OpenHands is not shutting down, so this is a calm governance and workflow comparison rather than an emergency migration.
+
+Facts, licences, prices and release links were checked on December 22, 2026. This is a source-based comparison, not a claim that I installed and benchmarked all six tools.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What happened to OpenHands](#what-happened-to-openhands)
+3. [How to export your OpenHands data](#how-to-export-your-openhands-data)
+4. [OpenCode](#opencode)
+5. [Goose](#goose)
+6. [OpenChamber](#openchamber)
+7. [Kilo Code](#kilo-code)
+8. [Codex CLI](#codex-cli)
+9. [Claude Code](#claude-code)
+10. [Side-by-side comparison](#side-by-side-comparison)
+11. [Which one I would switch to](#which-one-i-would-switch-to)
+12. [Honest Pros and Cons](#honest-pros-and-cons)
+13. [FAQ](#faq)
+14. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+15. [Final Words](#final-words)
+16. [Sources](#sources)
+
+## The short answer
+
+The closest OpenHands alternatives are OpenChamber for a self-hosted web and desktop control plane over coding agents, OpenCode for a fast MIT-licensed CLI and desktop harness, Goose for a foundation-governed Apache-2.0 local agent, and Kilo Code for an open-source agent that spans VS Code, JetBrains, CLI and desktop. If you already pay for a single frontier provider, Codex CLI and Claude Code cover terminal and IDE workflows directly. You do not need to migrate today: OpenHands stays MIT-licensed, BYOK self-hosting requires no data sharing, and micro1 announced no shutdown date.
+
+## What happened to OpenHands
+
+[OpenHands](/tools/openhands), the MIT-licensed autonomous coding agent platform and Agent Canvas control center with more than 96,000 GitHub stars and 60 million downloads, is joining [micro1](https://www.micro1.ai/). On December 21, 2026, micro1 announced an agreement to acquire OpenHands in a deal valued at more than $100 million, including retention packages. Co-founders Robert Brennan (CEO) and Graham Neubig (Chief Scientist and Carnegie Mellon University professor) are joining micro1 along with roughly 25 to 28 team members as micro1's Open Source Agents team; Neubig becomes VP of Research and Brennan leads combining OpenHands with micro1 Cortex.
+
+The primary sources are Robert Brennan's [OpenHands announcement](https://www.openhands.dev/blog/openhands-joins-micro1), [micro1's acquisition post](https://www.micro1.ai/blog/micro1-acquires-openhands), and the [Business Wire press release](https://www.businesswire.com/news/home/20261221824553/en/micro1-Acquires-OpenHands). Independent reporting from [SiliconANGLE](https://siliconangle.com/2026/12/21/micro1-acquires-ai-agent-startup-openhands-for-100m/), [Business Insider](https://www.businessinsider.com/micro1-buys-coding-company-openhands-for-100-million-2026-12) and [The Next Web](https://thenextweb.com/news/micro1-acquires-openhands-100m-ai-agent-data) confirmed the deal the same day.
+
+| Date | What changes | What I would do |
+| --- | --- | --- |
+| December 21, 2026 | OpenHands releases [v1.58.0](https://github.com/OpenHands/OpenHands/releases/tag/v1.58.0) on GitHub. | Pin a known-good release tag in self-hosted Docker or VM deployments before upgrading. |
+| December 21, 2026 | micro1 announces an agreement to acquire OpenHands for more than $100 million (including retention packages). OpenHands stays MIT-licensed with BYOK and no sign-up freeze, shutdown, refund or data deletion dates. | Nothing urgent. Review your internal data-governance policy if your team uses hosted OpenHands or plans to adopt Enterprise. |
+| Upcoming (date not set) | SaaS and open-source users will be able to opt into free tokens in exchange for sharing agent interaction data with micro1. OpenHands Enterprise will integrate with micro1 Cortex. | Keep BYOK enabled with telemetry and opt-in data sharing disabled on proprietary repositories unless legal approves the terms. |
+
+As of December 22, 2026, the [OpenHands pricing page](https://www.openhands.dev/pricing) lists three tiers: Open Source (Free, MIT, self-hosted, single user / shared identity, BYOK), Teams ($500/month for 10 users plus $50/month per extra seat, 30-day trial, capped at 5,000 sessions/month, with SSO/SAML and RBAC), and Enterprise (custom pricing, uncapped sessions, SLA).
+
+## How to export your OpenHands data
+
+Because OpenHands did not announce a shutdown or data-deletion deadline, there is no forced cloud export window. Still, if you want a clean backup or plan to test another tool alongside OpenHands, I would preserve four things:
+
+1. **Back up your local OpenHands state directory.** Copy your local OpenHands configuration, settings and session files (stored under your local state volume or `~/.openhands` depending on your install method) to a backup location you control.
+2. **Export automation configs and prompts.** Save any custom Slack, GitHub, Jira or Linear automation definitions, MCP server configs and agent instructions from Agent Canvas into a Git repository rather than leaving them only in app state.
+3. **Verify Git branches and pull requests.** Commit or stash any uncommitted changes in local or Docker-mounted workspaces and record the branches you want to keep.
+4. **Trial one alternative on a single low-risk task.** Run one real bug fix or refactor in a candidate tool, review the diff, run tests and merge normally before changing your team's default harness.
+
+Steps 1 through 4 are general self-hosted migration precautions. I found no documented one-click importer in the six alternatives below that reads OpenHands Agent Canvas sessions directly, so treat your Git repository and documented prompts as the portable layer.
+
+## OpenCode
+
+[OpenCode](/tools/opencode) is my first stop if you want an MIT-licensed, model-agnostic coding agent that runs fast locally without managing a heavy container control plane.
+
+**Why it fits:** The [official repository](https://github.com/anomalyco/opencode) ships a terminal UI, a native desktop app, a web interface and Docker support, with multi-provider BYOK routing, local model support, MCP servers, skills and permission controls.
+
+**Verified facts:** MIT, [v2.6.7](https://github.com/anomalyco/opencode/releases/tag/v2.6.7) (December 22, 2026). OpenCode is free and open source; you supply your own model provider keys or local models.
+
+**Try it**, from the official README:
+
+```bash
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+Or install via npm (`npm i -g @opencode/cli@latest`) or Homebrew (`brew install anomalyco/tap/opencode-v2`).
+
+**Honest limitation:** OpenCode is focused on interactive coding sessions rather than OpenHands Agent Canvas's built-in Slack, Jira and Linear automation pipelines. Teams that rely on scheduled multi-repo automations will need to wire those around the CLI or pick a control-plane tool.
+
+## Goose
+
+[Goose](/tools/goose) is the strongest pick if ownership governance is your main reason for looking beyond OpenHands.
+
+**Why it fits:** Now part of the Agentic AI Foundation (AAIF) at the Linux Foundation, the [official repository](https://github.com/block/goose) provides a Rust-based desktop app and CLI plus the reusable `oi-kit` agent components and ACP backend support. It works with any major cloud or local LLM provider and treats MCP servers as first-class extensions.
+
+**Verified facts:** Apache-2.0, [v1.64.0](https://github.com/block/goose/releases/tag/v1.64.0) (December 17, 2026). Goose is free and open source; you pay only for the model APIs you configure or run local models at no token cost.
+
+**Try it**, from the official README:
+
+```bash
+curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
+```
+
+Desktop installers for macOS, Linux and Windows are also available from the GitHub Releases page.
+
+**Honest limitation:** Goose does not replicate OpenHands Teams' multi-user SSO/SAML web control plane out of the box. It fits individual developers and self-directed local workflows better than centralized browser-based team administration.
+
+## OpenChamber
+
+[OpenChamber](/tools/openchamber) is the closest architectural match if you used OpenHands Agent Canvas as a self-hosted web and desktop home for multiple coding agents.
+
+**Why it fits:** The [official repository](https://github.com/openchamber/openchamber) provides open-source desktop, web and VS Code interfaces that run on your own machines, include OpenCode, connect to your local Claude Code CLI, let a lead agent coordinate other agents, and let you review diffs line by line or continue sessions from your phone.
+
+**Verified facts:** MIT, [v2.11.2](https://github.com/openchamber/openchamber/releases/tag/v2.11.2) (December 22, 2026). OpenChamber is free and open source; you bring your own models and local agent subscriptions.
+
+**Try it:** Download desktop builds or run the self-hosted web server from the [OpenChamber GitHub releases](https://github.com/openchamber/openchamber/releases) and [official site](https://openchamber.dev/).
+
+**Honest limitation:** OpenChamber is a smaller, younger project than OpenHands and does not offer an enterprise SLA tier with SAML/RBAC out of the box. Verify its self-hosted authentication setup before exposing a web instance on a shared network.
+
+## Kilo Code
+
+[Kilo Code](/tools/kilo-code) makes sense if your team wants an MIT-licensed agent that works inside existing IDEs as well as the CLI and desktop, with optional paid team governance.
+
+**Why it fits:** The [official repository](https://github.com/Kilo-Org/kilocode) covers VS Code, JetBrains, CLI and Kilo Desktop with BYOK support across cloud and local models, plus a Teams plan for shared custom agents, usage analytics, centralized billing and data privacy controls.
+
+**Verified facts:** MIT, [v7.10.0](https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0) (December 18, 2026). The [official pricing page](https://kilo.ai/pricing) lists Free & Open Source ($0, usage billed separately), Teams at $15/user/month (with a 14-day Enterprise trial), and custom Enterprise plans.
+
+**Try it**, from the official README:
+
+```bash
+npm install -g @kilocode/cli
+```
+
+Or install via Homebrew (`brew install Kilo-Org/tap/kilo`), VS Code Marketplace, JetBrains Marketplace or [Kilo Desktop](https://kilo.ai/install).
+
+**Honest limitation:** Kilo Code is editor-centric at its core rather than a headless Docker-container worker fleet. Note also that the repository's `main` branch currently accepts bug fixes while new feature pull requests target its `v2` branch.
+
+## Codex CLI
+
+[Codex CLI](/tools/codex-cli) is a straightforward option if your team standardizes on OpenAI models and wants an open-source local agent backed directly by the model provider.
+
+**Why it fits:** The [official repository](https://github.com/openai/codex) ships a Rust-native CLI for macOS, Linux and Windows alongside Codex App and IDE extensions, with sandboxed execution, repository context and MCP support.
+
+**Verified facts:** Apache-2.0, latest tag [rust-v0.180.0-alpha.27](https://github.com/openai/codex/releases/tag/rust-v0.180.0-alpha.27) (December 22, 2026; latest stable release [rust-v0.179.0](https://github.com/openai/codex/releases/tag/rust-v0.179.0) on December 17, 2026). The CLI is open source; usage requires an OpenAI API key or an eligible ChatGPT plan (verify current tiers on [OpenAI's ChatGPT pricing page](https://openai.com/chatgpt/pricing/)).
+
+**Try it**, from the official README:
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+```
+
+Or install via npm (`npm install -g @openai/codex`).
+
+**Honest limitation:** Codex CLI is built around OpenAI's models and authentication stack. It does not replace OpenHands's model-agnostic BYOK flexibility or local-model support.
+
+## Claude Code
+
+[Claude Code](/tools/claude-code) is the pragmatic first-party alternative if you primarily ran OpenHands with Anthropic's Claude models.
+
+**Why it fits:** Anthropic's official agent runs in the terminal, VS Code, JetBrains, desktop and web, with project instructions (`CLAUDE.md`), hooks, skills, subagents, GitHub `@claude` workflows and MCP server support.
+
+**Verified facts:** Proprietary licence (Anthropic Commercial Terms), [v2.1.355](https://github.com/anthropics/claude-code/releases/tag/v2.1.355) (December 22, 2026). Usage requires a paid Claude subscription or API billing via Anthropic, Amazon Bedrock or Google Vertex AI; verify current tiers on [Claude's pricing page](https://claude.com/pricing).
+
+**Try it**, from the official README (note that npm installation is deprecated):
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Or install via Homebrew (`brew install --cask claude-code`).
+
+**Honest limitation:** Claude Code is proprietary and tied to Claude models. If an open-source licence and local Ollama or vLLM support are hard requirements, stick with OpenCode, Goose, OpenChamber or Kilo Code.
+
+## Side-by-side comparison
+
+All six tools execute agentic file edits, run terminal commands and support MCP servers. These are licence, deployment and governance differences, not benchmark claims.
+
+| Tool | Surfaces | BYOK / Local models | Licence | Release checked |
+| --- | --- | --- | --- | --- |
+| [OpenCode](/tools/opencode) | CLI/TUI, Desktop, Web, Docker | Yes (multi-provider + local) | MIT | v2.6.7 (Dec 22, 2026) |
+| [Goose](/tools/goose) | Desktop, CLI, ACP backend | Yes (multi-provider + local) | Apache-2.0 (AAIF) | v1.64.0 (Dec 17, 2026) |
+| [OpenChamber](/tools/openchamber) | Desktop, Web, Mobile, VS Code | Yes (via OpenCode / Claude Code) | MIT | v2.11.2 (Dec 22, 2026) |
+| [Kilo Code](/tools/kilo-code) | VS Code, JetBrains, CLI, Desktop | Yes (any provider + local) | MIT | v7.10.0 (Dec 18, 2026) |
+| [Codex CLI](/tools/codex-cli) | CLI, Desktop app, IDE, Web | OpenAI API / ChatGPT auth | Apache-2.0 | rust-v0.179.0 stable (Dec 17, 2026) |
+| [Claude Code](/tools/claude-code) | CLI, VS Code, JetBrains, Desktop, Web | Anthropic / Bedrock / Vertex | Proprietary | v2.1.355 (Dec 22, 2026) |
+
+Pricing details stay in the linked per-tool sections above. A free open-source client does not make frontier model inference free.
+
+## Which one I would switch to
+
+**If you want foundation-backed open governance, I would start with Goose.** Being housed under the Linux Foundation's Agentic AI Foundation reduces single-vendor acquisition risk compared with venture-backed startups.
+
+**If you want a self-hosted web and desktop control center like Agent Canvas, I would trial OpenChamber first.** It keeps the multi-agent workspace model on your own machines under an MIT licence.
+
+**If you want the fastest local MIT CLI and desktop harness with BYOK, I would pick OpenCode.** If your team also needs VS Code and JetBrains extensions with paid team analytics at $15/user/month, Kilo Code covers that gap.
+
+**If you already standardize on one frontier lab, I would test Claude Code or Codex CLI directly.** Removing a middle layer simplifies billing, enterprise data agreements and model support.
+
+## Honest Pros and Cons
+
+**Pros:** Staying on or moving to an MIT or Apache-2.0 harness lets your team inspect network calls, pin releases and keep proprietary code on your own infrastructure. Foundation-governed projects like Goose reduce the chance of an abrupt ownership pivot.
+
+**Cons:** None of these open-source tools replicates every part of OpenHands Agent Canvas's hosted automations and $500/month Teams SSO/RBAC package out of the box. Moving from a centralized Docker control plane to per-developer local CLIs also shifts sandboxing and audit logging back onto your own engineering standards.
+
+The micro1 deal is a reminder to separate two questions: whether an open-source project remains free to run, and what business model funds its commercial parent. Always verify telemetry defaults and opt-in token programs against your organisation's IP policy.
+
+## FAQ
+
+### Is OpenHands shutting down after the micro1 acquisition?
+
+No. Both [OpenHands](https://www.openhands.dev/blog/openhands-joins-micro1) and [micro1](https://www.micro1.ai/blog/micro1-acquires-openhands) stated on December 21, 2026 that the product experience does not change, the platform remains MIT-licensed open source, and no sign-up freeze, shutdown, refund or data deletion dates were announced.
+
+### Will micro1 train on my code if I keep using OpenHands?
+
+According to Robert Brennan's [December 21 announcement](https://www.openhands.dev/blog/openhands-joins-micro1), sharing data back with micro1 in exchange for free tokens is opt-in, and users can continue running open-source OpenHands with their own LLMs without sharing any data back. Before enabling any free-token program or Enterprise Cortex integration on proprietary repositories, review the exact data terms when micro1 publishes them.
+
+### What happens to OpenHands Teams and Enterprise pricing?
+
+On December 22, 2026, [openhands.dev/pricing](https://www.openhands.dev/pricing) continues to list Open Source as free (MIT), Teams at $500/month for 10 users (+$50/month per extra seat, 5,000 sessions/month cap) and Enterprise as custom pricing. OpenHands announced that OpenHands Enterprise will integrate with micro1 Cortex for evaluating and improving deployed agents.
+
+### Which OpenHands alternative is closest to Agent Canvas?
+
+OpenChamber is the closest open-source visual workspace for running and supervising multiple coding agents on your own machines across desktop, web and mobile. OpenCode and Goose are stronger fits if you prefer a local CLI or desktop app without a shared web control plane.
+
+### Why would a team switch if OpenHands stays MIT-licensed?
+
+Two common reasons: vendor-governance policies that prefer a foundation-stewarded tool (like Goose under the Agentic AI Foundation) over a commercial parent whose core business is AI training data, or a preference for a lighter local harness without container orchestration.
+
+## How this ties to ai.dosa.dev
+
+The [OpenHands catalog page](/tools/openhands) now records the December 21, 2026 micro1 acquisition agreement, current Teams pricing and the opt-in data-sharing trade-off so teams evaluating autonomous coding agents see the ownership change upfront.
+
+Use the linked tool pages above to compare licences and deployment models side by side, and check each tool's primary repository and pricing page before rolling it out to a team.
+
+## Final Words
+
+You do not need to rush off OpenHands today. Pin your self-hosted version, keep BYOK enabled without opt-in data sharing on private repos, and read micro1's token-credit terms carefully once they publish.
+
+If you want a backup ready, trial Goose for foundation governance, OpenChamber for a self-hosted control plane, or OpenCode for a fast MIT-licensed CLI on one real task and compare the diff and review loop yourself.
+
+Happy Testing! Does micro1's opt-in free-token data trade change how your team evaluates OpenHands?
+
+## Sources
+
+Checked December 22, 2026. Official sources are used for deal terms, features, licences, installation, prices and releases; independent reporting confirms the acquisition.
+
+- OpenHands: [joining micro1 announcement](https://www.openhands.dev/blog/openhands-joins-micro1), [pricing page](https://www.openhands.dev/pricing), [GitHub repository](https://github.com/OpenHands/OpenHands), [v1.58.0 release](https://github.com/OpenHands/OpenHands/releases/tag/v1.58.0).
+- micro1: [acquisition blog post](https://www.micro1.ai/blog/micro1-acquires-openhands), [Business Wire press release](https://www.businesswire.com/news/home/20261221824553/en/micro1-Acquires-OpenHands).
+- Acquisition reporting, December 21, 2026: [SiliconANGLE](https://siliconangle.com/2026/12/21/micro1-acquires-ai-agent-startup-openhands-for-100m/), [Business Insider](https://www.businessinsider.com/micro1-buys-coding-company-openhands-for-100-million-2026-12), [The Next Web](https://thenextweb.com/news/micro1-acquires-openhands-100m-ai-agent-data).
+- OpenCode: [GitHub repository, MIT licence and install](https://github.com/anomalyco/opencode), [v2.6.7 release](https://github.com/anomalyco/opencode/releases/tag/v2.6.7).
+- Goose: [GitHub repository, Apache-2.0 licence and install](https://github.com/block/goose), [v1.64.0 release](https://github.com/block/goose/releases/tag/v1.64.0).
+- OpenChamber: [GitHub repository and MIT licence](https://github.com/openchamber/openchamber), [official site](https://openchamber.dev/), [v2.11.2 release](https://github.com/openchamber/openchamber/releases/tag/v2.11.2).
+- Kilo Code: [GitHub repository, MIT licence and CLI install](https://github.com/Kilo-Org/kilocode), [official pricing](https://kilo.ai/pricing), [v7.10.0 release](https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0).
+- Codex CLI: [GitHub repository, Apache-2.0 licence and install](https://github.com/openai/codex), [rust-v0.179.0 stable release](https://github.com/openai/codex/releases/tag/rust-v0.179.0), [rust-v0.180.0-alpha.27 release](https://github.com/openai/codex/releases/tag/rust-v0.180.0-alpha.27), [ChatGPT pricing](https://openai.com/chatgpt/pricing/).
+- Claude Code: [GitHub repository and install](https://github.com/anthropics/claude-code), [v2.1.355 release](https://github.com/anthropics/claude-code/releases/tag/v2.1.355), [Claude pricing](https://claude.com/pricing).

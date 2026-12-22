@@ -5125,21 +5125,21 @@
   {
     "slug": "openhands",
     "name": "OpenHands",
-    "company": "All Hands AI",
+    "company": "All Hands (micro1)",
     "pricing": "freemium",
-    "pricingDetail": "OpenHands is available as a free, open-source version for local use with your own LLM keys. OpenHands Cloud offers a $20/month subscription model for hosted access, with pay-as-you-go model pricing. Enterprise plans are available for self-hosted, multi-user deployments.",
-    "description": "OpenHands is an open-source platform for autonomous software engineering agents that can interact with repositories, manage development workflows, and execute code. It provides a web-based control center called Agent Canvas, an SDK, and various backend options to run agents locally, in the cloud, or on private infrastructure.",
+    "pricingDetail": "Open-source (MIT) self-hosted Agent Canvas is free with your own LLM keys (BYOK). Teams is $500/month for 10 users (+$50/month per extra seat, 30-day trial, capped at 5,000 sessions/month) with SSO/SAML and RBAC; Enterprise has custom pricing with uncapped sessions and SLAs. Following the December 21, 2026 micro1 acquisition agreement, OpenHands also announced opt-in free tokens for SaaS and open-source users who choose to share agent data with micro1.",
+    "description": "OpenHands is an open-source (MIT) platform for autonomous software engineering agents and Agent Canvas, a self-hosted control center for running OpenHands, Claude Code, Codex, Gemini, Pi, OpenCode and ACP-compatible agents across local, Docker, VM and cloud backends. On December 21, 2026, micro1 agreed to acquire OpenHands for more than $100 million (including retention packages); the platform stays MIT open source with no announced shutdown or sign-up freeze.",
     "keyFeatures": [
-      "Optional Docker sandbox isolation for agent execution; the basic local install can run without a sandbox, directly on the host",
-      "Model-agnostic support for LLMs like Claude, Codex, and Gemini",
-      "Agent Canvas interface for managing workflows and conversations",
-      "Automations for Slack, GitHub, Jira, and Linear integration",
-      "Self-hosted, Cloud, and Enterprise deployment options"
+      "Agent Canvas self-hosted control center supporting OpenHands, Claude Code, Codex, Gemini, Pi, OpenCode and ACP agents",
+      "Flexible execution backends across local machines, Docker containers, VMs and self-hosted enterprise infrastructure",
+      "Model-agnostic BYOK support with no mandatory data sharing when self-hosting with your own LLM keys",
+      "Automations for Slack, GitHub, Jira and Linear workflows",
+      "Planned enterprise integration with micro1 Cortex for evaluating and improving deployed agents"
     ],
-    "bestFor": "Individual developers and teams who require autonomous coding assistance while keeping their proprietary code on their own infrastructure.",
-    "notIdealFor": "Users who prefer simple editor-based autocomplete or those who are uncomfortable managing infrastructure, as self-hosting requires operational maintenance.",
-    "recentUpdates": "Version 1.36.0, released on 2026-11-05, introduced significant updates to automation templates, repository pickers for Bitbucket and Azure DevOps, and improved onboarding workflows for self-hosted instances.",
-    "verdict": "A powerful, highly flexible agentic platform that effectively bridges the gap between local, self-hosted, and cloud-based AI development, suitable for both solo developers and enterprises needing secure automation.",
+    "bestFor": "Individual developers and engineering teams who want an MIT-licensed, self-hosted autonomous agent platform and are comfortable evaluating micro1's new ownership and opt-in data-sharing model.",
+    "notIdealFor": "Organizations whose vendor-risk policy rules out a coding-agent control plane owned by an AI training-data company, or developers who want a lightweight single-binary CLI without Docker or self-hosted backend management.",
+    "recentUpdates": "On December 21, 2026, micro1 announced an agreement to acquire OpenHands for more than $100 million (including retention packages), with co-founders Robert Brennan and Graham Neubig joining micro1; OpenHands also released v1.58.0 on December 21, 2026 and announced no shutdown, sign-up freeze, refund or data deletion dates.",
+    "verdict": "OpenHands remains a capable MIT-licensed agent platform with no immediate disruption, though micro1's training-data business model makes data-governance review essential before adopting hosted credits or Enterprise Cortex features.",
     "tags": [
       "AI agents",
       "coding assistant",
@@ -5147,7 +5147,7 @@
       "open source",
       "developer tools"
     ],
-    "lastUpdated": "2026-11-25"
+    "lastUpdated": "2026-12-22"
   },
   {
     "slug": "swe-agent",
