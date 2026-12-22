@@ -432,6 +432,7 @@ Tools focused on reviewing, securing, and validating code, not generating it.
 | **[Diffity](https://diffity.com)** | nilbuild | Open-source (MIT) native desktop app for macOS (13.3+, Apple Silicon and Intel) and Linux (`.deb`, `.rpm`, `.AppImage`) for reviewing code written by you or your coding agent GitHub-style with Claude Code, Codex, OpenCode or Pi in the loop: leave comments on lines, files or the entire diff and send them straight to your signed-in agent to fix, with GitHub authentication via system keyring or GitHub CLI; v0.17.0 (Dec 20, 2026); [GitHub](https://github.com/nilbuild/diffity) |
 
 ---
+| **[Slopsquat CI/CD Guard](https://github.com/xiaomo945/slopsquat-cicd-guard)** | xiaomo945 | Open-source (MIT) zero-telemetry VS Code and Open VSX security linter highlighting AI-hallucinated npm/PyPI package names (slopsquatting), OSV.dev CVEs, and GitHub Actions `pull_request_target` workflow injection risks inline inside the editor; [GitHub](https://github.com/xiaomo945/slopsquat-cicd-guard) |
 
 ## 🧪 AI Testing & Quality Assurance
 Tools designed to autonomously generate, execute, and fix tests.
