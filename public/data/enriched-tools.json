@@ -17197,5 +17197,140 @@
       "Multi-Model"
     ],
     "lastUpdated": "2026-12-22"
+  },
+  {
+    "slug": "n8n-werk",
+    "name": "n8n Werk",
+    "company": "n8n Labs",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; Apple Silicon macOS (12+) DMG and Linux x86_64 AppImage; bring your own Anthropic, OpenAI, Gemini, local or catalog model plans/API keys.",
+    "description": "n8n Werk is an open-source desktop agent workspace from n8n Labs with its own coding-agent harness and autonomous bots. It pairs first-class Git worktree threads and subthreads with inline interactive diagrams, clickable prototypes built from your real components, structured code-review walkthroughs, long-term memory, MCP servers, reusable skills and Linear, Notion or Todoist task integrations.",
+    "keyFeatures": [
+      "Custom agent harness supporting Anthropic, OpenAI, Gemini, local models and thousands of catalog providers",
+      "First-class Git worktree management with threads, subthreads and structured code-review walkthroughs",
+      "Visual building surface where agents render interactive diagrams and clickable prototypes from your real components",
+      "Autonomous bots that run on triggers or routines and communicate with threads or other bots",
+      "Long-term session memory, MCP server support, reusable skills and Linear, Notion and Todoist integrations"
+    ],
+    "bestFor": "Teams and developers on macOS or Linux who want an open-source desktop agent workspace combining parallel Git worktrees, visual prototypes and autonomous routine bots.",
+    "notIdealFor": "Windows-only developers or teams requiring a stable GA release rather than an early research preview.",
+    "recentUpdates": "Released v0.1.100 on December 23, 2026 after launching on Show HN on December 21, 2026 with over 600 GitHub stars.",
+    "verdict": "An ambitious open-source agent workspace from n8n Labs that blends a custom multi-provider harness with visual review surfaces and autonomous bots.",
+    "tags": [
+      "Agent Workspace",
+      "Desktop App",
+      "Git Worktrees",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-23"
+  },
+  {
+    "slug": "cezar",
+    "name": "Cezar",
+    "company": "Open Mercato",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license (@open-mercato/cezar, Node 20+); runs with your existing coding-agent logins and no separate API key required.",
+    "description": "Cezar is an open-source orchestrator and agentic development environment for running Claude Code, Codex, OpenCode, Copilot, Cursor, Antigravity, Gemini, Junie, Kimi Code, OMP and Pi in parallel locally or 24/7 on a VPS. Every task runs in its own Git worktree with live text, tool-call, token and cost streaming, optional autonomous execution, x2/x3 variant diff comparisons, YAML multi-step workflows, child-task delegation and plain-file state stored in .ai/cezar/.",
+    "keyFeatures": [
+      "Multi-agent orchestration across Claude Code, Codex, OpenCode, Copilot, Cursor, Antigravity, Gemini, Junie, Kimi Code, OMP and Pi using existing logins",
+      "Isolated Git worktree per task with queueing, child-task delegation and x2/x3 parallel variant diff comparison",
+      "Mobile-responsive web UI and desktop app for starting, monitoring and reviewing local or 24/7 VPS agent runs",
+      "YAML multi-step workflows, Markdown skills, scheduled automations and GitHub, Jira and Linear issue integration",
+      "Database-free architecture storing all task state as plain files under .ai/cezar/ with per-project token and cost tracking"
+    ],
+    "bestFor": "Developers running multiple CLI coding agents across projects who want 24/7 VPS execution, mobile review and side-by-side variant diffing.",
+    "notIdealFor": "Developers who prefer a single-agent inline editor extension over a multi-worktree task orchestrator.",
+    "recentUpdates": "Active commits through December 23, 2026 with desktop-v0.1.18 released December 16, 2026 and over 1,290 GitHub stars.",
+    "verdict": "A capable, database-free parallel coding-agent orchestrator that works equally well locally or on an always-on VPS.",
+    "tags": [
+      "Agent Orchestrator",
+      "Git Worktrees",
+      "Multi-Agent",
+      "Self-Hosted",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-23"
+  },
+  {
+    "slug": "tui-test",
+    "name": "tui-test",
+    "company": "Microsoft",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; standalone CLI plus JavaScript, Python, Rust, Go and C/C++ libraries.",
+    "description": "tui-test is an open-source Rust CLI and multi-language library from Microsoft that controls, inspects, tests and records real shell sessions and full-screen terminal applications on Windows, Linux and macOS. It exposes structured terminal state, GIF/video recording and end-to-end TUI test primitives—alongside a bundled agent skill—so AI coding agents and harnesses can reliably interact with and verify CLI and TUI software.",
+    "keyFeatures": [
+      "Controls, inspects and end-to-end tests real shell sessions and full-screen TUI apps across Windows, Linux and macOS",
+      "Exposes structured terminal state and records terminal videos and GIFs for verification and debugging",
+      "Ships a native Rust CLI plus JavaScript (@microsoft/tui-test), Python (tui-test), Rust (tui-test-rs), Go and C/C++ bindings",
+      "Includes a built-in agent skill (npx skills add microsoft/tui-test --skill tui-test or tui-test skill --add)",
+      "Simple installation via Homebrew, shell/PowerShell install scripts or nightly GitHub Releases"
+    ],
+    "bestFor": "Developers building CLIs, TUIs or coding-agent harnesses who want deterministic terminal E2E tests and structured terminal access for AI agents.",
+    "notIdealFor": "Teams testing browser or mobile GUI apps rather than command-line and terminal user interfaces.",
+    "recentUpdates": "Released v0.1.2 on December 14, 2026 with nightly builds through December 23, 2026 and a Show HN launch on December 22, 2026.",
+    "verdict": "A clean, cross-platform Rust toolkit that makes interactive terminals first-class, testable and accessible to AI coding agents.",
+    "tags": [
+      "Testing",
+      "TUI",
+      "CLI",
+      "Rust",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-23"
+  },
+  {
+    "slug": "boxlite",
+    "name": "BoxLite",
+    "company": "BoxLite",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; standalone CLI and embeddable Python, Node.js, Go, Rust and C SDKs.",
+    "description": "BoxLite is an open-source, hardware-isolated micro-VM sandbox built specifically for AI agents that runs any OCI/Docker image in its own Linux kernel without requiring root or a background daemon. Boxes persist files and installed packages across agent turns, support network egress allowlists and host-proxy secret injection, and embed directly into Python, Node.js, Go, Rust and C applications or run via the boxlite CLI.",
+    "keyFeatures": [
+      "Hardware-isolated OCI-native micro-VMs where each Box runs any Docker image inside its own Linux kernel",
+      "Daemonless, rootless local embedding on developer laptops with optional server mode for multi-tenant agent clouds",
+      "Stateful persistence across agent turns so packages and files survive without cold restarts",
+      "Controlled networking with egress allowlists (allow_net) and host-proxy secret injection into request headers",
+      "Standalone boxlite CLI plus Python (pip install boxlite), Node.js (@boxlite-ai/boxlite), Go, Rust and C SDKs"
+    ],
+    "bestFor": "Developers and agent builders who need real kernel-level sandboxing for untrusted AI-generated code locally or in production.",
+    "notIdealFor": "Teams that only need lightweight process wrappers and cannot run hardware-virtualized micro-VMs in their target environment.",
+    "recentUpdates": "Released v0.17.4 on December 23, 2026 following a Show HN launch on December 21, 2026 with over 2,780 GitHub stars.",
+    "verdict": "A fast, embeddable OCI micro-VM runtime that gives AI coding agents real kernel isolation without Docker daemon friction.",
+    "tags": [
+      "Sandbox",
+      "Micro-VM",
+      "Security",
+      "SDK",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-23"
+  },
+  {
+    "slug": "jev-cli",
+    "name": "jev-cli",
+    "company": "shaharia-lab",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under dual MIT / Apache-2.0 licenses (cargo install jev-cli); requires API access to TypeSafe AI's Jev model.",
+    "description": "jev-cli is an open-source Rust command-line tool and MCP server for TypeSafe AI's Jev System One decision model. It lets developers ask typed yes/no, multiple-choice and rubric questions about any text and returns calibrated probabilities as shell and CI exit codes, JSON for scripts, and MCP tools for AI coding agents.",
+    "keyFeatures": [
+      "Semantic if-statement for shells and CI pipelines using exit codes derived from calibrated Jev probabilities",
+      "Supports typed yes/no, multiple-choice and rubric questions over piped text or files",
+      "Structured JSON output for scripting alongside built-in MCP tool exposure for AI coding agents",
+      "Fast single-binary Rust CLI distributed via crates.io (cargo install jev-cli) and GitHub Releases",
+      "Dual-licensed under MIT and Apache-2.0 with full command documentation and CI integration examples"
+    ],
+    "bestFor": "Developers and CI engineers who want fast, calibrated TypeSafe Jev classification directly in shell scripts, pipelines and MCP-enabled agents.",
+    "notIdealFor": "Users who need generative text completions or fully offline local models without calling a Jev endpoint.",
+    "recentUpdates": "Released v0.2.1 with active repository commits through December 12, 2026 and publication on crates.io.",
+    "verdict": "A focused Rust CLI and MCP bridge that turns TypeSafe's Jev decision model into composable shell, CI and agent gates.",
+    "tags": [
+      "CLI",
+      "MCP",
+      "Jev",
+      "TypeSafe",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-23"
   }
 ]
