@@ -159,7 +159,7 @@ describe('calendar year helpers', () => {
             year: 'numeric',
             timeZone: 'UTC',
         });
-        expect(history).toBe(133);
+        expect(history).toBe(141);
         expect(historyDayCount(EVENTS)).toBe(history);
         expect(summary).toBe(`${dated} dated events in ${YEAR}, ${history} days of AI history and ${predictions} predictions. Updated ${updated}.`);
         expect(summary).not.toContain('expected');
@@ -177,7 +177,7 @@ describe('calendar year helpers', () => {
         const answer = calendarYearEntriesAnswer(YEAR, EVENTS, DATA_AS_OF);
 
         expect(dated + historical + undated + predictions).toBe(EVENTS.length);
-        expect(answer).toBe('The calendar has 219 entries: 45 dated events in 2027, 163 anniversaries from AI history, 2 events with no date yet and 9 predictions. Updated December 9, 2026.');
+        expect(answer).toBe('The calendar has 234 entries: 45 dated events in 2027, 178 anniversaries from AI history, 2 events with no date yet and 9 predictions. Updated December 22, 2026.');
         expect(calendarYearFaq(YEAR, EVENTS, DATA_AS_OF).find(({ question }) => question === 'How many entries are in the calendar?')?.answer).toBe(answer);
     });
 

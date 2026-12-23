@@ -110,9 +110,9 @@ describe('calendar visual logic', () => {
         }
     });
 
-    test('pins all 205 placed events and counts three without a place', () => {
+    test('pins all 220 placed events and counts three without a place', () => {
         const { pins, unpinned } = mapPins(EVENTS, YEAR);
-        expect(pins.reduce((sum, pin) => sum + pin.entries.length, 0)).toBe(205);
+        expect(pins.reduce((sum, pin) => sum + pin.entries.length, 0)).toBe(220);
         expect(unpinned).toBe(3);
         for (const pin of pins) expect(pin.counts).toHaveLength(12);
         expect(pins.map((pin) => pin.entries.length)).toEqual(
