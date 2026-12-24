@@ -235,12 +235,9 @@ tasks = [
 ]
 
 
-def final_answer(text, expected):
-    stripped = text.strip().strip("`").strip()
-    if stripped == expected:
-        return stripped
-    pattern = rf"(?<![\w.]){re.escape(expected)}(?![\w.])"
-    matches = re.findall(pattern, stripped)
+def final_answer(text):
+    # Treat the final numeric token as the answer; earlier numbers can be intermediate work.
+    matches = re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w])", text)
     return matches[-1] if matches else ""
 
 
@@ -277,7 +274,7 @@ def call(task, effort):
     return {
         "task": task["id"],
         "effort": effort,
-        "correct_final_answer": final_answer(content, task["answer"]) == task["answer"],
+        "correct_final_answer": final_answer(content) == task["answer"],
         "exact_contract": content == task["answer"],
         "completion_tokens": usage.get("completion_tokens"),
         "reasoning_tokens": details.get("reasoning_tokens"),
