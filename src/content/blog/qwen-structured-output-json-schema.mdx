@@ -141,7 +141,7 @@ I ran JSON Object mode three times at temperature 0.7. The arithmetic was correc
 | Run | Object-mode differences |
 | --- | --- |
 | 1 | `total`, `tax_amount`, `currency` present |
-| 2 | `total_due` instead of `total`, no `currency` |
+| 2 | `total_due` instead of `total`; `currency` still present |
 | 3 | `total`, `tax_amount`, `currency` present |
 
 The top-level keys changed across runs:
@@ -316,12 +316,17 @@ raw = completion.choices[0].message.content
 invoice = json.loads(raw)
 validate(instance=invoice, schema=invoice_schema)
 
-# Grounding checks the schema cannot do for you.
+# Arithmetic consistency checks.
 assert invoice["subtotal"] == sum(line["amount"] for line in invoice["lines"])
 assert round(invoice["subtotal"] + invoice["tax"], 2) == round(invoice["total"], 2)
 
+# Source-derived business rule: the prompt says tax is 8%.
+assert round(invoice["subtotal"] * 0.08, 2) == round(invoice["tax"], 2)
+
 print(json.dumps(invoice, indent=2))
 ```
+
+The first two assertions are arithmetic consistency checks. The third is the source-derived check: it accepts tax 136 and total 1836 here, but rejects a plausible wrong response such as tax 0 and total 1700.
 
 For production, wrap the parse and validation in one retry. On failure, send the validation error back to the model and ask it to correct only the JSON. After the retry, fail the job instead of silently accepting partial data.
 

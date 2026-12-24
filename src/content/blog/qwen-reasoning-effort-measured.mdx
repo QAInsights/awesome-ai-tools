@@ -171,6 +171,7 @@ Install nothing beyond Python 3.10+. This script uses the OpenAI-compatible Open
 ```python
 import json
 import os
+import re
 import time
 import urllib.request
 
@@ -178,6 +179,15 @@ MODEL = "qwen/qwen4-35b-a3b"
 EFFORTS = ["none", "low", "high", "xhigh"]
 
 tasks = [
+    {
+        "id": "cron-count",
+        "answer": "7",
+        "prompt": (
+            "A job first runs at 00:05 and then every 17 minutes. "
+            "Between 02:00 and 04:00 inclusive, how many times does it run? "
+            "Reply with only the integer."
+        ),
+    },
     {
         "id": "critical-path",
         "answer": "17",
@@ -189,7 +199,46 @@ tasks = [
             "What is the shortest total duration in hours? Reply with only the integer."
         ),
     },
+    {
+        "id": "context-budget",
+        "answer": "559",
+        "prompt": (
+            "A model has a 128,000-token context window. The system prompt and history "
+            "already use 47,320 tokens. Each new message uses 137 tokens on average, "
+            "and you must reserve 4,096 tokens for the answer. What is the maximum "
+            "whole number of additional messages that fit? Reply with only the integer."
+        ),
+    },
+    {
+        "id": "crt",
+        "answer": "977",
+        "prompt": (
+            "Find the smallest positive integer x such that x is congruent to "
+            "5 modulo 12, congruent to 8 modulo 17, and congruent to 2 modulo 5. "
+            "Reply with only the integer."
+        ),
+    },
+    {
+        "id": "modexp",
+        "answer": "343",
+        "prompt": "Compute 7^243 mod 1000. Reply with only the integer.",
+    },
+    {
+        "id": "bitwise",
+        "answer": "100110",
+        "prompt": (
+            "In Python, x starts as 0b101101. Run x ^= x >> 2, then "
+            "x &= 0b111111. What is bin(x)[2:].zfill(6)? "
+            "Reply with only the six-bit string."
+        ),
+    },
 ]
+
+
+def final_answer(text):
+    # Treat the final numeric token as the answer; earlier numbers can be intermediate work.
+    matches = re.findall(r"(?<![\w.])\d+(?:\.\d+)?(?![\w])", text)
+    return matches[-1] if matches else ""
 
 
 def call(task, effort):
@@ -223,7 +272,9 @@ def call(task, effort):
     content = choice["message"].get("content", "")
 
     return {
+        "task": task["id"],
         "effort": effort,
+        "correct_final_answer": final_answer(content) == task["answer"],
         "exact_contract": content == task["answer"],
         "completion_tokens": usage.get("completion_tokens"),
         "reasoning_tokens": details.get("reasoning_tokens"),
@@ -244,7 +295,7 @@ export OPENROUTER_API_KEY=<your-key>
 python3 qwen_reasoning_test.py
 ```
 
-Then replace the sample task with prompts that look like your real workload. The important measurement is not total accuracy alone. Track all four fields:
+This is the full six-task matrix, so one run makes 24 API calls. The script prints exact-output compliance and a separate extracted-final-answer correctness result for each call. My original matrix cost about $0.003, but check current pricing before running it. After reproducing it, replace the tasks with prompts that look like your real workload. The important measurement is not total accuracy alone. Track all four fields:
 
 1. Correct final answer
 2. Exact output or schema pass rate
