@@ -155,7 +155,7 @@ def checked_tool_calls(response, tools, max_calls=4):
     calls = choice["message"].get("tool_calls") or []
     if len(calls) > max_calls:
         raise ValueError(f"{len(calls)} tool calls, limit is {max_calls}")
-    required = {t["function"]["name"]: set(t["function"]["parameters"]["required"])
+    required = {t["function"]["name"]: set(t["function"]["parameters"].get("required", []))
                 for t in tools}
     unique = {}
     for call in calls:
