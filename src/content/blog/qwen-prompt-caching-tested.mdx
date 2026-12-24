@@ -145,12 +145,18 @@ For this part I added two tool definitions, warmed the cache, and changed one th
 
 | Change after warming | Providers with a hit |
 | --- | ---: |
-| Nothing | 8 of 8 |
+| Nothing | 7 of 8 |
 | Different user question | 7 of 8 |
 | One rule edited near the end of the document | 4 of 8 |
 | One line appended to the end of the document | 3 of 8 |
 | Two tool definitions swapped | 0 of 8 |
 | New timestamp as the first line | 0 of 8 |
+
+The one miss with nothing changed was Modal, which did not report a hit until a later request.
+
+![Terminal output from the saved Qwen4-35B-A3B cache test: Alibaba cached tokens, write tokens and cost with and without cache_control, then how many of 8 providers still hit after each request change](/images/blog/qwen-prompt-caching-terminal.webp)
+
+*Summary printed on the test VM from the saved API responses. Tool order, a new first line and a new reasoning effort all dropped to 0 of 8.*
 
 The tool order result held in a wider run too. All 13 providers that answered returned zero cached tokens after the swap.
 

@@ -96,6 +96,10 @@ This table combines both passes for `required`, plain prompt, reasoning off, wit
 | `io-net` | 8 | 1 | 10 |
 | `deepinfra` | 8 | 0 | 36 |
 
+![Terminal output from the saved Qwen4-35B-A3B tool_choice required runs, listing responses, single-call responses and the largest call count for 14 providers, with 38 of 111 responses over one call and 7 truncated responses](/images/blog/qwen-tool-choice-required-terminal.webp)
+
+*Summary printed on the test VM from the saved API responses. The last line is the trap: all 7 cut-off responses reported `finish_reason` as `tool_calls`.*
+
 Temperature was 0, and repeated requests to one provider still returned different counts.
 
 With reasoning effort `low` in the first pass, it was milder but not gone: 6 of 42 responses had more than one call, and 1 had 10.
