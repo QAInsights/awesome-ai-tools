@@ -1,0 +1,315 @@
+---
+title: "Qwen reasoning_effort: Low vs High vs xhigh, Measured"
+description: "I measured Qwen4-35B-A3B reasoning effort on six exact-answer tasks. Compare low, high, xhigh and off for tokens, cost, latency and output contracts."
+pubDate: 2026-12-24
+featured: true
+tags: ["qwen", "qwen4", "reasoning-effort", "thinking-tokens", "llm-engineering", "openai-compatible"]
+---
+
+In this blog post, we will see how Qwen `reasoning_effort` changes token usage, cost, latency and output format in practice. I tested Qwen4-35B-A3B on December 23, 2026 with six exact-answer tasks, using OpenRouter pinned to the Alibaba provider. This was a small smoke test, not a leaderboard benchmark, and that limitation matters. The interesting result was not a big accuracy difference. It was how badly reasoning-off mode broke exact-output contracts.
+
+Facts and API behavior were checked against the QwenCloud and OpenRouter documentation on December 23 and 24, 2026. Token counts, elapsed time and dollar amounts below come from the API responses for my 24 test calls. The full experiment cost about $0.003.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is Qwen reasoning_effort?](#what-is-qwen-reasoning_effort)
+3. [How I tested it](#how-i-tested-it)
+4. [Measured results](#measured-results)
+5. [What the numbers mean](#what-the-numbers-mean)
+6. [Why reasoning off broke exact-output contracts](#why-reasoning-off-broke-exact-output-contracts)
+7. [How to choose low, high or xhigh](#how-to-choose-low-high-or-xhigh)
+8. [Run the same test yourself](#run-the-same-test-yourself)
+9. [Honest Pros and Cons](#honest-pros-and-cons)
+10. [FAQ](#faq)
+11. [Final Words](#final-words)
+12. [Sources](#sources)
+
+## The short answer
+
+Qwen4 thinking is enabled by default, and `reasoning_effort` defaults to `high` on Qwen4-Max. For simple deterministic tasks, my Qwen4-35B-A3B smoke test favored `low`: it answered all six tasks correctly, followed the exact-output instruction all six times, and used 1,370 completion tokens. `xhigh` used 2,453 completion tokens, 79% more. Turning reasoning off produced zero hidden reasoning tokens but did not follow the exact-output instruction in any of the six runs.
+
+## What is Qwen reasoning_effort?
+
+`reasoning_effort` controls how much hidden thinking a hybrid reasoning model does before it answers. Qwen4-Max and Qwen4-35B-A3B are hybrid thinking models, and thinking is enabled by default.
+
+The [Qwen4-Max model documentation](https://www.alibabacloud.com/help/en/model-studio/qwen4-max) lists these values for OpenAI Chat Completions and DashScope:
+
+| Parameter | Values | Default |
+| --- | --- | --- |
+| `reasoning_effort` | `low`, `high`, `xhigh` | `high` |
+| `thinking_budget` | positive integer, model dependent | 131,072 for Qwen4-Max |
+
+The docs also map OpenAI-style values: `minimal` maps to `low`, `medium` maps to `high`, and `max` maps to `xhigh`. On OpenRouter, the normalized request shape is:
+
+```json
+{
+  "reasoning": {
+    "effort": "low",
+    "exclude": true
+  }
+}
+```
+
+`exclude: true` means the reasoning text is not returned in the message. It does not mean the reasoning tokens are free. [OpenRouter's reasoning-token documentation](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) says reasoning tokens are output tokens and are charged accordingly. On most providers they also count against `max_tokens` or `max_completion_tokens`.
+
+That last point is operationally important. If your output budget is small, the model can spend it on hidden reasoning and return little or no visible answer.
+
+## How I tested it
+
+I wrote six original exact-answer tasks. They are small enough to run cheaply and objective enough to score without a judge model:
+
+| Task | Correct answer | What it checks |
+| --- | ---: | --- |
+| `cron-count` | 7 | interval arithmetic and inclusive bounds |
+| `critical-path` | 17 | dependency ordering |
+| `context-budget` | 559 | token-budget arithmetic |
+| `crt` | 977 | Chinese remainder theorem |
+| `modexp` | 343 | modular exponentiation |
+| `bitwise` | 100110 | bitwise operator evaluation |
+
+Each prompt ended with a strict instruction such as "Reply with only the integer." I ran four settings:
+
+- `none`: reasoning disabled through OpenRouter's normalized effort value
+- `low`
+- `high`
+- `xhigh`
+
+Test conditions:
+
+```text
+Model:       qwen/qwen4-35b-a3b
+Provider:    Alibaba only, fallbacks disabled
+Temperature: 0
+max_tokens:  8192
+Runs:        1 per task per effort, 24 total
+Date:        December 23, 2026
+```
+
+This is not a statistically strong benchmark. One run per cell can hide variance, and these tasks are easier than real agent work. Treat the numbers as a reproducible smoke test you can adapt, not as universal truth.
+
+## Measured results
+
+| Effort | Correct final answer | Exact output contract | Completion tokens | Hidden reasoning tokens | Total elapsed | API-reported cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `none` | 6/6 | 0/6 | 2,190 | 0 | 21.4 s | $0.000817 |
+| `low` | 6/6 | 6/6 | 1,370 | 1,340 | 14.8 s | $0.000521 |
+| `high` | 6/6 | 4/6 | 1,966 | 1,932 | 20.7 s | $0.000736 |
+| `xhigh` | 6/6 | 4/6 | 2,453 | 2,419 | 25.4 s | $0.000911 |
+
+Two definitions matter here:
+
+- **Correct final answer** means the final answer in the response was correct, even if the response included extra working.
+- **Exact output contract** means the whole response was exactly the requested integer or bit string. No Markdown, bullets, headings or explanation.
+
+The API's completion-token total includes hidden reasoning tokens. The hidden-reasoning column is a subset of that total, not an extra amount to add.
+
+For example, `high` and `xhigh` often returned `**977**` or `**343**` instead of the bare answer. A human can read it. A strict parser expecting `^[0-9]+$` cannot.
+
+![Terminal output from the Qwen reasoning-effort smoke test, comparing correctness, exact-output checks, hidden reasoning tokens, elapsed time and cost](/images/blog/qwen-reasoning-effort-terminal.webp)
+
+## What the numbers mean
+
+### 1. Low was enough for these deterministic tasks
+
+`low` used the fewest completion tokens and was the only setting that followed the exact output contract on all six tasks. Compared with `low`, `high` used 43.5% more completion tokens and `xhigh` used 79.1% more.
+
+That does not mean `low` is the right production default. These were short, closed-form tasks. Multi-file coding, ambiguous debugging and long-horizon tool use are different. But for extraction, arithmetic checks, routing and simple transformations, I would test `low` first.
+
+### 2. xhigh cost more without improving correctness here
+
+`xhigh` produced the highest token total: 2,453 completion tokens versus 1,370 for `low`. It also had the highest API-reported cost, about 74.9% more than `low` for this experiment. All settings reached the correct final answer on all six tasks, so the extra reasoning bought nothing measurable here.
+
+That is exactly why I would not copy a blanket "use maximum reasoning for important tasks" rule. Measure marginal accuracy against marginal tokens on your own workload.
+
+### 3. Reasoning off was not the cheap clean path
+
+`none` produced zero hidden reasoning tokens, but it still used 2,190 completion tokens. Why? The model wrote its working into the visible answer. It also broke the exact-output instruction in all six runs.
+
+For the modular exponentiation task, reasoning-off mode returned a long explanation with headings such as "Computing 7^243 mod 1000" and repeated squaring steps. The final answer was correct, but the response was unusable for a strict machine consumer without extra parsing.
+
+For the cron task, it returned a short explanation and the right count, but the intermediate times were wrong. It wrote 02:06, 02:23 and so on, while the correct sequence from a 00:05 start and a 17-minute interval is 02:04, 02:21 and so on. The final count happened to be right. That is worse than a clean failure because a human skimming the answer may trust the working.
+
+Tip: `reasoning_effort` is not a verbosity control. If you disable hidden reasoning, the model may move the working into the visible response.
+
+## Why reasoning off broke exact-output contracts
+
+With hidden reasoning enabled, Qwen can do the intermediate work in reasoning tokens and then emit only the final answer. With reasoning disabled, it has nowhere else to put the work. If the task is non-trivial, the visible answer becomes the working surface.
+
+That behavior matters in agents. Many tool pipelines do this:
+
+1. Ask the model for one exact value.
+2. Parse it with a regular expression or schema.
+3. Branch to the next tool.
+
+A response like `**17**` or a full explanation fails step 2 even when the value is correct. If your workflow depends on strict output, test the combination of reasoning setting, prompt and structured output together. Do not assume turning reasoning off is automatically cheaper or cleaner.
+
+For machine-readable output, I would combine low reasoning with JSON Schema where supported. I tested that combination in the companion guide, [Qwen Structured Output: JSON Object vs JSON Schema, Tested](/blog/qwen-structured-output-json-schema).
+
+## How to choose low, high or xhigh
+
+My practical starting point:
+
+| Workload | First setting I would test | Why |
+| --- | --- | --- |
+| Extraction and classification | `low` | Usually constrained and deterministic |
+| Exact-output automation | `low` | Best contract adherence in this smoke test |
+| Simple arithmetic or validation | `low` | Enough accuracy at lower token cost |
+| Multi-step coding assistance | `high` | Default and better suited to ambiguity |
+| Long-horizon agentic work | `high`, then `xhigh` only if measured | xhigh can be expensive |
+| User-facing concise chat | test `low` and `high` | Visible style may matter more than hidden tokens |
+| Batch jobs at scale | measure all three | Small token differences become real cost |
+
+If you use Qwen4-Max, remember that its documented default is `high` with a 131,072-token thinking budget. The open-weight Qwen4-35B-A3B is much cheaper, but hidden tokens are still output tokens.
+
+For a local model, the same principle applies even if there is no API bill: reasoning tokens still cost latency, memory bandwidth and queue capacity. If you are self-hosting, read our [Qwen4-35B-A3B local engine comparison](/blog/run-qwen4-35b-a3b-locally) before choosing hardware.
+
+## Run the same test yourself
+
+Install nothing beyond Python 3.10+. This script uses the OpenAI-compatible OpenRouter endpoint directly with `urllib`:
+
+```python
+import json
+import os
+import time
+import urllib.request
+
+MODEL = "qwen/qwen4-35b-a3b"
+EFFORTS = ["none", "low", "high", "xhigh"]
+
+tasks = [
+    {
+        "id": "critical-path",
+        "answer": "17",
+        "prompt": (
+            "A release pipeline has these stages: A takes 4 hours. "
+            "B takes 6 hours and starts after A. C takes 5 hours and starts after A. "
+            "D takes 3 hours and starts after both B and C. E takes 2 hours and starts after C. "
+            "F takes 4 hours and starts after both D and E. "
+            "What is the shortest total duration in hours? Reply with only the integer."
+        ),
+    },
+]
+
+
+def call(task, effort):
+    body = {
+        "model": MODEL,
+        "temperature": 0,
+        "max_tokens": 8192,
+        "messages": [{"role": "user", "content": task["prompt"]}],
+        "reasoning": {"effort": effort, "exclude": True},
+        "provider": {
+            "only": ["alibaba"],
+            "allow_fallbacks": False,
+            "require_parameters": True,
+        },
+    }
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={
+            "Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
+            "Content-Type": "application/json",
+        },
+    )
+    started = time.time()
+    with urllib.request.urlopen(req, timeout=300) as response:
+        data = json.load(response)
+
+    choice = data["choices"][0]
+    usage = data.get("usage", {})
+    details = usage.get("completion_tokens_details", {})
+    content = choice["message"].get("content", "")
+
+    return {
+        "effort": effort,
+        "exact_contract": content == task["answer"],
+        "completion_tokens": usage.get("completion_tokens"),
+        "reasoning_tokens": details.get("reasoning_tokens"),
+        "elapsed_seconds": round(time.time() - started, 3),
+        "content_preview": content[:120],
+    }
+
+
+for task in tasks:
+    for effort in EFFORTS:
+        print(json.dumps(call(task, effort)))
+```
+
+Run it with:
+
+```bash
+export OPENROUTER_API_KEY=<your-key>
+python3 qwen_reasoning_test.py
+```
+
+Then replace the sample task with prompts that look like your real workload. The important measurement is not total accuracy alone. Track all four fields:
+
+1. Correct final answer
+2. Exact output or schema pass rate
+3. Completion tokens and reasoning tokens
+4. Latency at your normal concurrency
+
+## Honest Pros and Cons
+
+**Pros**
+
+- `low` can be enough for deterministic work and used the fewest tokens in this test.
+- The setting is easy to test because the API exposes reasoning token counts.
+- Hidden reasoning can keep final answers concise and machine-readable.
+- Qwen4-35B-A3B is inexpensive enough to test before committing to a production default.
+
+**Cons**
+
+- Results vary by task, provider and model version.
+- Higher effort can increase cost without improving final correctness.
+- `none` may make responses more verbose, not less.
+- Small `max_tokens` values can be consumed by hidden reasoning before the visible answer starts.
+- A one-run smoke test is directional, not a benchmark.
+
+## FAQ
+
+### What is the default Qwen reasoning_effort?
+
+Qwen4-Max documentation lists `reasoning_effort=high` as the default, with thinking enabled. Qwen4-35B-A3B is also a hybrid thinking model. Check your provider because OpenRouter and direct Alibaba endpoints expose the control differently.
+
+### Does xhigh always improve Qwen accuracy?
+
+No. In this six-task smoke test, low, high and xhigh all reached the correct final answer on every task, while xhigh used the most completion tokens. Use xhigh only when your own validation set shows enough accuracy gain to justify the cost.
+
+### Is turning off Qwen reasoning cheaper?
+
+Not always. My reasoning-off runs produced zero hidden reasoning tokens but used more total completion tokens than low because the model wrote working into the visible answer. It also failed the exact-output instruction in all six runs.
+
+### Are Qwen reasoning tokens billed?
+
+Yes. OpenRouter documents reasoning tokens as output tokens, and Qwen model pricing treats chain-of-thought plus response as output usage. They can also count against your output token limit.
+
+### Should I use reasoning_effort or thinking_budget?
+
+Use `reasoning_effort` for a qualitative control such as low, high or xhigh. Use a budget when you need a hard token cap. Check the current model documentation because some combinations are not allowed and behavior differs by API protocol.
+
+### Does structured output remove the need to tune reasoning?
+
+No. Structured output constrains the response shape, while reasoning effort controls how much work happens before the answer. Test them together because strict output contracts can fail even when the final value is correct.
+
+## Final Words
+
+I would start deterministic Qwen pipelines at `low`, not because low is universally better, but because it gives you a cheaper baseline that is easier to beat. Then I would measure `high` and `xhigh` on real failures and keep the higher setting only where it pays for itself.
+
+The big lesson from this run was sharper: do not treat reasoning-off as a free lunch. In my test it moved the work into the visible answer, broke strict output formatting, and in one case showed incorrect intermediate working before landing on the right count.
+
+Happy Testing! If you run this on your own prompts, which effort level wins on accuracy per thousand tokens?
+
+## Sources
+
+Checked on December 23 and 24, 2026:
+
+- [Qwen4-Max model documentation](https://www.alibabacloud.com/help/en/model-studio/qwen4-max)
+- [Qwen4-35B-A3B model capabilities and pricing](https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b)
+- [Alibaba Cloud deep thinking guide](https://www.alibabacloud.com/help/en/model-studio/deep-thinking)
+- [QwenCloud OpenAI-compatible Chat API](https://docs.qwencloud.com/api-reference/chat/openai-chat)
+- [OpenRouter reasoning tokens guide](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
+- [OpenRouter Qwen4-35B-A3B model page](https://openrouter.ai/qwen/qwen4-35b-a3b)
+- [The Reasoning Tax: Token Economics of LLM Reasoning Across Task Types and Deployment Contexts](https://arxiv.org/abs/2608.26235)

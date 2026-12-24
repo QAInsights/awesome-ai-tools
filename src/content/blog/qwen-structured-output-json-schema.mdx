@@ -1,0 +1,415 @@
+---
+title: "Qwen Structured Output: JSON Object vs JSON Schema, Tested"
+description: "Learn Qwen structured output with real Qwen4-35B-A3B tests: JSON Object vs JSON Schema, exact API errors, key drift, validation and retries."
+pubDate: 2026-12-24
+featured: true
+tags: ["qwen", "structured-output", "json-schema", "qwen4", "llm-engineering", "openai-compatible"]
+---
+
+In this blog post, we will see how Qwen structured output works, when JSON Object mode is enough, when JSON Schema mode is worth it, and what still needs client-side validation. I tested the examples against Qwen4-35B-A3B on December 23, 2026, using OpenRouter pinned to the Alibaba provider. Alibaba's own structured-output documentation was updated on December 22, so this is a fresh implementation detail, not another generic JSON prompting post.
+
+One important caveat before the commands: hosted behavior varies by provider and model. The official QwenCloud docs list `qwen4-35b-a3b` under JSON Object support, while JSON Schema support is limited to selected models. My Alibaba-hosted OpenRouter endpoint accepted a strict schema for `qwen/qwen4-35b-a3b`, but that does not prove every provider enforces it the same way. Validate the response in your own code even when the API accepts the schema.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What is Qwen structured output?](#what-is-qwen-structured-output)
+3. [What I tested](#what-i-tested)
+4. [Test 1: no format, JSON Object and JSON Schema](#test-1-no-format-json-object-and-json-schema)
+5. [Test 2: JSON Object keys drift](#test-2-json-object-keys-drift)
+6. [Test 3: schema-valid does not mean factually true](#test-3-schema-valid-does-not-mean-factually-true)
+7. [How to implement it in Python](#how-to-implement-it-in-python)
+8. [JSON Object vs JSON Schema](#json-object-vs-json-schema)
+9. [Honest Pros and Cons](#honest-pros-and-cons)
+10. [FAQ](#faq)
+11. [Final Words](#final-words)
+12. [Sources](#sources)
+
+## The short answer
+
+Qwen structured output has two modes. JSON Object mode makes the model return parseable JSON, but key names and nesting can change across calls. JSON Schema mode constrains the shape, so use it for production extraction and tool pipelines. Still validate the JSON in your application: schema enforcement differs by model and provider, and a schema can force a plausible but unsupported value.
+
+## What is Qwen structured output?
+
+Qwen structured output is an OpenAI-compatible `response_format` feature that makes a Qwen model return JSON instead of free-form text. In JSON Object mode, the response should be valid JSON. In JSON Schema mode, the response should follow the object structure and field types you supply.
+
+The [QwenCloud structured output guide](https://docs.qwencloud.com/developer-guides/text-generation/structured-output) makes the distinction clear:
+
+| Feature | JSON Object mode | JSON Schema mode |
+| --- | --- | --- |
+| Outputs valid JSON | Yes | Yes |
+| Strictly follows schema | No | Yes, on supported models |
+| Prompt requirement | Must include the word `JSON` | Recommended to describe the fields |
+| Best use | Flexible extraction | Fixed production contracts |
+
+For Chat Completions, JSON Object mode uses:
+
+```python
+response_format={"type": "json_object"}
+```
+
+JSON Schema mode uses:
+
+```python
+response_format={
+    "type": "json_schema",
+    "json_schema": {
+        "name": "invoice_extraction",
+        "strict": True,
+        "schema": schema,
+    },
+}
+```
+
+The Responses API uses `text.format` instead, but the mode values are the same.
+
+## What I tested
+
+I ran the tests on an Ubuntu VM with Python 3.12. The model was `qwen/qwen4-35b-a3b` through OpenRouter, with provider routing pinned to Alibaba and fallbacks disabled. I used temperature 0, low reasoning effort, and hid returned reasoning text. Token counts below are the API's own `usage` values. I measured the reasoning settings separately in [Qwen reasoning_effort: Low vs High vs xhigh, Measured](/blog/qwen-reasoning-effort-measured).
+
+I picked this model because it is the open-weight Qwen4 model developers are actually trying locally and through inexpensive hosted endpoints. If you are building on `qwen4-max`, rerun the same checks with that model before shipping.
+
+## Test 1: no format, JSON Object and JSON Schema
+
+The extraction prompt was simple:
+
+```text
+Extract this profile into structured data: Ana is 31 and knows Python,
+Go and SQL. She is open to work. If seniority is not stated, use unknown.
+```
+
+Without `response_format`, the model returned a Markdown code fence and then explanatory notes. The JSON inside the fence was correct, but the full response was not parseable as JSON:
+
+````text
+```json
+{
+  "name": "Ana",
+  "age": 31,
+  "skills": ["Python", "Go", "SQL"],
+  "seniority": "unknown",
+  "open_to_work": true
+}
+```
+
+A couple of notes on the extraction:
+...
+````
+
+That is the classic production failure. Your downstream code expects `json.loads(response)` to work, and it fails on the first backtick.
+
+With JSON Object mode, the same request returned only JSON:
+
+```json
+{
+  "name": "Ana",
+  "age": 31,
+  "skills": ["Python", "Go", "SQL"],
+  "open_to_work": true,
+  "seniority": "unknown"
+}
+```
+
+With JSON Schema mode, the response had the same fields in the required shape. It also used fewer completion tokens in this single test: 83 for JSON Schema, 110 for JSON Object and 229 without a format. Do not treat that as a benchmark. The useful point is that removing explanations can save tokens, not that schema mode is always cheaper.
+
+### The JSON keyword error is real
+
+The docs say JSON Object mode requires the word `JSON` in a system or user message. I removed the word and reran the request. The Alibaba provider returned HTTP 400 with this upstream error:
+
+```text
+'messages' must contain the word 'json' in some form, to use
+'response_format' of type 'json_object'.
+```
+
+This is one of those small details that breaks production only after someone edits a prompt. If you use JSON Object mode, keep the keyword in a stable system message instead of relying on a user prompt.
+
+![Terminal output from the Qwen structured-output smoke test, showing parse results, the JSON keyword error, key drift and the semantic trap](/images/blog/qwen-structured-output-terminal.webp)
+
+*VM test summary generated from the saved Alibaba API responses. The semantic trap is the important line: valid schema, unsupported fact.*
+
+## Test 2: JSON Object keys drift
+
+Next I used a more realistic invoice prompt:
+
+```text
+Extract this invoice as JSON: Invoice INV-1042 dated 2026-12-01 for Acme.
+Lines: consulting, 10 hours at $150 per hour; license, $200. Tax is 8%.
+Include totals.
+```
+
+I ran JSON Object mode three times at temperature 0.7. The arithmetic was correct every time: subtotal 1700, tax 136 and total 1836. The schema was not stable.
+
+| Run | Object-mode differences |
+| --- | --- |
+| 1 | `total`, `tax_amount`, `currency` present |
+| 2 | `total_due` instead of `total`, no `currency` |
+| 3 | `total`, `tax_amount`, `currency` present |
+
+The top-level keys changed across runs:
+
+```text
+Run 1: currency, customer, date, invoice_number, line_items,
+       subtotal, tax_amount, tax_rate, total
+Run 2: currency, customer, date, invoice_number, line_items,
+       subtotal, tax_amount, tax_rate, total_due
+Run 3: currency, customer, date, invoice_number, line_items,
+       subtotal, tax_amount, tax_rate, total
+```
+
+Then I supplied this schema:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "invoice_id": { "type": "string" },
+    "date": { "type": "string" },
+    "customer": { "type": "string" },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "description": { "type": "string" },
+          "quantity": { "type": "number" },
+          "unit_price": { "type": "number" },
+          "amount": { "type": "number" }
+        },
+        "required": ["description", "quantity", "unit_price", "amount"],
+        "additionalProperties": false
+      }
+    },
+    "subtotal": { "type": "number" },
+    "tax": { "type": "number" },
+    "total": { "type": "number" }
+  },
+  "required": ["invoice_id", "date", "customer", "lines", "subtotal", "tax", "total"],
+  "additionalProperties": false
+}
+```
+
+All three schema-mode runs used the same top-level keys:
+
+```text
+customer, date, invoice_id, lines, subtotal, tax, total
+```
+
+And every line used the same keys:
+
+```text
+amount, description, quantity, unit_price
+```
+
+That is the practical difference. JSON Object mode is useful when a human will read the JSON. It is risky when another service expects `invoice_id` and gets `invoice_number`, or expects `total` and gets `total_due`.
+
+## Test 3: schema-valid does not mean factually true
+
+This was my favorite test because it shows the limit clearly. I used a schema with only three allowed seniority values:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "seniority": { "type": "string", "enum": ["junior", "mid", "senior"] }
+  },
+  "required": ["name", "seniority"],
+  "additionalProperties": false
+}
+```
+
+Then I gave the model no seniority evidence at all:
+
+```text
+Extract this profile: Ana knows Python, Go and SQL.
+```
+
+The response was valid against the schema:
+
+```json
+{"name": "Ana", "seniority": "mid"}
+```
+
+But `mid` is not in the source text. The schema forced the model to choose one allowed value, so it guessed. This is not a Qwen-specific flaw. It is how constrained generation works. If a field is not present in the source, include an explicit `unknown` enum value, make the field optional, or handle missing evidence in your validator.
+
+Tip: schema validation proves shape, not truth. For extraction pipelines, keep a second rule for facts that must be grounded in the input.
+
+## How to implement it in Python
+
+This example uses the OpenAI Python SDK with OpenRouter because that is what I tested. The same `response_format` shape applies to QwenCloud and Alibaba Cloud Model Studio, but check the endpoint and model support in the official docs.
+
+```bash
+pip install openai jsonschema
+export OPENROUTER_API_KEY=<your-key>
+```
+
+```python
+import json
+import os
+
+from jsonschema import ValidationError, validate
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["OPENROUTER_API_KEY"],
+    base_url="https://openrouter.ai/api/v1",
+)
+
+invoice_schema = {
+    "type": "object",
+    "properties": {
+        "invoice_id": {"type": "string"},
+        "date": {"type": "string"},
+        "customer": {"type": "string"},
+        "lines": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "description": {"type": "string"},
+                    "quantity": {"type": "number"},
+                    "unit_price": {"type": "number"},
+                    "amount": {"type": "number"},
+                },
+                "required": ["description", "quantity", "unit_price", "amount"],
+                "additionalProperties": False,
+            },
+        },
+        "subtotal": {"type": "number"},
+        "tax": {"type": "number"},
+        "total": {"type": "number"},
+    },
+    "required": ["invoice_id", "date", "customer", "lines", "subtotal", "tax", "total"],
+    "additionalProperties": False,
+}
+
+prompt = (
+    "Extract this invoice: Invoice INV-1042 dated 2026-12-01 for Acme. "
+    "Lines: consulting, 10 hours at $150 per hour; license, $200. "
+    "Tax is 8 percent. Include totals."
+)
+
+completion = client.chat.completions.create(
+    model="qwen/qwen4-35b-a3b",
+    temperature=0,
+    max_tokens=700,
+    messages=[{"role": "user", "content": prompt}],
+    response_format={
+        "type": "json_schema",
+        "json_schema": {
+            "name": "invoice_extraction",
+            "strict": True,
+            "schema": invoice_schema,
+        },
+    },
+    extra_body={
+        # OpenRouter-specific routing. Omit this for a direct Qwen endpoint.
+        "provider": {
+            "only": ["alibaba"],
+            "allow_fallbacks": False,
+            "require_parameters": True,
+        },
+        "reasoning": {"effort": "low", "exclude": True},
+    },
+)
+
+raw = completion.choices[0].message.content
+invoice = json.loads(raw)
+validate(instance=invoice, schema=invoice_schema)
+
+# Grounding checks the schema cannot do for you.
+assert invoice["subtotal"] == sum(line["amount"] for line in invoice["lines"])
+assert round(invoice["subtotal"] + invoice["tax"], 2) == round(invoice["total"], 2)
+
+print(json.dumps(invoice, indent=2))
+```
+
+For production, wrap the parse and validation in one retry. On failure, send the validation error back to the model and ask it to correct only the JSON. After the retry, fail the job instead of silently accepting partial data.
+
+```python
+try:
+    invoice = json.loads(raw)
+    validate(instance=invoice, schema=invoice_schema)
+except (json.JSONDecodeError, ValidationError) as exc:
+    # Retry once with the exact parse or validation error.
+    # If that fails, send the item to a dead-letter queue.
+    print(type(exc).__name__, str(exc)[:300])
+```
+
+If you call Alibaba Cloud Model Studio directly, use the endpoint shown in its docs for your workspace and region, and set `DASHSCOPE_API_KEY`. Do not copy the OpenRouter `provider` object there.
+
+## JSON Object vs JSON Schema
+
+| Decision | JSON Object | JSON Schema |
+| --- | --- | --- |
+| Output must parse as JSON | Yes | Yes |
+| Fixed key names | No | Yes, when enforced |
+| Fixed nested shape | No | Yes, when enforced |
+| Prompt must contain `JSON` | Yes | No |
+| Good for prototypes | Yes | Sometimes too strict |
+| Good for queues, ETL and tools | Only with extra validation | Yes |
+| Protects against unsupported facts | No | No |
+| Provider behavior is uniform | No | No |
+
+My rule is simple: use JSON Object while exploring a prompt, then move to JSON Schema before the output touches a database, queue, CI job or another agent.
+
+## Honest Pros and Cons
+
+**Pros**
+
+- JSON Object mode removes Markdown fences and explanatory text in the normal case.
+- JSON Schema mode stopped key drift in the invoice test.
+- The API shape is familiar if you already use OpenAI-compatible clients.
+- Qwen4-35B-A3B is cheap enough that testing several modes costs cents or less.
+
+**Cons**
+
+- Model support is uneven. QwenCloud says unsupported models can return HTTP 200 but behave like JSON Object mode.
+- Provider routing changes behavior. Test the exact provider you will use.
+- JSON Object mode has a surprising `JSON` keyword requirement.
+- Schema mode can hide missing evidence by forcing a valid-looking enum value.
+- Strict mode does not replace arithmetic, grounding or business-rule validation.
+
+## FAQ
+
+### Does Qwen structured output guarantee valid JSON?
+
+JSON Object and JSON Schema modes are designed to return valid JSON. You should still parse defensively because providers, proxies and unsupported models can behave differently. A 200 response is not a reason to skip validation.
+
+### What is the difference between Qwen JSON Object and JSON Schema?
+
+JSON Object makes the response parseable JSON but does not guarantee stable keys or nesting. JSON Schema constrains keys, types, required fields and enums. Use JSON Object for flexible exploration and JSON Schema for production contracts.
+
+### Does Qwen4-35B-A3B support JSON Schema?
+
+The QwenCloud documentation lists `qwen4-35b-a3b` under JSON Object support, while JSON Schema support is documented for selected models. In my OpenRouter test, the Alibaba endpoint accepted strict schema mode for `qwen/qwen4-35b-a3b`. Confirm behavior on your exact endpoint before shipping.
+
+### Why does Qwen JSON Object mode return a 400 error?
+
+The prompt must contain the word `JSON` in a system or user message. If it does not, Alibaba returns an invalid-parameter error saying the messages must contain the word `json`.
+
+### Is JSON Schema enough for factual extraction?
+
+No. Schema validation checks structure and types, not whether a value is supported by the input. In my test, a required seniority enum made the model output `mid` even though the source text gave no seniority. Include `unknown`, optional fields or grounding checks.
+
+### Can I use structured output with images or video?
+
+Check the current model-specific documentation first. Multimodal support is more limited than text support, and some models support structured output only in non-thinking mode.
+
+## Final Words
+
+I would not ship a Qwen extraction pipeline with prompt-only JSON instructions. It works in a demo and then breaks when the model adds one helpful sentence. For production, I would use JSON Schema where the exact endpoint supports it, validate again in the application, and add grounding checks for totals and missing evidence.
+
+The biggest surprise from the test was not the happy path. It was the semantic trap: a perfectly schema-valid answer can still invent a fact. That is the part most short tutorials skip.
+
+Happy Testing! Are you using Qwen structured output for extraction, agents or evaluation pipelines?
+
+## Sources
+
+Checked on December 23 and 24, 2026:
+
+- [QwenCloud structured output guide](https://docs.qwencloud.com/developer-guides/text-generation/structured-output)
+- [Alibaba Cloud Model Studio structured output guide](https://www.alibabacloud.com/help/en/model-studio/qwen-structured-output)
+- [Qwen4-35B-A3B model capabilities and pricing](https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b)
+- [OpenRouter Qwen4-35B-A3B model page](https://openrouter.ai/qwen/qwen4-35b-a3b)
+- [OpenRouter provider routing documentation](https://openrouter.ai/docs/guides/routing/provider-selection)
+- [Qwen Code structured output documentation](https://qwenlm.github.io/qwen-code-docs/en/users/features/structured-output/)
