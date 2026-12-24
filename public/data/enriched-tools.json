@@ -17332,5 +17332,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-23"
+  },
+  {
+    "slug": "bento",
+    "name": "Bento",
+    "company": "Three Dots Labs",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the GPL-3.0-only license with no account required; runs on Apple Silicon macOS (12+) and Linux (amd64/arm64) using your existing Claude Code, Codex or OpenCode subscriptions or API keys.",
+    "description": "Bento is an open-source Go agent multiplexer and full IDE in one window built by Three Dots Labs for backend engineers working with coding agents. It runs Claude Code, Codex and OpenCode in parallel Git worktrees alongside a native code editor with LSP navigation, diff review, inline agent comments, PR creation and Docker or Private VM sandboxing.",
+    "keyFeatures": [
+      "Native multiplexing for Claude Code, Codex and OpenCode using your existing official CLIs, subscriptions or API keys",
+      "Parallel Git worktrees paired with an integrated code editor offering LSP Go to Declaration, Implementation, Usages and Symbol",
+      "Built-in diff viewer with inline comments routed back to the agent and pull-request creation without leaving the window",
+      "Sandboxed agent execution via Docker containers or a Private VM on Linux and macOS, syncing MCP servers, skills and CLAUDE.md",
+      "Fast native Go desktop app distributed via Homebrew Cask, Linux install script, distribution packages and AppImage"
+    ],
+    "bestFor": "Backend engineers on macOS or Linux who want to run multiple CLI coding agents in parallel while reading, navigating and reviewing code in one native IDE.",
+    "notIdealFor": "Windows or Intel Mac users, since Windows support is not yet shipped and macOS builds require Apple Silicon.",
+    "recentUpdates": "Released v0.2.5 on December 22, 2026 alongside a Show HN launch on December 22, 2026.",
+    "verdict": "A focused, fast Go workspace that unites multi-agent worktree orchestration with a real LSP-backed code editor for backend developers.",
+    "tags": [
+      "AI IDE",
+      "Agent Multiplexer",
+      "Git Worktrees",
+      "Sandbox",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-24"
+  },
+  {
+    "slug": "pr-af",
+    "name": "PR-AF",
+    "company": "AgentField",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source (Apache-2.0) and self-hostable via AgentField, Docker Compose or Railway; pay only your own model API costs (BYOK).",
+    "description": "PR-AF is an open-source, self-hosted agentic code-review pipeline built on AgentField that turns each pull request into a task-specific review plan and spawns focused reviewer agents. It grounds findings in code evidence, synthesizes compound vulnerabilities and enforces falsifiability gates across DeepSeek-class, GLM-5.2 or Opus-class models, ranking as the #1 open-source reviewer on Martian Code-Review-Bench.",
+    "keyFeatures": [
+      "Dynamic multi-agent review pipeline with task-specific planning, evidence grounding, compound vulnerability synthesis and falsifiability gates",
+      "Ranked #1 open-source code reviewer on Martian Code-Review-Bench (0.706 golden recall with GLM-5.2 across 42 compared tools)",
+      "Model-flexible BYOK execution over AForge or OpenCode harnesses with opt-in per-run USD cost ceilings (PR_AF_MAX_COST_USD)",
+      "Self-hosted Go node and Docker Compose stack with one-click Railway deployment or af install into an existing AgentField control plane",
+      "Triggerable via CLI, curl, GitHub Actions CI gates or other coding agents"
+    ],
+    "bestFor": "Engineering teams that want deep, reproducible, self-hosted agentic PR reviews in CI without per-seat SaaS fees.",
+    "notIdealFor": "Developers seeking a zero-setup hosted GitHub App without running Docker, Railway or an AgentField control plane.",
+    "recentUpdates": "Active development through December 7, 2026 with a maintained Go node, AForge harness default and OpenCode rollback support.",
+    "verdict": "A high-recall, self-hosted agentic code reviewer that brings evidence-grounded multi-agent PR gating to open and frontier models.",
+    "tags": [
+      "Code Review",
+      "CI/CD",
+      "Multi-Agent",
+      "Self-Hosted",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-24"
+  },
+  {
+    "slug": "autofa",
+    "name": "AutoFA",
+    "company": "NVIDIA",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source (source code under Apache-2.0; documentation, prompts, skills and assets under CC-BY-4.0); requires uv and a signed-in Claude Code or Codex CLI.",
+    "description": "AutoFA is an open-source research preview from NVIDIA for automated failure analysis of AI models and agent harnesses. It reads completed NeMo Gym, Harbor and EvalRDL evaluation runs, checks for reward hacking, uses Claude Code or Codex to mine traces into reusable Python failure detectors and classifies rollouts against a taxonomy to separate model faults from harness faults.",
+    "keyFeatures": [
+      "Preflight screening checks that flag evaluation rollouts where an agent gamed the reward or environment",
+      "Bottom-up failure discovery driven by Claude Code or Codex that mines traces and writes reusable Python detectors with coverage stats",
+      "Top-down taxonomy classification separating model faults from agent-harness faults across failed rollouts",
+      "Distribution comparison of tokens, context, turns, tool use and cost between passing and failing rollouts",
+      "Local failure-card and trace browser plus a bundled /autofa-driver and $autofa-driver coding-agent skill"
+    ],
+    "bestFor": "AI engineers and harness builders evaluating coding agents on NeMo Gym, Harbor or EvalRDL who need to know why rollouts fail, not just pass rates.",
+    "notIdealFor": "Teams looking for a hosted production observability SaaS rather than an offline evaluation-trace analysis toolkit.",
+    "recentUpdates": "Released v0.1.0 with active commits through December 21, 2026 and over 1,000 GitHub stars following NVIDIA's Hugging Face launch post.",
+    "verdict": "A practical open-source failure-analysis workbench from NVIDIA that turns raw agent eval traces into reusable detectors and clear model-vs-harness diagnostics.",
+    "tags": [
+      "Agent Evaluation",
+      "Testing",
+      "Observability",
+      "Claude Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-24"
+  },
+  {
+    "slug": "pirate-context-protocol",
+    "name": "Pirate Context Protocol",
+    "company": "Thom Heinrich",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; self-hostable Python server and open specification at pcp.cx.",
+    "description": "Pirate Context Protocol (PCP) is an open protocol and self-hostable server that lets any internet-enabled LLM or AI agent read and write to local files, MCP servers or custom APIs through ordinary HTTPS links. Instead of requiring plugins, SDKs or vendor approval, each link exposes a landing page of available data and actions governed by per-link permissions.",
+    "keyFeatures": [
+      "Connects any web-enabled LLM or agent to local files, custom APIs or MCP servers using ordinary HTTPS links",
+      "Requires no client plugin, custom SDK or vendor approval—only a browser or web-fetch tool on the agent side",
+      "Per-link permission scoping controls exactly what each agent session can read or modify",
+      "Self-hostable open-source server that can act as a lightweight link-based bridge for MCP servers",
+      "Published open specification and agent-readable documentation (pcp.cx/llms.txt) under the MIT license"
+    ],
+    "bestFor": "Developers who want to give web-hosted LLMs or locked-down agents controlled read/write access to local data, APIs or MCP tools via a link.",
+    "notIdealFor": "Security-strict enterprise environments that disallow GET-based state mutations or exposing local resources over HTTPS links.",
+    "recentUpdates": "Released v0.5.10 on December 24, 2026 after reaching 197 points on Show HN on December 22, 2026 with over 730 GitHub stars.",
+    "verdict": "A clever, minimal open protocol that bypasses client integration friction by turning scoped HTTPS links into an agent context and MCP bridge.",
+    "tags": [
+      "Protocol",
+      "MCP",
+      "Context",
+      "Self-Hosted",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-24"
+  },
+  {
+    "slug": "lazyide",
+    "name": "LazyIDE",
+    "company": "TysonLabs",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; single-binary Rust distribution for Linux (including static musl), macOS, WSL2 and Windows.",
+    "description": "LazyIDE is an open-source, non-modal terminal IDE built in Rust and ratatui designed to pair with agentic coding tools locally or over SSH. Alongside LSP completions, split panes, Git diff views and Jupyter notebook editing, it ships per-worktree Diff Baseline snapshots so developers can isolate and review only the changes an AI coding agent made after a marked point.",
+    "keyFeatures": [
+      "Per-worktree Diff Baseline snapshots (F7, refs/worktree/lazyide/baseline) to review only changes made by a coding agent without touching Git index or stash",
+      "Single-binary Rust + ratatui terminal IDE usable anywhere over SSH, including static musl builds for Alpine and minimal Linux servers",
+      "Built-in LSP completions and diagnostics (rust-analyzer), multi-language syntax highlighting, code folding, minimap and ripgrep project search",
+      "Interactive Jupyter (.ipynb) cell editing and execution right inside the terminal with safe disk-watcher sync",
+      "Cross-platform installation via curl/PowerShell scripts, Homebrew, Scoop, Cargo or GitHub Releases"
+    ],
+    "bestFor": "Developers working over SSH or in terminal-first setups who want a fast non-modal editor and agent-diff reviewer beside Claude Code, Codex or OpenCode.",
+    "notIdealFor": "Developers who want an IDE with a built-in AI chat sidebar or GUI desktop layout rather than a terminal companion.",
+    "recentUpdates": "Released v0.6.3 on December 24, 2026 alongside a Show HN launch on December 24, 2026.",
+    "verdict": "A crisp, zero-bloat Rust terminal IDE whose per-worktree Diff Baseline workflow makes reviewing agent edits over SSH effortless.",
+    "tags": [
+      "Terminal IDE",
+      "Diff Review",
+      "Rust",
+      "SSH",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-24"
   }
 ]
