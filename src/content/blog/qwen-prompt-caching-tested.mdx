@@ -1,0 +1,286 @@
+---
+title: "Qwen Prompt Caching: What Breaks a Cache Hit (Tested)"
+description: "I tested Qwen4 prompt caching on Alibaba and OpenRouter providers. See what cache reads and writes cost, and how tools and reasoning effort break a hit."
+pubDate: 2026-12-24
+featured: true
+tags: ["qwen", "qwen4", "prompt-caching", "context-cache", "openrouter", "llm-cost"]
+---
+
+In this blog post, we will see when Qwen4 prompt caching actually gives you a cache hit, what it costs, and which small request changes throw the hit away. I sent a runbook prompt of about 4,500 tokens to Qwen4-35B-A3B and Qwen4-Max on December 24, 2026, then changed one thing at a time and read `cached_tokens` from the API response.
+
+These are small probes, usually one to six calls per condition. They show what happened on that day, on those providers. They are not a hit-rate benchmark.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [Implicit vs explicit caching](#implicit-vs-explicit-caching)
+3. [How I tested it](#how-i-tested-it)
+4. [Alibaba results](#alibaba-results)
+5. [OpenRouter provider results](#openrouter-provider-results)
+6. [What breaks a cache hit](#what-breaks-a-cache-hit)
+7. [Run the probe yourself](#run-the-probe-yourself)
+8. [Honest Pros and Cons](#honest-pros-and-cons)
+9. [FAQ](#faq)
+10. [Final Words](#final-words)
+11. [Sources](#sources)
+
+## The short answer
+
+- On Alibaba, an explicit `cache_control` marker made the second Qwen4-35B-A3B call read 4,538 tokens from cache. Input cost for that call was 94% lower than an uncached call. The first call, which writes the cache, had about 25% higher input cost.
+- Qwen4-35B-A3B also cached without any marker. Qwen4-Max did not: zero cached tokens in nine unmarked calls.
+- Through OpenRouter, all 13 providers that answered my repeat test reported cached tokens by the third repeat.
+- Reordering two tool definitions gave zero cached tokens every time, even though the 4,500 token document was identical.
+- Changing `reasoning_effort` missed the cache on all 8 providers I tried for the first switch from `none` to `low`.
+
+The practical rule: keep tools, reasoning effort and the start of your system prompt identical across requests. Put timestamps and other per-request values at the end.
+
+## Implicit vs explicit caching
+
+Prompt caching (Alibaba calls it context cache) lets the server reuse work it already did on the start of a prompt. You pay a lower price for the reused input tokens.
+
+There are two modes that matter here:
+
+- **Implicit caching** is automatic. You change nothing. [Alibaba's context cache documentation](https://www.alibabacloud.com/help/en/model-studio/context-cache) says the hit ratio is not guaranteed.
+- **Explicit caching** is opt-in. You add a marker to a message content block, and the prompt up to that point is written to a cache. The same page documents a 5 minute lifetime that resets on each hit, a 1,024 token minimum and up to four markers.
+
+The marker looks like this:
+
+```json
+{
+  "role": "system",
+  "content": [
+    {
+      "type": "text",
+      "text": "<your long, stable instructions>",
+      "cache_control": { "type": "ephemeral" }
+    }
+  ]
+}
+```
+
+The content must be an array of blocks, not a plain string. There is also a newer [Qwen4 explicit cache guide](https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4) that describes a `prompt_cache_breakpoint` field and a 1 hour TTL option. I read it but did not test those two features.
+
+## How I tested it
+
+The test document is a generated runbook: 140 lines such as `Rule 5: service svc-005 pages team-5 when p95 latency exceeds 205 ms for 1 minutes.` Each test group got its own random ID on the first line so it started with a cold cache. The user question after it asked which team a service pages.
+
+```text
+Models:        qwen/qwen4-35b-a3b, qwen/qwen4-max
+API:           OpenRouter Chat Completions
+Routing:       provider.only = [one provider], allow_fallbacks = false
+Settings:      temperature 0, max_tokens 30 to 300, reasoning effort none
+               (low and high in the reasoning effort test)
+Cache fields:  usage.prompt_tokens_details.cached_tokens
+               usage.prompt_tokens_details.cache_write_tokens
+Cost field:    usage.cost
+Date:          December 24, 2026
+Total spend:   about $0.23, including my tool calling tests
+```
+
+OpenRouter listed these Alibaba prices per million tokens on the test date:
+
+| Model | Input | Cache write | Cache read | Output |
+| --- | ---: | ---: | ---: | ---: |
+| `qwen/qwen4-35b-a3b` | $0.06 | $0.075 | $0.003 | $0.36 |
+| `qwen/qwen4-max` | $1.425 | $1.78125 | $0.07125 | $4.275 |
+
+So a write is 125% of the input price and a read is 5%. Alibaba's general documentation lists typical explicit reads at 10%, and says Qwen4-Max and Qwen4-35B-A3B are priced differently. Check the price for the route you actually use.
+
+## Alibaba results
+
+| Case | Qwen4-35B-A3B | Qwen4-Max |
+| --- | --- | --- |
+| No marker, repeated calls | Cached 4,352 from the second call | 0 cached in all 9 calls |
+| Explicit marker, first call | Wrote 4,538 | Wrote 4,534 |
+| Explicit marker, later calls | Read 4,538 | Read 4,534 |
+| Changing timestamp as the first line of the marked block | Wrote every time, never read | Wrote every time, never read |
+| Changing timestamp in the user message after the marker | Read 4,538 | Read 4,538 |
+| Five identical marked requests sent at once | Five writes, zero reads | Five writes, zero reads |
+| Marked prompt of about 1,000 tokens, second call | No write, 768 cached | No write, 0 cached |
+
+Here is the cost of the marked Qwen4-35B-A3B calls, checked by hand against the price table:
+
+```text
+write:  4538 x $0.075/M + 29 x $0.06/M + 4 x $0.36/M = $0.000343530
+read:   4538 x $0.003/M + 29 x $0.06/M + 4 x $0.36/M = $0.000016794
+```
+
+Input only, the uncached 4,567 tokens cost $0.000274. The write costs $0.000342 (25% more) and the read costs $0.0000154 (94% less). One write plus one read is cheaper than two uncached calls, so the marker pays off on the first reuse. If nothing ever reads the entry, you paid the 25% for nothing.
+
+Two rows deserve a note.
+
+**Parallel cold starts do not share a cache.** Alibaba's docs say the cache is created after the model responds. My five simultaneous requests each paid for a write. The next single request read it. If you fan out many agents over one long document, send one warm-up request first.
+
+**The 768 cached tokens on the short prompt surprised me.** The documented minimum for both modes is 1,024 tokens, and that prompt had 1,006. No explicit cache was written, but an implicit hit still appeared. I saw it once, so do not design around it.
+
+## OpenRouter provider results
+
+Qwen4-35B-A3B is open weight, so many providers serve it. I sent the same unmarked prompt four times to each, with 3 seconds between calls.
+
+| Provider slug | Cold call, per 1,000 calls | Repeats with a hit | Cached tokens | A hit, per 1,000 calls |
+| --- | ---: | ---: | ---: | ---: |
+| `coreweave` | $0.275 | 3 of 3 | 4,352 | $0.027 |
+| `deepinfra` | $0.276 | 1 of 3 | 3,456 | $0.086 |
+| `dekallm` | $0.275 | 3 of 3 | 4,352 | $0.027 |
+| `featherless` | $0.207 | 3 of 3 | 4,566 | $0.011 |
+| `inworld` | $0.275 | 3 of 3 | 4,544 | $0.017 |
+| `io-net` | $0.207 | 3 of 3 | 4,352 | $0.021 |
+| `modal` | $0.275 | 3 of 3 | 4,544 | $0.016 |
+| `morph` | $0.275 | 3 of 3 | 4,352 | $0.028 |
+| `nextbit` | $0.275 | 3 of 3 | 4,352 | $0.027 |
+| `pearl-research` | $0.184 | 3 of 3 | 4,352 | $0.023 |
+| `primeintellect/fast` | $0.570 | 3 of 3 | 3,648 | $0.135 |
+| `primeintellect/flex` | $0.138 | 3 of 3 | 3,456 | $0.044 |
+| `primeintellect/fp8` | $0.285 | 3 of 3 | 3,456 | $0.088 |
+
+The costs include a few output tokens, and `usage.cost` was scaled to 1,000 calls. Venice returned HTTP 429 on the first call, so it is left out. These providers also differ in quantization, speed and limits, so do not pick one from this table alone.
+
+One documentation gap: [OpenRouter's prompt caching guide](https://openrouter.ai/docs/guides/best-practices/prompt-caching) says in its Alibaba Qwen section that caching needs explicit breakpoints, and its model list there does not include Qwen4. In my run, Alibaba's Qwen4-35B-A3B route returned implicit hits without any breakpoint. The [endpoint list for this model](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints) also marked the Alibaba endpoint `supports_implicit_caching: false`. Trust the usage fields in your own responses.
+
+The OpenRouter key I used for the provider tests blocked the Alibaba endpoint because of a zero data retention setting. That is why the provider tests and the Alibaba tests are separate runs.
+
+## What breaks a cache hit
+
+For this part I added two tool definitions, warmed the cache, and changed one thing at a time on 8 providers. The number is how many of the 8 still reported a hit.
+
+| Change after warming | Providers with a hit |
+| --- | ---: |
+| Nothing | 8 of 8 |
+| Different user question | 7 of 8 |
+| One rule edited near the end of the document | 4 of 8 |
+| One line appended to the end of the document | 3 of 8 |
+| Two tool definitions swapped | 0 of 8 |
+| New timestamp as the first line | 0 of 8 |
+
+The tool order result held in a wider run too. All 13 providers that answered returned zero cached tokens after the swap.
+
+The reason is where the tools land in the prompt. Qwen's [reference encoder](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/encoding_qwen4.py) puts a `Reasoning effort is set to ...` line in a leading system turn, attaches the tools to it, and only then renders your system prompt. Anything that changes those first tokens changes everything after them. Providers run their own serving code, so this explains the behavior but I cannot see their actual prompts.
+
+The same detail makes reasoning effort part of your cache key. I ran a separate test with no tools:
+
+| Call sequence on 8 providers | Providers with a hit |
+| --- | ---: |
+| `none`, repeated | 7 of 8 |
+| switch to `low` | 0 of 8 |
+| `low`, repeated | 8 of 8 |
+| switch to `high` | 1 of 8 |
+| back to `none` | 8 of 8 |
+
+So each effort level behaves like its own cache. Switching back found the earlier entry. If your agent raises effort for hard steps and lowers it for easy ones, expect a cold read the first time at each level. I covered the token cost of those levels in [Qwen reasoning_effort measured](/blog/qwen-reasoning-effort-measured).
+
+The partial results for appended and edited lines are provider dependent. Some reused the unchanged prefix, others returned nothing. I do not know their cache block or checkpoint settings, so I will not guess a rule. Also note that setting `tool_choice` to `none` changes the prompt on this model, which I show in [the Qwen tool_choice test](/blog/qwen-tool-choice-required-tested).
+
+Tip: order your request from most stable to least stable. Fixed tools in a fixed order, fixed effort, fixed instructions, then documents, then history, then the new question.
+
+## Run the probe yourself
+
+This script uses only the Python standard library. It needs an `OPENROUTER_API_KEY` and a provider slug.
+
+```python
+import json, os, sys, time, urllib.request, uuid
+
+PROVIDER = sys.argv[1]  # an OpenRouter provider slug, e.g. dekallm
+TOOLS = [
+    {"type": "function", "function": {"name": name, "description": desc,
+     "parameters": {"type": "object", "properties": {"service": {"type": "string"}},
+                    "required": ["service"]}}}
+    for name, desc in [("get_latency", "p95 latency for a service"),
+                       ("get_owner", "Team that owns a service")]
+]
+RUNBOOK = f"Runbook {uuid.uuid4()}\n" + "".join(
+    f"Rule {i}: service svc-{i:03d} pages team-{i % 7}.\n" for i in range(250))
+
+def ask(label, system=RUNBOOK, tools=TOOLS, effort="none"):
+    body = {
+        "model": "qwen/qwen4-35b-a3b",
+        "provider": {"only": [PROVIDER], "allow_fallbacks": False},
+        "messages": [{"role": "system", "content": system},
+                     {"role": "user", "content": "Which team does svc-005 page?"}],
+        "tools": tools, "max_tokens": 300, "temperature": 0,
+        "reasoning": {"effort": effort},
+    }
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions", json.dumps(body).encode(),
+        {"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
+         "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        usage = json.load(resp)["usage"]
+    cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
+    print(f"{label:16} prompt={usage['prompt_tokens']} cached={cached} cost=${usage['cost']:.6f}")
+    time.sleep(4)
+
+ask("cold")
+ask("same")
+ask("tools reversed", tools=TOOLS[::-1])
+ask("effort low", effort="low")
+ask("new first line", system="Time: 10:01\n" + RUNBOOK)
+ask("back to start")
+```
+
+My output with `python3 cache_probe.py dekallm`:
+
+```text
+cold             prompt=4665 cached=0 cost=$0.000291
+same             prompt=4665 cached=4352 cost=$0.000037
+tools reversed   prompt=4665 cached=0 cost=$0.000291
+effort low       prompt=4664 cached=0 cost=$0.000314
+new first line   prompt=4674 cached=0 cost=$0.000286
+back to start    prompt=4665 cached=4352 cost=$0.000047
+```
+
+## Honest Pros and Cons
+
+**Pros**
+
+- Implicit caching on the 35B model needed no code change on the routes I tested.
+- Explicit caching made reads predictable in my Alibaba calls.
+- The usage object tells you what was read, written and charged, so this is easy to monitor.
+
+**Cons**
+
+- Small changes near the start of the prompt discard the whole hit.
+- Explicit writes cost more than plain input, and parallel cold starts each pay it.
+- Behavior after a mid-prompt edit differed between providers.
+- Qwen4-Max showed no implicit hits in my calls.
+
+What I did not test: expiry after 5 minutes, the 1 hour TTL, `prompt_cache_breakpoint`, the 20 block lookback, long conversations, and latency gains.
+
+## FAQ
+
+### Does Qwen have prompt caching?
+
+Yes. Alibaba Model Studio documents implicit and explicit context caching, and several OpenRouter providers reported cached tokens for Qwen4-35B-A3B in my tests.
+
+### Is Qwen4-Max cached automatically?
+
+Not in my run. I saw zero cached tokens in nine unmarked calls on the Alibaba route through OpenRouter. With a `cache_control` marker, it read 4,534 tokens. Alibaba documents automatic caching for Qwen4, so your result on the direct API may differ.
+
+### Why is cached_tokens always 0?
+
+Check for a changing value near the start of the prompt, a different tool order, a different reasoning effort, a prompt that is too short, or requests that landed on different providers. Pin the provider while you debug.
+
+### Do tools count toward the cached prefix?
+
+Yes. On this model they are part of the prompt text. Alibaba's docs also say `tools` must be identical, including order. Put the `cache_control` marker on a message, not on a tool.
+
+### Should I use explicit or implicit caching?
+
+Use explicit caching when the same long prefix will be read again within a few minutes and you want a predictable hit. Alibaba's docs say the two modes are mutually exclusive for a single request.
+
+## Final Words
+
+Qwen prompt caching is cheap when it hits, and it is easy to lose. Log `cached_tokens` next to every request, freeze your tool list and effort level, and move anything that changes to the bottom. If you self-host instead, start with [running Qwen4-35B-A3B locally](/blog/run-qwen4-35b-a3b-locally) and measure your own prefix cache.
+
+Happy Testing! What changes on every request in your system prompt?
+
+## Sources
+
+Checked on December 24, 2026:
+
+- [Alibaba Cloud Model Studio: context cache](https://www.alibabacloud.com/help/en/model-studio/context-cache)
+- [Alibaba Cloud Model Studio: explicit cache for Qwen4](https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4)
+- [OpenRouter: prompt caching](https://openrouter.ai/docs/guides/best-practices/prompt-caching)
+- [OpenRouter: provider routing](https://openrouter.ai/docs/guides/routing/provider-selection)
+- [OpenRouter: Qwen4-35B-A3B endpoints](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints)
+- [Hugging Face: Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [Hugging Face: Qwen4 reference encoder](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/encoding_qwen4.py)
