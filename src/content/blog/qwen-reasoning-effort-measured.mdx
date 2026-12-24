@@ -224,7 +224,7 @@ def call(task, effort):
 
     return {
         "effort": effort,
-        "exact_contract": content.strip() == task["answer"],
+        "exact_contract": content == task["answer"],
         "completion_tokens": usage.get("completion_tokens"),
         "reasoning_tokens": details.get("reasoning_tokens"),
         "elapsed_seconds": round(time.time() - started, 3),
