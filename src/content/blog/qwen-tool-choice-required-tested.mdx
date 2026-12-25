@@ -1,0 +1,244 @@
+---
+title: "Qwen Tool Calling: tool_choice required Returned 36 Calls"
+description: "I tested Qwen4 tool calling on 14 OpenRouter providers. auto worked well, but tool_choice required sometimes invented up to 36 calls. Here is a guard."
+pubDate: 2026-12-26
+draft: true
+featured: true
+tags: ["qwen", "qwen4", "tool-calling", "function-calling", "ai-agents", "openrouter"]
+---
+
+In this blog post, we will see how Qwen4 tool calling behaves when you change `tool_choice`, and why `required` needs a guard. I ran Qwen4-35B-A3B through 14 providers on OpenRouter on December 24, 2026, with two read-only tools and fake tool results.
+
+Same model, same request, different provider: the answer to "how many tool calls will I get?" ranged from 1 to 36. This is a small behavior test, not a tool selection benchmark.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What I tested](#what-i-tested)
+3. [Results by tool_choice](#results-by-tool_choice)
+4. [The required fan-out](#the-required-fan-out)
+5. [finish_reason did not show the truncation](#finish_reason-did-not-show-the-truncation)
+6. [none and named change the prompt](#none-and-named-change-the-prompt)
+7. [A guard you can copy](#a-guard-you-can-copy)
+8. [What Alibaba documents](#what-alibaba-documents)
+9. [Honest Pros and Cons](#honest-pros-and-cons)
+10. [FAQ](#faq)
+11. [Final Words](#final-words)
+12. [Sources](#sources)
+
+## The short answer
+
+- Use `tool_choice: "auto"`. In all 83 successful tool question runs, Qwen made both needed calls in parallel, with arguments that matched the schema, and gave the correct final answer after one tool round.
+- Do not use `required` without limits. On a prompt that needs no tool, with reasoning off, 38 of 111 responses contained more than one call, and 20 contained 10 or more.
+- `parallel_tool_calls: false` did not fix it in my run.
+- Check `native_finish_reason`. Seven truncated responses reported `finish_reason: "tool_calls"`.
+
+## What I tested
+
+The two tools:
+
+- `get_p95_latency(service, window_minutes)`, where `window_minutes` is an integer enum of 5, 15 or 60
+- `get_service_owner(service)`
+
+All parameters were required, with `additionalProperties: false`. The tools never touched a real system. My script returned `412` ms and the team `payments-core`.
+
+```text
+Model:        qwen/qwen4-35b-a3b
+API:          OpenRouter Chat Completions
+Routing:      provider.only = [one provider], allow_fallbacks = false
+Providers:    coreweave, deepinfra, dekallm, featherless, inworld, io-net,
+              modal, morph, nextbit, pearl-research, primeintellect/fast,
+              primeintellect/flex, primeintellect/fp8, venice
+Settings:     temperature 0, max_tokens 1500, reasoning effort low and none
+Tool prompt:  "Is the checkout service over its 300 ms p95 latency budget
+              in the last 15 minutes, and which team owns it?"
+Plain prompt: "Say hello in one short sentence."
+Date:         December 24, 2026
+```
+
+The first pass ran five cases, three times each, at both effort levels, for 420 cases. Seven failed with HTTP 429 from Venice. A second pass repeated `required` with reasoning off, with and without `parallel_tool_calls: false`.
+
+I scored a call as valid when the tool name existed, the arguments parsed as JSON, the keys matched exactly, and the types and enum were right.
+
+## Results by tool_choice
+
+First pass, all providers combined:
+
+| `tool_choice` | Prompt | Successful runs | What came back |
+| --- | --- | ---: | --- |
+| `auto` | Tool question | 83 | 2 calls every time |
+| `auto` | Plain | 83 | 0 calls every time |
+| Named `get_service_owner` | Plain | 84 | 1 call every time |
+| `none` | Tool question | 80 | 0 calls every time |
+| `required` | Plain | 83 | 1 to 36 calls |
+
+The `auto` path was clean on every provider. I saw no leaked `<tool_call>` markup in the text content.
+
+Forced calls have a different problem. When you force a tool on a prompt that does not need one, the model still has to fill the arguments, so it makes them up. I got service names such as `test`, `hello` and `payments` that appear nowhere in the prompt. A valid schema does not mean a meaningful argument.
+
+## The required fan-out
+
+This table combines both passes for `required`, plain prompt, reasoning off, without the parallel flag. Each provider had up to eight identical requests.
+
+| Provider slug | Responses | Exactly 1 call | Largest call count |
+| --- | ---: | ---: | ---: |
+| `morph` | 8 | 8 | 1 |
+| `primeintellect/fast` | 8 | 8 | 1 |
+| `primeintellect/flex` | 8 | 8 | 1 |
+| `primeintellect/fp8` | 8 | 8 | 1 |
+| `dekallm` | 8 | 7 | 2 |
+| `featherless` | 8 | 7 | 2 |
+| `venice` | 7 | 6 | 10 |
+| `modal` | 8 | 5 | 2 |
+| `nextbit` | 8 | 5 | 20 |
+| `coreweave` | 8 | 4 | 10 |
+| `pearl-research` | 8 | 4 | 10 |
+| `inworld` | 8 | 2 | 35 |
+| `io-net` | 8 | 1 | 10 |
+| `deepinfra` | 8 | 0 | 36 |
+
+![Terminal output from the saved Qwen4-35B-A3B tool_choice required runs, listing responses, single-call responses and the largest call count for 14 providers, with 38 of 111 responses over one call and 7 truncated responses](/images/blog/qwen-tool-choice-required-terminal.webp)
+
+*Summary printed on the test VM from the saved API responses. The last line is the trap: all 7 cut-off responses reported `finish_reason` as `tool_calls`.*
+
+Temperature was 0, and repeated requests to one provider still returned different counts.
+
+With reasoning effort `low` in the first pass, it was milder but not gone: 6 of 42 responses had more than one call, and 1 had 10.
+
+A runaway response also costs more. In the second pass, a single-call response had a median of 42 output tokens, $0.000032 and 0.5 seconds. The responses with 35 or 36 calls used all 1,500 output tokens, cost $0.00056 and took a median of 5.4 seconds. That is about 17 times the cost. The bigger risk is an agent loop that executes all of them.
+
+`parallel_tool_calls: false` gave 23 multi-call responses out of 68, against 23 out of 70 without it. The [OpenRouter endpoint data](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints) listed that parameter only for Morph, and I did not set `require_parameters`, so other providers may simply have ignored it.
+
+One more check: with `required` on the real tool question, 33 of 42 responses made both calls. The other 9 came from the three PrimeIntellect routes, which returned only one call, although the question needs two. The routes that never fanned out may be limiting you to one call.
+
+Why does this happen? My guess is constrained decoding. The [vLLM tool calling docs](https://github.com/vllm-project/vllm/blob/main/docs/features/tool_calling.md) say `required` guarantees one or more calls, built on structured outputs. A grammar that allows a list of calls does not say how long the list should be. I cannot see which engine or settings each provider runs, so treat this as a hypothesis.
+
+## finish_reason did not show the truncation
+
+Seven responses across both passes, from DeepInfra and Inworld, stopped because they hit `max_tokens`. All seven still reported:
+
+```json
+{
+  "finish_reason": "tool_calls",
+  "native_finish_reason": "length"
+}
+```
+
+Several ended with broken JSON such as `{"service":"auth"`. One was worse: 35 calls, all of them complete and valid, with nothing but `native_finish_reason` and the token count to show it was cut off.
+
+If your code only treats `finish_reason == "length"` as truncation, it will run these. [OpenRouter describes `native_finish_reason`](https://openrouter.ai/docs/api/reference/overview) as the raw finish reason from the provider. On a direct provider API, compare `usage.completion_tokens` with your `max_tokens` too.
+
+## none and named change the prompt
+
+`prompt_tokens` showed something I did not expect. These are the counts for the same plain or tool question, reasoning low:
+
+| Request | `prompt_tokens` on most providers |
+| --- | ---: |
+| Tool question, `auto` | about 315 |
+| Tool question, `none` | about 52 |
+| Plain prompt, `auto` or `required` | about 292 |
+| Plain prompt, named tool | about 187 or 292 |
+
+With `none`, the tool definitions were gone from the prompt on all 14 providers. The model could not see them, and replied that it had no access to any monitoring system. It did not say "I have a tool for that but will not use it."
+
+So if you switch to `none` for a final summary step, the model loses the tool descriptions for that turn, and your [prompt cache](/blog/qwen-prompt-caching-tested) prefix changes too. vLLM documents that it keeps tools in the prompt by default and drops them only with `--exclude-tools-when-tool-choice-none`, so a self-hosted server can behave differently.
+
+With a named tool, six routes (Featherless, Modal, Morph and the three PrimeIntellect routes) sent a shorter prompt, which fits with only the chosen tool being included. The other eight kept the full size. I infer this from token counts; I did not see the rendered prompt.
+
+## A guard you can copy
+
+This function rejects truncated responses, caps the number of calls, checks required arguments and removes exact duplicates.
+
+```python
+import json
+
+def checked_tool_calls(response, tools, max_calls=4):
+    """Return the tool calls that are safe to run, or raise ValueError."""
+    choice = response["choices"][0]
+    if "length" in (choice.get("finish_reason"), choice.get("native_finish_reason")):
+        raise ValueError("output hit max_tokens")
+    calls = choice["message"].get("tool_calls") or []
+    if len(calls) > max_calls:
+        raise ValueError(f"{len(calls)} tool calls, limit is {max_calls}")
+    required = {t["function"]["name"]: set(t["function"]["parameters"].get("required", []))
+                for t in tools}
+    unique = {}
+    for call in calls:
+        name, raw = call["function"]["name"], call["function"]["arguments"]
+        if name not in required:
+            raise ValueError(f"unknown tool {name!r}")
+        args = json.loads(raw)  # JSONDecodeError is a ValueError
+        if not isinstance(args, dict) or not required[name] <= args.keys():
+            raise ValueError(f"missing arguments for {name}: {raw}")
+        unique.setdefault((name, json.dumps(args, sort_keys=True)), call)
+    return list(unique.values())
+```
+
+I replayed it over the 676 successful responses saved from both passes. It passed 639, rejected 7 as truncated and rejected 30 for having more than four calls.
+
+Two things to keep in mind. If you drop duplicates, send the same trimmed `tool_calls` list back in the assistant message, so every call has a matching tool result. And this guard does not check types, enums or whether the values make sense. Use a JSON Schema validator for the first two and your own authorization checks for the last. My [Qwen structured output guide](/blog/qwen-structured-output-json-schema) covers schema validation.
+
+Tip: if a step must call one specific tool, name that function instead of using `required`. The named form gave one call in all 84 first pass runs. The arguments can still be invented.
+
+## What Alibaba documents
+
+This matters if you call Alibaba directly. [Alibaba's Qwen function calling page](https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling) says Qwen series models do not currently support `tool_choice: "required"`: it cannot guarantee a call in non-thinking mode and is not supported in thinking mode. It also says forcing a named function fails in thinking mode, and `parallel_tool_calls` defaults to `true`.
+
+I did not test any of that. The key I used for these runs has a zero data retention setting that blocks the Alibaba endpoint, so none of the tool results here apply to Alibaba's own serving.
+
+## Honest Pros and Cons
+
+**Pros**
+
+- `auto` picked both tools, in parallel, with valid arguments on all 14 providers.
+- No tool was called on the plain prompt with `auto`.
+- Named tool choice stayed at one call.
+
+**Cons**
+
+- `required` behavior depends heavily on the provider.
+- Truncation can hide behind `finish_reason: "tool_calls"`.
+- `none` removes tool knowledge from the prompt on the routes tested.
+- Forced calls can carry invented arguments.
+
+This test used two simple tools and two short prompts. It says nothing about choosing among 50 tools, long agent sessions, error recovery or Qwen4-Max. Providers can change their serving stack at any time.
+
+## FAQ
+
+### Does Qwen support tool calling?
+
+Yes. In my test, Qwen4-35B-A3B called tools correctly with `tool_choice: "auto"` on 14 OpenRouter providers.
+
+### Does Qwen4 support parallel tool calls?
+
+Yes. With `auto`, the tool question produced two calls in one response in all 83 successful runs.
+
+### Why does Qwen return so many tool calls with tool_choice required?
+
+The request forces at least one call and, on several providers, nothing held it to one. I saw this mostly with reasoning off on a prompt that needed no tool. The exact cause inside each provider is unverified.
+
+### Can I force exactly one Qwen tool call?
+
+Name the function in `tool_choice`. Still enforce a limit in your own code.
+
+### Should I run tool calls if the arguments are valid JSON?
+
+Not on that basis alone. Check truncation, call count, schema, permissions and whether the value came from the user.
+
+## Final Words
+
+Qwen4 handled the normal tool loop well in this test. The surprises were at the edges: forced calls, truncation flags and `none`. Those are exactly the branches agent code tends to skip in testing. Pin your provider, run your own tools through it, and cap what a single response can execute.
+
+Happy Testing! How many tool calls will your agent run from one response before it stops?
+
+## Sources
+
+Checked on December 24, 2026:
+
+- [Alibaba Cloud Model Studio: Qwen function calling](https://www.alibabacloud.com/help/en/model-studio/qwen-function-calling)
+- [OpenRouter: API reference](https://openrouter.ai/docs/api/reference/overview)
+- [OpenRouter: tool calling](https://openrouter.ai/docs/guides/features/tool-calling)
+- [OpenRouter: provider routing](https://openrouter.ai/docs/guides/routing/provider-selection)
+- [OpenRouter: Qwen4-35B-A3B endpoints](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints)
+- [vLLM: tool calling](https://github.com/vllm-project/vllm/blob/main/docs/features/tool_calling.md)
+- [Hugging Face: Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
