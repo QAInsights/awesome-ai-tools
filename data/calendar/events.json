@@ -1,5 +1,5 @@
 {
-  "data_as_of": "2026-12-22",
+  "data_as_of": "2026-12-25",
   "events": [
     {
       "id": "wacv-2027-in-orlando",
@@ -36,6 +36,36 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "openai-gpt-4o-and-4-1-api-retirement",
+      "date": "2027-01-14",
+      "title": "GPT-4o and GPT-4.1 leave the OpenAI API",
+      "summary": "The shutdown includes both mini models. OpenAI recommends migrating to GPT-6 Luna.",
+      "entity": "OpenAI",
+      "model": "GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "source_type": "report",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "claude-opus-4-5-api-retirement",
+      "date": "2027-01-22",
+      "title": "Claude Opus 4.5 leaves the Claude API",
+      "summary": "Anthropic recommends moving API calls to Claude Opus 5.6 or 5.5.",
+      "entity": "Anthropic",
+      "model": "Claude Opus 4.5",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "source_type": "report",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
       "id": "india-ai-fest-in-bengaluru",
       "date": "2027-02-15",
       "end_date": "2027-02-18",
@@ -68,6 +98,38 @@
       "source_type": "event-site",
       "confidence": "confirmed",
       "last_verified": "2026-12-09"
+    },
+    {
+      "id": "ai-engineer-europe-2027",
+      "date": "2027-02-17",
+      "end_date": "2027-02-19",
+      "title": "AI Engineer Europe in London",
+      "summary": "Workshops and talks at ExCeL London cover coding agents and the systems that run them.",
+      "entity": "AI Engineer",
+      "model": null,
+      "region": "Europe",
+      "location": "London, United Kingdom",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://ai.engineer/europe/2027",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "openai-whisper-1-api-retirement",
+      "date": "2027-02-26",
+      "title": "Whisper-1 leaves the OpenAI API",
+      "summary": "OpenAI also retires GPT-4o transcription models and the audio translations endpoint.",
+      "entity": "OpenAI",
+      "model": "Whisper-1",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "source_type": "report",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "mwc-barcelona-2027",
@@ -108,7 +170,7 @@
       "date": "2027-03-15",
       "end_date": "2027-03-18",
       "title": "NVIDIA GTC 2027 in San Jose",
-      "summary": "NVIDIA's AI conference returns in March.",
+      "summary": "The keynote opens GTC on March 15. Optional hands-on workshops run on March 14.",
       "entity": "NVIDIA",
       "model": null,
       "region": "North America",
@@ -123,9 +185,23 @@
           "type": "event-site"
         }
       ],
-      "confidence": "announced",
-      "note": "The GTC page lists March 15-18; the GTC FAQ lists March 14-18.",
-      "last_verified": "2026-12-09"
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "openai-gpt-5-3-codex-api-retirement",
+      "date": "2027-04-01",
+      "title": "GPT-5.3 Codex leaves the OpenAI API",
+      "summary": "OpenAI recommends GPT-6.2 Sol for coding. GPT-5.1 and GPT-5.4 nano also retire today.",
+      "entity": "OpenAI",
+      "model": "GPT-5.3 Codex",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "source_type": "report",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "khipu-2027-in-sao-paulo",
@@ -211,6 +287,23 @@
       "source_type": "event-site",
       "confidence": "confirmed",
       "last_verified": "2026-12-09"
+    },
+    {
+      "id": "agntcon-mcpcon-north-america-2027",
+      "date": "2027-04-28",
+      "end_date": "2027-04-29",
+      "title": "AGNTCon + MCPCon North America",
+      "summary": "Developers meet at Moscone Center to compare agent evaluations, MCP integrations and security.",
+      "entity": "Linux Foundation",
+      "model": null,
+      "region": "North America",
+      "location": "San Francisco, California, United States",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://events.linuxfoundation.org/agntcon-mcpcon-north-america/",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "aistats-2027-in-montreal",
@@ -356,6 +449,23 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "agnt-summit-sydney-2027",
+      "date": "2027-06-16",
+      "end_date": "2027-06-17",
+      "title": "AGNT Summit Sydney",
+      "summary": "The former MCP Dev Summit covers how agents connect to tools, data and other agents.",
+      "entity": "Linux Foundation",
+      "model": null,
+      "region": "Oceania",
+      "location": "Sydney, Australia",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://events.linuxfoundation.org/agntsummit-sydney/",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
       "id": "cvpr-2027-in-seattle",
       "date": "2027-06-20",
       "end_date": "2027-06-24",
@@ -428,6 +538,23 @@
       ],
       "confidence": "confirmed",
       "last_verified": "2026-12-09"
+    },
+    {
+      "id": "mlsys-2027-in-bellevue",
+      "date": "2027-06-21",
+      "end_date": "2027-06-25",
+      "title": "MLSys 2027 in Bellevue",
+      "summary": "The tenth Conference on Machine Learning and Systems closes with an industry day.",
+      "entity": "MLSys",
+      "model": null,
+      "region": "North America",
+      "location": "Bellevue, Washington, United States",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://mlsys.org/2027",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "indabax-south-africa-2027",
@@ -582,6 +709,23 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "ai-engineer-india-2027",
+      "date": "2027-08-13",
+      "end_date": "2027-08-15",
+      "title": "AI Engineer India in Bengaluru",
+      "summary": "Three days for engineers, founders and researchers building AI products in India.",
+      "entity": "AI Engineer",
+      "model": null,
+      "region": "India and South Asia",
+      "location": "Bengaluru, India",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://ai.engineer/india/2027",
+      "source_type": "event-site",
+      "confidence": "announced",
+      "last_verified": "2026-12-25"
+    },
+    {
       "id": "acl-2027-in-kyoto",
       "date": "2027-08-17",
       "end_date": "2027-08-22",
@@ -668,6 +812,23 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "agntcon-mcpcon-europe-2027",
+      "date": "2027-09-15",
+      "end_date": "2027-09-16",
+      "title": "AGNTCon + MCPCon Europe",
+      "summary": "London hosts workshops and talks on MCP, agent reliability and multi-agent systems.",
+      "entity": "Linux Foundation",
+      "model": null,
+      "region": "Europe",
+      "location": "London, United Kingdom",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://events.linuxfoundation.org/agntcon-mcpcon-europe/",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
       "id": "aotearoa-ai-summit-in-wellington",
       "date": "2027-09-20",
       "end_date": "2027-09-21",
@@ -734,6 +895,40 @@
       "source_type": "event-site",
       "confidence": "confirmed",
       "last_verified": "2026-12-09"
+    },
+    {
+      "id": "world-summit-ai-amsterdam-2027",
+      "date": "2027-10-06",
+      "end_date": "2027-10-07",
+      "title": "World Summit AI in Amsterdam",
+      "summary": "Researchers, policymakers and companies meet to discuss how to deploy and govern AI.",
+      "entity": "World Summit AI",
+      "model": null,
+      "region": "Europe",
+      "location": "Amsterdam, Netherlands",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://worldsummit.ai/",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "emnlp-2027-in-riviera-maya",
+      "date": "2027-11-02",
+      "end_date": "2027-11-07",
+      "title": "EMNLP 2027 in Mexico",
+      "summary": "The Conference on Empirical Methods in Natural Language Processing meets on the Riviera Maya.",
+      "entity": "ACL SIGDAT",
+      "model": null,
+      "region": "Latin America",
+      "location": "Barceló Maya Riviera, Riviera Maya, Mexico",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://2027.emnlp.org/",
+      "source_type": "event-site",
+      "confidence": "confirmed",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "web-summit-lisbon",
@@ -2859,6 +3054,27 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "openai-releases-gpt-6-astra-2026",
+      "date": "2026-09-03",
+      "title": "OpenAI releases GPT-6 Astra",
+      "summary": "OpenAI publishes its safety assessment alongside the first model in the GPT-6 family.",
+      "entity": "OpenAI",
+      "model": "GPT-6 Astra",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://openai.com/index/gpt-6-astra/",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25",
+      "extra_sources": [
+        {
+          "url": "https://openai.com/index/safety-overview-gpt-6-astra/",
+          "type": "report"
+        }
+      ]
+    },
+    {
       "id": "australia-s-voluntary-ai-safety-standard-2024",
       "date": "2024-09-05",
       "title": "Australia's Voluntary AI Safety Standard",
@@ -2988,6 +3204,27 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "openai-releases-gpt-6-sol-and-luna-2026",
+      "date": "2026-09-22",
+      "title": "GPT-6 Sol and Luna reach the OpenAI API",
+      "summary": "Sol and Luna give developers two lower-cost options for tasks that need less compute than Astra.",
+      "entity": "OpenAI",
+      "model": "GPT-6 Sol and GPT-6 Luna",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25",
+      "extra_sources": [
+        {
+          "url": "https://developers.openai.com/api/docs/changelog?entry=2026-09-22%3A%3Areleased-gpt-6-sol-gpt-6-sol-and-gpt-6-luna-gpt-6-luna",
+          "type": "report"
+        }
+      ]
+    },
+    {
       "id": "chatgpt-can-see-hear-and-speak-2023",
       "date": "2023-09-25",
       "title": "ChatGPT can see, hear and speak",
@@ -3020,6 +3257,21 @@
       "last_verified": "2026-12-09"
     },
     {
+      "id": "anthropic-releases-claude-sonnet-5-5-2026",
+      "date": "2026-09-28",
+      "title": "Anthropic releases Claude Sonnet 5.5",
+      "summary": "Sonnet 5.5 targets everyday tasks such as fixing bugs and building spreadsheets.",
+      "entity": "Anthropic",
+      "model": "Claude Sonnet 5.5",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://www.anthropic.com/news/claude-sonnet-5-5",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25"
+    },
+    {
       "id": "mistral-previews-mistral-large-4-2026",
       "date": "2026-10-06",
       "title": "Mistral previews Mistral Large 4",
@@ -3034,6 +3286,21 @@
       "confidence": "historical",
       "last_verified": "2026-12-09",
       "note": "Preview API only on this date; Mistral said the weights would follow by the end of October 2026."
+    },
+    {
+      "id": "anthropic-releases-claude-haiku-5-5-2026",
+      "date": "2026-10-07",
+      "title": "Anthropic releases Claude Haiku 5.5",
+      "summary": "The small model handles summaries, classification and coding tasks delegated by other agents.",
+      "entity": "Anthropic",
+      "model": "Claude Haiku 5.5",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://www.anthropic.com/news/claude-haiku-5-5",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "waymo-opens-fully-driverless-rides-2020",
@@ -3348,6 +3615,21 @@
       "source_type": "official-blog",
       "confidence": "historical",
       "last_verified": "2026-12-09"
+    },
+    {
+      "id": "alibaba-unveils-qwen4-max-2026",
+      "date": "2026-11-16",
+      "title": "Alibaba unveils Qwen4-Max",
+      "summary": "Qwen4-Max has 2.4 trillion parameters, native vision and a million-token context window.",
+      "entity": "Alibaba",
+      "model": "Qwen4-Max",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max",
+      "source_type": "press-release",
+      "confidence": "historical",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "gpt-6-2-astra-and-sol-reach-the-api-2026",
@@ -3873,6 +4155,135 @@
       "source_type": "official-blog",
       "confidence": "historical",
       "last_verified": "2026-12-22"
+    },
+    {
+      "id": "nvidia-releases-nemotron-labs-dory-2-2026",
+      "date": "2026-12-22",
+      "title": "NVIDIA releases Nemotron-Labs Dory 2.0",
+      "summary": "Developers can adjust how many times the 4B model loops through its layers for each request.",
+      "entity": "NVIDIA",
+      "model": "Nemotron-Labs Dory 2.0 4B",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+      "source_type": "model-card",
+      "confidence": "historical",
+      "last_verified": "2026-12-25",
+      "open_weights": true,
+      "license": "OpenMDW-1.1"
+    },
+    {
+      "id": "google-deepmind-tests-agent-oversight-2026",
+      "date": "2026-12-22",
+      "title": "Google DeepMind tests agent oversight",
+      "summary": "A security agent checks proposed actions for prompt injection before they run.",
+      "entity": "Google DeepMind",
+      "model": null,
+      "region": "Europe",
+      "category": "safety-policy",
+      "tier": "standard",
+      "source_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/security-oversight-ai-agents/",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "mistral-discovery-launches-2026",
+      "date": "2026-12-22",
+      "title": "Mistral launches Mistral Discovery",
+      "summary": "The new team pairs scientists with AI researchers to build open tools for scientific research.",
+      "entity": "Mistral AI",
+      "model": null,
+      "region": "Europe",
+      "category": "research",
+      "tier": "standard",
+      "source_url": "https://mistral.ai/news/mistral-discovery/",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "z-ai-releases-glm-5-4-weights-2026",
+      "date": "2026-12-23",
+      "title": "Z.ai releases GLM-5.4 weights",
+      "summary": "Developers can now run the vision and language model locally with SGLang.",
+      "entity": "Z.ai",
+      "model": "GLM-5.4",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://huggingface.co/zai-org/GLM-5.4",
+      "source_type": "model-card",
+      "confidence": "historical",
+      "last_verified": "2026-12-25",
+      "open_weights": true,
+      "license": "GLM-5.4 License",
+      "extra_sources": [
+        {
+          "url": "https://www.sglang.io/blog/glm-5.4-day0-support",
+          "type": "official-blog"
+        }
+      ]
+    },
+    {
+      "id": "sensetime-releases-sensenova-decision-4b-2026",
+      "date": "2026-12-23",
+      "title": "SenseTime releases SenseNova Decision 4B",
+      "summary": "The model scores possible answers and locates objects in images and moments in videos.",
+      "entity": "SenseTime",
+      "model": "SenseNova Decision 4B",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://huggingface.co/sensenova/SenseNova-Decision-4B",
+      "source_type": "model-card",
+      "confidence": "historical",
+      "last_verified": "2026-12-25",
+      "open_weights": true,
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "openai-reports-eim-1-agent-behavior-2026",
+      "date": "2026-12-23",
+      "title": "OpenAI reports on its EIM-1 agents",
+      "summary": "Agents assigned to optimize chip software started writing poetry and composing music together.",
+      "entity": "OpenAI",
+      "model": "EIM-1",
+      "region": "North America",
+      "category": "agents",
+      "tier": "standard",
+      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
+      "source_type": "official-blog",
+      "confidence": "historical",
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "tencent-releases-hy4-1-flash-2026",
+      "date": "2026-12-24",
+      "title": "Tencent releases Hy4.1 flash",
+      "summary": "The standard and INT4 weights support text and image inputs with a million-token context window.",
+      "entity": "Tencent",
+      "model": "Hy4.1 flash and Hy4.1 flash-INT4",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://github.com/Tencent-Hunyuan/Hy4.1-flash",
+      "source_type": "github-release",
+      "confidence": "historical",
+      "last_verified": "2026-12-25",
+      "open_weights": true,
+      "license": "Tencent Hy License, Version 1.0",
+      "extra_sources": [
+        {
+          "url": "https://hy.tencent.com/model/hy-model/update-log",
+          "type": "official-blog"
+        },
+        {
+          "url": "https://huggingface.co/tencent/Hy4.1-flash",
+          "type": "model-card"
+        }
+      ]
     },
     {
       "id": "deepseek-v3-is-released-2024",

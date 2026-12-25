@@ -41,7 +41,7 @@ describe('event pages', () => {
         );
 
         expect(result).toHaveLength(recount.length);
-        expect(result).toHaveLength(45);
+        expect(result).toHaveLength(57);
         expect(result.every((item) => hasEventPage(item, YEAR))).toBe(true);
         expect(result.some((item) => item.confidence === 'historical' || item.confidence === 'prediction')).toBe(false);
         expect(EVENTS.some((item) => item.confidence === 'historical')).toBe(true);
@@ -92,20 +92,15 @@ describe('event pages', () => {
     });
 
     test('includes Google event fields in every conference schema only', () => {
-        const withoutEventSchema = eventPageEvents(EVENTS, YEAR)
-            .filter((item) => !eventPageSchemaItem(item, YEAR))
-            .map((item) => item.id);
-        expect(withoutEventSchema).toEqual(['eu-ai-act-sandboxes-due', 'eu-ai-act-high-risk-rules-apply']);
-
         for (const item of eventPageEvents(EVENTS, YEAR)) {
             const schema = eventPageSchemaItem(item, YEAR);
+            expect(Boolean(schema)).toBe(item.category === 'conference');
             if (!schema) continue;
             const location = schema.location as { name?: unknown; address?: Record<string, unknown> };
             const image = schema.image as { url?: unknown };
             const organizer = schema.organizer as { url?: unknown };
             const performer = schema.performer as { name?: unknown };
 
-            expect(item.category).toBe('conference');
             expect(typeof location.name).toBe('string');
             expect(typeof location.address).toBe('object');
             expect(Object.keys(location.address ?? {}).length).toBeGreaterThan(1);

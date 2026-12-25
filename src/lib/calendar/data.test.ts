@@ -140,6 +140,6 @@ describe('buildMonth', () => {
     });
 
     test('includes the expected number of entries in the February dataset', () => {
-        expect(buildMonth(EVENTS, YEAR, 2).entries.length).toBe(18);
+        expect(buildMonth(EVENTS, YEAR, 2).entries.length).toBe(20);
     });
 });

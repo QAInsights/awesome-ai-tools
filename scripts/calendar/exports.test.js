@@ -121,7 +121,7 @@ describe('ICS formatting', () => {
         expect(historyFeed).toContain(`SOURCE;VALUE=URI:https://ai.dosa.dev${FEED_PATHS['on-this-day']}`);
 
         const eventBlocks = eventFeed.split('BEGIN:VEVENT').slice(1);
-        expect(eventBlocks).toHaveLength(45);
+        expect(eventBlocks).toHaveLength(57);
         for (const block of [...eventBlocks, ...historyFeed.split('BEGIN:VEVENT').slice(1)]) {
             const stamp = block.match(/DTSTAMP:(.+)/)?.[1];
             expect(stamp).toBeDefined();
