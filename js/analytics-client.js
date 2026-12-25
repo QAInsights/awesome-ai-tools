@@ -30,7 +30,7 @@ export function mirrorClientEvent(event, fields, captureEvent = capture) {
     if (event === 'prediction_vote' || event === 'prediction_bets_share') {
         if (normalized.action) props.action = normalized.action;
     }
-    if (event === 'news_next_step_click' && typeof fields.source_path === 'string') props.source_path = fields.source_path;
+    if (['news_next_step_click', 'tool_alternatives_click'].includes(event) && typeof fields.source_path === 'string') props.source_path = fields.source_path;
     captureEvent(event, props);
 }
 

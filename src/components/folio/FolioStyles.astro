@@ -48,6 +48,17 @@
     .fo-fact b { font-size: 21px; font-weight: 500; letter-spacing: -.02em; }
     .fo-fade { animation: fo-fade 1.4s var(--ease) both; animation-delay: var(--d, .6s); }
 
+    .fo-top-alternatives { background: #17150f; border: 1px solid #3c3320; border-radius: 14px; margin: 8px 0 40px; padding: clamp(14px, 3vw, 26px); }
+    .fo-top-alternatives-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
+    .fo-top-alternatives h2 { margin: 0; font-size: clamp(20px, 3vw, 28px); font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .fo .fo-top-alternatives-all { color: var(--gold); font-size: 14px; }
+    .fo-top-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .fo-top-pick { min-width: 0; padding: 10px; background: #0c0c0b; border: 1px solid var(--dim); border-radius: 8px; overflow-wrap: anywhere; }
+    .fo-top-pick-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 15px; font-weight: 600; }
+    .fo .fo-top-pick-compare { color: var(--gold); font-size: 13px; font-weight: 400; }
+    .fo-top-alternatives a:hover, .fo-top-alternatives a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    .fo-top-pick-details { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--mute); font-size: 13px; }
+
     .fo-sec { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; padding: 96px 0; border-top: 1px solid var(--rule); }
     .fo-label { grid-column: 1 / span 3; align-self: start; position: sticky; top: 112px; display: flex; gap: 14px; font-size: 14px; color: var(--mute); }
     .fo-label em { font-style: normal; color: var(--dim); }
@@ -160,6 +171,7 @@
     }
     @media (max-width: 600px) {
         .tool-detail-intro .fo-cta { justify-content: flex-start; }
+        .fo-top-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .fo-follow-note { text-align: left; }
         .fo { padding: 0 18px 64px; }
         .fo-hero { padding-top: 20px; }

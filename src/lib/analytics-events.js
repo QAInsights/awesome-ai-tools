@@ -33,6 +33,7 @@ export const AD_STYLES = Object.freeze(['stickybox', 'fixedfooter']);
 export const BROWSE_GATE_SURFACES = Object.freeze(['wall', 'nudge']);
 export const OUTBOUND_TRIGGERS = Object.freeze(['tool_card', 'tool_detail', 'comparison', 'category', 'unknown']);
 export const NEWS_NEXT_STEP_TRIGGERS = Object.freeze(['tool_card', 'tool_alternatives', 'tool_pricing', 'tool_compare', 'next_brief', 'prev_brief']);
+export const TOOL_ALTERNATIVES_TRIGGERS = Object.freeze(['top_pick', 'top_compare', 'top_all']);
 export const CALENDAR_DOWNLOAD_TRIGGERS = Object.freeze([
     'pdf_letter', 'pdf_a4', 'ics_events', 'ics_history', 'csv', 'json', 'print_letter', 'print_a4',
     'subscribe_events_apple', 'subscribe_events_google', 'subscribe_events_outlook', 'subscribe_events_copy',
@@ -70,6 +71,7 @@ export const EVENTS = Object.freeze({
     PREDICTION_BETS_SHARE: 'prediction_bets_share',
     OUTBOUND_CLICK: 'outbound_click',
     NEWS_NEXT_STEP_CLICK: 'news_next_step_click',
+    TOOL_ALTERNATIVES_CLICK: 'tool_alternatives_click',
     CALENDAR_DOWNLOAD: 'calendar_download',
     CALENDAR_VIEW: 'calendar_view',
     CALENDAR_SEARCH: 'calendar_search',
@@ -112,6 +114,7 @@ export const EVENT_CATALOG = Object.freeze({
     [EVENTS.PREDICTION_BETS_SHARE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.none },
     [EVENTS.OUTBOUND_CLICK]: { client: true, triggers: OUTBOUND_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.NEWS_NEXT_STEP_CLICK]: { client: true, triggers: NEWS_NEXT_STEP_TRIGGERS, subject: subjectPolicies.slug },
+    [EVENTS.TOOL_ALTERNATIVES_CLICK]: { client: true, triggers: TOOL_ALTERNATIVES_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.CALENDAR_DOWNLOAD]: { client: true, triggers: CALENDAR_DOWNLOAD_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.CALENDAR_VIEW]: { client: true, triggers: CALENDAR_VIEW_TRIGGERS, subject: subjectPolicies.slug },
     [EVENTS.CALENDAR_SEARCH]: { client: true, triggers: CALENDAR_SEARCH_TRIGGERS, subject: subjectPolicies.none },

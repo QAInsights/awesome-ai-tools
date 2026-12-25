@@ -68,6 +68,18 @@ describe('analytics client', () => {
         ]);
     });
 
+    test('mirrors alternatives clicks with normalized fields and the source tool path', () => {
+        const calls = [];
+        const capture = (...args) => calls.push(args);
+        const event = EVENTS.TOOL_ALTERNATIVES_CLICK;
+        mirrorClientEvent(event, { trigger: 'top_pick', subject: 'claude-code', source_path: '/zh/tools/cursor', extra: 'drop' }, capture);
+        mirrorClientEvent(event, { trigger: 'invalid', subject: 'bad@email', source_path: null }, capture);
+        expect(calls).toEqual([
+            [event, { trigger: 'top_pick', subject: 'claude-code', source_path: '/zh/tools/cursor' }],
+            [event, {}],
+        ]);
+    });
+
     test('batches events and flushes at the size threshold', async () => {
         const calls = [];
         const client = createAnalytics({

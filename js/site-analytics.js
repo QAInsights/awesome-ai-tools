@@ -5,6 +5,7 @@ import {
     EVENTS,
     NEWS_NEXT_STEP_TRIGGERS,
     REF_SOURCES,
+    TOOL_ALTERNATIVES_TRIGGERS,
 } from '../src/lib/analytics-events.js';
 import { analytics } from './analytics-client.js';
 import { authAttribution } from './auth-attribution.js';
@@ -118,6 +119,18 @@ function trackNewsNextStep(event) {
     }
 }
 
+function trackToolAlternativesClick(event) {
+    const link = event.target.closest?.('a[data-tool-alternatives-click]');
+    const trigger = link?.dataset.toolAlternativesClick;
+    if (TOOL_ALTERNATIVES_TRIGGERS.includes(trigger)) {
+        analytics.track(EVENTS.TOOL_ALTERNATIVES_CLICK, {
+            trigger,
+            subject: link.dataset.toolAlternativesSubject,
+            source_path: window.location.pathname,
+        });
+    }
+}
+
 function trackCalendarInteraction(event) {
     const target = event.target.closest?.('[data-cal-download], [data-cal-view]');
     if (!target) return;
@@ -144,6 +157,7 @@ export function trackAdvertiseBooking(event, captureEvent = capture) {
 document.addEventListener('auxclick', event => {
     if (event.button === 1) {
         trackNewsNextStep(event);
+        trackToolAlternativesClick(event);
         trackCalendarInteraction(event);
         trackAdvertiseBooking(event);
     }
@@ -152,6 +166,7 @@ document.addEventListener('auxclick', event => {
 document.addEventListener('click', event => {
     if ((event.button ?? 0) === 0) {
         trackNewsNextStep(event);
+        trackToolAlternativesClick(event);
         trackCalendarInteraction(event);
         trackAdvertiseBooking(event);
     }
