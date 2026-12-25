@@ -15,8 +15,11 @@ import { initGlobalSearch } from './modules/global-search.js';
 import { initUiManager } from './modules/ui-manager.js';
 import { initSortManager } from './modules/sort-manager.js';
 import { createCatalogLoader } from './home-catalog.js';
+import { initializeTopPickAlert } from './top-pick-alert.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
+    const topPickAlert = document.querySelector('[data-top-pick-alert]');
+    if (topPickAlert) initializeTopPickAlert(topPickAlert);
     initializeStackShare();
     initializeNewsSubscribe();
     initGlobalSearch();

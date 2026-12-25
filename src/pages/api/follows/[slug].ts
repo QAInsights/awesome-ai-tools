@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { EVENTS } from '../../../lib/analytics-events.js';
+import { EVENTS, TOP_PICK_ALERT_TRIGGER, normalizeTopPickAlertPlacement } from '../../../lib/analytics-events.js';
 import { trackRequest } from '../../../lib/server/analytics';
 import { followWithFavorite, removeFollow } from '../../../lib/server/follows-repository';
 import { isAllowedMutationRequest, jsonError } from '../../../lib/server/request-security';
@@ -23,10 +23,14 @@ export const PUT: APIRoute = async ({ request, cookies, params }) => {
 
         const result = await followWithFavorite(db, user.id, params.slug);
         if (result.created) {
+            const attribution = await request.json().catch(() => null);
+            const placement = attribution?.trigger === TOP_PICK_ALERT_TRIGGER ? normalizeTopPickAlertPlacement(attribution.placement) : '';
             trackRequest(request, EVENTS.FOLLOW_ADDED, {
                 userId: user.id,
                 provider: user.provider,
-                trigger: 'follow_bell',
+                trigger: placement ? TOP_PICK_ALERT_TRIGGER : 'follow_bell',
+                placement,
+                $session_id: placement && typeof attribution?.sessionId === 'string' ? attribution.sessionId.slice(0, 128) : '',
                 subject: params.slug,
             });
         }

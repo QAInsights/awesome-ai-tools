@@ -1,7 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers';
 import type { EventFields } from './analytics';
 
-const PROPERTY_FIELDS = ['trigger', 'subject', 'provider', 'route', 'device', 'country', 'value', 'durationMs', '$pathname', '$current_url', '$session_id'] as const;
+const PROPERTY_FIELDS = ['trigger', 'subject', 'provider', 'route', 'device', 'country', 'value', 'durationMs', '$pathname', '$current_url', '$session_id', 'placement'] as const;
 
 export function buildPostHogEvent(event: string, fields: EventFields = {}) {
     const properties: Record<string, unknown> = {

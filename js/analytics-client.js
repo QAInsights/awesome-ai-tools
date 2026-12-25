@@ -4,7 +4,7 @@ import { capture } from './posthog.js';
 const STORAGE_KEY = 'aat_aid';
 const FLUSH_SIZE = 10;
 const FLUSH_DELAY_MS = 2_000;
-const MIRRORED_FIELDS = ['trigger', 'subject', 'provider', 'value', 'durationMs'];
+const MIRRORED_FIELDS = ['trigger', 'subject', 'provider', 'value', 'durationMs', 'placement'];
 
 export function mirrorClientEvent(event, fields, captureEvent = capture) {
     if (!EVENT_CATALOG[event]?.client) return;

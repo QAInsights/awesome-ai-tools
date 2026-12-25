@@ -18,6 +18,7 @@ export interface EventFields {
     device?: 'mobile' | 'desktop';
     country?: string;
     variant?: string;
+    placement?: string;
     value?: number;
     durationMs?: number;
 }
@@ -50,7 +51,7 @@ export function buildDataPoint(event: string, fields: EventFields = {}): Analyti
             clean(fields.device),
             clean(fields.country),
             clean(env.CF_VERSION_METADATA?.id || 'dev'),
-            clean(fields.variant),
+            clean(fields.placement || fields.variant),
         ],
         doubles: [
             Number.isFinite(fields.value) ? fields.value! : 1,

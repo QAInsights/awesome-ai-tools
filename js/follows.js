@@ -1,7 +1,8 @@
-import { EVENTS } from '../src/lib/analytics-events.js';
+import { EVENTS, TOP_PICK_ALERT_TRIGGER, normalizeTopPickAlertPlacement } from '../src/lib/analytics-events.js';
 import { analytics } from './analytics-client.js';
 import { authAttribution } from './auth-attribution.js';
 import { createFollowsStore } from './follows-store.js';
+import { getSessionId } from './posthog.js';
 
 const store = createFollowsStore();
 let initialized = false;
@@ -66,7 +67,9 @@ export function initFollows(options = {}) {
 
         button.disabled = true;
         try {
-            const added = await store.toggle(button.dataset.toolSlug);
+            const placement = normalizeTopPickAlertPlacement(button.dataset.followPlacement);
+            const attribution = placement ? { trigger: TOP_PICK_ALERT_TRIGGER, placement, sessionId: getSessionId() } : undefined;
+            const added = await store.toggle(button.dataset.toolSlug, attribution);
             context.onToggle(added, button.dataset.toolSlug);
         } catch (error) {
             if (error?.status === 401) await context.onUnauthorized();

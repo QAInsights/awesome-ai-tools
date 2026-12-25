@@ -23,7 +23,12 @@ const subjectPolicies = {
     },
 };
 
-export const AUTH_TRIGGERS = Object.freeze(['sidebar', 'favorite_heart', 'follow_bell', 'zap_btn', 'ad_close', 'stack_add', 'news_cta', 'browse_gate', 'one_tap', 'tool_email', 'directory_cta', 'workflow_guide', 'top_pick_alert']);
+export const TOP_PICK_ALERT_TRIGGER = 'top_pick_alert_cta';
+export const AUTH_TRIGGERS = Object.freeze(['sidebar', 'favorite_heart', 'follow_bell', 'zap_btn', 'ad_close', 'stack_add', 'news_cta', 'browse_gate', 'one_tap', 'tool_email', 'directory_cta', 'workflow_guide', 'top_pick_alert', TOP_PICK_ALERT_TRIGGER]);
+
+export function normalizeTopPickAlertPlacement(value) {
+    return value === 'answer' || value === 'row' ? value : '';
+}
 export const AD_STYLES = Object.freeze(['stickybox', 'fixedfooter']);
 export const BROWSE_GATE_SURFACES = Object.freeze(['wall', 'nudge']);
 export const OUTBOUND_TRIGGERS = Object.freeze(['tool_card', 'tool_detail', 'comparison', 'category', 'unknown']);
@@ -60,6 +65,7 @@ export const EVENTS = Object.freeze({
     ZAP_CAST: 'zap_cast',
     SWITCH_VOTE: 'switch_vote',
     TOP_PICK_ALERT_SHOWN: 'top_pick_alert_shown',
+    TOP_PICK_ALERT_CLICKED: 'top_pick_alert_clicked',
     PREDICTION_VOTE: 'prediction_vote',
     PREDICTION_BETS_SHARE: 'prediction_bets_share',
     OUTBOUND_CLICK: 'outbound_click',
@@ -92,7 +98,7 @@ export const EVENT_CATALOG = Object.freeze({
     [EVENTS.GUEST_FAVORITES_IMPORTED]: { client: false, triggers: [], subject: subjectPolicies.none },
     [EVENTS.STACK_CREATED]: { client: false, triggers: [], subject: subjectPolicies.slug },
     [EVENTS.STACK_PUBLISHED]: { client: false, triggers: [], subject: subjectPolicies.slug },
-    [EVENTS.FOLLOW_ADDED]: { client: false, triggers: ['follow_bell'], subject: subjectPolicies.slug },
+    [EVENTS.FOLLOW_ADDED]: { client: false, triggers: ['follow_bell', TOP_PICK_ALERT_TRIGGER], subject: subjectPolicies.slug },
     [EVENTS.FOLLOW_REMOVED]: { client: false, triggers: ['follow_bell'], subject: subjectPolicies.slug },
     [EVENTS.AUTH_ERROR]: { client: false, triggers: AUTH_TRIGGERS, subject: value => typeof value === 'string' ? value.slice(0, 128) : '' },
     [EVENTS.SIGNIN_MODAL_SHOWN]: { client: true, triggers: AUTH_TRIGGERS, subject: subjectPolicies.none },
@@ -100,7 +106,8 @@ export const EVENT_CATALOG = Object.freeze({
     [EVENTS.GATE_BLOCKED]: { client: true, triggers: ['favorite_heart', 'follow_bell', 'zap_btn', 'news_cta', 'browse_gate', 'tool_email'], subject: subjectPolicies.slug },
     [EVENTS.ZAP_CAST]: { client: true, triggers: ['zap_btn'], subject: subjectPolicies.slug },
     [EVENTS.SWITCH_VOTE]: { client: true, triggers: ['alternatives'], subject: subjectPolicies.slug },
-    [EVENTS.TOP_PICK_ALERT_SHOWN]: { client: true, triggers: ['top_pick_alert'], subject: subjectPolicies.slug },
+    [EVENTS.TOP_PICK_ALERT_SHOWN]: { client: true, triggers: ['top_pick_alert', TOP_PICK_ALERT_TRIGGER], subject: subjectPolicies.slug },
+    [EVENTS.TOP_PICK_ALERT_CLICKED]: { client: true, triggers: [TOP_PICK_ALERT_TRIGGER], subject: subjectPolicies.slug },
     [EVENTS.PREDICTION_VOTE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.slug },
     [EVENTS.PREDICTION_BETS_SHARE]: { client: true, triggers: ['calendar'], subject: subjectPolicies.none },
     [EVENTS.OUTBOUND_CLICK]: { client: true, triggers: OUTBOUND_TRIGGERS, subject: subjectPolicies.slug },
@@ -140,6 +147,9 @@ export function normalizeEventFields(event, input = {}) {
         provider: ANALYTICS_PROVIDERS.includes(input.provider) ? input.provider : '',
         value: finite(input.value),
         durationMs: finite(input.durationMs),
+        ...([EVENTS.TOP_PICK_ALERT_SHOWN, EVENTS.TOP_PICK_ALERT_CLICKED, EVENTS.FOLLOW_ADDED].includes(event) ? {
+            placement: input.trigger === TOP_PICK_ALERT_TRIGGER ? normalizeTopPickAlertPlacement(input.placement) : '',
+        } : {}),
         ...(event === EVENTS.SWITCH_VOTE ? {
             target: subjectPolicies.slug(input.target),
             action: ['set', 'change', 'undo'].includes(input.action) ? input.action : '',
@@ -168,6 +178,7 @@ export function normalizeClientEvent(input) {
         variant: typeof input.variant === 'string' ? input.variant.slice(0, 64) : '',
         value: fields.value,
         durationMs: fields.durationMs,
+        ...(fields.placement ? { placement: fields.placement } : {}),
         ...(input.event === EVENTS.SWITCH_VOTE ? { target: fields.target, action: fields.action, token_ms: fields.token_ms, request_ms: fields.request_ms, token_prefetched: fields.token_prefetched } : {}),
         ...([EVENTS.PREDICTION_VOTE, EVENTS.PREDICTION_BETS_SHARE].includes(input.event) ? { action: fields.action } : {}),
     };

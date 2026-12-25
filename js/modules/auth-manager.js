@@ -1,4 +1,4 @@
-import { EVENTS } from '../../src/lib/analytics-events.js';
+import { EVENTS, TOP_PICK_ALERT_TRIGGER } from '../../src/lib/analytics-events.js';
 import { analytics } from '../analytics-client.js';
 import { authAttribution, markSignInModalReady } from '../auth-attribution.js';
 import { auth } from '../auth.js';
@@ -146,7 +146,7 @@ export function initAuthManager(callbacks) {
 
             function configureModalForTrigger(trigger) {
                 resetEmailFlow();
-                const followIntent = trigger === 'follow_bell' || trigger === 'top_pick_alert';
+                const followIntent = trigger === 'follow_bell' || trigger === TOP_PICK_ALERT_TRIGGER;
                 const emailFirst = followIntent || trigger === 'news_cta';
                 if (!emailFirst) {
                     resetModalLayout();

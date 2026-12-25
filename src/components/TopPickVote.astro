@@ -3,9 +3,10 @@ interface Props {
     sourceName: string;
     target: string;
     targetName: string;
+    placement: 'answer' | 'row';
 }
 
-const { sourceName, target, targetName } = Astro.props;
+const { sourceName, target, targetName, placement } = Astro.props;
 const label = `I switched from ${sourceName} to ${targetName}`;
 ---
 <div class="my-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -13,14 +14,15 @@ const label = `I switched from ${sourceName} to ${targetName}`;
         {label}
     </button>
     <span data-switch-top-pick-status role="status" class="text-sm text-ink-secondary"></span>
-    <div hidden data-top-pick-alert class="basis-full">
-        <button type="button" hidden data-top-pick-signin data-tool-slug={target} data-tool-name={targetName} class="min-h-11 text-left text-sm text-gold underline underline-offset-2">
-            Sign in for email updates about {targetName}
+    <div data-top-pick-alert={placement} class="basis-full">
+        <button type="button" data-top-pick-signin data-tool-slug={target} data-tool-name={targetName} aria-describedby={`top-pick-digest-${target}`} class="min-h-11 text-left text-sm text-gold underline underline-offset-2">
+            Email me when {targetName} changes
         </button>
         <div hidden data-top-pick-follow>
-            <button type="button" class="follow-btn detail" data-tool-slug={target} data-tool-name={targetName} data-follow-default={`Follow ${targetName}`} data-follow-active={`Following ${targetName}`} aria-pressed="false">
-                <span data-follow-label>Follow {targetName}</span>
+            <button type="button" class="follow-btn detail" data-tool-slug={target} data-tool-name={targetName} data-follow-placement={placement} data-follow-default={`Email me when ${targetName} changes`} data-follow-active={`Following ${targetName}`} aria-describedby={`top-pick-digest-${target}`} aria-pressed="false">
+                <span data-follow-label>Email me when {targetName} changes</span>
             </button>
         </div>
+        <p id={`top-pick-digest-${target}`} class="text-xs text-ink-secondary">Updates arrive by email digest.</p>
     </div>
 </div>
