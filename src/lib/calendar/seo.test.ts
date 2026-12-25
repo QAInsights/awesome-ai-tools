@@ -74,8 +74,8 @@ describe('monthSeo', () => {
         const description = monthSeo(realMonth, theme, YEAR).description;
 
         expect(description.length).toBeLessThanOrEqual(155);
-        expect(description).toContain('AAAI-27 and India AI Fest');
-        expect(description).toContain('GLM-5, Qwen3.5-397B-A17B and Gemma');
+        expect(description).toContain('AAAI-27, AI Engineer Europe and India AI Fest');
+        expect(description).toContain('anniversaries of GLM-5.');
         expect(description).not.toContain('…');
         expect(description.endsWith('Every entry links its source.')).toBe(true);
     });
@@ -159,7 +159,7 @@ describe('calendar year helpers', () => {
             year: 'numeric',
             timeZone: 'UTC',
         });
-        expect(history).toBe(141);
+        expect(history).toBe(147);
         expect(historyDayCount(EVENTS)).toBe(history);
         expect(summary).toBe(`${dated} dated events in ${YEAR}, ${history} days of AI history and ${predictions} predictions. Updated ${updated}.`);
         expect(summary).not.toContain('expected');
@@ -177,7 +177,7 @@ describe('calendar year helpers', () => {
         const answer = calendarYearEntriesAnswer(YEAR, EVENTS, DATA_AS_OF);
 
         expect(dated + historical + undated + predictions).toBe(EVENTS.length);
-        expect(answer).toBe('The calendar has 234 entries: 45 dated events in 2027, 178 anniversaries from AI history, 2 events with no date yet and 9 predictions. Updated December 22, 2026.');
+        expect(answer).toBe('The calendar has 258 entries: 57 dated events in 2027, 190 anniversaries from AI history, 2 events with no date yet and 9 predictions. Updated December 25, 2026.');
         expect(calendarYearFaq(YEAR, EVENTS, DATA_AS_OF).find(({ question }) => question === 'How many entries are in the calendar?')?.answer).toBe(answer);
     });
 
@@ -239,7 +239,7 @@ describe('answer-first summary', () => {
         const theme = MONTHS[1]!;
         const summary = monthSummaryText(buildMonth(EVENTS, YEAR, 2), theme, YEAR);
 
-        expect(summary).toContain('India AI Fest in Bengaluru (Feb 15 to 18); AAAI-27 in Montreal (Feb 16 to 23).');
+        expect(summary).toContain('AI Engineer Europe in London (Feb 17 to 19); Whisper-1 leaves the OpenAI API (Feb 26).');
         expect(summary).toContain('. Anniversaries include ');
         expect(summary).not.toMatch(/\s[;,.]/);
     });

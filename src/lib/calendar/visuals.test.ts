@@ -110,9 +110,9 @@ describe('calendar visual logic', () => {
         }
     });
 
-    test('pins all 220 placed events and counts three without a place', () => {
+    test('pins all 244 placed events and counts three without a place', () => {
         const { pins, unpinned } = mapPins(EVENTS, YEAR);
-        expect(pins.reduce((sum, pin) => sum + pin.entries.length, 0)).toBe(220);
+        expect(pins.reduce((sum, pin) => sum + pin.entries.length, 0)).toBe(244);
         expect(unpinned).toBe(3);
         for (const pin of pins) expect(pin.counts).toHaveLength(12);
         expect(pins.map((pin) => pin.entries.length)).toEqual(
@@ -158,7 +158,7 @@ describe('calendar visual logic', () => {
             evals: '#B5AFA6',
         });
         const june = monthCategoryCounts(EVENTS, 2027).find((month) => month.month === 6)!;
-        expect(june.total).toBe(21);
-        expect(june.counts.find(([category]) => category === 'conference')?.[1]).toBe(12);
+        expect(june.total).toBe(23);
+        expect(june.counts.find(([category]) => category === 'conference')?.[1]).toBe(14);
     });
 });

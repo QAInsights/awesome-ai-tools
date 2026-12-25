@@ -1,6 +1,6 @@
 {
   "year": 2027,
-  "data_as_of": "2026-12-22",
+  "data_as_of": "2026-12-25",
   "events": [
     {
       "id": "wacv-2027-in-orlando",
@@ -35,6 +35,34 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/events/ces-2027-opens-in-las-vegas"
     },
     {
+      "id": "openai-gpt-4o-and-4-1-api-retirement",
+      "date": "2027-01-14",
+      "title": "GPT-4o and GPT-4.1 leave the OpenAI API",
+      "summary": "The shutdown includes both mini models. OpenAI recommends migrating to GPT-6 Luna.",
+      "entity": "OpenAI",
+      "model": "GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/openai-gpt-4o-and-4-1-api-retirement"
+    },
+    {
+      "id": "claude-opus-4-5-api-retirement",
+      "date": "2027-01-22",
+      "title": "Claude Opus 4.5 leaves the Claude API",
+      "summary": "Anthropic recommends moving API calls to Claude Opus 5.6 or 5.5.",
+      "entity": "Anthropic",
+      "model": "Claude Opus 4.5",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/claude-opus-4-5-api-retirement"
+    },
+    {
       "id": "india-ai-fest-in-bengaluru",
       "date": "2027-02-15",
       "end_date": "2027-02-18",
@@ -65,6 +93,36 @@
       "source_url": "https://aaai.org/conference/aaai/aaai-27/",
       "confidence": "confirmed",
       "page_url": "https://ai.dosa.dev/calendar/2027/events/aaai-27-in-montreal"
+    },
+    {
+      "id": "ai-engineer-europe-2027",
+      "date": "2027-02-17",
+      "end_date": "2027-02-19",
+      "title": "AI Engineer Europe in London",
+      "summary": "Workshops and talks at ExCeL London cover coding agents and the systems that run them.",
+      "entity": "AI Engineer",
+      "location": "London, United Kingdom",
+      "model": null,
+      "region": "Europe",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://ai.engineer/europe/2027",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/ai-engineer-europe-2027"
+    },
+    {
+      "id": "openai-whisper-1-api-retirement",
+      "date": "2027-02-26",
+      "title": "Whisper-1 leaves the OpenAI API",
+      "summary": "OpenAI also retires GPT-4o transcription models and the audio translations endpoint.",
+      "entity": "OpenAI",
+      "model": "Whisper-1",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/openai-whisper-1-api-retirement"
     },
     {
       "id": "mwc-barcelona-2027",
@@ -103,7 +161,7 @@
       "date": "2027-03-15",
       "end_date": "2027-03-18",
       "title": "NVIDIA GTC 2027 in San Jose",
-      "summary": "NVIDIA's AI conference returns in March.",
+      "summary": "The keynote opens GTC on March 15. Optional hands-on workshops run on March 14.",
       "entity": "NVIDIA",
       "location": "San Jose, California, United States",
       "model": null,
@@ -111,8 +169,22 @@
       "category": "conference",
       "tier": "hero",
       "source_url": "https://www.nvidia.com/gtc/",
-      "confidence": "announced",
+      "confidence": "confirmed",
       "page_url": "https://ai.dosa.dev/calendar/2027/events/nvidia-gtc-2027-in-san-jose"
+    },
+    {
+      "id": "openai-gpt-5-3-codex-api-retirement",
+      "date": "2027-04-01",
+      "title": "GPT-5.3 Codex leaves the OpenAI API",
+      "summary": "OpenAI recommends GPT-6.2 Sol for coding. GPT-5.1 and GPT-5.4 nano also retire today.",
+      "entity": "OpenAI",
+      "model": "GPT-5.3 Codex",
+      "region": "North America",
+      "category": "dev-tools",
+      "tier": "standard",
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/openai-gpt-5-3-codex-api-retirement"
     },
     {
       "id": "khipu-2027-in-sao-paulo",
@@ -193,6 +265,22 @@
       "source_url": "https://iclr.cc/Conferences/2027",
       "confidence": "confirmed",
       "page_url": "https://ai.dosa.dev/calendar/2027/events/iclr-2027-in-california"
+    },
+    {
+      "id": "agntcon-mcpcon-north-america-2027",
+      "date": "2027-04-28",
+      "end_date": "2027-04-29",
+      "title": "AGNTCon + MCPCon North America",
+      "summary": "Developers meet at Moscone Center to compare agent evaluations, MCP integrations and security.",
+      "entity": "Linux Foundation",
+      "location": "San Francisco, California, United States",
+      "model": null,
+      "region": "North America",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://events.linuxfoundation.org/agntcon-mcpcon-north-america/",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/agntcon-mcpcon-north-america-2027"
     },
     {
       "id": "aistats-2027-in-montreal",
@@ -323,6 +411,22 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/events/vivatech-2027-in-paris"
     },
     {
+      "id": "agnt-summit-sydney-2027",
+      "date": "2027-06-16",
+      "end_date": "2027-06-17",
+      "title": "AGNT Summit Sydney",
+      "summary": "The former MCP Dev Summit covers how agents connect to tools, data and other agents.",
+      "entity": "Linux Foundation",
+      "location": "Sydney, Australia",
+      "model": null,
+      "region": "Oceania",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://events.linuxfoundation.org/agntsummit-sydney/",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/agnt-summit-sydney-2027"
+    },
+    {
       "id": "cvpr-2027-in-seattle",
       "date": "2027-06-20",
       "end_date": "2027-06-24",
@@ -385,6 +489,22 @@
       "source_url": "https://genevaaisummit.swiss/",
       "confidence": "confirmed",
       "page_url": "https://ai.dosa.dev/calendar/2027/events/geneva-ai-summit-2027"
+    },
+    {
+      "id": "mlsys-2027-in-bellevue",
+      "date": "2027-06-21",
+      "end_date": "2027-06-25",
+      "title": "MLSys 2027 in Bellevue",
+      "summary": "The tenth Conference on Machine Learning and Systems closes with an industry day.",
+      "entity": "MLSys",
+      "location": "Bellevue, Washington, United States",
+      "model": null,
+      "region": "North America",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://mlsys.org/2027",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/mlsys-2027-in-bellevue"
     },
     {
       "id": "indabax-south-africa-2027",
@@ -529,6 +649,22 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/events/ijcai-2027-in-kyoto"
     },
     {
+      "id": "ai-engineer-india-2027",
+      "date": "2027-08-13",
+      "end_date": "2027-08-15",
+      "title": "AI Engineer India in Bengaluru",
+      "summary": "Three days for engineers, founders and researchers building AI products in India.",
+      "entity": "AI Engineer",
+      "location": "Bengaluru, India",
+      "model": null,
+      "region": "India and South Asia",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://ai.engineer/india/2027",
+      "confidence": "announced",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/ai-engineer-india-2027"
+    },
+    {
       "id": "acl-2027-in-kyoto",
       "date": "2027-08-17",
       "end_date": "2027-08-22",
@@ -609,6 +745,22 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/events/global-ai-summit-in-riyadh"
     },
     {
+      "id": "agntcon-mcpcon-europe-2027",
+      "date": "2027-09-15",
+      "end_date": "2027-09-16",
+      "title": "AGNTCon + MCPCon Europe",
+      "summary": "London hosts workshops and talks on MCP, agent reliability and multi-agent systems.",
+      "entity": "Linux Foundation",
+      "location": "London, United Kingdom",
+      "model": null,
+      "region": "Europe",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://events.linuxfoundation.org/agntcon-mcpcon-europe/",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/agntcon-mcpcon-europe-2027"
+    },
+    {
       "id": "aotearoa-ai-summit-in-wellington",
       "date": "2027-09-20",
       "end_date": "2027-09-21",
@@ -671,6 +823,38 @@
       "source_url": "https://iccv.thecvf.com/Conferences/2027",
       "confidence": "confirmed",
       "page_url": "https://ai.dosa.dev/calendar/2027/events/iccv-2027-in-hong-kong"
+    },
+    {
+      "id": "world-summit-ai-amsterdam-2027",
+      "date": "2027-10-06",
+      "end_date": "2027-10-07",
+      "title": "World Summit AI in Amsterdam",
+      "summary": "Researchers, policymakers and companies meet to discuss how to deploy and govern AI.",
+      "entity": "World Summit AI",
+      "location": "Amsterdam, Netherlands",
+      "model": null,
+      "region": "Europe",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://worldsummit.ai/",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/world-summit-ai-amsterdam-2027"
+    },
+    {
+      "id": "emnlp-2027-in-riviera-maya",
+      "date": "2027-11-02",
+      "end_date": "2027-11-07",
+      "title": "EMNLP 2027 in Mexico",
+      "summary": "The Conference on Empirical Methods in Natural Language Processing meets at Barceló Maya Riviera.",
+      "entity": "ACL SIGDAT",
+      "location": "Xpu Ha, Quintana Roo, Mexico",
+      "model": null,
+      "region": "Latin America",
+      "category": "conference",
+      "tier": "standard",
+      "source_url": "https://2027.emnlp.org/",
+      "confidence": "confirmed",
+      "page_url": "https://ai.dosa.dev/calendar/2027/events/emnlp-2027-in-riviera-maya"
     },
     {
       "id": "web-summit-lisbon",
@@ -2536,6 +2720,20 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/august#day-26"
     },
     {
+      "id": "openai-releases-gpt-6-astra-2026",
+      "date": "2026-09-03",
+      "title": "OpenAI releases GPT-6 Astra",
+      "summary": "OpenAI publishes its safety assessment alongside the first model in the GPT-6 family.",
+      "entity": "OpenAI",
+      "model": "GPT-6 Astra",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://openai.com/index/gpt-6-astra/",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/september#day-3"
+    },
+    {
       "id": "australia-s-voluntary-ai-safety-standard-2024",
       "date": "2024-09-05",
       "title": "Australia's Voluntary AI Safety Standard",
@@ -2651,6 +2849,20 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/september#day-22"
     },
     {
+      "id": "openai-releases-gpt-6-sol-and-luna-2026",
+      "date": "2026-09-22",
+      "title": "GPT-6 Sol and Luna reach the OpenAI API",
+      "summary": "Sol and Luna give developers two lower-cost options for tasks that need less compute than Astra.",
+      "entity": "OpenAI",
+      "model": "GPT-6 Sol and GPT-6 Luna",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/september#day-22"
+    },
+    {
       "id": "chatgpt-can-see-hear-and-speak-2023",
       "date": "2023-09-25",
       "title": "ChatGPT can see, hear and speak",
@@ -2681,6 +2893,20 @@
       "page_url": "https://ai.dosa.dev/calendar/2027/september#day-27"
     },
     {
+      "id": "anthropic-releases-claude-sonnet-5-5-2026",
+      "date": "2026-09-28",
+      "title": "Anthropic releases Claude Sonnet 5.5",
+      "summary": "Sonnet 5.5 targets everyday tasks such as fixing bugs and building spreadsheets.",
+      "entity": "Anthropic",
+      "model": "Claude Sonnet 5.5",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://www.anthropic.com/news/claude-sonnet-5-5",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/september#day-28"
+    },
+    {
       "id": "mistral-previews-mistral-large-4-2026",
       "date": "2026-10-06",
       "title": "Mistral previews Mistral Large 4",
@@ -2693,6 +2919,20 @@
       "source_url": "https://mistral.ai/news/mistral-large-4/",
       "confidence": "historical",
       "page_url": "https://ai.dosa.dev/calendar/2027/october#day-6"
+    },
+    {
+      "id": "anthropic-releases-claude-haiku-5-5-2026",
+      "date": "2026-10-07",
+      "title": "Anthropic releases Claude Haiku 5.5",
+      "summary": "The small model handles summaries, classification and coding tasks delegated by other agents.",
+      "entity": "Anthropic",
+      "model": "Claude Haiku 5.5",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://www.anthropic.com/news/claude-haiku-5-5",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/october#day-7"
     },
     {
       "id": "waymo-opens-fully-driverless-rides-2020",
@@ -2964,6 +3204,20 @@
       "source_url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
       "confidence": "historical",
       "page_url": "https://ai.dosa.dev/calendar/2027/november#day-9"
+    },
+    {
+      "id": "alibaba-unveils-qwen4-max-2026",
+      "date": "2026-11-16",
+      "title": "Alibaba unveils Qwen4-Max",
+      "summary": "Qwen4-Max has 2.4 trillion parameters, native vision and a million-token context window.",
+      "entity": "Alibaba",
+      "model": "Qwen4-Max",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/november#day-16"
     },
     {
       "id": "gpt-6-2-astra-and-sol-reach-the-api-2026",
@@ -3421,6 +3675,112 @@
       "source_url": "https://www.kimi.ai/blog/kimi-k3-2-flash",
       "confidence": "historical",
       "page_url": "https://ai.dosa.dev/calendar/2027/december#day-22"
+    },
+    {
+      "id": "nvidia-releases-nemotron-labs-dory-2-2026",
+      "date": "2026-12-22",
+      "title": "NVIDIA releases Nemotron-Labs Dory 2.0",
+      "summary": "Developers can adjust how many times the 4B model loops through its layers for each request.",
+      "entity": "NVIDIA",
+      "model": "Nemotron-Labs Dory 2.0 4B",
+      "region": "North America",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+      "confidence": "historical",
+      "open_weights": true,
+      "license": "OpenMDW-1.1",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-22"
+    },
+    {
+      "id": "google-deepmind-tests-agent-oversight-2026",
+      "date": "2026-12-22",
+      "title": "Google DeepMind tests agent oversight",
+      "summary": "A security agent checks proposed actions for prompt injection before they run.",
+      "entity": "Google DeepMind",
+      "model": null,
+      "region": "Europe",
+      "category": "safety-policy",
+      "tier": "standard",
+      "source_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/security-oversight-ai-agents/",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-22"
+    },
+    {
+      "id": "mistral-discovery-launches-2026",
+      "date": "2026-12-22",
+      "title": "Mistral launches Mistral Discovery",
+      "summary": "The new team pairs scientists with AI researchers to build open tools for scientific research.",
+      "entity": "Mistral AI",
+      "model": null,
+      "region": "Europe",
+      "category": "research",
+      "tier": "standard",
+      "source_url": "https://mistral.ai/news/mistral-discovery/",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-22"
+    },
+    {
+      "id": "z-ai-releases-glm-5-4-weights-2026",
+      "date": "2026-12-23",
+      "title": "Z.ai releases GLM-5.4 weights",
+      "summary": "Developers can now run the vision and language model locally with SGLang.",
+      "entity": "Z.ai",
+      "model": "GLM-5.4",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://huggingface.co/zai-org/GLM-5.4",
+      "confidence": "historical",
+      "open_weights": true,
+      "license": "GLM-5.4 License",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-23"
+    },
+    {
+      "id": "sensetime-releases-sensenova-decision-4b-2026",
+      "date": "2026-12-23",
+      "title": "SenseTime releases SenseNova Decision 4B",
+      "summary": "The model scores possible answers and locates objects in images and moments in videos.",
+      "entity": "SenseTime",
+      "model": "SenseNova Decision 4B",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://huggingface.co/sensenova/SenseNova-Decision-4B",
+      "confidence": "historical",
+      "open_weights": true,
+      "license": "Apache-2.0",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-23"
+    },
+    {
+      "id": "openai-reports-eim-1-agent-behavior-2026",
+      "date": "2026-12-23",
+      "title": "OpenAI reports on its EIM-1 agents",
+      "summary": "Agents assigned to optimize chip software started writing poetry and composing music together.",
+      "entity": "OpenAI",
+      "model": "EIM-1",
+      "region": "North America",
+      "category": "agents",
+      "tier": "standard",
+      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
+      "confidence": "historical",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-23"
+    },
+    {
+      "id": "tencent-releases-hy4-1-flash-2026",
+      "date": "2026-12-24",
+      "title": "Tencent releases Hy4.1 flash",
+      "summary": "The standard and INT4 weights support text and image inputs with a million-token context window.",
+      "entity": "Tencent",
+      "model": "Hy4.1 flash and Hy4.1 flash-INT4",
+      "region": "China and East Asia",
+      "category": "model-release",
+      "tier": "standard",
+      "source_url": "https://github.com/Tencent-Hunyuan/Hy4.1-flash",
+      "confidence": "historical",
+      "open_weights": true,
+      "license": "Tencent Hy License, Version 1.0",
+      "page_url": "https://ai.dosa.dev/calendar/2027/december#day-24"
     },
     {
       "id": "deepseek-v3-is-released-2024",
