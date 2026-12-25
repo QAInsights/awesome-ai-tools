@@ -13,6 +13,19 @@ function memoryStorage() {
 const eventTarget = { addEventListener() {} };
 
 describe('analytics client', () => {
+    test('mirrors top-pick alert impressions and clicks with allowlisted placement', () => {
+        const calls = [];
+        const capture = (...args) => calls.push(args);
+        const fields = { trigger: 'top_pick_alert_cta', subject: 'cline' };
+        mirrorClientEvent(EVENTS.TOP_PICK_ALERT_SHOWN, { ...fields, placement: 'answer' }, capture);
+        mirrorClientEvent(EVENTS.TOP_PICK_ALERT_CLICKED, { ...fields, placement: 'row' }, capture);
+        mirrorClientEvent(EVENTS.TOP_PICK_ALERT_CLICKED, { ...fields, placement: 'unknown' }, capture);
+        expect(calls).toEqual([
+            [EVENTS.TOP_PICK_ALERT_SHOWN, { ...fields, placement: 'answer' }],
+            [EVENTS.TOP_PICK_ALERT_CLICKED, { ...fields, placement: 'row' }],
+            [EVENTS.TOP_PICK_ALERT_CLICKED, fields],
+        ]);
+    });
     test('mirrors normalized switch destinations and actions with source path', () => {
         const calls = [];
         mirrorClientEvent(EVENTS.SWITCH_VOTE, { subject: 'cursor', target: 'cline', action: 'change', source_path: '/tools/cursor/alternatives', token_ms: 0, request_ms: 500.5, token_prefetched: false, secret: 'private' }, (...args) => calls.push(args));

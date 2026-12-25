@@ -1,7 +1,8 @@
-import { EVENTS } from '../src/lib/analytics-events.js';
+import { EVENTS, TOP_PICK_ALERT_TRIGGER, normalizeTopPickAlertPlacement } from '../src/lib/analytics-events.js';
 import { analytics } from './analytics-client.js';
 import { authAttribution } from './auth-attribution.js';
 import { createFollowsStore } from './follows-store.js';
+import { getSessionId } from './posthog.js';
 
 const store = createFollowsStore();
 let initialized = false;
@@ -19,18 +20,21 @@ function buttonLabel(button, active, authenticated) {
     return active ? `Unfollow ${toolName}` : `Follow ${toolName}`;
 }
 
-function buttonTitle(button) {
-    return `Get email updates about ${button.dataset.toolName || 'tool'}`;
+function buttonTitle(button, stopUpdates) {
+    return `${stopUpdates ? 'Stop' : 'Get'} email updates about ${button.dataset.toolName || 'tool'}`;
 }
 
 export function refreshFollowButtons(root = document) {
     const authenticated = context.isAuthenticated();
     root.querySelectorAll('.follow-btn[data-tool-slug]').forEach(button => {
         const active = authenticated && store.has(button.dataset.toolSlug);
+        const isTopPick = Boolean(normalizeTopPickAlertPlacement(button.dataset.followPlacement));
         button.classList.toggle('followed', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
-        button.setAttribute('aria-label', buttonLabel(button, active, authenticated));
-        button.title = buttonTitle(button);
+        if (!isTopPick) {
+            button.setAttribute('aria-label', buttonLabel(button, active, authenticated));
+        }
+        button.title = buttonTitle(button, isTopPick && active);
         const icon = button.querySelector('.follow-icon');
         if (icon) icon.setAttribute('fill', active ? 'currentColor' : 'none');
         const text = button.querySelector('[data-follow-label]');
@@ -66,7 +70,9 @@ export function initFollows(options = {}) {
 
         button.disabled = true;
         try {
-            const added = await store.toggle(button.dataset.toolSlug);
+            const placement = normalizeTopPickAlertPlacement(button.dataset.followPlacement);
+            const attribution = placement ? { trigger: TOP_PICK_ALERT_TRIGGER, placement, sessionId: getSessionId() } : undefined;
+            const added = await store.toggle(button.dataset.toolSlug, attribution);
             context.onToggle(added, button.dataset.toolSlug);
         } catch (error) {
             if (error?.status === 401) await context.onUnauthorized();

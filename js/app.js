@@ -15,8 +15,12 @@ import { initGlobalSearch } from './modules/global-search.js';
 import { initUiManager } from './modules/ui-manager.js';
 import { initSortManager } from './modules/sort-manager.js';
 import { createCatalogLoader } from './home-catalog.js';
+import { initializeTopPickAlert } from './top-pick-alert.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
+    const topPickAlert = document.querySelector('[data-top-pick-alert]');
+    const topPickFollow = topPickAlert?.querySelector('[data-follow-placement]');
+    if (topPickAlert) initializeTopPickAlert(topPickAlert);
     initializeStackShare();
     initializeNewsSubscribe();
     initGlobalSearch();
@@ -179,8 +183,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         };
         syncFollowsUi = async user => {
+            if (topPickFollow) topPickFollow.disabled = true;
             try {
                 const result = await follows.syncFollows(user);
+                if (topPickFollow && !result.stale) topPickFollow.disabled = !result.authenticated;
                 if (
                     user
                     && !result.stale

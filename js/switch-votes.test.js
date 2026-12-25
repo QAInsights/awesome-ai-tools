@@ -176,7 +176,7 @@ test('renders empty and voted states, top-five bars, button selection and share 
     expect(selectors['[data-switch-total]'].textContent).toBe('6 votes');
 });
 
-function switchDom(options = {}, topPick, alertRoot) {
+function switchDom(options = {}, topPick) {
     const selectors = Object.fromEntries(['results', 'total', 'status', 'retry', 'share', 'undo', 'other', 'other-vote'].map(key => [`[data-switch-${key}]`, element()]));
     selectors['[data-switch-other]'].options = [{ value: '' }, { value: 'zed' }];
     const widget = element({ switchVotes: 'cursor' });
@@ -193,7 +193,6 @@ function switchDom(options = {}, topPick, alertRoot) {
         querySelector: selector => ({
             '[data-switch-votes]': widget,
             '[data-switch-top-pick-status]': topPick && topPickStatus,
-            '[data-top-pick-alert]': alertRoot,
         })[selector],
         querySelectorAll: () => buttons,
     }, {
@@ -202,47 +201,6 @@ function switchDom(options = {}, topPick, alertRoot) {
     });
     return { controller, buttons, widget, selectors, topPickStatus };
 }
-
-test('offers sign-in only after a confirmed top-pick vote as a guest', async () => {
-    const topPick = element({ switchTarget: 'cline', switchName: 'Cline', switchSurface: 'top_pick' });
-    for (const authenticated of [false, true]) {
-        const signIn = { ...element({ toolSlug: 'cline', toolName: 'Cline' }), hidden: true };
-        const follow = { hidden: true };
-        const alertRoot = { hidden: true, querySelector: selector => selector === '[data-top-pick-signin]' ? signIn : follow };
-        const events = [];
-        let finishPost;
-        const { controller, buttons } = switchDom({
-            authManager: { isAuthenticated: () => authenticated, onAuthChange() {} },
-            modalReady: Promise.resolve(), track: (...args) => events.push(args),
-            request: async (_url, options) => options.method ? new Promise(resolve => { finishPost = resolve; }) : response(data()),
-        }, topPick, alertRoot);
-        await controller.ready;
-        expect(alertRoot.hidden).toBe(true);
-        const regular = buttons[2].listeners.click();
-        await Promise.resolve();
-        finishPost(response(data('zed')));
-        await regular;
-        expect(alertRoot.hidden).toBe(true);
-        const failed = topPick.listeners.click();
-        expect(alertRoot.hidden).toBe(true);
-        await Promise.resolve();
-        finishPost(new Response(null, { status: 503 }));
-        expect(await failed).toBe(false);
-        expect(alertRoot.hidden).toBe(true);
-
-        const saved = topPick.listeners.click();
-        expect(signIn.hidden).toBe(true);
-        await Promise.resolve();
-        finishPost(response(data('cline')));
-        expect(await saved).toBe(true);
-        expect(signIn.hidden).toBe(authenticated);
-        expect(follow.hidden).toBe(true);
-        expect(await topPick.listeners.click()).toBe(false);
-        expect(events.filter(([event]) => event === 'top_pick_alert_shown')).toEqual(authenticated ? [] : [
-            ['top_pick_alert_shown', { subject: 'cline', trigger: 'top_pick_alert' }],
-        ]);
-    }
-});
 
 test('top pick changes a shared vote, rolls back on failure, and cannot undo on repeat click', async () => {
     const topPick = element({ switchTarget: 'cline', switchName: 'Cline', switchLabel: 'I switched from Cursor to Cline', switchSurface: 'top_pick' });

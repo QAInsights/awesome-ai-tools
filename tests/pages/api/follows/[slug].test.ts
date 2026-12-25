@@ -64,11 +64,12 @@ function request(method: string, origin = 'https://ai.dosa.dev') {
     });
 }
 
-function context(method: string, slug = 'cursor', origin = 'https://ai.dosa.dev') {
+function context(method: string, slug = 'cursor', origin = 'https://ai.dosa.dev', body?: string) {
     return {
         request: new Request(`https://ai.dosa.dev/api/follows/${slug}`, {
             method,
             headers: { Origin: origin },
+            body,
         }),
         cookies,
         params: { slug },
@@ -106,7 +107,36 @@ describe('PUT /api/follows/[slug]', () => {
             created: true,
         });
         expect(points).toHaveLength(1);
+        expect(points[0].blobs[3]).toBe('follow_bell');
         expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    });
+
+    test('attributes a new follow to the CTA only with a valid placement', async () => {
+        hasSession = true;
+        for (const [placement, trigger] of [['answer', 'top_pick_alert_cta'], ['row', 'top_pick_alert_cta'], ['unknown', 'follow_bell']]) {
+            const body = JSON.stringify({ trigger: 'top_pick_alert_cta', placement });
+            expect((await PUT(context('PUT', 'cursor', 'https://ai.dosa.dev', body))).status).toBe(201);
+            expect(points.at(-1)?.blobs[3]).toBe(trigger);
+            expect(points.at(-1)?.blobs[12]).toBe(trigger === 'follow_bell' ? '' : placement);
+        }
+    });
+
+    test('ignores oversized attribution without preventing the follow', async () => {
+        hasSession = true;
+        const body = JSON.stringify({ trigger: 'top_pick_alert_cta', placement: 'answer', padding: 'x'.repeat(1024) });
+        for (const contentLength of [null, '16', String(body.length)]) {
+            const ctx = {
+                request: new Request('https://ai.dosa.dev/api/follows/cursor', {
+                    method: 'PUT', body,
+                    headers: { Origin: 'https://ai.dosa.dev', ...(contentLength ? { 'Content-Length': contentLength } : {}) },
+                }),
+                cookies,
+                params: { slug: 'cursor' },
+            };
+            expect((await PUT(ctx as never)).status).toBe(201);
+            expect(points.at(-1)?.blobs[3]).toBe('follow_bell');
+            expect(points.at(-1)?.blobs[12]).toBe('');
+        }
     });
 
     test('returns an existing follow without recording analytics', async () => {

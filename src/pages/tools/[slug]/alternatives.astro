@@ -249,7 +249,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                     <div class="fo-body">
                         {glanceAnswer && <>
                             <p class="text-sm text-ink-secondary">{glanceAnswer}</p>
-                            <TopPickVote sourceName={displayName} target={bestPick.slug} targetName={nameOf(bestPick)} />
+                            <TopPickVote sourceName={displayName} target={bestPick.slug} targetName={nameOf(bestPick)} placement="answer" />
                         </>}
                         <table class="fo-glance">
                             <caption class="sr-only">Top {topFive.length} {displayName} alternatives: pricing, open source, category, and best for</caption>
@@ -271,7 +271,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                                             <td class="no">{String(i + 1).padStart(2, '0')}</td>
                                             <td class="t">
                                                 <a href={`/tools/${t.slug}`}>{nameOf(t)}</a>
-                                                {!glanceAnswer && i === 0 && <TopPickVote sourceName={displayName} target={bestPick.slug} targetName={nameOf(bestPick)} />}
+                                                {!glanceAnswer && i === 0 && <TopPickVote sourceName={displayName} target={bestPick.slug} targetName={nameOf(bestPick)} placement="row" />}
                                                 <small>{t.enriched?.company ?? t.company}</small>
                                                 {pairSlug
                                                     ? <small><a class="fo-link" href={`/compare/${pairSlug}`}>{displayName} vs {nameOf(t)}</a></small>

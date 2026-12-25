@@ -1,81 +1,70 @@
-import { EVENTS } from '../src/lib/analytics-events.js';
+import { EVENTS, TOP_PICK_ALERT_TRIGGER } from '../src/lib/analytics-events.js';
 import { analytics } from './analytics-client.js';
 import { auth } from './auth.js';
 import { authAttribution, signInModalReady } from './auth-attribution.js';
 
-const TRIGGER = 'top_pick_alert';
 const KEY = 'aat_top_pick_alert';
 const MAX_AGE = 10 * 60 * 1000;
 
-export function initializeTopPickAlert(root, source, {
+export function initializeTopPickAlert(root, {
     authManager = auth, attribution = authAttribution, track = analytics.track,
     storage = globalThis.sessionStorage, now = Date.now, modalReady = signInModalReady,
+    source = globalThis.location?.pathname, Observer = globalThis.IntersectionObserver,
 } = {}) {
     const signIn = root.querySelector('[data-top-pick-signin]');
     const follow = root.querySelector('[data-top-pick-follow]');
+    const followButton = follow.querySelector('button');
     const { toolSlug: target, toolName } = signIn.dataset;
-    let guestSaved = false;
-    let voteCurrent = false;
-    let authReady = false;
-    let signedIn = false;
-    let impressed = false;
-    let intentUntil = 0;
+    const fields = { trigger: TOP_PICK_ALERT_TRIGGER, subject: target, placement: root.dataset.topPickAlert };
+    const defaultLabel = followButton.dataset.followDefault;
+    let intent;
 
     function readIntent() {
         try {
-            const intent = JSON.parse(storage?.getItem(KEY) ?? 'null');
-            return intent?.source === source && intent.target === target && intent.until > now();
+            const saved = intent ?? JSON.parse(storage?.getItem(KEY) ?? 'null');
+            return saved?.source === source && saved.target === target && saved.until > now();
         } catch {
             return false;
         }
     }
 
-    function render() {
-        signIn.hidden = !authReady || signedIn || !voteCurrent || !(guestSaved || readIntent());
-        root.hidden = signIn.hidden && follow.hidden;
-        if (!signIn.hidden && !impressed) {
-            impressed = true;
-            track(EVENTS.TOP_PICK_ALERT_SHOWN, { trigger: TRIGGER, subject: target });
-        }
-    }
-
     function syncAuth() {
-        signedIn = authManager.isAuthenticated();
-        if (signedIn) {
-            guestSaved = false;
-            if (intentUntil > now() || readIntent()) {
-                follow.hidden = false;
-                intentUntil = 0;
-                try { storage?.removeItem(KEY); } catch {}
+        const signedIn = authManager.isAuthenticated();
+        signIn.hidden = signedIn;
+        follow.hidden = !signedIn;
+        if (signedIn && readIntent()) {
+            const label = `Follow ${toolName}`;
+            followButton.dataset.followDefault = label;
+            if (followButton.getAttribute('aria-pressed') !== 'true') {
+                followButton.querySelector('[data-follow-label]').textContent = label;
             }
-        } else {
-            follow.hidden = true;
+            intent = undefined;
+            try { storage?.removeItem(KEY); } catch {}
+        } else if (!signedIn) {
+            followButton.dataset.followDefault = defaultLabel;
         }
-        render();
     }
 
     signIn.addEventListener('click', async () => {
+        track(EVENTS.TOP_PICK_ALERT_CLICKED, fields);
         await modalReady;
-        if (signIn.hidden || authManager.isAuthenticated()) return;
-        intentUntil = now() + MAX_AGE;
-        try { storage?.setItem(KEY, JSON.stringify({ source, target, until: intentUntil })); } catch {}
-        attribution.open(TRIGGER, toolName);
+        if (authManager.isAuthenticated()) return;
+        intent = { source, target, until: now() + MAX_AGE };
+        try { storage?.setItem(KEY, JSON.stringify(intent)); } catch {}
+        attribution.open(TOP_PICK_ALERT_TRIGGER, toolName);
     });
+    followButton.addEventListener('click', () => track(EVENTS.TOP_PICK_ALERT_CLICKED, fields));
     authManager.onAuthChange(syncAuth);
-    const ready = modalReady.then(() => {
-        authReady = true;
-        syncAuth();
-    });
-    return {
-        setVoteCurrent(current) {
-            voteCurrent = current;
-            render();
-        },
-        async voteSaved() {
-            await ready;
-            if (authManager.isAuthenticated() || !voteCurrent) return;
-            guestSaved = true;
-            render();
-        },
-    };
+    syncAuth();
+
+    if (Observer) {
+        let shown = false;
+        const observer = new Observer(entries => {
+            if (shown || !entries.some(entry => entry.isIntersecting)) return;
+            shown = true;
+            observer.disconnect();
+            track(EVENTS.TOP_PICK_ALERT_SHOWN, fields);
+        });
+        observer.observe(root);
+    }
 }

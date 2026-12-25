@@ -78,7 +78,7 @@ export function createFollowsStore({ request = fetch } = {}) {
         return { authenticated: true, follows: records(), stale: false };
     }
 
-    async function toggle(slug) {
+    async function toggle(slug, attribution) {
         if (!slug || pending.has(slug)) return has(slug);
 
         const operation = Symbol(slug);
@@ -99,7 +99,7 @@ export function createFollowsStore({ request = fetch } = {}) {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
                 },
-                body: '{}',
+                body: JSON.stringify(adding && attribution ? attribution : {}),
             });
             if (generation !== operationGeneration || pending.get(slug) !== operation) return has(slug);
             if (!response.ok) {
