@@ -1,0 +1,78 @@
+---
+title: "LiteLLM proxy flaws, Nvidia's frontier model plan, OpenAI funding talks"
+description: "Critical LiteLLM proxy flaws need patching, Jensen Huang says Nvidia will build frontier models, and Nvidia, Microsoft and Amazon discuss up to $60B in OpenAI."
+pubDate: 2026-12-25
+tags: ["news","today-in-ai","security","nvidia","openai","funding","regulation","coding-agents"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-25 UTC.
+
+A critical LiteLLM proxy bug demands immediate patching, Nvidia's CEO says the chipmaker wants to build frontier models, and three giants circle OpenAI with a reported $60 billion.
+
+## LiteLLM proxy operators told to patch critical takeover flaws now
+
+**What happened:** Newly disclosed critical flaws in the LiteLLM proxy can let an attacker take over the proxy_admin account or extract provider keys, environment variables, cloud credentials and the LiteLLM master key under affected versions and configurations.
+
+**Why it matters:** Anyone running LiteLLM as a shared gateway should upgrade and rotate every key it holds, since a single exposed proxy can leak credentials for all upstream providers.
+
+[Source: Zinbiel's Tech Blog](<https://zinbiel.net/daily-ai-engineering-brief-2026-12-25/>)
+
+## Jensen Huang says Nvidia will become a frontier AI model company
+
+**What happened:** In a No Priors interview, his first since being reinstated as CEO, Huang said Nvidia is going to be a frontier AI model company, naming five open-model lines: Nemotron for language, Cosmos for physical AI, Groot for humanoid robots, Alpamayo for driving and BioNeMo for biology.
+
+**Why it matters:** Nvidia plans near-frontier foundations that partners post-train, so teams building on its open weights should expect a steady stream of base models tuned for specific domains.
+
+[Source: The Context](<https://thecontext.dev/en/briefing/>)
+
+## Nvidia, Microsoft and Amazon in talks to put up to $60B into OpenAI
+
+**What happened:** The Information reported that Nvidia is discussing up to $30 billion, Microsoft less than $10 billion and Amazon, a new investor, potentially more than $20 billion, with OpenAI close to receiving term sheets. Amazon's stake could hinge on cloud and commercial agreements.
+
+**Why it matters:** A funding round this size reshapes who OpenAI owes compute and distribution to, which will shape pricing and availability for developers building on its API.
+
+[Source: Reuters](<https://ddnews.gov.in/en/nvidia-microsoft-amazon-in-talks-to-invest-up-to-60-billion-in-openai/>)
+
+## EU court annuls review of Nvidia's $700M Run:ai acquisition
+
+**What happened:** The General Court of the European Union annulled the European Commission's 2024 decision to review Nvidia's $700 million purchase of Israeli AI software startup Run:ai, ruling that Italy's competition authority missed its fifteen-working-day referral deadline.
+
+**Why it matters:** The ruling removes a merger review that had hung over Nvidia's orchestration software, a reminder that procedural deadlines can decide whether a deal gets scrutinized at all.
+
+[Source: Brussels Post](<https://brusselspost.com/european-union-general-court-annuls-referral-of-nvidia-s-run-ai-acquisition-on-procedural-deadline-grounds>)
+
+## DOJ and xAI drop challenges to Colorado's AI law before January 1
+
+**What happened:** The Justice Department voluntarily dismissed its complaint against Colorado on December 23, five days after xAI dropped its suit. Both challenged SB24-205, which Colorado repealed and replaced with the Automated Decision-Making Technology Act, effective January 1, 2027. The DOJ kept the right to sue again.
+
+**Why it matters:** Companies deploying automated decision systems in Colorado face new duties from January 1, and the DOJ's dismissal leaves the door open to future litigation.
+
+[Source: Counsel House](<https://www.counselhouse.org/news/justice-department-and-xai-drop-their-challenges-to-colorado-s-ai-law-as-its>)
+
+## NVIDIA KDA agents write CUDA kernels that speed up SGLang serving
+
+**What happened:** NVIDIA Labs published Kernel Design Agents on arXiv on December 23. The system pairs coding agents with executable task contracts, a shared GPU scheduler and an isolated judge, and the authors report 1.13 to 1.42 times faster mean time per output token than SGLang on B300 GPUs.
+
+**Why it matters:** Kernel tuning is moving from hand-written CUDA to agent loops judged on correctness and speed, which could cut inference serving costs for teams running open models.
+
+[Source: VLSI Korea](<https://www.vlsi.kr/en/nvidia-kda-kernel-design-agents-cuda-sglang-en/>)
+
+## Microsoft says AI agents wrote most of the new Windows 11 Photos app
+
+**What happened:** Microsoft managers described a March 2026 hackathon prototype that reached 1, 021 commits written primarily by AI agents in five weeks, starting in Claude Code and moving to GitHub Copilot in May. The gallery became the default Windows 11 experience on November 16.
+
+**Why it matters:** The team built about 30 agent skills and a pre-pull-request check with six parallel reviewers, a concrete pattern for keeping agent-written code reviewable at scale.
+
+[Source: Chip Dispatch](<https://chipdispatch.com/articles/microsoft-rebuilt-windows-11-photos-with-claude-code-and-copilot-agents>)
+
+## Sources
+
+- [Zinbiel's Tech Blog](<https://zinbiel.net/daily-ai-engineering-brief-2026-12-25/>)
+- [The Context](<https://thecontext.dev/en/briefing/>)
+- [Reuters](<https://ddnews.gov.in/en/nvidia-microsoft-amazon-in-talks-to-invest-up-to-60-billion-in-openai/>)
+- [Brussels Post](<https://brusselspost.com/european-union-general-court-annuls-referral-of-nvidia-s-run-ai-acquisition-on-procedural-deadline-grounds>)
+- [Counsel House](<https://www.counselhouse.org/news/justice-department-and-xai-drop-their-challenges-to-colorado-s-ai-law-as-its>)
+- [VLSI Korea](<https://www.vlsi.kr/en/nvidia-kda-kernel-design-agents-cuda-sglang-en/>)
+- [Chip Dispatch](<https://chipdispatch.com/articles/microsoft-rebuilt-windows-11-photos-with-claude-code-and-copilot-agents>)
