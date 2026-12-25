@@ -16,7 +16,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import { formatDate, getAlternativesFor, getAllTools, getCategorySlug, getToolBySlug, type Tool } from '../../lib/tools';
 import { robotsFor } from '../../lib/indexing';
-import { getComparisonsForTool, hasAlternativesPage, hasPricingPage, humanizePricing, truncate } from '../../lib/compare';
+import { getComparisonsForTool, getRankedAlternativesFor, hasAlternativesPage, hasPricingPage, humanizePricing, truncate } from '../../lib/compare';
 import { entryLabel, priceSummary } from '../../lib/folio';
 import FolioStyles from '../../components/folio/FolioStyles.astro';
 import FolioTitle from '../../components/folio/FolioTitle.astro';
@@ -58,11 +58,13 @@ const freshnessDate = latestFreshnessDate(enriched?.lastUpdated, newsMentions);
 const hasSiteLink = typeof tool.url === 'string' && /^https?:\/\//i.test(tool.url);
 const displayDescription = enriched?.description ?? tool.notes;
 
-// ── Related tools (same category, enriched first) ───────────────────────────
-const related = getAlternativesFor(tool).slice(0, 6);
+const categoryAlternatives = getAlternativesFor(tool);
+const rankedAlternatives = getRankedAlternativesFor(tool);
+const topPicks = rankedAlternatives.slice(0, 4);
+const remaining = rankedAlternatives.slice(4, 10);
 
 // Meta title/description (truncated to 155 chars)
-const { title: enTitle, description: enDesc } = buildToolSeo(tool, related);
+const { title: enTitle, description: enDesc } = buildToolSeo(tool, categoryAlternatives.slice(0, 6));
 const catZh = lang === 'zh' ? zhCategoryName(tool.categoryClean) : tool.categoryClean;
 const seoTitle = lang === 'zh'
     ? t(lang, 'td.metaTitle', enTitle, { name: displayName, cat: catZh })
@@ -152,23 +154,25 @@ const jsonLdObj = {
 
 const showAlternativesLink = hasAlternativesPage(tool.slug);
 const showPricingLink = hasPricingPage(tool.slug);
+const pricingLink = t(lang, 'td.seePricing', `See ${displayName} pricing details →`, { name: displayName });
 
 // Blog posts that link to this tool
 const reading = blogPostsLinkingTo(blogPosts, tool.slug);
 const migrationGuide = reading.find(post => post.id === `${tool.slug}-alternatives`);
 
 // ── Curated comparison pages featuring this tool ────────────────────────────
-const comparisons = getComparisonsForTool(tool.slug)
+const toolComparisons = getComparisonsForTool(tool.slug)
     .map(c => {
         const a = getToolBySlug(c.a);
         const b = getToolBySlug(c.b);
-        return a && b ? { slug: c.slug, label: `${a.name} vs ${b.name}` } : null;
+        return a && b ? { slug: c.slug, label: `${a.name} vs ${b.name}`, otherSlug: c.a === tool.slug ? c.b : c.a } : null;
     })
-    .filter((c): c is { slug: string; label: string } => c !== null)
-    .slice(0, 4);
+    .filter((c): c is { slug: string; label: string; otherSlug: string } => c !== null);
+const comparisons = toolComparisons.slice(0, 4);
+const pairByOtherSlug = new Map(toolComparisons.map(c => [c.otherSlug, c.slug]));
 
 // ── FAQ block (AEO) - built from enriched data, only where data exists ──────
-const faqs = buildToolFaqs(tool, getAlternativesFor(tool));
+const faqs = buildToolFaqs(tool, categoryAlternatives);
 if (faqs.length >= 2) {
     (jsonLdObj["@graph"] as object[]).push({
         "@type": "FAQPage",
@@ -217,7 +221,7 @@ const sections = [
     verdict && 'verdict',
     (updates || newsMentions.length > 0) && 'latest',
     faqs.length >= 2 && 'faq',
-    related.length && 'alternatives',
+    remaining.length && 'alternatives',
     comparisons.length && 'compare',
     reading.length && 'reading',
     tags.length && 'tags',
@@ -334,6 +338,42 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                     </div>
                 </header>
 
+                {topPicks.length > 0 && (
+                    <section class="fo-top-alternatives" aria-labelledby="top-alternatives">
+                        <div class="fo-top-alternatives-head">
+                            <h2 id="top-alternatives">{t(lang, 'td.topAlts', `Alternatives to ${displayName}`, { name: displayName })}</h2>
+                            {showAlternativesLink && (
+                                <a class="fo-top-alternatives-all" href={`/tools/${tool.slug}/alternatives`} data-tool-alternatives-click="top_all" data-tool-alternatives-subject={tool.slug}>
+                                    {t(lang, 'td.seeAllAlts', `See all ${rankedAlternatives.length} ${displayName} alternatives →`, { count: rankedAlternatives.length, name: displayName })}
+                                </a>
+                            )}
+                        </div>
+                        <ul class="fo-top-picks">
+                            {topPicks.map(r => {
+                                const name = r.enriched?.name ?? r.name;
+                                const company = r.enriched?.company ?? r.company;
+                                const pair = pairByOtherSlug.get(r.slug);
+                                return (
+                                    <li class="fo-top-pick">
+                                        <div class="fo-top-pick-links">
+                                            <a href={`${p}/tools/${r.slug}`} data-tool-alternatives-click="top_pick" data-tool-alternatives-subject={r.slug}>{name}</a>
+                                            {pair && (
+                                                <a class="fo-top-pick-compare" href={`/compare/${pair}`} data-tool-alternatives-click="top_compare" data-tool-alternatives-subject={pair} aria-label={t(lang, 'td.topCompareAria', `Compare ${displayName} vs ${name}`, { name: displayName, other: name })}>
+                                                    {t(lang, 'td.topCompare', 'vs')}
+                                                </a>
+                                            )}
+                                        </div>
+                                        <div class="fo-top-pick-details">
+                                            {company && <span>{company}</span>}
+                                            <span>{entryLabel(r)}</span>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
+                )}
+
                 {!enriched && (
                     <p class="fo-pending">{t(lang, 'td.pending', "Enriched details are coming soon. We're still gathering pricing, key features and reviewer notes for this tool. In the meantime, visit the official site for more.")}</p>
                 )}
@@ -361,6 +401,9 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                         <div class="fo-label"><em>{num('pricing')}</em>{t(lang, 'td.secPricing', 'Pricing')}</div>
                         <div class="fo-body">
                             <FolioPlans pricing={enriched?.pricing} detail={enriched?.pricingDetail} />
+                            {remaining.length === 0 && showPricingLink && (
+                                <div class="fo-more"><a href={`/tools/${tool.slug}/pricing`}>{pricingLink}</a></div>
+                            )}
                         </div>
                     </section>
                 )}
@@ -403,11 +446,11 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                     </section>
                 )}
 
-                {related.length > 0 && (
+                {remaining.length > 0 && (
                     <section class="fo-sec" id="alternatives" aria-label={`More ${tool.categoryClean} tools`}>
                         <div class="fo-label"><em>{num('alternatives')}</em>{t(lang, 'td.secMore', `More in ${tool.categoryShort}`, { cat: catZh })}</div>
                         <div class="fo-body">
-                            {related.map(r => (
+                            {remaining.map(r => (
                                 <a class="fo-alt" href={`${p}/tools/${r.slug}`}>
                                     <span><b>{r.enriched?.name ?? r.name}</b></span>
                                     <small>{r.enriched?.company ?? r.company}</small>
@@ -415,10 +458,9 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                                     <i aria-hidden="true">→</i>
                                 </a>
                             ))}
-                            {(showAlternativesLink || showPricingLink) && (
+                            {showPricingLink && (
                                 <div class="fo-more">
-                                    {showAlternativesLink && <a href={`/tools/${tool.slug}/alternatives`}>{t(lang, 'td.seeAllAlts', `See all ${displayName} alternatives →`, { name: displayName })}</a>}
-                                    {showPricingLink && <a href={`/tools/${tool.slug}/pricing`}>{t(lang, 'td.seePricing', `See ${displayName} pricing details →`, { name: displayName })}</a>}
+                                    <a href={`/tools/${tool.slug}/pricing`}>{pricingLink}</a>
                                 </div>
                             )}
                         </div>

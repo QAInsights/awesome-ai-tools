@@ -92,6 +92,17 @@ describe('analytics event catalog', () => {
         expect(normalizeClientEvent({ event: EVENTS.NEWS_NEXT_STEP_CLICK })).toMatchObject({ trigger: '', subject: '' });
     });
 
+    test('allowlists tool alternatives click placements and slug subjects', () => {
+        const event = EVENTS.TOOL_ALTERNATIVES_CLICK;
+        for (const trigger of ['top_pick', 'top_compare', 'top_all']) {
+            expect(normalizeClientEvent({ event, trigger, subject: 'cursor' }))
+                .toMatchObject({ event: 'tool_alternatives_click', trigger, subject: 'cursor' });
+        }
+        expect(normalizeClientEvent({ event, trigger: 'invalid', subject: 'private@example.com' }))
+            .toMatchObject({ trigger: '', subject: '' });
+        expect(normalizeClientEvent({ event })).toMatchObject({ trigger: '', subject: '' });
+    });
+
     test('owns client eligibility, trigger, provider, and subject policy', () => {
         expect(normalizeClientEvent({
             event: EVENTS.GATE_BLOCKED,

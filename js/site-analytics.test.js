@@ -65,6 +65,36 @@ test('clicks track each news next step with its subject and source path without 
     }
 });
 
+test('tracks top alternatives for primary and middle clicks without blocking navigation', () => {
+    const track = analytics.track;
+    const calls = [];
+    analytics.track = (...args) => calls.push(args);
+    const preventDefault = mock(() => {});
+    const destinations = [
+        ['top_pick', 'claude-code'],
+        ['top_compare', 'cursor-vs-claude-code'],
+        ['top_all', 'cursor'],
+    ];
+    try {
+        for (const [trigger, subject] of [...destinations, ['invalid', 'cursor']]) {
+            const link = { dataset: { toolAlternativesClick: trigger, toolAlternativesSubject: subject } };
+            const target = { closest: selector => selector === 'a[data-tool-alternatives-click]' ? link : null };
+            handleClick({ target, button: 0, preventDefault });
+            handleClick({ target, button: 1, preventDefault });
+            handleAuxClick({ target, button: 1, preventDefault });
+            handleAuxClick({ target, button: 2, preventDefault });
+        }
+        handleClick({ target: { closest: () => null }, button: 0, preventDefault });
+        expect(calls).toEqual(destinations.flatMap(([trigger, subject]) => {
+            const call = ['tool_alternatives_click', { trigger, subject, source_path: '/' }];
+            return [call, call];
+        }));
+        expect(preventDefault).not.toHaveBeenCalled();
+    } finally {
+        analytics.track = track;
+    }
+});
+
 test('subscription auth buttons defer to news-subscribe to preserve pending subscription intent', () => {
     const cta = { dataset: { authTrigger: 'news_cta', newsSubscribe: '' } };
     const before = clickSignIn.mock.calls.length;
