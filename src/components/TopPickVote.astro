@@ -19,7 +19,7 @@ const label = `I switched from ${sourceName} to ${targetName}`;
             Email me when {targetName} changes
         </button>
         <div hidden data-top-pick-follow>
-            <button type="button" class="follow-btn detail" data-tool-slug={target} data-tool-name={targetName} data-follow-placement={placement} data-follow-default={`Email me when ${targetName} changes`} data-follow-active={`Following ${targetName}`} aria-describedby={`top-pick-digest-${target}`} aria-pressed="false">
+            <button type="button" disabled class="follow-btn detail" data-tool-slug={target} data-tool-name={targetName} data-follow-placement={placement} data-follow-default={`Email me when ${targetName} changes`} data-follow-active={`Following ${targetName}`} aria-describedby={`top-pick-digest-${target}`} aria-pressed="false">
                 <span data-follow-label>Email me when {targetName} changes</span>
             </button>
         </div>
