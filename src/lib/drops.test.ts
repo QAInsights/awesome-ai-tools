@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import toolXHandles from '../../data/tool-x-handles.json';
 import {
     buildDropCalendarMonth,
     buildDropCalendarMonths,
@@ -97,5 +98,72 @@ describe('drops helpers', () => {
         expect(links.xUrl).toContain('x.com/intent/post');
         expect(links.xUrl).toContain(encodeURIComponent(links.pageUrl));
         expect(links.linkedInUrl).toContain('linkedin.com/sharing/share-offsite');
+        expect(new URL(links.linkedInUrl).searchParams.get('url')).toBe(links.pageUrl);
+    });
+});
+
+function postFor(day: DropDay): string {
+    return new URL(buildDropShareLinks(day).xUrl).searchParams.get('text')!;
+}
+
+describe('Fresh Drops posts on X', () => {
+    test('stores bare X usernames only', () => {
+        for (const handle of Object.values(toolXHandles)) {
+            expect(handle).toMatch(/^[a-zA-Z0-9_]{1,15}$/);
+        }
+    });
+
+    test('pairs names with confirmed accounts, keeps plain names and links once', () => {
+        const day = makeDay('2026-12-25', 2, 1);
+        Object.assign(day.tools[0]!, {
+            slug: 'trajectdb',
+            name: 'TrajectDB',
+            enriched: { slug: 'trajectdb', tags: ['Observability'] },
+        });
+        day.tools[1]!.name = 'C++ & C#';
+        day.removed[0]!.slug = 'testmu-embody';
+        expect(postFor(day)).toBe([
+            '3 new AI coding tools · Dec 25',
+            '',
+            '• TrajectDB (@FutureAGI_) · Observability',
+            '• C++ & C# · CLI Agents',
+            '• Removed 0',
+            '',
+            'Which one would you try first?',
+            '',
+            'https://ai.dosa.dev/new/2026-12-25',
+        ].join('\n'));
+    });
+
+    test('mentions a shared maker once and keeps both tools', () => {
+        const day = makeDay('2026-12-24', 2);
+        day.tools[0]!.slug = 'autofa';
+        day.tools[1]!.slug = 'skillevaluator';
+        const post = postFor(day);
+        expect(post.match(/@NVIDIA/g)).toHaveLength(1);
+        expect(post).toContain('Tool 1');
+    });
+
+    test('keeps a single tool post free of accidental mentions and a choice prompt', () => {
+        const day = makeDay('2026-12-24', 1);
+        day.tools[0]!.name = '@scope/package';
+        const post = postFor(day);
+        expect(post).toStartWith('New AI coding tool · Dec 24');
+        expect(post).not.toMatch(/@\w|Which one/);
+    });
+
+    test('sacrifices labels before mentions and only omits whole entries on large days', () => {
+        const day = makeDay('2026-12-24', 8);
+        day.tools[7]!.slug = 'testmu-embody';
+        for (const tool of day.tools) tool.categoryShort = 'Developer Productivity';
+        expect(postFor(day)).toContain('• Tool 7 (@testmuai)\n\nhttps://');
+
+        const large = makeDay('2026-12-24', 42);
+        for (const tool of large.tools) tool.name = '開発ツール';
+        const post = postFor(large);
+        const shown = post.match(/• 開発ツール\n/g)!.length;
+        expect(post).toContain(`+${42 - shown} more\n\nhttps://`);
+        expect(post.replace(/https:\/\/\S+/, 'x'.repeat(23)).replace(/[^\x00-\x7f]/g, 'xx').length)
+            .toBeLessThanOrEqual(280);
     });
 });

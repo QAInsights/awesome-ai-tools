@@ -9,6 +9,7 @@
 
 import slugsJson from '../../data/slugs.json';
 import removedSlugsJson from '../../data/removed-slugs.json';
+import toolXHandles from '../../data/tool-x-handles.json';
 import { getAllTools, type Tool } from './tools';
 
 export interface SlugEntry {
@@ -111,30 +112,67 @@ export interface DropShareLinks {
     linkedInUrl: string;
 }
 
-/** Build canonical, X, and LinkedIn share URLs for a drop day (fits X's 280-char limit). */
+// Only use accounts published by the project or its maker. GitHub and X usernames can differ.
+const xHandles = new Map(Object.entries(toolXHandles));
+
+function fitsXPost(text: string): boolean {
+    // X shortens URLs (including domain-like names such as Bolt.new) to 23 characters.
+    // Count wide characters conservatively and reserve two newlines and the dated link.
+    const weighted = text.replace(/\S+\.[a-z]{2,}\S*/gi, token => token.padEnd(23))
+        .replace(/[^\u0000-\u10ff\u2000-\u200d\u2010-\u201f\u2032-\u2037]/gu, 'xx');
+    return weighted.length + 2 + 23 <= 280;
+}
+
+// Package names and catalog labels can contain @ without identifying an X account.
+function plainText(value: string): string {
+    return value.replace(/[@＠](?=\w)/g, '@ ');
+}
+
+function buildDropPost(day: DropDay): string {
+    const count = getDropDayCount(day);
+    const title = count === 1 ? 'New AI coding tool' : `${count} new AI coding tools`;
+    const heading = `${title} · ${formatDropDateShort(day.date)}`;
+    const seen = new Set<string>();
+    const entries = day.tools.map(tool => {
+        const handle = xHandles.get(tool.slug);
+        let name = plainText(tool.name);
+        if (handle && !seen.has(handle.toLowerCase())) {
+            name += ` (@${handle})`;
+            seen.add(handle.toLowerCase());
+        }
+        const label = plainText(tool.enriched?.tags?.[0] || tool.categoryShort);
+        return { name, detail: `${name} · ${label}` };
+    });
+    for (const tool of day.removed) {
+        const name = plainText(tool.name);
+        entries.push({ name, detail: name });
+    }
+
+    const lines = entries.map(entry => `• ${entry.detail}`);
+    const list = `${heading}\n\n${lines.join('\n')}`;
+    const withQuestion = `${list}\n\nWhich one would you try first?`;
+    if (count > 1 && fitsXPost(withQuestion)) return withQuestion;
+    if (fitsXPost(list)) return list;
+
+    // Keep names and mentions together. Drop labels before omitting whole tools.
+    const compact = entries.map(entry => `• ${entry.name}`);
+    while (compact.length) {
+        const more = count - compact.length;
+        const post = `${heading}\n\n${compact.join('\n')}${more ? `\n+${more} more` : ''}`;
+        if (fitsXPost(post)) return post;
+        compact.pop();
+    }
+    return heading;
+}
+
+/** Build canonical, X, and LinkedIn share URLs for a drop day. */
 export function buildDropShareLinks(day: DropDay): DropShareLinks {
     const pageUrl = `https://ai.dosa.dev/new/${day.date}`;
-    const allNames = [...day.tools.map(t => t.name), ...day.removed.map(t => t.name)];
-    const count = allNames.length;
-
-    const SHARE_NAMES_MAX = 160;
-    let shareNames = '';
-    let shareShown = 0;
-    for (const name of allNames) {
-        const next = shareNames ? `${shareNames}, ${name}` : name;
-        if (next.length > SHARE_NAMES_MAX) break;
-        shareNames = next;
-        shareShown++;
-    }
-    if (shareShown < count) shareNames += ` +${count - shareShown} more`;
-
-    const shareText = count === 1
-        ? `New on ai.dosa.dev: ${shareNames}`
-        : `${count} new AI coding tools on ai.dosa.dev: ${shareNames}`;
+    const params = new URLSearchParams({ text: `${buildDropPost(day)}\n\n${pageUrl}` });
 
     return {
         pageUrl,
-        xUrl: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`,
+        xUrl: `https://x.com/intent/post?${params}`,
         linkedInUrl: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`,
     };
 }
