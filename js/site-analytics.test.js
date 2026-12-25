@@ -22,7 +22,29 @@ globalThis.document = {
     referrer: '',
 };
 
-const { badgeReferralEvent, visitEvent, outboundProperties, shareVisitProperties, recordShareVisit } = await import('./site-analytics.js');
+const { badgeReferralEvent, visitEvent, outboundProperties, shareVisitProperties, recordShareVisit, trackAdvertiseBooking } = await import('./site-analytics.js');
+
+test('captures only valid advertise booking placements', () => {
+    const capture = mock(() => {});
+    for (const placement of ['hero', 'footer', 'unknown', '']) {
+        const link = { dataset: { advertiseBook: placement } };
+        trackAdvertiseBooking({ target: { closest: selector => selector === 'a[data-advertise-book]' ? link : null } }, capture);
+    }
+    trackAdvertiseBooking({ target: { closest: () => null } }, capture);
+    expect(capture.mock.calls).toEqual([
+        ['advertise_book_click', { placement: 'hero' }],
+        ['advertise_book_click', { placement: 'footer' }],
+    ]);
+});
+
+test('leaves the booking link usable with no PostHog SDK initialized', () => {
+    const link = { dataset: { advertiseBook: 'hero' } };
+    const target = { closest: selector => selector === 'a[data-advertise-book]' ? link : null };
+    const preventDefault = mock(() => {});
+    expect(() => handleClick({ target, button: 0, preventDefault })).not.toThrow();
+    expect(() => handleAuxClick({ target, button: 1, preventDefault })).not.toThrow();
+    expect(preventDefault).not.toHaveBeenCalled();
+});
 
 test('clicks track each news next step with its subject and source path without blocking navigation', () => {
     const track = analytics.track;

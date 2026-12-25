@@ -134,10 +134,18 @@ function trackCalendarInteraction(event) {
     }
 }
 
+export function trackAdvertiseBooking(event, captureEvent = capture) {
+    const placement = event.target.closest?.('a[data-advertise-book]')?.dataset.advertiseBook;
+    if (placement === 'hero' || placement === 'footer') {
+        captureEvent('advertise_book_click', { placement });
+    }
+}
+
 document.addEventListener('auxclick', event => {
     if (event.button === 1) {
         trackNewsNextStep(event);
         trackCalendarInteraction(event);
+        trackAdvertiseBooking(event);
     }
 }, { capture: true });
 
@@ -145,6 +153,7 @@ document.addEventListener('click', event => {
     if ((event.button ?? 0) === 0) {
         trackNewsNextStep(event);
         trackCalendarInteraction(event);
+        trackAdvertiseBooking(event);
     }
 
     const authTrigger = event.target.closest?.('[data-auth-trigger]');
