@@ -17467,5 +17467,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-24"
+  },
+  {
+    "slug": "martty",
+    "name": "Martty",
+    "company": "openma-ai",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via npm (`npm install --global martty` or `npx --yes martty`, Node.js 22.19+) or as a DeepSeek Harness (`dsh`) plugin, bringing your own model providers or ACP agents.",
+    "description": "Martty is an open-source terminal agent TUI and Agent Client Protocol (ACP) client built primarily for DeepSeek Harness (DSH) and other ACP-compatible coding agents. It renders streaming replies, reasoning, tool calls, subagents, plans, token usage and persistent sessions natively in the terminal with Cordis plugin extensibility.",
+    "keyFeatures": [
+      "Built-in ACP connection layer supporting DeepSeek Harness (DSH) out of the box plus switching across other ACP-compatible harnesses via /harness",
+      "Full terminal-native agent UI showing streaming replies, reasoning traces, tool outputs, subagents, plans, token usage and file or clipboard image inputs",
+      "Live turn steering (ctrl+enter) and message queueing while an agent turn is still running, plus /new, /resume and --session-id session persistence",
+      "Built-in workspace shell execution (!cmd), model/agent/permission switching (/model, /agent, /permission) and optional vim modal editing (/vim)",
+      "Zero install-script npm package (Node.js 22.19+) compatible with strict pnpm build-scripts policies and DSH Cordis plugin profiles"
+    ],
+    "bestFor": "Terminal-first developers using DeepSeek Harness or ACP-compatible coding agents who want live turn steering, queueing and Cordis plugins in a single TUI.",
+    "notIdealFor": "Developers looking for a graphical desktop IDE or hosted cloud workspace rather than a terminal ACP client.",
+    "recentUpdates": "Released v0.3.4 on December 21, 2026 with active maintenance on npm and GitHub.",
+    "verdict": "A polished, plugin-driven terminal ACP client that brings live steering, message queueing and full session visibility to DeepSeek Harness and ACP agents.",
+    "tags": [
+      "CLI Agent",
+      "TUI",
+      "ACP",
+      "DeepSeek Harness",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-25"
+  },
+  {
+    "slug": "freehands",
+    "name": "Freehands",
+    "company": "Zach Gray",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; native binaries for Linux (x86_64), macOS (arm64) and Windows (x64) using ChatGPT OAuth or your own OPENAI_API_KEY.",
+    "description": "Freehands is an open-source native coding agent for the terminal, GPU desktop GUI and ACP-compatible editors that extends Microsoft's Freehand research with pluggable code-mode interpreters and self-managed working context. Multiple concurrent sessions can share a single local checkout via its Peering protocol without needing Git worktrees.",
+    "keyFeatures": [
+      "Pluggable Code Mode Protocol supporting OCaml, JavaScript, Starlark, C++, SQL and Bash (plus optional Babashka/nbb) as standalone worker processes",
+      "Persistent collaborative notebook sessions where the agent builds reusable helpers across turns while you inspect or run cells in the same live session",
+      "Peering protocol coordinating concurrent edits in one local workspace via path reservations and stale-write rejection, removing the need for Git worktrees",
+      "Collaborative context management allowing you to inspect and surgically edit the model's working transcript without mutating chat history",
+      "Ships as a native terminal TUI (freehands), GPU-rendered desktop GUI (freehands --gui) and ACP editor server (freehands acp) with first-class Windows support"
+    ],
+    "bestFor": "Engineers who want token-efficient code-mode execution, stateful notebook workflows or multi-agent collaboration in one checkout without juggling Git worktrees.",
+    "notIdealFor": "Teams that require OS-level sandboxing or per-tool confirmation prompts, as enabled tools run directly as your user.",
+    "recentUpdates": "Released v0.1.0 on December 22, 2026 with active commits through December 25, 2026 and a Show HN launch on December 23, 2026.",
+    "verdict": "An ambitious native coding agent that turns code-mode execution and worktree-free multi-agent peering into a fast cross-platform tool.",
+    "tags": [
+      "CLI Agent",
+      "Code Mode",
+      "ACP",
+      "Multi-Agent",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-25"
+  },
+  {
+    "slug": "testmu-embody",
+    "name": "TestMu Embody",
+    "company": "LambdaTest",
+    "pricing": "freemium",
+    "pricingDetail": "Apache-2.0 open-source CLI, skills and TypeScript SDK (`@testmuai/embody`, `@testmuai/embody-sdk`); hosted device and browser leases include a free no-account Android emulator trial and free plan credits, with paid credit usage for extended machine and real-device leases.",
+    "description": "TestMu Embody is an agent cloud and hosted MCP server from LambdaTest that leases ephemeral real iPhones, real Android phones, Android emulators, macOS VMs with Xcode and iOS Simulator, Linux desktops and cloud Chrome browsers to AI coding agents. Every leased environment is monitored in a live dashboard and wiped after release.",
+    "keyFeatures": [
+      "Single command (npx @testmuai/embody) wires the hosted Streamable HTTP MCP server and agent skills into Claude Code, Cursor, VS Code, Codex CLI and Gemini CLI",
+      "Ephemeral leases across real iPhones, real Android phones, Android emulators, macOS VMs with Xcode/iOS Simulator and Ubuntu Linux desktops",
+      "Dedicated cloud Chrome browser skill connecting Playwright or Puppeteer directly over CDP independently of the MCP server",
+      "Full device control including screen inspection, tap/type/click, shell exec, file transfer, build upload and logcat/iOS device log streaming",
+      "TypeScript SDK (@testmuai/embody-sdk) for CI pipelines plus a live web dashboard tracking active agent sessions, screens and credit usage"
+    ],
+    "bestFor": "Mobile, macOS and full-stack developers who want coding agents to verify builds on real iOS/Android devices, simulators, Linux desktops and cloud Chrome.",
+    "notIdealFor": "Teams that require completely offline or self-hosted device labs with no external cloud leases.",
+    "recentUpdates": "Released cli-v0.1.6 on December 23, 2026 with MCP registry listing (`com.testmuai/embody`) and expanded client skills.",
+    "verdict": "A practical MCP device and browser sandbox that lets coding agents test real mobile, macOS and web targets without local emulator setup.",
+    "tags": [
+      "AI Testing",
+      "MCP",
+      "Sandbox",
+      "Mobile Testing",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-25"
+  },
+  {
+    "slug": "trajectdb",
+    "name": "TrajectDB",
+    "company": "Future AGI",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; single-binary Rust server via Homebrew or install script, embedded WASM (< 215 KiB) and Python, Node.js, Edge and Go SDKs.",
+    "description": "TrajectDB is an open-source, single-binary Rust database powered by ATQL (Agent Trajectory Query Language) for storing, querying and debugging AI agent trajectories, multimodal telemetry, cognitive memory and evaluation runs. It extends PostgreSQL and ClickHouse SQL with trajectory pattern matching, execution forensics, hybrid BM25 + vector search and zero-ETL Parquet/Iceberg joins.",
+    "keyFeatures": [
+      "ATQL SQL extensions for trajectory pattern matching (TRAJECTORY), call-tree inspection (SHOW TREE, SHOW TIMELINE), diffing (DIFF TRAJECTORIES) and deterministic REPLAY",
+      "Built-in prompt-cache diagnostics (ANALYZE CACHE) using Merkle-DAG analysis to pinpoint cache busts across multi-step agent runs",
+      "Hybrid BM25 and vector reciprocal-rank-fusion (RRF) search plus zero-ETL joins against external Parquet and Apache Iceberg v2 tables",
+      "Deploys as a single Rust binary, embedded library, browser WASM engine (< 215 KiB) or S3/GCS-backed cluster with TrajectDB Studio UI",
+      "Native MCP integration, cognitive memory primitives, RLVR/eval support and official Python, Node.js, Edge and Go SDKs"
+    ],
+    "bestFor": "AI engineers and agent platform teams who want one fast, SQL-native Rust engine for agent trace forensics, memory and eval analytics instead of gluing multiple databases together.",
+    "notIdealFor": "Developers seeking a zero-ops hosted SaaS observability dashboard rather than running a self-hosted or embedded database.",
+    "recentUpdates": "Released v1.13.2 on December 23, 2026 with active commits through December 25, 2026 and ClickBench 100M benchmark coverage.",
+    "verdict": "A fast, single-binary Rust trajectory database that makes querying, diffing and replaying multi-step agent traces feel like standard SQL.",
+    "tags": [
+      "Observability",
+      "Agent Evaluation",
+      "Database",
+      "Rust",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-25"
+  },
+  {
+    "slug": "memodock",
+    "name": "MemoDock",
+    "company": "Evvvvvvvan",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; local desktop app for macOS (14+ Apple Silicon) and Windows (x64) plus Chrome/Edge 116+ extension with no account or API key required.",
+    "description": "MemoDock is an open-source, local-first desktop app built with Go and Viva that archives and searches AI conversations, attachments and notes on your machine. It migrates full chats into the native session formats of 13 local clients and exposes confirmed project memory and archive search tools to coding agents over MCP.",
+    "keyFeatures": [
+      "Local-first archive and full-text search across AI chats, attachments and notes with no account, cloud sync or API key required",
+      "Native conversation migration into 13 local AI clients (including Codex, Pi CLI, oh-my-pi and Hermes) so you can continue a thread in another agent",
+      "Imports ChatGPT, Claude, DeepSeek and Google Takeout Gemini exports, plain Markdown/text notes and live web chats via a Chrome/Edge 116+ extension",
+      "Project memory store and 10 MCP archive tools letting connected coding agents look up confirmed decisions and project conventions on demand",
+      "Lightweight native Go + Viva desktop packages (under 8 MiB) for Apple Silicon macOS 14+ and Windows x64"
+    ],
+    "bestFor": "Developers switching across multiple coding agents and AI chat apps who want searchable local history, cross-client thread handoffs and MCP project memory.",
+    "notIdealFor": "Linux-only users or teams requiring notarized enterprise desktop installers, since macOS builds are ad-hoc signed and Windows builds are unsigned.",
+    "recentUpdates": "Released v0.0.23 on December 25, 2026 with support for 13 native client imports and updated MCP tooling.",
+    "verdict": "A nimble, privacy-first local hub for searching AI transcripts, moving threads between coding agents and sharing confirmed project context over MCP.",
+    "tags": [
+      "Agent Memory",
+      "MCP",
+      "Productivity",
+      "Local-First",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-25"
   }
 ]
