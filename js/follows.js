@@ -30,7 +30,9 @@ export function refreshFollowButtons(root = document) {
         const active = authenticated && store.has(button.dataset.toolSlug);
         button.classList.toggle('followed', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
-        button.setAttribute('aria-label', buttonLabel(button, active, authenticated));
+        if (!normalizeTopPickAlertPlacement(button.dataset.followPlacement)) {
+            button.setAttribute('aria-label', buttonLabel(button, active, authenticated));
+        }
         button.title = buttonTitle(button);
         const icon = button.querySelector('.follow-icon');
         if (icon) icon.setAttribute('fill', active ? 'currentColor' : 'none');
