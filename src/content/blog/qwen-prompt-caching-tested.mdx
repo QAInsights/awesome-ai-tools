@@ -174,7 +174,7 @@ The same detail makes reasoning effort part of your cache key. I ran a separate 
 
 So each effort level behaves like its own cache. Switching back found the earlier entry. If your agent raises effort for hard steps and lowers it for easy ones, expect a cold read the first time at each level. I covered the token cost of those levels in [Qwen reasoning_effort measured](/blog/qwen-reasoning-effort-measured).
 
-The partial results for appended and edited lines are provider dependent. Some reused the unchanged prefix, others returned nothing. I do not know their cache block or checkpoint settings, so I will not guess a rule. Also note that setting `tool_choice` to `none` changes the prompt on this model, which I show in [the Qwen tool_choice test](/blog/qwen-tool-choice-required-tested).
+The partial results for appended and edited lines are provider dependent. Some reused the unchanged prefix, others returned nothing. I do not know their cache block or checkpoint settings, so I will not guess a rule. Also note that setting `tool_choice` to `none` changes the prompt on this model. In my tool calling tests, the tool definitions were gone from the prompt on all 14 providers.
 
 Tip: order your request from most stable to least stable. Fixed tools in a fixed order, fixed effort, fixed instructions, then documents, then history, then the new question.
 
