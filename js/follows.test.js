@@ -38,6 +38,7 @@ describe('follows UI', () => {
         await follows.loadFollows();
         expect(classes.has('followed')).toBe(true);
         expect(attributes.get('aria-label')).toBe('Unfollow Cursor');
+        expect(button.title).toBe('Get email updates about Cursor');
 
         authenticated = false;
         follows.refreshFollowButtons();
@@ -45,6 +46,7 @@ describe('follows UI', () => {
         expect(classes.has('followed')).toBe(false);
         expect(attributes.get('aria-pressed')).toBe('false');
         expect(attributes.get('aria-label')).toBe('Sign in to follow Cursor');
+        expect(button.title).toBe('Get email updates about Cursor');
     });
 
     test('the top-pick toggle uses its visible text as its accessible name', async () => {
@@ -71,13 +73,18 @@ describe('follows UI', () => {
         follows.initFollows({ isAuthenticated: () => true });
 
         expect(labelEl.textContent).toBe('Email me when Cursor changes');
+        expect(button.title).toBe('Get email updates about Cursor');
         expect(attributes.get('aria-pressed')).toBe('false');
         expect(attributes.has('aria-label')).toBe(false);
 
         await follows.loadFollows();
         expect(labelEl.textContent).toBe('Following Cursor');
+        expect(button.title).toBe('Stop email updates about Cursor');
         expect(attributes.get('aria-pressed')).toBe('true');
         expect(attributes.has('aria-label')).toBe(false);
+
+        follows.clearFollows();
+        expect(button.title).toBe('Get email updates about Cursor');
     });
 
     test('renders custom follow button labels when data-follow-default and data-follow-active are set', async () => {

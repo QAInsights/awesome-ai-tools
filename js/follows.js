@@ -20,20 +20,21 @@ function buttonLabel(button, active, authenticated) {
     return active ? `Unfollow ${toolName}` : `Follow ${toolName}`;
 }
 
-function buttonTitle(button) {
-    return `Get email updates about ${button.dataset.toolName || 'tool'}`;
+function buttonTitle(button, stopUpdates) {
+    return `${stopUpdates ? 'Stop' : 'Get'} email updates about ${button.dataset.toolName || 'tool'}`;
 }
 
 export function refreshFollowButtons(root = document) {
     const authenticated = context.isAuthenticated();
     root.querySelectorAll('.follow-btn[data-tool-slug]').forEach(button => {
         const active = authenticated && store.has(button.dataset.toolSlug);
+        const isTopPick = Boolean(normalizeTopPickAlertPlacement(button.dataset.followPlacement));
         button.classList.toggle('followed', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
-        if (!normalizeTopPickAlertPlacement(button.dataset.followPlacement)) {
+        if (!isTopPick) {
             button.setAttribute('aria-label', buttonLabel(button, active, authenticated));
         }
-        button.title = buttonTitle(button);
+        button.title = buttonTitle(button, isTopPick && active);
         const icon = button.querySelector('.follow-icon');
         if (icon) icon.setAttribute('fill', active ? 'currentColor' : 'none');
         const text = button.querySelector('[data-follow-label]');
