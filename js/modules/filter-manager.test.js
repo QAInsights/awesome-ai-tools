@@ -110,7 +110,10 @@ describe('filter manager search shortcut', () => {
             },
             classList: { toggle() {}, remove() {} },
         };
+        const styles = {};
         const accordionContent = {
+            offsetParent: { getBoundingClientRect: () => ({ top: 230 }) },
+            style: { setProperty: (name, value) => { styles[name] = value; } },
             classList: {
                 hidden: true,
                 contains(cls) { return cls === 'hidden' && this.hidden; },
@@ -150,6 +153,7 @@ describe('filter manager search shortcut', () => {
             expect(appended.length).toBe(0);
 
             await clickHandler({ stopPropagation() {} });
+            expect(styles['--filter-top']).toBe('230px');
             expect(appended.length).toBe(1);
             expect(appended[0].children.length).toBe(2);
             expect(appended[0].children[0].innerHTML).toContain('loading="lazy" decoding="async"');

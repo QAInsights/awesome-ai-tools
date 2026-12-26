@@ -115,6 +115,10 @@ export function initFilterManager(config) {
             
             accordionContent.classList.toggle('hidden');
             accordionBtn.classList.toggle('active', isHidden);
+            if (isHidden) {
+                const { top } = accordionContent.offsetParent.getBoundingClientRect();
+                accordionContent.style.setProperty('--filter-top', `${Math.max(0, top)}px`);
+            }
             if (isHidden) await ensureCategoryCards();
         });
 

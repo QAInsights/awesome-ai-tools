@@ -65,8 +65,9 @@
         @apply absolute top-[calc(100%+12px)] left-6 right-6 bg-[#0a0a0a]/95 backdrop-blur-3xl border border-[#222] rounded-[32px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.9)] z-50;
     }
     #filterAccordion:not(.hidden) {
-        max-height: 85vh;
+        max-height: min(85dvh, calc(100dvh - var(--filter-top, 0px) - var(--ea-float-h, 0px) - 24px));
         opacity: 1;
+        overscroll-behavior: contain;
         overflow-y: auto;
     }
     
