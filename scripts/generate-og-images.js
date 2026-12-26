@@ -339,7 +339,7 @@ async function renderCalendarYearCard(density, dated, history) {
                                             type: 'div',
                                             props: {
                                                 style: { display: 'flex', fontSize: '30px', lineHeight: 1.2 },
-                                                children: `Every AI launch, conference and deadline of ${YEAR}, month by month.`,
+                                                children: 'AI conferences, API deadlines and anniversaries, month by month.',
                                             },
                                         },
                                     ],
@@ -531,7 +531,7 @@ async function generatePageCards(posts) {
     const history = historyDayCount(EVENTS);
     const key = `calendar/${YEAR}`;
     const contentKey = hash(JSON.stringify([
-        'calendar-year-v1',
+        'calendar-year-v2',
         density.map((day) => day.count),
         MONTHS.map((month) => month.color),
         dated,

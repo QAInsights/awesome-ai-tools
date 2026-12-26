@@ -2,6 +2,7 @@
 import { SEO } from 'astro-seo';
 import '../styles/calendar.css';
 import { MONTHS } from '../lib/calendar/tokens';
+import { TITLE, YEAR } from '../lib/calendar/data';
 
 interface Props {
     title: string;
@@ -32,6 +33,19 @@ const {
     print = false,
 } = Astro.props;
 const hideFromSearch = noindex || print;
+const structuredData = jsonLd ?? (!hideFromSearch && JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    isPartOf: {
+        '@type': 'CollectionPage',
+        '@id': `https://ai.dosa.dev/calendar/${YEAR}#page`,
+        name: `${TITLE} ${YEAR}`,
+        url: `https://ai.dosa.dev/calendar/${YEAR}`,
+    },
+}).replace(/</g, '\\u003c'));
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -61,7 +75,7 @@ const hideFromSearch = noindex || print;
                 : [],
         }}
     />
-    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
     {print ? (
         <>
             <meta name="color-scheme" content="light">

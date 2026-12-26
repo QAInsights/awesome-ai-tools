@@ -10,6 +10,8 @@ import { getAllTools } from '../lib/tools';
 import { getBestPages } from '../lib/best';
 import { comparisonQuickAnswer, getResolvedComparisons } from '../lib/compare';
 import { getIndexingDecisions } from '../lib/indexing';
+import calendarConfig from '../../calendar.config.json';
+import { calendarLlmsSection } from '../lib/calendar/seo';
 
 export const GET: APIRoute = () => {
     const tools = getAllTools();
@@ -58,6 +60,8 @@ export const GET: APIRoute = () => {
         }
         lines.push('');
     }
+
+    lines.push(...calendarLlmsSection(calendarConfig.preview, calendarConfig.year, calendarConfig.published_months));
 
     return new Response(lines.join('\n'), {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },

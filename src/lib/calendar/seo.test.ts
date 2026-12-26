@@ -229,6 +229,9 @@ describe('calendar year helpers', () => {
         expect(markdown).toContain('NeurIPS 2027 in Europe');
         expect(markdown).toContain('AJCAI 2027 in Sydney');
         expect(markdown).toContain('/calendar/2027/december#predictions');
+        for (const link of ['/2027/tabletop', '/2027/bets', '/2027/events.json', '/2027/downloads/agentic-calendar-2027.csv', '/subscribe.ics', '/on-this-day.ics']) {
+            expect(markdown).toContain(`(https://ai.dosa.dev/calendar${link})`);
+        }
         expect(markdown).toContain('| January | Chips and Compute |');
         expect(markdown).toContain('| December | Year in Review and Predictions |');
     });
@@ -383,7 +386,7 @@ describe('month JSON-LD and FAQ', () => {
         for (const label of ['Historical:', 'Confirmed:', 'Announced:', 'Expected:', 'Prediction:']) {
             expect(faq[3]?.answer).toContain(label);
         }
-        expect(faq[3]?.answer).toContain('primary sources');
+        expect(faq[3]?.answer).toContain('primary sources and published news reports');
         expect(faq[3]?.answer).toContain('Data as of');
     });
 
@@ -472,7 +475,10 @@ describe('monthMarkdown and llms.txt', () => {
             '## Agentic Calendar 2027',
             '',
             '- [Agentic Calendar 2027](https://ai.dosa.dev/calendar/2027) (Markdown: https://ai.dosa.dev/calendar/2027.md)',
+            '- [2027 interactive desk calendar](https://ai.dosa.dev/calendar/2027/tabletop)',
             '- [2027 AI bets](https://ai.dosa.dev/calendar/2027/bets)',
+            '- [Calendar entries with dates, confidence labels and sources (JSON)](https://ai.dosa.dev/calendar/2027/events.json)',
+            '- [Download calendar entries (CSV)](https://ai.dosa.dev/calendar/2027/downloads/agentic-calendar-2027.csv)',
             '- [Subscribe to Agentic Calendar 2027 Events](https://ai.dosa.dev/calendar/subscribe.ics)',
             '- [Subscribe to Agentic Calendar 2027 On This Day](https://ai.dosa.dev/calendar/on-this-day.ics)',
             '- [February 2027 AI Calendar](https://ai.dosa.dev/calendar/2027/february) (Markdown: https://ai.dosa.dev/calendar/2027/february.md)',
