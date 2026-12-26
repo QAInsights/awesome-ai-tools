@@ -336,22 +336,29 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .cal-theme-to-light { display: inline-flex; }
 }
 :root:has(.cal-body-print) .cal-theme-toggle { display: none; }
-.cal-body:not(.cal-body-print) :is(.cal-pill, .cal-months > *, .cal-chips button, .cal-toolbar-arrow, .cal-search-trigger, .cal-view-switcher a, .cal-toolbar-today) { transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out; }
-.cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])) {
+.cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-year), .cal-download-item, .cal-months a, .cal-chips button, .cal-toolbar-arrow, .cal-search-trigger, .cal-view-switcher a, .cal-toolbar-today) { transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out; }
+.cal-body:not(.cal-body-print) :is(
+    .cal-pill:not(.cal-top *, .is-dark, .is-year),
+    .cal-chips button:not([aria-pressed="true"]),
+    :where(#tabletop) .cal-view-switcher a:not([aria-current])
+) {
     --cal-hover-light: var(--month-chip, color-mix(in srgb, var(--month, var(--cal-firefly)) 35%, var(--cal-surface)));
+    --cal-hover-dark: color-mix(in srgb, var(--month, var(--cal-firefly)) 24%, var(--cal-surface-dark));
     --cal-hover: var(--cal-hover-light);
-}
-@media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])) {
-        --cal-hover: color-mix(in srgb, var(--month, var(--cal-firefly)) 24%, var(--cal-surface-dark));
+    @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) & { --cal-hover: var(--cal-hover-dark); }
     }
-}
-:root:has(> head > meta[name="color-scheme"][content="dark"]):not(:has(> head > meta[name="color-scheme"][content="light"])) .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])) {
-    --cal-hover: color-mix(in srgb, var(--month, var(--cal-firefly)) 24%, var(--cal-surface-dark));
-}
-@supports (color: light-dark(white, black)) {
-    .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])) {
-        --cal-hover: light-dark(var(--cal-hover-light), color-mix(in srgb, var(--month, var(--cal-firefly)) 24%, var(--cal-surface-dark)));
+    :root:has(> head > meta[name="color-scheme"][content="dark"]):not(:has(> head > meta[name="color-scheme"][content="light"])) & {
+        --cal-hover: var(--cal-hover-dark);
+    }
+    @supports (color: light-dark(white, black)) {
+        --cal-hover: light-dark(var(--cal-hover-light), var(--cal-hover-dark));
+    }
+    @media (hover: hover) {
+        &:hover { background-color: var(--cal-hover); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        &:active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-hover) 85%, var(--cal-ink)); }
     }
 }
 .cal-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-block-start: 20px; }
@@ -361,14 +368,60 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 .cal-months [aria-current="page"] i { background: var(--cal-ink); }
 .cal-months span[aria-disabled] { opacity: 0.5; }
 @media (hover: hover) {
-    .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])):hover { background-color: var(--cal-hover); }
-    .cal-body:not(.cal-body-print) :is(.cal-chips button:not([aria-pressed="true"]), .cal-search-trigger, .cal-months a:not([aria-current])):hover { border-color: var(--cal-ink); }
-    .cal-body:not(.cal-body-print) :is(.cal-pill.is-dark, .cal-chips button[aria-pressed="true"], .cal-toolbar-today):hover { background-color: color-mix(in srgb, var(--cal-ink) 88%, var(--cal-paper)); color: var(--cal-on-ink); }
-    .cal-body:not(.cal-body-print) :is(.cal-pill.is-year, .cal-view-switcher a[aria-current]:not([aria-current="false"])):hover { box-shadow: 0 3px 0 var(--cal-ink); }
+    .cal-body:not(.cal-body-print) .cal-chips button:not([aria-pressed="true"]):hover { border-color: var(--cal-ink); }
+    .cal-body:not(.cal-body-print) :is(.cal-pill.is-dark, .cal-chips button[aria-pressed="true"]):hover { background-color: color-mix(in srgb, var(--cal-ink) 88%, var(--cal-paper)); color: var(--cal-on-ink); }
+    .cal-body:not(.cal-body-print) .cal-view-switcher a[aria-current]:not([aria-current="false"]):hover { box-shadow: 0 3px 0 var(--cal-ink); }
     .cal-body:not(.cal-body-print) .cal-months a[aria-current="page"]:hover { box-shadow: 0 5px 0 var(--cal-ink); }
 }
+
+/* Use each month's swatch in the month bar and the page accent in the toolbar. */
+.cal-page :is(.cal-top .cal-pill:not(.is-year), .cal-top .cal-download-item, .cal-mobile-search,
+              .cal-months a, .cal-toolbar-arrow, .cal-search-trigger, .cal-toolbar-today,
+              .cal-toolbar-shell .cal-view-switcher a):not([aria-disabled="true"]):not(:disabled) {
+    --highlight: var(--c, var(--month, var(--cal-firefly-light)));
+
+    &[aria-current="page"] {
+        --highlight: color-mix(in oklab, var(--c, var(--month)) 55%, white);
+    }
+    @media (any-hover: hover) {
+        &:hover {
+            background-color: var(--highlight);
+            color: var(--cal-ink-light);
+            border-color: var(--cal-ink-light);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+    &:is(:focus-visible, :active) {
+        background-color: var(--highlight);
+        color: var(--cal-ink-light);
+        border-color: var(--cal-ink-light);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--cal-ink-light);
+        outline-offset: -5px;
+    }
+    &:active {
+        box-shadow: inset 0 0 0 2px currentColor;
+    }
+    @media (forced-colors: active) {
+        &:focus-visible { outline-color: Highlight; }
+        &[aria-current="page"] { border: 2px solid CanvasText; }
+    }
+}
+.cal-page .cal-months a i { border: 1px solid currentColor; }
+.cal-top .cal-download-item:is(:hover, :focus-visible, :active) > small { opacity: 1; }
+.cal-page .cal-search-trigger kbd { color: var(--cal-ink); }
+.cal-page .cal-pill.is-year { cursor: default; }
+@media (any-hover: hover) {
+    .cal-page :is(.cal-brand, .cal-breadcrumb a):hover {
+        color: color-mix(in oklab, var(--cal-ink) 78%, var(--month, var(--cal-firefly-light)));
+        text-decoration: underline 2px;
+        text-underline-offset: 3px;
+    }
+}
 @media (prefers-reduced-motion: no-preference) {
-    .cal-body:not(.cal-body-print) :is(.cal-pill, .cal-months a, .cal-chips button, .cal-toolbar-arrow, .cal-search-trigger, .cal-view-switcher a, .cal-toolbar-today):active:not([aria-disabled="true"]) { translate: 0 1px; }
+    .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-year), .cal-download-item, .cal-months a, .cal-chips button, .cal-toolbar-arrow, .cal-search-trigger, .cal-view-switcher a, .cal-toolbar-today):active:not([aria-disabled="true"]) { translate: 0 1px; }
     .cal-body:not(.cal-body-print) .cal-day-in .cal-mascot { transition: translate 180ms cubic-bezier(0.16, 1, 0.3, 1), rotate 180ms cubic-bezier(0.16, 1, 0.3, 1); }
     .cal-body:not(.cal-body-print) .cal-day-in:hover .cal-mascot,
     .cal-body:not(.cal-body-print) .cal-day-in:focus-visible .cal-mascot { translate: 0 -2px; rotate: -6deg; }
@@ -465,8 +518,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 @media (prefers-reduced-motion: reduce) {
     .cal-body [data-mascot],
     .cal-body [data-mascot] * { animation: none !important; }
-    .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-dark):not(.is-year), .cal-chips button:not([aria-pressed="true"]), .cal-toolbar-arrow:not([aria-disabled="true"]), .cal-search-trigger, .cal-view-switcher a:not([aria-current]), .cal-months a:not([aria-current])):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-hover) 85%, var(--cal-ink)); }
-    .cal-body:not(.cal-body-print) :is(.cal-pill.is-dark, .cal-chips button[aria-pressed="true"], .cal-toolbar-today):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-ink) 88%, var(--cal-paper)); color: var(--cal-on-ink); }
+    .cal-body:not(.cal-body-print) :is(.cal-pill.is-dark, .cal-chips button[aria-pressed="true"]):active:not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--cal-ink) 88%, var(--cal-paper)); color: var(--cal-on-ink); }
     .cal-crew-motion-toggle { display: none !important; }
 }
 @media (width < 900px) {
