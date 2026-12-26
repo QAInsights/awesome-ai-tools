@@ -11,8 +11,8 @@ import { comparisonCounts, facetLastmod, rankFacetTools } from './src/lib/best-f
 
 // Honest per-URL <lastmod> for the sitemap: tool pages use the enrichment
 // pipeline's lastUpdated stamp, blog posts use their pubDate, weekly trending
-// pages their snapshot time, best-of pages their monthly refresh. Anything else
-// is left without lastmod rather than stamped with the build date.
+// pages their snapshot time, calendar overviews their data date, best-of
+// pages their monthly refresh. Omit lastmod when the update date is unknown.
 function loadLastmodMap() {
     const map = new Map();
     const parseDate = (value) => {
@@ -42,6 +42,14 @@ function loadLastmodMap() {
     };
     const categorySlug = (category) => (categoryMapping[category] ?? category)
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    // Year and month pages display this date and use it for JSON-LD dateModified.
+    const calendar = JSON.parse(readFileSync(new URL('./calendar.config.json', import.meta.url), 'utf8'));
+    const { data_as_of } = JSON.parse(readFileSync(new URL('./data/calendar/events.json', import.meta.url), 'utf8'));
+    if (!calendar.preview && parseDate(data_as_of)) {
+        const yearPath = `/calendar/${calendar.year}`;
+        map.set(yearPath, data_as_of);
+        for (const month of calendar.published_months) map.set(`${yearPath}/${month}`, data_as_of);
+    }
     let enriched = [];
     try {
         enriched = JSON.parse(readFileSync(new URL('./public/data/enriched-tools.json', import.meta.url), 'utf8'));

@@ -61,7 +61,7 @@ const style = '--month:#FFCB45;--longest:9';
     title={seo.title}
     description={seo.description}
     ogImage={pageOgUrl(`calendar/${YEAR}`)}
-    ogImageAlt={`${TITLE} ${YEAR}: every AI launch, conference and deadline of ${YEAR}`}
+    ogImageAlt={`${TITLE} ${YEAR}: AI conferences, API deadlines and anniversaries by month`}
     canonical={seo.canonical}
     markdownUrl={seo.markdownUrl}
     jsonLd={jsonLd}
@@ -213,7 +213,7 @@ const style = '--month:#FFCB45;--longest:9';
                     <h2 id="cal-year-predictions-h">{YEAR} predictions</h2>
                     <PredictionBetsDialog buttonLabel={`My ${YEAR} AI bets`} />
                 </header>
-                <p>Named sources have published forecasts for the year ahead. <a href={`/calendar/${YEAR}/december#predictions`}>Read the December predictions</a>.</p>
+                <p><a href={`/calendar/${YEAR}/december#predictions`}>Read the December predictions</a> or <a href={`/calendar/${YEAR}/bets`}>vote on the {YEAR} AI forecasts</a>.</p>
                 <div class="cal-prediction-carousel" data-prediction-carousel>
                     <div class="cal-prediction-controls" data-carousel-controls hidden>
                         <button type="button" data-carousel-direction="previous">Previous</button>
@@ -263,7 +263,7 @@ const style = '--month:#FFCB45;--longest:9';
             </section>
 
             <footer class="cal-foot">
-                <span>Data as of {formatDate(DATA_AS_OF)}. Every entry links to a primary source.</span>
+                <span>Data as of {formatDate(DATA_AS_OF)}. Every entry links to its source.</span>
                 <span>Names and logos belong to their owners and are used only to identify them.</span>
                 <a class="cal-foot-link" href="https://ai.dosa.dev/calendar/2027">ai.dosa.dev/calendar/2027</a>
             </footer>

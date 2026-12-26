@@ -246,7 +246,7 @@ export function calendarYearSeo(
 }
 
 function datesCheckedAnswer(dataAsOf: string): string {
-    return `Dates are checked against primary sources.\nHistorical: Events from earlier years.\nConfirmed: The organizer has confirmed the date.\nAnnounced: A published date that may move.\nExpected: A recurring event without a published date.\nPrediction: A forecast from a named source, not pinned to a date.\nData as of ${dataAsOf}.`;
+    return `We check dates against primary sources and published news reports. Each entry links to its source.\nHistorical: Events from earlier years.\nConfirmed: The organizer has confirmed the date.\nAnnounced: A published date that may move.\nExpected: A recurring event without a published date.\nPrediction: A forecast from a named source, not pinned to a date.\nData as of ${dataAsOf}.`;
 }
 
 export function calendarYearFaq(
@@ -543,6 +543,18 @@ function markdownCell(value: string): string {
     return calendarCopy(value).replace(/\|/g, '\\|');
 }
 
+function calendarResourceLinks(year: number): string[] {
+    const yearUrl = `${SITE}/calendar/${year}`;
+    return [
+        `- [${year} interactive desk calendar](${yearUrl}/tabletop)`,
+        `- [${year} AI bets](${yearUrl}/bets)`,
+        `- [Calendar entries with dates, confidence labels and sources (JSON)](${yearUrl}/events.json)`,
+        `- [Download calendar entries (CSV)](${yearUrl}/downloads/agentic-calendar-${year}.csv)`,
+        `- [Subscribe to Agentic Calendar ${year} Events](${SITE}/calendar/subscribe.ics)`,
+        `- [Subscribe to Agentic Calendar ${year} On This Day](${SITE}/calendar/on-this-day.ics)`,
+    ];
+}
+
 export function calendarYearMarkdown(
     year: number,
     events: CalendarEvent[] = EVENTS,
@@ -568,6 +580,8 @@ export function calendarYearMarkdown(
         calendarYearSummary(year, events, dataAsOf),
         '',
         `Data as of ${dataAsOf}.`,
+        '',
+        ...calendarResourceLinks(year),
         '',
         '| Month | Theme | Entries | Top entries | Web | Letter | A4 |',
         '| --- | --- | ---: | --- | --- | --- | --- |',
@@ -643,9 +657,7 @@ export function calendarLlmsSection(preview: boolean, year: number, publishedMon
         `## Agentic Calendar ${year}`,
         '',
         `- [Agentic Calendar ${year}](${yearUrl}) (Markdown: ${yearUrl}.md)`,
-        `- [${year} AI bets](${yearUrl}/bets)`,
-        `- [Subscribe to Agentic Calendar ${year} Events](${SITE}/calendar/subscribe.ics)`,
-        `- [Subscribe to Agentic Calendar ${year} On This Day](${SITE}/calendar/on-this-day.ics)`,
+        ...calendarResourceLinks(year),
         ...months,
     ];
 }

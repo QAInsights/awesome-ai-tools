@@ -54,7 +54,13 @@ const description = calendarCopy(event.summary);
 const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-        ...(seoItem ? [seoItem] : []),
+        seoItem ?? {
+            '@type': 'WebPage',
+            name: pageTitle,
+            url: canonical,
+            description,
+            citation: event.source_url,
+        },
         buildBreadcrumbList([
             { name: 'Home', item: 'https://ai.dosa.dev' },
             { name: `${TITLE} ${YEAR}`, item: `https://ai.dosa.dev/calendar/${YEAR}` },
@@ -208,7 +214,7 @@ const ogImage = pageOgUrl(`calendar/${YEAR}/events/${event.id}`);
             </section>
         </main>
         <footer class="cal-foot">
-            <span>Every entry links to a primary source.</span>
+            <span>Every entry links to its source.</span>
             <a class="cal-foot-link" href={`https://ai.dosa.dev/calendar/${YEAR}`}>ai.dosa.dev/calendar/{YEAR}</a>
         </footer>
     </div>

@@ -48,7 +48,7 @@ const zh: Record<string, string> = {
     'nav.news': '今日 AI',
     'nav.news.desc': '每日模型与工具简报',
     'nav.calendar': 'AI 年历',
-    'nav.calendar.desc': '全年 AI 发布与会议',
+    'nav.calendar.desc': 'AI 会议、API 停用日期与 AI 历史纪念日',
     'nav.new': '新鲜上架',
     'nav.new.desc': '按天查看新收录的工具',
     'nav.trending': '本周热门',
