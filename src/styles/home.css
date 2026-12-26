@@ -132,6 +132,8 @@
     .hm-news { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; padding-block: 36px; }
     .hm .hm-kicker { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--color-gold); }
     .hm-lead { display: block; margin: 8px 0 22px; font-size: 40px; font-weight: 650; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+    .hm-news-status { margin: 12px 0 0; font-size: 14px; color: var(--color-ink-secondary); overflow-wrap: anywhere; }
+    .hm-news-status.hidden { display: none; }
     .hm-news ul { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
     .hm-news li > :first-child { font-size: 15px; color: var(--color-ink-secondary); }
     .hm-news li a { display: block; font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
