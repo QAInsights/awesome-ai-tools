@@ -111,9 +111,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             import('./follows.js')
         ]);
 
-        const syncSignedOutOnly = user => document.querySelectorAll('[data-signed-out-only]').forEach(el => {
-            el.hidden = Boolean(user);
-        });
+        const syncSignedOutOnly = user => {
+            document.documentElement?.toggleAttribute?.('data-member', Boolean(user));
+            document.querySelectorAll('[data-signed-out-only]').forEach(el => {
+                el.hidden = Boolean(user);
+            });
+        };
 
         const authManager = initAuthManager({
             collapsedSidebar,

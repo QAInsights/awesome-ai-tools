@@ -200,6 +200,8 @@ const zh: Record<string, string> = {
     'home.unitRank': '本周',
     'home.unitAdded': '收录',
     'home.compareTool': '对比 {name}',
+    'home.signUpAll': '免费注册，查看全部 {n} 个工具',
+    'home.browseFirst': '先浏览前 {n} 个',
     'home.seeAll': '查看全部 {n} 个工具',
     'home.featuredLabel': '赞助推荐',
     'home.featuredTitle': '在此展示你的 AI 工具',

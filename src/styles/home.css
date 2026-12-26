@@ -107,6 +107,12 @@
     .hm-metric { min-width: 62px; text-align: right; font-size: 18px; font-weight: 650; line-height: 1.05; white-space: nowrap; }
     .hm-metric small { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: var(--color-ink-secondary); }
     .hm-all { display: flex; align-items: center; justify-content: space-between; min-height: 76px; font-size: 20px; font-weight: 600; letter-spacing: -.015em; color: var(--color-gold); }
+    .hm-join { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 24px 0; }
+    .hm-join a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; color: var(--color-ink-secondary); text-decoration: underline; text-underline-offset: 3px; }
+    .hm-join a:hover { color: #fff; }
+    .hm-join[hidden], .hm-join:not([hidden]) + .hm-all { display: none; }
+    :root[data-member] .hm-join { display: none; }
+    :root[data-member] .hm-join + .hm-all { display: flex; }
     .hm-all svg { width: 26px; }
     .hm-all:hover { color: #fff; }
     .hm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 10px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
