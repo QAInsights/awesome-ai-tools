@@ -385,6 +385,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
     }
     @media (any-hover: hover) {
         &:hover {
+            transition-duration: 0s;
             background-color: var(--highlight);
             color: var(--cal-ink-light);
             border-color: var(--cal-ink-light);
