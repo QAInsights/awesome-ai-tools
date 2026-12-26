@@ -386,6 +386,7 @@ function createToolRow(tool, index) {
     const initialVoteCount = getVoteCountFn(toolId);
 
     const safeName = escapeHtml(tool.name);
+    const compareLabel = escapeHtml(grid.dataset?.compareLabel || 'Compare');
     const detailHref = tool.slug
         ? `${LOCALE_PREFIX}/tools/${encodeURIComponent(tool.slug)}`
         : escapeHtml(addOutboundUtmParams(tool.url));
@@ -424,7 +425,7 @@ function createToolRow(tool, index) {
                 </div>
             </div>
             <div class="reg-col-zap shrink-0 flex justify-end md:justify-center md:order-5">
-                <button type="button" class="compare-toggle" data-slug="${escapeHtml(tool.slug)}" aria-pressed="${isSelected(tool.slug)}" aria-label="Compare ${safeName}">${escapeHtml(grid.dataset?.compareLabel || 'Compare')}</button>
+                <button type="button" class="compare-toggle" data-slug="${escapeHtml(tool.slug)}" aria-pressed="${isSelected(tool.slug)}" aria-label="${compareLabel} ${safeName}">${compareLabel}</button>
 ${createZapButtonHtml(toolId, tool.name, initialVoteCount)}
             </div>
         </div>

@@ -55,7 +55,7 @@ const displayNotes = isLong ? fullNotes.substring(0, 100) + '...' : fullNotes;
             </div>
         </div>
         <div class="reg-col-zap tr-zap">
-            <button type="button" class="compare-toggle" data-slug={tool.slug} aria-pressed="false" aria-label={`Compare ${tool.name}`}>{t(lang, 'home.compare', 'Compare')}</button>
+            <button type="button" class="compare-toggle" data-slug={tool.slug} aria-pressed="false" aria-label={t(lang, 'home.compareTool', `Compare ${tool.name}`, { name: tool.name })}>{t(lang, 'home.compare', 'Compare')}</button>
             <button class="zap-btn sm row" data-tip="Sign in free to zap" data-tool-id={toolId} data-tool-name={tool.name}>
                 <svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>
                 <span class="zap-count">0</span>
