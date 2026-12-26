@@ -439,6 +439,7 @@ Tools focused on reviewing, securing, and validating code, not generating it.
 | **[PR-AF](https://github.com/Agent-Field/pr-af)** | AgentField | Open-source (Apache-2.0) self-hosted agentic code-review pipeline built on AgentField (Go node + Docker Compose, Railway deploy or `af install https://github.com/Agent-Field/pr-af`): turns each pull request into a task-specific review plan, spawns focused reviewer agents with evidence grounding, compound vulnerability synthesis and falsifiability gates, and runs over AForge or OpenCode with DeepSeek-class, GLM-5.2 or Opus-class BYOK models; ranked #1 open-source reviewer on Martian Code-Review-Bench (0.706 golden recall with GLM-5.2 across 42 compared tools); trigger via CLI, curl, GitHub Actions or other agents; active commits through Dec 7, 2026 |
 
 ---
+| **[Slopsquat CI/CD Guard](https://github.com/xiaomo945/slopsquat-cicd-guard)** | xiaomo945 | Open-source (MIT) zero-telemetry VS Code and Open VSX security linter highlighting AI-hallucinated npm/PyPI package names (slopsquatting), OSV.dev CVEs, and GitHub Actions `pull_request_target` workflow injection risks inline inside the editor; [GitHub](https://github.com/xiaomo945/slopsquat-cicd-guard) |
 
 ## 🧪 AI Testing & Quality Assurance
 Tools designed to autonomously generate, execute, and fix tests.
