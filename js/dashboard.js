@@ -1,5 +1,4 @@
 import { CollapsedSidebar } from './collapsed-sidebar.js';
-import { initGlobalSearch } from './modules/global-search.js';
 import { initUiManager } from './modules/ui-manager.js';
 import { initializeNewsSubscribe } from './news-subscribe.js';
 import { initializeStackShare } from './stack-share.js';
@@ -21,7 +20,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         collapsedSidebar,
         onStateChange: () => {},
     }).initializeAuth();
-    initGlobalSearch();
 });
 
 

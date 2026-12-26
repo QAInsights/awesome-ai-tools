@@ -1,0 +1,44 @@
+---
+/** One featured tool on the home page. js/home-page.js re-fills these rows when live zap order changes. */
+import ToolLogo from './ToolLogo.astro';
+import type { HomeEntry } from '../lib/home-lists';
+import { getCategorySlug } from '../lib/tools';
+import { zapToolId } from '../lib/trending';
+import { localePrefix, t } from '../i18n/zh';
+
+interface Props {
+    entry: HomeEntry;
+    lang?: string;
+    eager?: boolean;
+}
+
+const { entry: { tool, metric, unit }, lang = 'en', eager = false } = Astro.props;
+const lp = localePrefix(lang);
+const unitLabel = {
+    stars: t(lang, 'home.unitStars', 'stars'),
+    rank: t(lang, 'home.unitRank', 'this week'),
+    added: t(lang, 'home.unitAdded', 'added'),
+};
+---
+
+<li class="hm-tool" data-home-tool={tool.slug}>
+    <ToolLogo tool={tool} eager={eager} />
+    <div class="hm-tool-main">
+        <a class="hm-tool-name" href={`${lp}/tools/${tool.slug}`}>{tool.name}</a>
+        <div class="hm-tool-meta">
+            <a class="hm-pill" href={`${lp}/category/${getCategorySlug(tool.categoryShort)}`}>{tool.categoryShort}</a>
+            <span class="hm-tool-company">{tool.company}</span>
+        </div>
+    </div>
+    <div class="hm-tool-actions">
+        <button type="button" class="hm-compare" data-compare-tool={tool.slug} aria-label={t(lang, 'home.compareTool', `Compare ${tool.name}`, { name: tool.name })}>{t(lang, 'home.compare', 'Compare')}</button>
+        {unit === 'zaps' ? (
+            <button type="button" class="zap-btn sm row" data-tip="Sign in free to zap" data-tool-id={zapToolId(tool.company, tool.name)} data-tool-name={tool.name}>
+                <svg class="zap-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="zap-bolt" d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"></path></svg>
+                <span class="zap-count">{metric}</span>
+            </button>
+        ) : (
+            <span class="hm-metric">{metric}<small>{unitLabel[unit]}</small></span>
+        )}
+    </div>
+</li>

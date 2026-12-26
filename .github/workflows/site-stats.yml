@@ -36,15 +36,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun scripts/generate-site-stats.ts
 
+      - name: Snapshot zap counts
+        continue-on-error: true
+        run: bun scripts/fetch-zap-counts.ts
+
       - name: Commit and push stats
         run: |
           set -euo pipefail
-          if git diff --quiet -- public/data/site-stats.json; then
+          if git diff --quiet -- public/data/site-stats.json data/zap-counts.json; then
             echo "No stats changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/site-stats.json
+          git add public/data/site-stats.json data/zap-counts.json
           git commit -m "chore(stats): refresh site stats"
           git push origin HEAD:main

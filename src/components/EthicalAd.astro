@@ -12,6 +12,7 @@
  *
  * Props:
  *   keywords - page topics, sent as data-ea-keywords for contextual targeting
+ *   adStyle  - 'footer' keeps the slim footer ad on wide screens too
  */
 import {
     AD_CLOSED_EVENT,
@@ -20,15 +21,17 @@ import {
     ETHICAL_ADS_CLIENT_SRC,
     FLOATING_AD_PLACEMENTS,
     FLOATING_AD_WIDE_QUERY,
+    FOOTER_AD_PLACEMENTS,
     adKeywords,
     resolveEthicalAdsPublisher,
 } from '../lib/ethical-ads';
 
 interface Props {
     keywords?: readonly (string | undefined | null)[];
+    adStyle?: 'floating' | 'footer';
 }
 
-const { keywords = [] } = Astro.props;
+const { keywords = [], adStyle = 'floating' } = Astro.props;
 const publisher = resolveEthicalAdsPublisher(import.meta.env.PUBLIC_ETHICALADS_PUBLISHER);
 const keywordList = adKeywords(keywords);
 ---
@@ -40,7 +43,7 @@ const keywordList = adKeywords(keywords);
             data-ea-publisher={publisher}
             data-ea-keywords={keywordList || undefined}
             data-ea-campaign-types={ETHICAL_ADS_CAMPAIGN_TYPES}
-            data-ea-placements={JSON.stringify(FLOATING_AD_PLACEMENTS)}
+            data-ea-placements={JSON.stringify(adStyle === 'footer' ? FOOTER_AD_PLACEMENTS : FLOATING_AD_PLACEMENTS)}
             data-ea-wide-query={FLOATING_AD_WIDE_QUERY}
             data-ea-client={ETHICAL_ADS_CLIENT_SRC}
             data-ea-ad-free-key={AD_FREE_STORAGE_KEY}

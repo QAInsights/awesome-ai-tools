@@ -128,13 +128,15 @@ function createZapButtonHtml(toolId, toolName, voteCount) {
 }
 
 export function refreshVotingButtons() {
-    const containers = grid?.querySelectorAll('.zap-btn[data-tool-id]') ?? [];
+    const root = grid ?? document.getElementById?.('homeTools');
+    const containers = root?.querySelectorAll('.zap-btn[data-tool-id]') ?? [];
     containers.forEach((btn) => {
         const toolId = btn.dataset.toolId;
         const toolName = btn.dataset.toolName;
         if (!toolId || !toolName) return;
 
-        const voteCount = getVoteCountFn(toolId);
+        const shown = Number(btn.querySelector?.('.zap-count')?.textContent.replace(/,/g, '')) || 0;
+        const voteCount = getVoteCountFn(toolId) || shown;
         btn.outerHTML = createZapButtonHtml(toolId, toolName, voteCount).trim();
     });
 }
@@ -209,7 +211,7 @@ function observeCompareBar(bar) {
 }
 
 /**
- * Sync the visual state of compare rows and checkboxes.
+ * Sync the visual state of compare rows and buttons.
  */
 function syncCompareRows() {
     const selected = getSelected();
@@ -218,21 +220,14 @@ function syncCompareRows() {
     grid?.querySelectorAll?.('[data-compare-row]').forEach((row) => {
         const slug = row.dataset.slug;
         const checked = isSelected(slug);
-        const checkbox = row.querySelector('input[type="checkbox"]');
-        const control = row.querySelector('.compare-checkbox');
+        const control = row.querySelector('.compare-toggle');
 
         row.classList.toggle('compare-row-selected', checked);
         row.dataset.selected = checked ? 'true' : 'false';
-        row.setAttribute('aria-selected', checked ? 'true' : 'false');
-
-        if (checkbox) {
-            checkbox.checked = checked;
-            checkbox.disabled = atLimit && !checked;
-        }
 
         if (control) {
-            control.classList.toggle('active', checked);
-            control.classList.toggle('compare-checkbox-disabled', atLimit && !checked);
+            control.setAttribute('aria-pressed', checked ? 'true' : 'false');
+            control.disabled = atLimit && !checked;
         }
     });
 }
@@ -248,17 +243,14 @@ function handleCompareSelection(slug) {
 }
 
 /**
- * Set up event handlers for compare checkboxes and floating bar buttons
+ * Set up event handlers for compare buttons and floating bar buttons
  */
 function setupCompareHandlers() {
     if (!grid) return;
 
     grid.addEventListener('click', (e) => {
-        // Checkbox click: toggle comparison selection (preventDefault keeps
-        // the native toggle from fighting our synced state).
-        const control = e.target.closest('.compare-checkbox');
+        const control = e.target.closest('.compare-toggle');
         if (control) {
-            e.preventDefault();
             handleCompareSelection(control.dataset.slug);
             return;
         }
@@ -402,15 +394,6 @@ function createToolRow(tool, index) {
     row.innerHTML = `
         <div class="w-full flex justify-between items-start md:contents mb-1 md:mb-0">
             <div class="reg-col-name w-auto text-[20px] md:text-[18px] font-medium flex items-center gap-3 md:order-1">
-                <label class="compare-checkbox ${isSelected(tool.slug) ? 'active' : ''}" data-slug="${escapeHtml(tool.slug)}" title="Select ${safeName} for comparison" aria-label="Select ${safeName} for comparison">
-                    <input type="checkbox" ${isSelected(tool.slug) ? 'checked' : ''}>
-                    <span class="compare-checkbox-box">
-                        <svg class="compare-checkbox-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                            <path d="M4.75 10.5C6.4 11.2 8.5 10.4 10.75 6.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
-                            <path d="M10.1 6.3L12 5.5L11.55 7.55" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </span>
-                </label>
                 <div class="flex items-center gap-2 flex-1 min-w-0">
                     <span class="hidden md:inline-block font-mono text-[#737373] text-[16px] opacity-0 -translate-x-2.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-white">&rarr;</span>
                     <a href="${detailHref}" class="flex-1 min-w-0 text-white no-underline transition-all duration-200 hover:bg-gradient-to-r hover:from-[#a78bfa] hover:via-[#22d3ee] hover:to-[#a78bfa] hover:bg-[length:200%_auto] hover:bg-clip-text hover:text-transparent hover:animate-[shift_3s_linear_infinite]" aria-label="View details for ${safeName}">
@@ -437,6 +420,7 @@ function createToolRow(tool, index) {
                 </div>
             </div>
             <div class="reg-col-zap shrink-0 flex justify-end md:justify-center md:order-5">
+                <button type="button" class="compare-toggle" data-slug="${escapeHtml(tool.slug)}" aria-pressed="${isSelected(tool.slug)}" aria-label="Compare ${safeName}">Compare</button>
 ${createZapButtonHtml(toolId, tool.name, initialVoteCount)}
             </div>
         </div>
@@ -445,8 +429,6 @@ ${createZapButtonHtml(toolId, tool.name, initialVoteCount)}
         <div class="reg-col-category w-full md:hidden lg:block text-left lg:text-center mt-1 md:mt-0 md:order-4">
             <a href="${LOCALE_PREFIX}/category/${catShort.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" class="inline-block px-3 py-1 border border-[#222] rounded-full bg-white/5 font-mono text-[13px] tracking-wide text-[#a3a3a3] hover:text-white hover:border-[#444] transition-colors" title="${escapeHtml(catClean)}" onclick="event.stopPropagation()">${escapeHtml(catShort)}</a>
         </div>`;
-
-    row.setAttribute('aria-selected', isSelected(tool.slug) ? 'true' : 'false');
 
     return row;
 }

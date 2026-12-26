@@ -40,6 +40,8 @@ interface Props {
     /** Locale-neutral path for hreflang alternates, e.g. "/tools/grok-build".
      *  Set only on pages that have both en and zh versions. */
     i18nPath?: string;
+    /** 'footer' shows the slim footer ad on every viewport instead of the corner box. */
+    adStyle?: 'floating' | 'footer';
 }
 
 const {
@@ -65,6 +67,7 @@ const {
     markdownUrl,
     lang = 'en',
     i18nPath,
+    adStyle,
 } = Astro.props;
 
 const showAd = !Astro.url.pathname.startsWith('/admin');
@@ -210,11 +213,11 @@ const aiSearchTranslations = JSON.stringify({
 
         @media (max-width: 767px) {
             chat-bubble-snippet {
-                --chat-bubble-button-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+                --chat-bubble-button-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
             }
 
             body:has([data-ea-style="fixedfooter"].loaded) chat-bubble-snippet {
-                --chat-bubble-button-bottom: calc(var(--ea-float-h, 0px) + 72px + env(safe-area-inset-bottom, 0px));
+                --chat-bubble-button-bottom: calc(var(--ea-float-h, 0px) + 20px + env(safe-area-inset-bottom, 0px));
             }
         }
 
@@ -239,7 +242,7 @@ const aiSearchTranslations = JSON.stringify({
 <body class="bg-black text-white font-sans antialiased leading-relaxed">
     <slot />
 
-    {showAd && <EthicalAd keywords={pageAdTopics(tags, keywords)} />}
+    {showAd && <EthicalAd adStyle={adStyle} keywords={pageAdTopics(tags, keywords)} />}
     <SignInModal />
     <div id="turnstile-container"></div>
     <script src="/dist/site-analytics.js" type="module" defer></script>

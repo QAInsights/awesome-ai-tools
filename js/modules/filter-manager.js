@@ -1,28 +1,5 @@
 import { filterTools, renderTools } from '../renderer.js';
-
-const TYPING_TAGS = new Set(['input', 'textarea', 'select']);
-
-function isTypingTarget(target) {
-    return Boolean(target?.isContentEditable || TYPING_TAGS.has(target.tagName?.toLowerCase()));
-}
-
-function hasTypingTarget(target) {
-    if (!target) return false;
-    if (isTypingTarget(target)) return true;
-    return hasTypingTarget(target.shadowRoot?.activeElement);
-}
-
-export function isSearchShortcutEvent(event) {
-    if (!event || event.key !== '/') return false;
-    if (event.ctrlKey || event.metaKey || event.altKey) return false;
-    if (event.defaultPrevented) return false;
-
-    const target = event.target;
-    if (!target) return true;
-    // Shadow DOM retargets events to their host, so inspect the composed path first.
-    if (typeof event.composedPath === 'function' && event.composedPath().some(isTypingTarget)) return false;
-    return !hasTypingTarget(target);
-}
+import { isSearchShortcutEvent } from './search-shortcut.js';
 
 function cleanCategoryName(name) {
     return name.replace(/[\u2700-\u27BF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u26FF]|[\uFE00-\uFE0F]/g, '').trim();
@@ -202,7 +179,6 @@ export function initFilterManager(config) {
             document.getElementById('toolGrid')?.scrollTo({ top: 0, behavior: 'smooth' });
             accordionContent?.classList.add('hidden');
             accordionBtn?.classList.remove('active');
-            document.dispatchEvent(new CustomEvent('nav-island:close'));
         });
 
         return card;
@@ -214,7 +190,6 @@ export function initFilterManager(config) {
         document.addEventListener('keydown', (e) => {
             if (!isSearchShortcutEvent(e)) return;
             e.preventDefault();
-            document.dispatchEvent(new CustomEvent('nav-island:open'));
             searchInput.focus();
             searchInput.select?.();
         });

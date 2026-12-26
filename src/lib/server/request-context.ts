@@ -1,5 +1,5 @@
 const staticRoutes = new Set([
-    '/', '/advertise', '/blog', '/compare', '/favorites', '/help', '/news', '/settings', '/stacks/explore', '/zap',
+    '/', '/advertise', '/blog', '/compare', '/favorites', '/help', '/news', '/settings', '/stacks/explore', '/tools', '/zap',
     '/tools/cost-calculator', '/tools/token-counter', '/tools/hallucination-scorer',
     '/tools/model-comparator', '/tools/context-visualizer', '/tools/pii-scanner',
     '/api/events', '/api/favorites', '/api/notifications/prefs', '/api/admin/digest/run', '/api/auth/session', '/api/auth/github', '/api/auth/dev',

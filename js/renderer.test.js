@@ -38,31 +38,25 @@ function makeEl(tag = 'div') {
 }
 
 function makeCompareRow(slug, toolName = slug, active = false) {
-    const checkbox = makeEl('input');
-    checkbox.checked = active;
-
-    const control = makeEl('label');
+    const control = makeEl('button');
     control.dataset.slug = slug;
-    if (active) {
-        control.classList.add('active');
-    }
+    control.setAttribute = (name, value) => {
+        control[name] = value;
+    };
+    control.setAttribute('aria-pressed', String(active));
     const row = makeEl('div');
     row.dataset.slug = slug;
     row.dataset.toolName = toolName;
     row.dataset.compareRow = 'true';
     row.querySelector = (selector) => {
-        if (selector === 'input[type="checkbox"]') return checkbox;
-        if (selector === '.compare-checkbox') return control;
+        if (selector === '.compare-toggle') return control;
         return null;
     };
     row.setAttribute = (name, value) => {
         row[name] = value;
     };
 
-    control.closest = (selector) => selector === '.compare-checkbox' ? control : null;
-    control.querySelector = (selector) => selector === 'input[type="checkbox"]' ? checkbox : null;
-    control._checkbox = checkbox;
-    row._checkbox = checkbox;
+    control.closest = (selector) => selector === '.compare-toggle' ? control : null;
     row._control = control;
 
     return row;
@@ -188,7 +182,7 @@ describe('renderer', () => {
 
         const row = makeCompareRow('cursor', 'Cursor');
         grid._state.rows = [row];
-        // Click lands on the compare checkbox control itself
+        // Click lands on the compare button itself
         const target = row._control;
 
         grid._trigger('click', {
@@ -198,8 +192,7 @@ describe('renderer', () => {
 
         expect(getSelected()).toEqual(['cursor']);
         expect(row.classList.contains('compare-row-selected')).toBe(true);
-        expect(row._control.classList.contains('active')).toBe(true);
-        expect(row._checkbox.checked).toBe(true);
+        expect(row._control['aria-pressed']).toBe('true');
         expect(bar.style.translate).toBe('0 0');
         expect(bar.dataset.visible).toBe('true');
         expect(countText.textContent).toBe('1 of 3 selected');
@@ -293,8 +286,8 @@ describe('renderer', () => {
         expect(windsurfRow.classList.contains('compare-row-selected')).toBe(false);
         expect(cursorRow._control.classList.contains('active')).toBe(false);
         expect(windsurfRow._control.classList.contains('active')).toBe(false);
-        expect(cursorRow._checkbox.checked).toBe(false);
-        expect(windsurfRow._checkbox.checked).toBe(false);
+        expect(cursorRow._control['aria-pressed']).toBe('false');
+        expect(windsurfRow._control['aria-pressed']).toBe('false');
         expect(bar.style.translate).toBe('0 100%');
         expect(bar.dataset.visible).toBe('false');
         expect(compareBtn.disabled).toBe(true);

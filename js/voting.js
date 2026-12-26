@@ -6,6 +6,10 @@ import { turnstileToken } from './turnstile.js';
 
 let zapCounts = {};
 
+export function getVoteCounts() {
+    return { ...zapCounts };
+}
+
 export function getVoteCount(toolId) {
     return zapCounts[toolId] || 0;
 }
@@ -48,6 +52,8 @@ export async function initVoting() {
             btn.querySelector('.zap-count').textContent = zapCounts[id].toLocaleString();
         }
     });
+
+    document.dispatchEvent?.(new CustomEvent('votes:loaded'));
 
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('.zap-btn');

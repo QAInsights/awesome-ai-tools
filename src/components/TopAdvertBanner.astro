@@ -4,8 +4,7 @@
  *
  * Reads the active entry from src/data/banner-ads.json and renders it above
  * the header chrome. Persists dismissal per ad ID in localStorage before first
- * paint to avoid flash/layout shift, and exposes its rendered height as
- * --ad-banner-h so NavIsland clears it cleanly on desktop.
+ * paint to avoid flash/layout shift.
  */
 import bannerAds from '../data/banner-ads.json';
 
@@ -95,32 +94,16 @@ const ad = bannerAds.find((entry) => entry.active);
 
             const adId = banner.dataset.adId || 'default';
             const storageKey = `dosa:ad-banner-dismissed:${adId}`;
-            const root = document.documentElement;
-
-            const syncHeight = () => {
-                const visible = banner.isConnected && banner.dataset.dismissed !== 'true';
-                root.style.setProperty('--ad-banner-h', visible ? `${banner.offsetHeight}px` : '0px');
-            };
-
             try {
                 if (localStorage.getItem(storageKey) === '1') {
                     banner.dataset.dismissed = 'true';
-                    syncHeight();
                     return;
                 }
             } catch {}
 
-            syncHeight();
-
-            if (typeof ResizeObserver !== 'undefined') {
-                new ResizeObserver(syncHeight).observe(banner);
-            }
-            window.addEventListener('resize', syncHeight, { passive: true });
-
             const dismissBtn = banner.querySelector('[data-dismiss-ad-banner]');
             dismissBtn?.addEventListener('click', () => {
                 banner.dataset.dismissed = 'true';
-                syncHeight();
                 try {
                     localStorage.setItem(storageKey, '1');
                 } catch {}

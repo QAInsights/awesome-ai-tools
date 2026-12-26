@@ -14,6 +14,18 @@ describe('toolIconUpstreamUrl', () => {
         );
     });
 
+    test('uses the owner avatar for GitHub repositories', () => {
+        expect(toolIconUpstreamUrl('https://github.com/obra/superpowers')).toBe('https://github.com/obra.png?size=160');
+    });
+
+    test('uses the GitHub avatar for GitHub product pages', () => {
+        expect(toolIconUpstreamUrl('https://github.com/features/copilot')).toBe('https://github.com/github.png?size=160');
+    });
+
+    test('uses an owner override when the site favicon is poor', () => {
+        expect(toolIconUpstreamUrl('https://zed.dev', 'zed')).toBe('https://github.com/zed-industries.png?size=160');
+    });
+
     test.each(['#', 'mailto:hello@example.com', 'garbage', ''])('rejects invalid URL %j', (url) => {
         expect(toolIconUpstreamUrl(url)).toBeNull();
     });

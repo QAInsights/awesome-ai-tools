@@ -1,0 +1,218 @@
+---
+/**
+ * Full tool directory (/tools and /zh/tools): every catalog tool with search,
+ * category filter, sort, multi-select compare and the browse gate.
+ * Rows are server-rendered; js/app.js hydrates them from /data/home-catalog.json.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import TopAdvertBanner from '../../components/TopAdvertBanner.astro';
+import ToolRow from '../../components/ToolRow.astro';
+import { formatDate, getAllTools, getCategoriesDetailed, getLatestUpdate } from '../../lib/tools';
+import { BROWSE_GATE_ROW_LIMIT } from '../../../js/browse-gate.js';
+import { ORGANIZATION } from '../../lib/site';
+import { localizedCanonical } from '../../lib/i18n-urls';
+import { t, localePrefix } from '../../i18n/zh';
+
+interface Props {
+    lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+
+const tools = getAllTools();
+const categories = getCategoriesDetailed();
+const categoryCount = new Set(tools.map(t => t.category)).size;
+
+// Honest freshness signal: the latest lastUpdated stamp from the enrichment
+// pipeline. Falls back to the build date only when no tool is dated.
+const latestUpdate = getLatestUpdate(tools);
+const latestUpdateLabel = latestUpdate ? formatDate(latestUpdate) : '';
+const p = localePrefix(lang);
+
+// Build structured data JSON-LD
+const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "CollectionPage",
+            "@id": `${localizedCanonical(lang, '/tools')}#collection`,
+            "url": localizedCanonical(lang, '/tools'),
+            "name": "All AI coding tools on AI Dosa",
+            "description": `${tools.length}+ manually curated AI-powered coding tools across ${categoryCount} categories.`,
+            "isPartOf": { "@id": "https://ai.dosa.dev/#website" },
+            "publisher": { "@id": "https://ai.dosa.dev/#organization" },
+            "about": { "@type": "Thing", "name": "AI-powered developer tools" },
+            "keywords": "AI IDE, AI coding assistant, terminal agent, autonomous agent, vibe coding, AI code review",
+            "inLanguage": lang === 'zh' ? 'zh' : 'en',
+            "dateModified": latestUpdate ?? new Date().toISOString().slice(0, 10),
+            "image": { "@type": "ImageObject", "url": "https://ai.dosa.dev/images/og-image.png", "width": 1200, "height": 630 }
+        },
+        ORGANIZATION,
+        {
+            "@type": "ItemList",
+            "@id": `${localizedCanonical(lang, '/tools')}#toollist`,
+            "name": "Curated AI Coding Tools",
+            "numberOfItems": tools.length,
+            "itemListElement": tools.map((t, i) => ({
+                "@type": "ListItem",
+                "position": i + 1,
+                "name": t.name,
+                "url": `https://ai.dosa.dev/tools/${t.slug}`
+            }))
+        }
+    ]
+});
+
+---
+
+<BaseLayout
+    title={t(lang, 'dir.metaTitle', `All ${tools.length} AI Coding Tools: IDEs, Agents, Code Review & More | ai.dosa.dev`, { n: tools.length })}
+    description={t(lang, 'dir.metaDesc', `Search and filter all ${tools.length} AI coding tools in ${categoryCount} categories. Compare AI IDEs, CLI agents, code review tools and more side by side.`, { n: tools.length, cats: categoryCount })}
+    keywords={t(lang, 'home.keywords', 'AI Dosa, ai.dosa.dev, AI tools, AI coding tools, best AI IDE, AI coding assistant, terminal AI agent, autonomous coding agent, AI code review, vibe coding tools, Grok Build alternatives, Cursor alternatives, curated list, dosa.dev')}
+    canonical={localizedCanonical(lang, '/tools')}
+    lang={lang}
+    i18nPath="/tools"
+    jsonLd={jsonLd}
+>
+    <svg aria-hidden="true" class="hidden" width="0" height="0">
+        <symbol id="ic-fav" viewBox="0 0 24 24">
+            <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.75L6 21V4.75Z"/>
+        </symbol>
+        <symbol id="ic-fol" viewBox="0 0 24 24">
+            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>
+        </symbol>
+        <symbol id="ic-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+        </symbol>
+        <symbol id="ic-zap" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/>
+        </symbol>
+        <symbol id="ic-sort" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 6.5L8 3.5L11 6.5"/>
+            <path d="M5 9.5L8 12.5L11 9.5"/>
+        </symbol>
+        <symbol id="ic-sort-asc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 12.5V3.5"/>
+            <path d="M4.5 7L8 3.5L11.5 7"/>
+        </symbol>
+        <symbol id="ic-sort-desc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3.5V12.5"/>
+            <path d="M4.5 9L8 12.5L11.5 9"/>
+        </symbol>
+    </svg>
+    <div class="flex h-[100dvh] overflow-hidden">
+
+        <main class="flex-1 flex flex-col h-full bg-black min-w-0 relative">
+            <TopAdvertBanner />
+            <div class="max-w-[1400px] mx-auto w-full flex flex-col flex-1 min-h-0">
+                <SiteHeader lang={lang} i18nPath="/tools" showBanner={false} />
+                <div class="px-4 md:px-8 pt-6 pb-3 shrink-0 flex flex-col lg:flex-row lg:items-end gap-4">
+                    <div class="min-w-0 flex-1">
+                        <h1 class="text-[22px] md:text-[28px] font-semibold text-white leading-tight tracking-tight m-0">{t(lang, 'dir.title', `All ${tools.length} AI coding tools`, { n: tools.length })}</h1>
+                        <p class="text-sm text-ink-secondary mt-1.5 mb-0">
+                            {t(lang, 'dir.stats', `${categoryCount} categories`, { cats: categoryCount })}{latestUpdateLabel && <>&nbsp;&middot; {t(lang, 'home.heroUpdated', `Updated ${latestUpdateLabel}`, { date: latestUpdateLabel })}</>}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 w-full lg:max-w-[560px]">
+                        <div class="search-shell flex-1 min-w-0">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                            <input type="search" id="searchInput" aria-label={t(lang, 'nav.searchLabel', 'Search tools')} placeholder={t(lang, 'dir.searchPlaceholder', 'Filter tools')} autocomplete="off" class="search-input w-full rounded-2xl text-[15px] outline-none" />
+                            <button id="searchClear" type="button" class="search-clear" aria-label={t(lang, 'nav.clearSearch', 'Clear search')}>&times;</button>
+                        </div>
+                        <button id="filterAccordionBtn" type="button" class="refine-btn flex h-[52px] items-center gap-2.5 px-4 md:px-5 rounded-2xl text-sm font-medium transition-all active:scale-[0.98] shrink-0">
+                            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                            <span>{t(lang, 'dir.category', 'Category')}</span>
+                            <span id="activeFilterBadge" class="hidden font-mono text-[10px] bg-white text-black px-1.5 py-0.5 rounded-full"></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative shrink-0">
+                    <div id="filterAccordion" class="hidden">
+                        <div class="p-5">
+                            <div id="categoryFilters"></div>
+                        </div>
+                    </div>
+                </div>
+                <p id="resultCount" class="hidden px-4 md:px-8 m-0 pb-1 text-sm text-gold-soft shrink-0" role="status"></p>
+
+                <nav aria-label={t(lang, 'home.browseByCategory', 'Browse by Category')} class="shrink-0 px-4 md:px-8 py-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#a3a3a3]">
+                    {categories.map(category => <a class="hover:text-white hover:underline" href={`${p}/category/${category.slug}`}>{category.short}</a>)}
+                </nav>
+                <div id="catalogError" hidden class="px-4 md:px-8 py-2 text-sm text-[#a3a3a3]" role="status">
+                    Unable to load tools. <button id="catalogRetry" type="button" class="underline">Try again</button>
+                </div>
+
+                <!-- Table Header -->
+                <div class="table-header hidden md:flex items-center px-8 py-5 border-b border-[#222] text-[14px] font-medium text-[#a3a3a3] bg-black shrink-0 transition-all duration-300 sticky top-[64px] z-10 overflow-y-auto" id="tableHeader">
+                    <div class="reg-col-name text-sm transition-all duration-300 cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="name" aria-sort="none" id="thName">{t(lang, 'home.thName', 'Name')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
+                    <div class="reg-col-company text-sm cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="company" aria-sort="none">{t(lang, 'home.thCompany', 'Company')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
+                    <div class="reg-col-desc text-sm cursor-pointer hover:text-white select-none" style="pointer-events: none;">{t(lang, 'home.thDesc', 'Description')}</div>
+                    <div class="reg-col-category hidden lg:flex text-sm cursor-pointer hover:text-white select-none items-center justify-center gap-2" data-sort="category" aria-sort="none">{t(lang, 'home.thCategory', 'Category')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
+                    <div class="reg-col-zap text-sm cursor-pointer hover:text-white select-none flex items-center justify-center gap-2" data-sort="votes" aria-sort="none"><svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>Zap <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
+                </div>
+
+                <!-- Browse gate: presumed signed-out visitors get rows past the
+                     wall hidden before first paint; js/browse-gate.js confirms the
+                     session and lifts it for members and search/filter views.
+                     The hint is the member ad-free flag js/ad-gate.js keeps in
+                     sync with the session on every page. -->
+                <script is:inline>
+                    try {
+                        const member = localStorage.getItem('aat_ad_free') === '1';
+                        const searching = new URLSearchParams(location.search).has('q');
+                        if (!member && !searching) document.documentElement.dataset.browseGate = 'locked';
+                    } catch {}
+                </script>
+                <!-- Tool Grid - pre-rendered at build time (SSR); JS hydrates compare/zap
+                     state in place and only re-renders on search/filter/sort interaction -->
+                <div class="registry px-4 pb-4 pt-2 md:px-8 md:pb-8 md:pt-4 grow overflow-y-auto" id="toolGrid" data-registry data-ssr="true" data-tool-count={tools.length}>
+                    {tools.slice(0, BROWSE_GATE_ROW_LIMIT).map((t, i) => <ToolRow tool={t} index={i} lang={lang} />)}
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Compare Floating Bar -->
+    <div id="compareFloatingBar" class="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] backdrop-blur-lg px-4 py-3 sm:px-6 shadow-[0_-20px_60px_rgba(0,0,0,0.35)]" style="transition: translate 0.3s ease; translate: 0 100%;">
+        <div class="mx-auto flex w-full max-w-[1400px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-2">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-[#7d6339] bg-[#2a1f12] px-2.5 py-1 text-[#e2c48a]">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.3"></circle>
+                            <path d="M6.4 10.7C7.8 11.2 9.5 10.6 11.3 7.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                            <path d="M10.9 7.2L12.5 6.6L12.1 8.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <span class="hidden sm:inline text-[12px]">{t(lang, 'home.compare', 'Compare')}</span>
+                    </span>
+                    <span id="compareCountText" class="text-[#fff7e8] text-sm font-semibold">{t(lang, 'home.selectTools', 'Select tools to compare')}</span>
+                </div>
+                <p id="compareHelperText" class="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#d9c7a3]">
+                    <span>{t(lang, 'home.compareHint', 'Pick up to 3 tools. Compare unlocks when you select at least 2.')}</span>
+                    <span class="inline-flex items-center gap-1.5 text-[#c9aa6e]">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <ellipse cx="10" cy="11.8" rx="6.6" ry="4.1" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.2"></ellipse>
+                            <circle cx="7.4" cy="8.8" r="2.1" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="0.8"></circle>
+                            <circle cx="12.6" cy="8.2" r="2.4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="0.8"></circle>
+                        </svg>
+                        <span class="text-[12px]">{t(lang, 'home.compareFootnote', 'idli-sized picks')}</span>
+                    </span>
+                </p>
+                <div id="compareThumbnails" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+            <div class="flex items-center gap-3 self-start sm:self-auto">
+                <button id="clearCompareBtn" class="text-[#dbc69c] hover:text-white text-sm px-3 py-1.5 transition-colors">{t(lang, 'home.clear', 'Clear')}</button>
+                <button id="compareBtn" class="cursor-pointer rounded-full border border-[#f0d08f] bg-[linear-gradient(180deg,#f1d99f,#d6b77a)] px-4 py-2 text-sm font-semibold text-[#2d1d0b] transition-all duration-300 hover:-translate-y-px hover:border-[#f4ddb0] hover:bg-[linear-gradient(180deg,#f5dfae,#e0c184)] disabled:cursor-not-allowed disabled:opacity-50">{t(lang, 'home.compare', 'Compare')}</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client-side application scripts -->
+    <script src="/dist/app.js" type="module" defer></script>
+    <script src="/dist/browse-gate.js" type="module" defer></script>
+
+</BaseLayout>

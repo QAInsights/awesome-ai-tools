@@ -38,7 +38,7 @@ const { title, activeNav, ...layoutProps } = Astro.props;
     <div class="flex h-[100dvh] overflow-hidden">
 
         <main class="flex-1 flex flex-col h-full bg-black min-w-0 relative overflow-y-auto">
-            <SiteHeader variant="page" activeNav={activeNav} title={title.replace(' | ai.dosa.dev', '').replace('ai.dosa.dev | ', '')} />
+            <SiteHeader activeNav={activeNav} title={title.replace(' | ai.dosa.dev', '').replace('ai.dosa.dev | ', '')} />
 
             <slot />
             <footer class="shrink-0 mt-auto px-6 md:px-8 pt-10 pb-8 text-center font-mono text-[11px] text-ink-disabled">

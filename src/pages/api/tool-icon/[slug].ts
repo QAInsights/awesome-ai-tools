@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ params }) => {
     const tool = getToolBySlug(params.slug ?? '');
     if (!tool) return notFound();
 
-    const upstreamUrl = toolIconUpstreamUrl(tool.url);
+    const upstreamUrl = toolIconUpstreamUrl(tool.url, tool.slug);
     if (!upstreamUrl) return notFound();
 
     let upstream: Response;
