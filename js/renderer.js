@@ -10,6 +10,7 @@ import { addOutboundUtmParams } from '../src/lib/outbound-utm.js';
 
 const ENABLE_VOTING = process.env.ENABLE_VOTING === 'true';
 let getVoteCountFn = () => 0;
+let hasLoadedVoteCountsFn = () => false;
 let isAuthenticatedFn = () => false;
 let refreshFavoriteButtonsFn = () => {};
 let refreshFollowButtonsFn = () => {};
@@ -66,6 +67,9 @@ export function setVotingContext(context = {}) {
     if (typeof context.getVoteCount === 'function') {
         getVoteCountFn = context.getVoteCount;
     }
+    if (typeof context.hasLoadedVoteCounts === 'function') {
+        hasLoadedVoteCountsFn = context.hasLoadedVoteCounts;
+    }
     if (typeof context.isAuthenticated === 'function') {
         isAuthenticatedFn = context.isAuthenticated;
     }
@@ -80,7 +84,7 @@ export function setFavoriteContext(context = {}) {
     }
 }
 
-function createZapButtonHtml(toolId, toolName, voteCount) {
+export function createZapButtonHtml(toolId, toolName, voteCount) {
     const safeId = escapeHtml(toolId);
     const safeName = escapeHtml(toolName);
     if (!ENABLE_VOTING) {
@@ -136,7 +140,7 @@ export function refreshVotingButtons() {
         if (!toolId || !toolName) return;
 
         const shown = Number(btn.querySelector?.('.zap-count')?.textContent.replace(/,/g, '')) || 0;
-        const voteCount = getVoteCountFn(toolId) || shown;
+        const voteCount = getVoteCountFn(toolId) || (hasLoadedVoteCountsFn() ? 0 : shown);
         btn.outerHTML = createZapButtonHtml(toolId, toolName, voteCount).trim();
     });
 }
@@ -420,7 +424,7 @@ function createToolRow(tool, index) {
                 </div>
             </div>
             <div class="reg-col-zap shrink-0 flex justify-end md:justify-center md:order-5">
-                <button type="button" class="compare-toggle" data-slug="${escapeHtml(tool.slug)}" aria-pressed="${isSelected(tool.slug)}" aria-label="Compare ${safeName}">Compare</button>
+                <button type="button" class="compare-toggle" data-slug="${escapeHtml(tool.slug)}" aria-pressed="${isSelected(tool.slug)}" aria-label="Compare ${safeName}">${escapeHtml(grid.dataset?.compareLabel || 'Compare')}</button>
 ${createZapButtonHtml(toolId, tool.name, initialVoteCount)}
             </div>
         </div>

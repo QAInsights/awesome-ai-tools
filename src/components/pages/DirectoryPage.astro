@@ -168,7 +168,7 @@ const jsonLd = JSON.stringify({
                 </script>
                 <!-- Tool Grid - pre-rendered at build time (SSR); JS hydrates compare/zap
                      state in place and only re-renders on search/filter/sort interaction -->
-                <div class="registry px-4 pb-4 pt-2 md:px-8 md:pb-8 md:pt-4 grow overflow-y-auto" id="toolGrid" data-registry data-ssr="true" data-tool-count={tools.length}>
+                <div class="registry px-4 pb-4 pt-2 md:px-8 md:pb-8 md:pt-4 grow overflow-y-auto" id="toolGrid" data-registry data-ssr="true" data-tool-count={tools.length} data-compare-label={t(lang, 'home.compare', 'Compare')}>
                     {tools.slice(0, BROWSE_GATE_ROW_LIMIT).map((t, i) => <ToolRow tool={t} index={i} lang={lang} />)}
                 </div>
             </div>

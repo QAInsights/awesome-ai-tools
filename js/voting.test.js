@@ -154,6 +154,16 @@ describe('voting', () => {
             global.fetch = createMockFetch();
         });
 
+        test('reports counts as loaded only after a successful fetch, even an empty one', async () => {
+            const voting = await import(`./voting.js?test=${Date.now()}`);
+            mockFetchResponse = { ok: false, status: 500 };
+            await voting.initVoting();
+            expect(voting.hasLoadedVoteCounts()).toBe(false);
+            mockFetchResponse = { ok: true, json: () => Promise.resolve({}) };
+            await voting.initVoting();
+            expect(voting.hasLoadedVoteCounts()).toBe(true);
+        });
+
         test('should strip "votes:" prefix from keys', async () => {
             mockFetchResponse = {
                 ok: true,

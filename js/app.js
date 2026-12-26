@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let syncFollowsUi = () => {};
 
     const deferredBootstrap = async () => {
-        const [{ initAuthManager }, { initVoting, getVoteCount }, favorites, follows] = await Promise.all([
+        const [{ initAuthManager }, { initVoting, getVoteCount, hasLoadedVoteCounts }, favorites, follows] = await Promise.all([
             import('./modules/auth-manager.js'),
             import('./voting.js'),
             import('./favorites.js'),
@@ -161,6 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         syncVotingUi = () => {
             setVotingContext({
                 getVoteCount,
+                hasLoadedVoteCounts,
                 isAuthenticated: () => auth.isAuthenticated()
             });
             refreshVotingButtons();

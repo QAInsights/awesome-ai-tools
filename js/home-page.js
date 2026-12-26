@@ -1,7 +1,8 @@
 /** Home page behaviour: tabs, live zap order and the compare picker (HomePage.astro). */
+import { createZapButtonHtml } from './renderer.js';
 import { compareHref, loadSearchIndex, matchupsFor, searchTools } from './site-search-index.js';
 import { createToolLogo, watchLogos } from './tool-logo.js';
-import { getVoteCount, getVoteCounts } from './voting.js';
+import { getVoteCount, getVoteCounts, hasLoadedVoteCounts } from './voting.js';
 
 const localePrefix = () => (document.documentElement.lang === 'zh-Hans' ? '/zh' : '');
 const zapId = ({ company, name }) => [company, name].map(value => value.toLowerCase().replace(/[^a-z0-9]/g, '')).join('-');
@@ -61,15 +62,13 @@ function fillRow(row, tool) {
     const compare = row.querySelector('[data-compare-tool]');
     compare.setAttribute('aria-label', `${compare.textContent} ${tool.name}`);
     compare.dataset.compareTool = tool.slug;
-    const zap = row.querySelector('.zap-btn');
-    zap.dataset.toolId = zapId(tool);
-    zap.dataset.toolName = tool.name;
-    zap.querySelector('.zap-count').textContent = getVoteCount(zapId(tool)).toLocaleString();
+    // A pending vote keeps a reference to its button, so never reuse one for another tool.
+    row.querySelector('.zap-btn').outerHTML = createZapButtonHtml(zapId(tool), tool.name, getVoteCount(zapId(tool))).trim();
 }
 
 async function syncZapOrder() {
+    if (!hasLoadedVoteCounts()) return;
     const counts = getVoteCounts();
-    if (Object.keys(counts).length === 0) return;
     const rows = [...document.querySelectorAll('[data-home-list="zapped"] > li')];
     if (!isOrderStale(rows.map(row => row.querySelector('.zap-btn').dataset.toolId), counts)) return;
     const index = await loadSearchIndex();

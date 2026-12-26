@@ -354,4 +354,27 @@ describe('renderer', () => {
         expect(voteButton.outerHTML).toContain('7');
         expect(voteButton.outerHTML).toContain('data-tool-name="Windsurf"');
     });
+
+    test('refreshVotingButtons keeps the snapshot until counts load, then trusts a missing entry', async () => {
+        ({ initRenderer, refreshVotingButtons, setVotingContext } = await import(`./renderer.js?test=${Date.now()}`));
+        initRenderer(grid);
+        const button = () => ({
+            dataset: { toolId: 'zedindustries-zed', toolName: 'Zed' },
+            querySelector: () => ({ textContent: '1,024' }),
+            outerHTML: ''
+        });
+        let loaded = false;
+        setVotingContext({ getVoteCount: () => 0, hasLoadedVoteCounts: () => loaded, isAuthenticated: () => false });
+
+        const before = button();
+        grid._state.zapButtons = [before];
+        refreshVotingButtons();
+        expect(before.outerHTML).toContain('>1,024</span>');
+
+        loaded = true;
+        const after = button();
+        grid._state.zapButtons = [after];
+        refreshVotingButtons();
+        expect(after.outerHTML).toContain('>0</span>');
+    });
 });
