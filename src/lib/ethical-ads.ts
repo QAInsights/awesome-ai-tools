@@ -33,6 +33,12 @@ export const FLOATING_AD_PLACEMENTS: { wide: FloatingAdPlacement; narrow: Floati
     narrow: { id: 'float-footer', type: 'text', style: 'fixedfooter' },
 };
 
+/** Home page: a slim text footer on every viewport, so the Compare and zap column stays clear. */
+export const FOOTER_AD_PLACEMENTS: typeof FLOATING_AD_PLACEMENTS = {
+    wide: FLOATING_AD_PLACEMENTS.narrow,
+    narrow: FLOATING_AD_PLACEMENTS.narrow,
+};
+
 /** localStorage flag set for signed-in members, who never load the ad client. */
 export const AD_FREE_STORAGE_KEY = 'aat_ad_free';
 

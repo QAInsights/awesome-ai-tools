@@ -1,0 +1,16 @@
+---
+import { toolIconSrc } from '../lib/tool-icon';
+import { getCategorySlug, type Tool } from '../lib/tools';
+
+interface Props {
+    tool: Tool;
+    eager?: boolean;
+}
+
+const { tool, eager = false } = Astro.props;
+---
+
+<span class="tool-logo" data-tool-logo>
+    <svg aria-hidden="true"><use href={`/images/nav-icons.svg#cat-${getCategorySlug(tool.categoryShort)}`}></use></svg>
+    <img src={toolIconSrc(tool.slug)} alt="" width="72" height="72" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</span>

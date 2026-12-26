@@ -8,7 +8,7 @@
  */
 import { getCategorySlug, type Tool } from '../lib/tools';
 import { addOutboundUtmParams } from '../lib/outbound-utm.js';
-import { localePrefix } from '../i18n/zh';
+import { localePrefix, t } from '../i18n/zh';
 
 interface Props {
     tool: Tool;
@@ -35,16 +35,9 @@ const displayNotes = isLong ? fullNotes.substring(0, 100) + '...' : fullNotes;
     data-slug={tool.slug}
     data-tool-name={tool.name}
     data-selected="false"
-    aria-selected="false"
 >
     <div class="tr-head">
         <div class="reg-col-name tr-name">
-            <label class="compare-checkbox" data-slug={tool.slug} title={`Select ${tool.name} for comparison`} aria-label={`Select ${tool.name} for comparison`}>
-                <input type="checkbox">
-                <span class="compare-checkbox-box">
-                    <svg class="compare-checkbox-icon" aria-hidden="true"><use href="#ic-cmp"/></svg>
-                </span>
-            </label>
             <div class="tr-name-wrap">
                 <span class="tr-arrow">&rarr;</span>
                 <a href={detailHref} class="tr-link" aria-label={`View details for ${tool.name}`}>{tool.name}</a>
@@ -62,6 +55,7 @@ const displayNotes = isLong ? fullNotes.substring(0, 100) + '...' : fullNotes;
             </div>
         </div>
         <div class="reg-col-zap tr-zap">
+            <button type="button" class="compare-toggle" data-slug={tool.slug} aria-pressed="false" aria-label={t(lang, 'home.compareTool', `Compare ${tool.name}`, { name: tool.name })}>{t(lang, 'home.compare', 'Compare')}</button>
             <button class="zap-btn sm row" data-tip="Sign in free to zap" data-tool-id={toolId} data-tool-name={tool.name}>
                 <svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>
                 <span class="zap-count">0</span>

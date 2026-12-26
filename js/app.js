@@ -11,7 +11,6 @@ import { authAttribution } from './auth-attribution.js';
 import { CollapsedSidebar } from './collapsed-sidebar.js';
 import { initGradientSelection } from './gradient-selection.js';
 import { initFilterManager } from './modules/filter-manager.js';
-import { initGlobalSearch } from './modules/global-search.js';
 import { initUiManager } from './modules/ui-manager.js';
 import { initSortManager } from './modules/sort-manager.js';
 import { createCatalogLoader } from './home-catalog.js';
@@ -23,7 +22,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (topPickAlert) initializeTopPickAlert(topPickAlert);
     initializeStackShare();
     initializeNewsSubscribe();
-    initGlobalSearch();
     initGradientSelection();
     const grid = document.getElementById('toolGrid');
     const searchInput = document.getElementById('searchInput');
@@ -106,7 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let syncFollowsUi = () => {};
 
     const deferredBootstrap = async () => {
-        const [{ initAuthManager }, { initVoting, getVoteCount }, favorites, follows] = await Promise.all([
+        const [{ initAuthManager }, { initVoting, getVoteCount, hasLoadedVoteCounts }, favorites, follows] = await Promise.all([
             import('./modules/auth-manager.js'),
             import('./voting.js'),
             import('./favorites.js'),
@@ -163,6 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         syncVotingUi = () => {
             setVotingContext({
                 getVoteCount,
+                hasLoadedVoteCounts,
                 isAuthenticated: () => auth.isAuthenticated()
             });
             refreshVotingButtons();

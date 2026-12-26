@@ -3,7 +3,8 @@
  */
 
 import { describe, test, expect } from 'bun:test';
-import { formatFilterStatus, initFilterManager, isSearchShortcutEvent } from './filter-manager.js';
+import { formatFilterStatus, initFilterManager } from './filter-manager.js';
+import { isSearchShortcutEvent } from './search-shortcut.js';
 
 function evt(overrides = {}) {
     return { key: '/', target: { tagName: 'DIV' }, ...overrides };
@@ -59,7 +60,7 @@ describe('filter status', () => {
 });
 
 describe('filter manager search shortcut', () => {
-    test('opens the nav island before focusing search', () => {
+    test('focuses the directory search', () => {
         const calls = [];
         let keydown;
         const input = {
@@ -88,7 +89,7 @@ describe('filter manager search shortcut', () => {
                 target: { tagName: 'BODY' },
                 preventDefault() {},
             });
-            expect(calls).toEqual(['nav-island:open', 'focus']);
+            expect(calls).toEqual(['focus']);
         } finally {
             if (originalDocument) globalThis.document = originalDocument;
             else delete globalThis.document;
@@ -109,7 +110,10 @@ describe('filter manager search shortcut', () => {
             },
             classList: { toggle() {}, remove() {} },
         };
+        const styles = {};
         const accordionContent = {
+            offsetParent: { getBoundingClientRect: () => ({ top: 230 }) },
+            style: { setProperty: (name, value) => { styles[name] = value; } },
             classList: {
                 hidden: true,
                 contains(cls) { return cls === 'hidden' && this.hidden; },
@@ -149,6 +153,7 @@ describe('filter manager search shortcut', () => {
             expect(appended.length).toBe(0);
 
             await clickHandler({ stopPropagation() {} });
+            expect(styles['--filter-top']).toBe('230px');
             expect(appended.length).toBe(1);
             expect(appended[0].children.length).toBe(2);
             expect(appended[0].children[0].innerHTML).toContain('loading="lazy" decoding="async"');

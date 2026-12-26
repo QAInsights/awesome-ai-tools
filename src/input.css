@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/home.css";
 @plugin "@tailwindcss/typography";
 @source "../index.html";
 @source "../js/**/*.js";
@@ -64,8 +65,9 @@
         @apply absolute top-[calc(100%+12px)] left-6 right-6 bg-[#0a0a0a]/95 backdrop-blur-3xl border border-[#222] rounded-[32px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.9)] z-50;
     }
     #filterAccordion:not(.hidden) {
-        max-height: 85vh;
+        max-height: min(85dvh, calc(100dvh - var(--filter-top, 0px) - var(--ea-float-h, 0px) - 24px));
         opacity: 1;
+        overscroll-behavior: contain;
         overflow-y: auto;
     }
     
@@ -83,12 +85,23 @@
         position: relative;
     }
 
+    .search-icon {
+        @apply absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-[#8b8b8b] pointer-events-none;
+    }
+
+    .search-clear {
+        @apply hidden absolute right-1 top-1/2 -translate-y-1/2 size-11 text-[22px] leading-none text-ink-secondary hover:text-white cursor-pointer;
+    }
+    .search-clear.visible {
+        display: block;
+    }
+
     .search-input {
         min-height: 52px;
         border: 1px solid #2a2a2a;
         background: #151515;
         color: #f5f2eb;
-        padding: 0.9rem 6rem 0.9rem 2.9rem;
+        padding: 0.9rem 3rem 0.9rem 2.9rem;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
     }
 
@@ -98,6 +111,10 @@
             padding-top: 0.9rem;
             padding-bottom: 0.9rem;
         }
+    }
+
+    .search-input::-webkit-search-cancel-button {
+        display: none;
     }
 
     .search-input::placeholder {
@@ -702,8 +719,7 @@
         }
 
         .reg-col-zap {
-            flex: 0 0 120px;
-            padding-right: 1.5rem;
+            flex: 0 0 196px;
         }
     }
 
@@ -774,95 +790,20 @@
         background-color: rgba(214, 183, 122, 0.05);
     }
 
-    .compare-checkbox {
-        @apply relative inline-flex items-center justify-center cursor-pointer shrink-0 select-none;
-        width: 20px;
-        height: 20px;
-        padding: 4px;
-        margin: -4px;
+    .compare-toggle {
+        @apply shrink-0 min-h-11 px-3 rounded-lg text-[14px] text-ink-secondary cursor-pointer transition-colors hover:text-gold disabled:opacity-40 disabled:cursor-not-allowed;
     }
-
-    .compare-checkbox input {
-        @apply sr-only;
+    @media (max-width: 767px) {
+        .reg-col-zap {
+            flex-direction: column-reverse;
+            align-items: flex-end;
+        }
+        .compare-toggle {
+            padding-right: 0;
+        }
     }
-
-    .compare-checkbox-box {
-        @apply relative flex items-center justify-center border transition-all duration-200;
-        width: 20px !important;
-        height: 20px !important;
-        min-width: 20px;
-        min-height: 20px;
-        max-width: 20px;
-        max-height: 20px;
-        aspect-ratio: 1 / 1;
-        border-radius: 50% !important;
-        background:
-            radial-gradient(circle at 25% 30%, rgba(200, 150, 80, 0.15) 0 8%, transparent 9%),
-            radial-gradient(circle at 70% 45%, rgba(180, 140, 70, 0.12) 0 6%, transparent 7%),
-            radial-gradient(circle at 45% 65%, rgba(190, 145, 75, 0.1) 0 7%, transparent 8%),
-            radial-gradient(circle at 60% 25%, rgba(185, 140, 70, 0.13) 0 5%, transparent 6%),
-            linear-gradient(135deg, #fffef8 0%, #fdf9f0 50%, #faf5e8 100%);
-        border-color: #e8dcc8;
-        box-shadow:
-            inset 0 0.5px 1px rgba(255, 255, 255, 0.8),
-            inset 0 -0.5px 1px rgba(200, 180, 140, 0.2),
-            0 0 0 1px rgba(230, 220, 200, 0.3);
-    }
-
-    .compare-checkbox:hover .compare-checkbox-box {
-        border-color: #f0e6d6;
-        transform: translateY(-1px) scale(1.05);
-        box-shadow:
-            inset 0 0.5px 1px rgba(255, 255, 255, 0.9),
-            inset 0 -0.5px 1px rgba(200, 180, 140, 0.25),
-            0 4px 12px rgba(200, 180, 140, 0.2);
-    }
-
-    .compare-checkbox.active .compare-checkbox-box {
-        background:
-            radial-gradient(circle at 25% 30%, rgba(200, 150, 80, 0.2) 0 8%, transparent 9%),
-            radial-gradient(circle at 70% 45%, rgba(180, 140, 70, 0.18) 0 6%, transparent 7%),
-            radial-gradient(circle at 45% 65%, rgba(190, 145, 75, 0.15) 0 7%, transparent 8%),
-            radial-gradient(circle at 60% 25%, rgba(185, 140, 70, 0.17) 0 5%, transparent 6%),
-            linear-gradient(135deg, #fffef5 0%, #fdf8ed 50%, #faf3e0 100%);
-        border-color: #f5e8d0;
-        color: #2b1706;
-        box-shadow:
-            inset 0 0.5px 1px rgba(255, 255, 255, 0.9),
-            0 0 0 3px rgba(250, 240, 220, 0.3),
-            0 6px 16px rgba(200, 180, 140, 0.25);
-    }
-
-    .compare-checkbox.active .compare-checkbox-box::after {
-        content: '';
-        position: absolute;
-        inset: 2px;
-        border-radius: 50%;
-        border-top: 0.5px solid rgba(255, 255, 255, 0.5);
-        border-right: 0.5px solid rgba(255, 255, 255, 0.2);
-        border-bottom: 0.5px solid rgba(200, 180, 140, 0.15);
-        border-left: 0.5px solid rgba(200, 180, 140, 0.15);
-        opacity: 0.6;
-        pointer-events: none;
-    }
-
-    .compare-checkbox.compare-checkbox-disabled {
-        cursor: not-allowed;
-        opacity: 0.45;
-    }
-
-    .compare-checkbox-icon {
-        width: 12px;
-        height: 12px;
-        opacity: 0;
-        transform: scale(0.75);
-        transition: opacity 0.18s ease, transform 0.18s ease;
-        filter: drop-shadow(0 1px 0 rgba(255, 252, 243, 0.2));
-    }
-
-    .compare-checkbox.active .compare-checkbox-icon {
-        opacity: 1;
-        transform: scale(1);
+    .compare-toggle[aria-pressed="true"] {
+        @apply text-gold underline underline-offset-4;
     }
 
     .compare-pill {
@@ -924,21 +865,6 @@
     .compare-row {
             padding-inline: 0.7rem;
             margin-inline: -0.7rem;
-        }
-
-        .compare-checkbox {
-            width: 24px;
-            height: 24px;
-        }
-
-        .compare-checkbox-box {
-            width: 24px !important;
-            height: 24px !important;
-            min-width: 24px;
-            min-height: 24px;
-            max-width: 24px;
-            max-height: 24px;
-            aspect-ratio: 1 / 1;
         }
     }
 
@@ -1171,21 +1097,9 @@ body:has([data-ea-style="fixedfooter"].loaded) [data-onboarding-float] {
 [data-house-ad][hidden] {
     display: none !important;
 }
-.ni-promos-row .ni-promo,
-.ni-promos-row [data-house-ad]:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-.ni-promos-row .ni-promo > a:last-child,
-.ni-promos-row [data-house-ad] > a:last-child {
-    margin-top: auto;
-    padding-top: 0.5rem;
-}
-
 /* Browse gate (js/browse-gate.js): signed-out visitors on the default
    directory view see the first 30 rows; the wall stays until sign-in.
-   index.astro sets <html data-browse-gate="locked"> pre-paint so the
+   DirectoryPage.astro sets <html data-browse-gate="locked"> pre-paint so the
    full list never flashes; the module then controls the same hiding
    via .browse-gated on the grid so filtered/search views (which rebuild
    the grid) are never clipped. Rows are <div> children of #toolGrid;

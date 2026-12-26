@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
     DEFAULT_ETHICAL_ADS_PUBLISHER,
     FLOATING_AD_PLACEMENTS,
+    FOOTER_AD_PLACEMENTS,
     MAX_AD_KEYWORDS,
     adKeywords,
     ethicalAdsPublisher,
@@ -66,6 +67,11 @@ describe('adKeywords', () => {
         const topics = Array.from({ length: 12 }, (_, i) => `topic ${i}`);
         expect(adKeywords(topics).split('|')).toHaveLength(MAX_AD_KEYWORDS);
     });
+});
+
+test('the home page uses the text footer on every viewport', () => {
+    expect(FOOTER_AD_PLACEMENTS.wide).toEqual(FLOATING_AD_PLACEMENTS.narrow);
+    expect(FOOTER_AD_PLACEMENTS.narrow).toEqual(FLOATING_AD_PLACEMENTS.narrow);
 });
 
 describe('FLOATING_AD_PLACEMENTS', () => {

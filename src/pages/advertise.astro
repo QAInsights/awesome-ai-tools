@@ -1,6 +1,6 @@
 ---
 /**
- * /advertise - sponsorship landing page for the "Featured" sidebar slot.
+ * /advertise - sponsorship landing page for the "Featured" slot.
  *
  * Replaces the bare external booking link with a real pitch page:
  * who the audience is, where the placement appears, and a booking CTA.
@@ -23,7 +23,7 @@ const toolCount = tools.length;
 const categoryCount = getCategoriesDetailed().length;
 const comparisonCount = getResolvedComparisons().length;
 const postCount = (await getCollection('blog', ({ data }: { data: { draft?: boolean } }) => data.draft !== true)).length;
-// The Featured slot renders inside the shared sidebar on every page:
+// The Featured slot renders on the home page and in the search menu on every page:
 // directory + tool + category + comparison + blog + utility pages.
 const pageCount = toolCount + categoryCount + comparisonCount + postCount + 6;
 
@@ -115,7 +115,7 @@ const pricingTiers = [
 ];
 
 const pricingIncludes = [
-    'Featured slot in the sidebar of every page, site-wide',
+    'Featured slot on the home page and in the search menu on every page',
     'Mention in every daily Today in AI newsletter issue',
     'One copy change per month, no extra charge',
     'Reach report at the end of the term',
@@ -128,7 +128,7 @@ const faqs = [
     },
     {
         q: 'Where does my placement appear?',
-        a: `The "Featured" slot lives in the sidebar that renders on every page of the site - the directory homepage, all ${toolCount} tool detail pages, and all ${categoryCount} category pages. One booking, site-wide presence.`,
+        a: `The "Featured" slot sits right below the top 10 tools on the home page and in the search menu on every page: the full directory, all ${toolCount} tool detail pages, and all ${categoryCount} category pages. One booking, site-wide presence.`,
     },
     {
         q: 'Can I get traffic stats before booking?',
@@ -175,7 +175,7 @@ const faqs = [
                     ))}
                 </dl>
                 <p class="mt-4 text-[13px] text-ink-secondary leading-relaxed">
-                    Reach developers choosing AI tools with a site-wide Featured sidebar slot and a mention in the daily Today in AI newsletter. Founding sponsorship starts at $149/mo.
+                    Reach developers choosing AI tools with a site-wide Featured slot and a mention in the daily Today in AI newsletter. Founding sponsorship starts at $149/mo.
                 </p>
                 <p class="mt-2 text-[12px] text-ink-muted">
                     PostHog and site engagement snapshots, separate from the daily Cloudflare Web Analytics Reach figures below.
@@ -310,7 +310,7 @@ const faqs = [
                     </div>
                 </div>
                 <p class="text-[13px] text-ink-muted mt-3 leading-relaxed">
-                    Rendered in the sidebar of every page - directory, tool pages, and category pages - and
+                    Shown on the home page and in the search menu of every page, including tool and category pages, and
                     repeated in each daily Today in AI newsletter issue.
                 </p>
             </div>

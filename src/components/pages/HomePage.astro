@@ -1,292 +1,245 @@
 ---
 /**
- * Main index page - the tool directory.
- *
- * Build-time: Fetches all tool data (README + enriched JSON).
- * Runtime:    Search, filter, sort, and voting are hydrated via client script.
- *
- * Key differences from the old index.html:
- *   - Tool cards are NOT pre-rendered in HTML - the grid is populated by
- *     client-side JS (same as before) reading a build-time injected JSON blob.
- *   - Site navigation lives in SiteHeader (NavIsland), not inline HTML.
- *   - Layout is static and does not require runtime shell injection.
+ * Home page (/ and /zh): ten featured tools, a two-tool comparison, the daily
+ * brief, categories and ad placements. The full directory is DirectoryPage.
  */
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import TopAdvertBanner from '../../components/TopAdvertBanner.astro';
-import TodayPromos from '../../components/TodayPromos.astro';
-import ToolRow from '../../components/ToolRow.astro';
+import SiteHeader from '../SiteHeader.astro';
+import HomeToolRow from '../HomeToolRow.astro';
+import HouseAdLine from '../HouseAdLine.astro';
+import ToolLogo from '../ToolLogo.astro';
 import { formatDate, getAllTools, getCategoriesDetailed, getLatestUpdate } from '../../lib/tools';
-import { BROWSE_GATE_ROW_LIMIT } from '../../../js/browse-gate.js';
-import { getDropDays, formatDropDateShort } from '../../lib/drops';
+import { getMostZapped, getNewest, getTrendingNow } from '../../lib/home-lists';
+import { getComparisonsForTool } from '../../lib/compare';
 import { ORGANIZATION } from '../../lib/site';
-import { localizedCanonical } from '../../lib/i18n-urls';
-import { t, localePrefix } from '../../i18n/zh';
+import { localizedCanonical, localizedHref } from '../../lib/i18n-urls';
+import { t, zhCategoryName } from '../../i18n/zh';
 
 interface Props {
     lang?: string;
 }
 
 const { lang = 'en' } = Astro.props;
-
 const tools = getAllTools();
 const categories = getCategoriesDetailed();
-const categoryCount = new Set(tools.map(t => t.category)).size;
-
-// Honest freshness signal: the latest lastUpdated stamp from the enrichment
-// pipeline. Falls back to the build date only when no tool is dated.
 const latestUpdate = getLatestUpdate(tools);
-const latestUpdateLabel = latestUpdate ? formatDate(latestUpdate) : '';
-const latestDrop = getDropDays().find(day => day.tools.length > 0) ?? null;
-const latestDropNames = latestDrop ? latestDrop.tools.map(tool => tool.name) : [];
-const latestDropCount = latestDropNames.length;
-const latestDropPreview = latestDropNames.length > 3
-    ? `${latestDropNames.slice(0, 3).join(', ')} +${latestDropNames.length - 3}`
-    : latestDropNames.join(', ');
-const latestDropCountLabel = t(lang, 'home.freshDropsCount', `${latestDropCount} new ${latestDropCount === 1 ? 'tool' : 'tools'}`, { n: latestDropCount });
-const p = localePrefix(lang);
+const updatedLabel = latestUpdate ? formatDate(latestUpdate) : '';
+const directoryHref = localizedHref(lang, '/tools');
 
-// Build structured data JSON-LD
+const tabs = [
+    { id: 'zapped', label: t(lang, 'home.tabZapped', 'Most zapped'), entries: getMostZapped() },
+    { id: 'trending', label: t(lang, 'home.tabTrending', 'Trending'), entries: getTrendingNow() },
+    { id: 'new', label: t(lang, 'home.tabNew', 'New'), entries: getNewest() },
+].filter(tab => tab.entries.length > 0);
+
+const versus = tabs[0]!.entries.slice(0, 2).map(entry => entry.tool);
+const curatedPair = getComparisonsForTool(versus[0]!.slug).find(({ a, b }) => a === versus[1]!.slug || b === versus[1]!.slug);
+const versusHref = curatedPair ? `/compare/${curatedPair.slug}` : `/compare?tools=${versus.map(tool => tool.slug).join(',')}`;
+
+const news = (await getCollection('blog', ({ data }) => data.draft !== true && data.tags?.includes('news')))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .slice(0, 3);
+const [lead, ...olderNews] = news;
+const shortDate = (date: Date) => date.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+const canonical = localizedCanonical(lang, '/');
+const inLanguage = lang === 'zh' ? 'zh' : 'en';
 const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
+    '@context': 'https://schema.org',
+    '@graph': [
         {
-            "@type": "WebSite",
-            "@id": "https://ai.dosa.dev/#website",
-            "url": "https://ai.dosa.dev",
-            "name": "AI Dosa",
-            "alternateName": ["ai.dosa.dev", "Awesome AI Tools"],
-            "description": "AI Dosa (ai.dosa.dev) — a curated directory of AI-powered coding tools, autonomous agents, side-by-side comparisons, migration guides, and cost calculators.",
-            "inLanguage": lang === 'zh' ? 'zh' : 'en',
-            "potentialAction": {
-                "@type": "SearchAction",
-                "target": { "@type": "EntryPoint", "urlTemplate": "https://ai.dosa.dev/?q={search_term_string}" },
-                "query-input": "required name=search_term_string"
-            }
+            '@type': 'WebSite',
+            '@id': 'https://ai.dosa.dev/#website',
+            url: 'https://ai.dosa.dev',
+            name: 'AI Dosa',
+            alternateName: ['ai.dosa.dev', 'Awesome AI Tools'],
+            description: 'AI Dosa (ai.dosa.dev) is a curated directory of AI-powered coding tools, autonomous agents, side-by-side comparisons, migration guides, and cost calculators.',
+            inLanguage,
+            potentialAction: {
+                '@type': 'SearchAction',
+                target: { '@type': 'EntryPoint', urlTemplate: 'https://ai.dosa.dev/tools?q={search_term_string}' },
+                'query-input': 'required name=search_term_string',
+            },
         },
         {
-            "@type": "CollectionPage",
-            "@id": `${localizedCanonical(lang, '/')}#collection`,
-            "url": localizedCanonical(lang, '/'),
-            "name": "AI Dosa — Awesome AI Coding Tools Directory",
-            "description": `${tools.length}+ manually curated AI-powered coding tools across 12 categories.`,
-            "isPartOf": { "@id": "https://ai.dosa.dev/#website" },
-            "publisher": { "@id": "https://ai.dosa.dev/#organization" },
-            "about": { "@type": "Thing", "name": "AI-powered developer tools" },
-            "keywords": "AI IDE, AI coding assistant, terminal agent, autonomous agent, vibe coding, AI code review",
-            "inLanguage": lang === 'zh' ? 'zh' : 'en',
-            "dateModified": latestUpdate ?? new Date().toISOString().slice(0, 10),
-            "image": { "@type": "ImageObject", "url": "https://ai.dosa.dev/images/og-image.png", "width": 1200, "height": 630 }
+            '@type': 'WebPage',
+            '@id': `${canonical}#webpage`,
+            url: canonical,
+            name: 'AI Dosa: AI coding tools directory',
+            isPartOf: { '@id': 'https://ai.dosa.dev/#website' },
+            publisher: { '@id': 'https://ai.dosa.dev/#organization' },
+            inLanguage,
+            dateModified: latestUpdate ?? new Date().toISOString().slice(0, 10),
+            image: { '@type': 'ImageObject', url: 'https://ai.dosa.dev/images/og-image.png', width: 1200, height: 630 },
         },
         ORGANIZATION,
         {
-            "@type": "ItemList",
-            "@id": "https://ai.dosa.dev/#toollist",
-            "name": "Curated AI Coding Tools",
-            "numberOfItems": tools.length,
-            "itemListElement": tools.map((t, i) => ({
-                "@type": "ListItem",
-                "position": i + 1,
-                "name": t.name,
-                "url": `https://ai.dosa.dev/tools/${t.slug}`
-            }))
-        }
-    ]
+            '@type': 'ItemList',
+            '@id': `${canonical}#featured`,
+            name: 'Most zapped AI coding tools',
+            numberOfItems: tabs[0]!.entries.length,
+            itemListElement: tabs[0]!.entries.map(({ tool }, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: tool.name,
+                url: `https://ai.dosa.dev/tools/${tool.slug}`,
+            })),
+        },
+    ],
 });
-
 ---
 
 <BaseLayout
-    title={lang === 'zh' ? t(lang, 'home.metaTitle', `AI Dosa — ${tools.length}+ Curated AI Coding Tools, IDEs & Agents | ai.dosa.dev`, { n: tools.length }) : `AI Dosa — ${tools.length}+ Curated AI Coding Tools, IDEs, Agents & Comparisons | ai.dosa.dev`}
-    description={lang === 'zh' ? t(lang, 'home.metaDesc', `AI Dosa (ai.dosa.dev): ${tools.length}+ manually curated AI coding tools across 12 categories: AI IDEs, CLI agents, autonomous agents, side-by-side comparisons, migration guides, and cost calculators.`, { n: tools.length, cats: categoryCount }) : `AI Dosa (ai.dosa.dev): ${tools.length}+ manually curated AI coding tools across 12 categories: AI IDEs, CLI agents, autonomous agents, side-by-side comparisons, migration guides, and cost calculators.`}
+    title={t(lang, 'home.metaTitle', `AI Dosa — ${tools.length}+ Curated AI Coding Tools, IDEs, Agents & Comparisons | ai.dosa.dev`, { n: tools.length })}
+    description={t(lang, 'home.metaDesc', `AI Dosa (ai.dosa.dev): ${tools.length}+ manually curated AI coding tools across ${categories.length} categories: AI IDEs, CLI agents, autonomous agents, side-by-side comparisons, migration guides, and cost calculators.`, { n: tools.length, cats: categories.length })}
     keywords={t(lang, 'home.keywords', 'AI Dosa, ai.dosa.dev, AI tools, AI coding tools, best AI IDE, AI coding assistant, terminal AI agent, autonomous coding agent, AI code review, vibe coding tools, Grok Build alternatives, Cursor alternatives, curated list, dosa.dev')}
-    canonical={localizedCanonical(lang, '/')}
+    canonical={canonical}
     lang={lang}
     i18nPath="/"
     jsonLd={jsonLd}
+    adStyle="footer"
 >
-    <svg aria-hidden="true" class="hidden" width="0" height="0">
-        <symbol id="ic-cmp" viewBox="0 0 16 16" fill="none">
-            <path d="M4.75 10.5C6.4 11.2 8.5 10.4 10.75 6.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-            <path d="M10.1 6.3L12 5.5L11.55 7.55" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </symbol>
-        <symbol id="ic-fav" viewBox="0 0 24 24">
-            <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.75L6 21V4.75Z"/>
-        </symbol>
-        <symbol id="ic-fol" viewBox="0 0 24 24">
-            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>
-        </symbol>
-        <symbol id="ic-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            <polyline points="15 3 21 3 21 9"/>
-            <line x1="10" y1="14" x2="21" y2="3"/>
-        </symbol>
-        <symbol id="ic-zap" viewBox="0 0 24 24">
-            <path fill="currentColor" d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/>
-        </symbol>
-        <symbol id="ic-sort" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 6.5L8 3.5L11 6.5"/>
-            <path d="M5 9.5L8 12.5L11 9.5"/>
-        </symbol>
-        <symbol id="ic-sort-asc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 12.5V3.5"/>
-            <path d="M4.5 7L8 3.5L11.5 7"/>
-        </symbol>
-        <symbol id="ic-sort-desc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3.5V12.5"/>
-            <path d="M4.5 9L8 12.5L11.5 9"/>
-        </symbol>
-    </svg>
-    <div class="flex h-[100dvh] overflow-hidden">
+    <Fragment slot="head">
+        <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <script is:inline define:vars={{ directoryHref }}>
+            // Search moved to the directory page; keep old /?q= links working.
+            const query = new URLSearchParams(location.search).get('q');
+            if (query) location.replace(`${directoryHref}?q=${encodeURIComponent(query)}`);
+        </script>
+    </Fragment>
 
-        <main class="flex-1 flex flex-col h-full bg-black min-w-0 relative">
-            <TopAdvertBanner />
-            <div class="max-w-[1400px] mx-auto w-full flex flex-col flex-1 min-h-0">
-                <SiteHeader variant="index" lang={lang} i18nPath="/" showBanner={false}>
-                    <button id="filterAccordionBtn" class="refine-btn flex h-[52px] items-center gap-2.5 px-4 md:px-5 rounded-2xl text-sm font-medium transition-all active:scale-[0.98] shrink-0">
-                        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-                        </svg>
-                        <span class="hidden sm:inline">{t(lang, 'home.scope', 'Scope')}</span>
-                        <span id="activeFilterBadge" class="hidden font-mono text-[10px] bg-white text-black px-1.5 py-0.5 rounded-full"></span>
-                    </button>
-                    <!-- Filter Mega Menu Overlay -->
-                    <div id="filterAccordion" class="hidden" slot="overlay">
-                        <div class="px-5 pt-3 pb-4">
-                            <div class="text-[13px] text-[#a3a3a3] mb-6 px-1">{t(lang, 'home.browseByCategory', 'Browse by category')}</div>
-                            <div id="categoryFilters">
-                                <!-- Cards injected via JS -->
-                            </div>
-                        </div>
-                    </div>
-                </SiteHeader>
-                <!-- Hero: one-line orientation for first-time visitors -->
-                <div class="px-4 md:px-8 pt-6 md:pt-8 pb-2 shrink-0 flex items-start gap-6">
-                    <div class="fresh-drops-hero min-w-0 flex-1">
-                        <p class="text-sm text-[#737373] mb-2.5">
-                            {t(lang, 'home.heroStats', `${tools.length} tools in ${categoryCount} categories`, { tools: tools.length, cats: categoryCount })}{latestUpdateLabel && <>&nbsp;&middot; {t(lang, 'home.heroUpdated', `Updated ${latestUpdateLabel}`, { date: latestUpdateLabel })}</>}
-                        </p>
-                        <p class="text-[22px] md:text-[28px] font-semibold text-white leading-tight tracking-tight m-0">
-                            {t(lang, 'home.heroTitle1', 'Find your ')}<span class="text-[#e2c48a]">{t(lang, 'home.heroTitleGold', 'AI coding stack')}</span>
-                        </p>
-                        <span class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                            <a href="/trending" class="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#a3a3a3] hover:text-[#e2c48a] transition-colors">{t(lang, 'home.trending', 'Trending this week →')}</a>
-                            <a href="/developers" class="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#a3a3a3] hover:text-[#e2c48a] transition-colors">API &amp; Docs →</a>
-                            <a href="https://github.com/QAInsights/awesome-ai-tools" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#a3a3a3] hover:text-[#e2c48a] transition-colors">GitHub ↗</a>
-                            {latestDrop && latestDropCount > 0 && (
-                                <a href="/new" class="fresh-drops-pill group inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-border bg-white/[0.02] px-3 py-1.5 transition-colors hover:border-border-strong hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
-                                    <span class="shrink-0 text-[12px] text-ink-secondary">
-                                        {t(lang, 'home.freshDrops', 'Fresh drops')}<span class="fresh-drops-date"> · <time class="font-mono" datetime={latestDrop.date}>{formatDropDateShort(latestDrop.date)}</time></span>
-                                    </span>
-                                    <span class="fresh-drops-divider h-3 w-px shrink-0 bg-border" aria-hidden="true"></span>
-                                    <span class="min-w-0 truncate text-[13px] font-medium text-ink">{latestDropPreview}</span>
-                                    <span class="fresh-drops-count-full shrink-0 font-mono text-[11px] text-gold-soft transition-transform group-hover:translate-x-0.5">{latestDropCountLabel} →</span>
-                                    <span class="fresh-drops-count-compact shrink-0 font-mono text-[11px] text-gold-soft transition-transform group-hover:translate-x-0.5">+{latestDropCount} →</span>
-                                </a>
-                            )}
-                        </span>
-                    </div>
-                    <div class="hidden xl:block ml-auto w-full max-w-[640px]">
-                        <TodayPromos layout="row" />
-                    </div>
-                </div>
+    <main class="hm">
+        <SiteHeader lang={lang} i18nPath="/" />
 
-                <nav aria-label={t(lang, 'home.browseByCategory', 'Browse by Category')} class="shrink-0 px-4 md:px-8 py-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#a3a3a3]">
-                    {categories.map(category => <a class="hover:text-white hover:underline" href={`${p}/category/${category.slug}`}>{category.short}</a>)}
-                </nav>
-                <div id="catalogError" hidden class="px-4 md:px-8 py-2 text-sm text-[#a3a3a3]" role="status">
-                    Unable to load tools. <button id="catalogRetry" type="button" class="underline">Try again</button>
-                </div>
-
-                <!-- Table Header -->
-                <div class="table-header hidden md:flex items-center px-8 py-5 border-b border-[#222] text-[14px] font-medium text-[#a3a3a3] bg-black shrink-0 transition-all duration-300 sticky top-[64px] z-10 overflow-y-auto" id="tableHeader">
-                    <div class="reg-col-name text-sm transition-all duration-300 cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="name" aria-sort="none" id="thName">{t(lang, 'home.thName', 'Name')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
-                    <div class="reg-col-company text-sm cursor-pointer hover:text-white select-none flex items-center gap-2" data-sort="company" aria-sort="none">{t(lang, 'home.thCompany', 'Company')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
-                    <div class="reg-col-desc text-sm cursor-pointer hover:text-white select-none" style="pointer-events: none;">{t(lang, 'home.thDesc', 'Description')}</div>
-                    <div class="reg-col-category hidden lg:flex text-sm cursor-pointer hover:text-white select-none items-center justify-center gap-2" data-sort="category" aria-sort="none">{t(lang, 'home.thCategory', 'Category')} <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
-                    <div class="reg-col-zap text-sm cursor-pointer hover:text-white select-none flex items-center justify-center gap-2" data-sort="votes" aria-sort="none"><svg class="zap-icon" aria-hidden="true"><use href="#ic-zap"/></svg>Zap <span class="sort-icon inline-flex items-center opacity-50" data-sort-dir="none" aria-hidden="true"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16"><use href="#ic-sort"/></svg></span></div>
-                </div>
-
-                <!-- Browse gate: presumed signed-out visitors get rows past the
-                     wall hidden before first paint; js/browse-gate.js confirms the
-                     session and lifts it for members and search/filter views.
-                     The hint is the member ad-free flag js/ad-gate.js keeps in
-                     sync with the session on every page. -->
-                <script is:inline>
-                    try {
-                        const member = localStorage.getItem('aat_ad_free') === '1';
-                        const searching = new URLSearchParams(location.search).has('q');
-                        if (!member && !searching) document.documentElement.dataset.browseGate = 'locked';
-                    } catch {}
-                </script>
-                <!-- Tool Grid - pre-rendered at build time (SSR); JS hydrates compare/zap
-                     state in place and only re-renders on search/filter/sort interaction -->
-                <div class="registry px-4 pb-4 pt-2 md:px-8 md:pb-8 md:pt-4 grow overflow-y-auto" id="toolGrid" data-registry data-ssr="true" data-tool-count={tools.length}>
-                    {tools.slice(0, BROWSE_GATE_ROW_LIMIT).map((t, i) => <ToolRow tool={t} index={i} lang={lang} />)}
+        <section class="hm-wrap" aria-labelledby="homeTitle">
+            <h1 id="homeTitle">{t(lang, 'home.heroTitle1', 'Find your ')}<em>{t(lang, 'home.heroTitleGold', 'AI coding stack')}</em></h1>
+            <div class="hm-bar">
+                <p>{t(lang, 'home.handPicked', `${tools.length} hand-picked tools.`, { n: tools.length })}{updatedLabel && ` ${t(lang, 'home.heroUpdated', `Updated ${updatedLabel}`, { date: updatedLabel })}`}</p>
+                <div class="hm-tabs" role="tablist" aria-label={t(lang, 'home.tabsLabel', 'Featured tools')} data-home-tabs>
+                    {tabs.map((tab, i) => (
+                        <button type="button" role="tab" id={`home-tab-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`home-panel-${tab.id}`} tabindex={i === 0 ? 0 : -1}>{tab.label}</button>
+                    ))}
                 </div>
             </div>
-        </main>
+            <div id="homeTools">
+                {tabs.map((tab, i) => (
+                    <div role="tabpanel" id={`home-panel-${tab.id}`} aria-labelledby={`home-tab-${tab.id}`} hidden={i !== 0}>
+                        <ul class="hm-list" data-home-list={tab.id}>
+                            {tab.entries.map((entry, position) => <HomeToolRow entry={entry} lang={lang} eager={i === 0 && position < 6} />)}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            <a class="hm-all" href={directoryHref}>
+                <span>{t(lang, 'home.seeAll', `See all ${tools.length} tools`, { n: tools.length })}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"></path></svg>
+            </a>
+            <aside class="hm-featured" aria-label={t(lang, 'home.featuredLabel', 'Featured sponsor')}>
+                <p><b>{t(lang, 'home.featuredTitle', 'Your AI tool here')}</b><span>{t(lang, 'home.featuredCopy', 'Featured: seen by developers on every page, from $149 a month.')}</span></p>
+                <a class="hm-btn hm-btn-gold" href="/advertise">{t(lang, 'nav.bookSpace', 'Book this space')}</a>
+            </aside>
+        </section>
 
-    </div>
-
-    <!-- Compare Floating Bar -->
-    <div id="compareFloatingBar" class="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] backdrop-blur-lg px-4 py-3 sm:px-6 shadow-[0_-20px_60px_rgba(0,0,0,0.35)]" style="transition: translate 0.3s ease; translate: 0 100%;">
-        <div class="mx-auto flex w-full max-w-[1400px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-col gap-2">
-                <div class="flex flex-wrap items-center gap-3">
-                    <span class="inline-flex items-center gap-2 rounded-full border border-[#7d6339] bg-[#2a1f12] px-2.5 py-1 text-[#e2c48a]">
-                        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <circle cx="10" cy="10" r="7" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.3"></circle>
-                            <path d="M6.4 10.7C7.8 11.2 9.5 10.6 11.3 7.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
-                            <path d="M10.9 7.2L12.5 6.6L12.1 8.2" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                        <span class="hidden sm:inline text-[12px]">{t(lang, 'home.compare', 'Compare')}</span>
-                    </span>
-                    <span id="compareCountText" class="text-[#fff7e8] text-sm font-semibold">{t(lang, 'home.selectTools', 'Select tools to compare')}</span>
+        <section class="hm-versus" aria-labelledby="versusTitle">
+            <div class="hm-wrap">
+                <h2 id="versusTitle">{t(lang, 'home.versusTitle', 'Compare two tools')}</h2>
+                <div class="hm-ring" data-versus>
+                    {versus.map((tool, i) => (
+                        <>
+                            {i === 1 && <span class="hm-vs">vs</span>}
+                            <button type="button" class="hm-slot" data-versus-slot={i} data-slug={tool.slug}>
+                                <ToolLogo tool={tool} />
+                                <span><b>{tool.name}</b><small>{t(lang, 'home.change', 'Change')}</small></span>
+                            </button>
+                        </>
+                    ))}
+                    <a class="hm-btn hm-btn-gold" href={versusHref} data-versus-go>{t(lang, 'home.compareThem', 'Compare them')}</a>
                 </div>
-                <p id="compareHelperText" class="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#d9c7a3]">
-                    <span>{t(lang, 'home.compareHint', 'Pick up to 3 tools. Compare unlocks when you select at least 2.')}</span>
-                    <span class="inline-flex items-center gap-1.5 text-[#c9aa6e]">
-                        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <ellipse cx="10" cy="11.8" rx="6.6" ry="4.1" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.2"></ellipse>
-                            <circle cx="7.4" cy="8.8" r="2.1" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="0.8"></circle>
-                            <circle cx="12.6" cy="8.2" r="2.4" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="0.8"></circle>
-                        </svg>
-                        <span class="text-[12px]">{t(lang, 'home.compareFootnote', 'idli-sized picks')}</span>
-                    </span>
-                </p>
-                <div id="compareThumbnails" class="flex flex-wrap items-center gap-2"></div>
             </div>
-            <div class="flex items-center gap-3 self-start sm:self-auto">
-                <button id="clearCompareBtn" class="text-[#dbc69c] hover:text-white text-sm px-3 py-1.5 transition-colors">{t(lang, 'home.clear', 'Clear')}</button>
-                <button id="compareBtn" class="cursor-pointer rounded-full border border-[#f0d08f] bg-[linear-gradient(180deg,#f1d99f,#d6b77a)] px-4 py-2 text-sm font-semibold text-[#2d1d0b] transition-all duration-300 hover:-translate-y-px hover:border-[#f4ddb0] hover:bg-[linear-gradient(180deg,#f5dfae,#e0c184)] disabled:cursor-not-allowed disabled:opacity-50">{t(lang, 'home.compare', 'Compare')}</button>
+        </section>
+
+        {lead && (
+            <section class="hm-wrap hm-news" aria-labelledby="newsTitle">
+                <div>
+                    <h2 id="newsTitle" class="hm-kicker"><a href="/news">{t(lang, 'nav.news', 'Today in AI')}</a></h2>
+                    <a class="hm-lead" href={`/blog/${lead.id}`}>{lead.data.title}</a>
+                    <button
+                        type="button"
+                        class="hm-btn hm-btn-quiet"
+                        data-news-subscribe
+                        data-auth-trigger="news_cta"
+                        data-subscribe-default={t(lang, 'home.subscribe', 'Get it by email, free')}
+                        data-subscribe-active={t(lang, 'home.subscribed', 'Subscribed to daily brief')}
+                        data-subscribe-subject="home"
+                        aria-pressed="false"
+                    ><span data-subscribe-label>{t(lang, 'home.subscribe', 'Get it by email, free')}</span></button>
+                    <p class="hm-news-status hidden" data-news-subscribe-status aria-live="polite"></p>
+                </div>
+                <ul>
+                    {olderNews.map(post => (
+                        <li>
+                            <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{shortDate(post.data.pubDate)}</time>
+                            <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                        </li>
+                    ))}
+                    <li>
+                        <span>{t(lang, 'home.quizLead', 'Not sure what to pick?')}</span>
+                        <a href="/tools/stack-matcher">{t(lang, 'home.quizLink', 'Answer 4 questions, get a 3-tool stack')}</a>
+                    </li>
+                </ul>
+            </section>
+        )}
+
+        <aside class="hm-house" aria-label={t(lang, 'home.moreFromUs', 'More from the maker')}>
+            <div class="hm-wrap"><HouseAdLine /></div>
+        </aside>
+
+        <nav class="hm-cats" aria-label={t(lang, 'home.browseByCategory', 'Browse by category')}>
+            <div class="hm-wrap">
+                {categories.map(category => (
+                    <a href={localizedHref(lang, `/category/${category.slug}`)}>{lang === 'zh' ? zhCategoryName(category.name) : category.short}<sup>{category.tools.length}</sup></a>
+                ))}
             </div>
+        </nav>
+
+        <footer class="hm-foot">
+            <div class="hm-wrap">
+                <div class="hm-foot-cta">
+                    <h2>{t(lang, 'home.builtTool', 'Built an AI tool?')}</h2>
+                    <div>
+                        <a class="hm-btn hm-btn-white" href="https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml" target="_blank" rel="noopener noreferrer">{t(lang, 'home.submitIt', 'Submit it')}</a>
+                        <a class="hm-btn hm-btn-line" href="/badge">{t(lang, 'home.getBadge', 'Get the badge')}</a>
+                        <a class="hm-btn hm-btn-line" href="/advertise">{t(lang, 'nav.advertise', 'Advertise')}</a>
+                    </div>
+                </div>
+                <div class="hm-foot-links">
+                    <a href="https://dosa.dev" target="_blank" rel="noopener noreferrer"><span class="footer-copy">&copy; dosa.dev</span></a>
+                    <a href="https://qainsights.com" target="_blank" rel="noopener noreferrer">qainsights.com</a>
+                    <a href="https://jmeter.ai" target="_blank" rel="noopener noreferrer">jmeter.ai</a>
+                    <a href="/developers">{t(lang, 'home.apiDocs', 'API and docs')}</a>
+                    <a href="https://github.com/QAInsights/awesome-ai-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <dialog class="hm-picker" id="comparePicker" closedby="any" aria-labelledby="comparePickerTitle"
+        data-title-versus={t(lang, 'home.pickerVersus', '{name} vs')}
+        data-popular={t(lang, 'home.pickerPopular', 'Popular matchups')}
+        data-matches={t(lang, 'home.pickerMatches', 'Matches')}
+        data-empty={t(lang, 'home.pickerEmpty', 'No tools match.')}
+        data-error={t(lang, 'home.pickerError', 'The tool list did not load. Close this and try again.')}
+    >
+        <div class="hm-picker-head">
+            <h2 id="comparePickerTitle"></h2>
+            <button type="button" class="hm-btn hm-btn-quiet" data-picker-close>{t(lang, 'nav.close', 'Close')}</button>
         </div>
-    </div>
+        <input type="search" autocomplete="off" autofocus aria-label={t(lang, 'home.pickerSearch', 'Find a tool')} placeholder={t(lang, 'home.pickerPlaceholder', `Type any of ${tools.length} tools`, { n: tools.length })} />
+        <p role="status" data-picker-status></p>
+        <div data-picker-list></div>
+    </dialog>
 
-    <!-- Client-side application scripts -->
     <script src="/dist/app.js" type="module" defer></script>
-    <script src="/dist/browse-gate.js" type="module" defer></script>
-
-<style>
-    .fresh-drops-hero {
-        container-type: inline-size;
-    }
-
-    .fresh-drops-count-compact {
-        display: none;
-    }
-
-    @container (max-width: 30rem) {
-        .fresh-drops-date,
-        .fresh-drops-divider,
-        .fresh-drops-count-full {
-            display: none;
-        }
-
-        .fresh-drops-count-compact {
-            display: inline;
-        }
-    }
-</style>
+    <script src="/dist/home-page.js" type="module" defer></script>
 </BaseLayout>

@@ -5,6 +5,16 @@ import { auth } from './auth.js';
 import { turnstileToken } from './turnstile.js';
 
 let zapCounts = {};
+let countsLoaded = false;
+
+/** True once a count fetch succeeded, so a missing tool means zero zaps. */
+export function hasLoadedVoteCounts() {
+    return countsLoaded;
+}
+
+export function getVoteCounts() {
+    return { ...zapCounts };
+}
 
 export function getVoteCount(toolId) {
     return zapCounts[toolId] || 0;
@@ -32,6 +42,7 @@ export async function initVoting() {
         for (const [key, val] of Object.entries(data)) {
             zapCounts[key.replace('votes:', '')] = Number(val) || 0;
         }
+        countsLoaded = true;
         console.log('Votes loaded:', Object.keys(zapCounts).length, 'tools have votes');
     } catch (error) {
         if (error?.name === 'AbortError') {
@@ -48,6 +59,8 @@ export async function initVoting() {
             btn.querySelector('.zap-count').textContent = zapCounts[id].toLocaleString();
         }
     });
+
+    document.dispatchEvent?.(new CustomEvent('votes:loaded'));
 
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('.zap-btn');

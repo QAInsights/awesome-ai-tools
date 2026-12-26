@@ -252,7 +252,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
     <div class="flex h-[100dvh] overflow-hidden">
 
         <main class="flex-1 flex flex-col h-full bg-black min-w-0 relative overflow-y-auto">
-            <SiteHeader variant="page" title={displayName} lang={lang} i18nPath={`/tools/${tool.slug}`} />
+            <SiteHeader title={displayName} lang={lang} i18nPath={`/tools/${tool.slug}`} />
 
             <article class="fo">
                 <header class="fo-hero">
@@ -535,7 +535,7 @@ const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
                 <div class="fo-notes">
                     <span>{t(lang, 'aiContentNote', "Content on this page is AI-generated. Please verify details with the vendor's website for accuracy.")}</span>
                     <span>{t(lang, 'makerNote', 'Are you the maker?')} <a href={`/badge?tool=${tool.slug}`}>{t(lang, 'getMakerKit', 'Get your Maker Kit & README badge')}</a> &middot; <a href={buildClaimUpdateUrl({ name: displayName, slug: tool.slug })} target="_blank" rel="noopener noreferrer">{t(lang, 'requestUpdate', 'Request an update')}</a></span>
-                    <a class="back" href={`${p}/`}>{t(lang, 'backToDirectory', '← Back to directory')}</a>
+                    <a class="back" href={`${p}/tools`}>{t(lang, 'backToDirectory', '← Back to directory')}</a>
                 </div>
             </article>
         </main>

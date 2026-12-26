@@ -1,15 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
-import TodayPromos from './TodayPromos.astro';
-import houseAds from '../data/house-ads.json';
-import { t, localePrefix } from '../i18n/zh';
+import HouseAdLine from './HouseAdLine.astro';
+import { getCategoriesDetailed } from '../lib/tools';
+import { t, zhCategoryName } from '../i18n/zh';
 import { localizedHref } from '../lib/i18n-urls';
 import calendarConfig from '../../calendar.config.json';
 
 /**
- * Site navigation "island": a pill pinned top-centre on desktop (bottom on
- * mobile) that shows the current section plus a rotating promo ticker, and
- * morphs into the full nav panel on hover, click or Cmd/Ctrl+K.
+ * Site search and menu: a search-shaped button in the header that opens one
+ * dialog holding every site link, tool search, "X vs Y" lookups and two ad
+ * lines. Behaviour lives in js/site-search.js.
  *
  * Props:
  *  - activeNav: optional section key override; otherwise derived from the URL
@@ -17,72 +16,50 @@ import calendarConfig from '../../calendar.config.json';
 
 interface Props {
     activeNav?: string;
-    search?: 'live' | 'link';
     lang?: string;
 }
 
-type NavItem = { key: string; href: string; label: string; desc?: string; icon: string; external?: boolean };
+type NavItem = { key: string; href: string; label: string; desc?: string; external?: boolean };
 
-const ICONS: Record<string, string> = {
-    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    bookmark: '<path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.75L6 21V4.75Z"/>',
-    news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
-    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-    trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
-    award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
-    compare: '<path d="M16 3h5v5M8 21H3v-5M21 3l-7 7M3 21l7-7"/>',
-    switch: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
-    blog: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-    sparkles: '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>',
-    hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
-    gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
-    calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/>',
-    fileCode: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><polyline points="10 13 8 15 10 17"/><polyline points="14 13 16 15 14 17"/>',
-    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-    help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-    badge: '<path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
-    megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
-    plus: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
-    coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
-    github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
-    menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
-};
+const { lang = 'en' } = Astro.props;
 
-const browse: NavItem[] = [
-    { key: 'directory', href: '/', label: 'Directory', desc: 'Every curated AI coding tool', icon: 'grid' },
-    { key: 'favorites', href: '/favorites', label: 'Favorites', desc: 'Your bookmarked tools', icon: 'bookmark' },
-    { key: 'news', href: '/news', label: 'Today in AI', desc: 'Daily model and tooling briefs', icon: 'news' },
-    { key: 'calendar', href: `/calendar/${calendarConfig.year}`, label: `Agentic Calendar ${calendarConfig.year}`, desc: 'AI conferences, API deadlines and anniversaries', icon: 'calendar' },
-    { key: 'new', href: '/new', label: 'Fresh Drops', desc: 'Tools added to the catalog by day', icon: 'sparkles' },
-    { key: 'trending', href: '/trending', label: 'Trending this week', desc: 'Most-zapped tools right now', icon: 'trend' },
-    { key: 'ship-100', href: '/ship-100/10', label: 'Ship 100', desc: 'Top AI coding tools, ranked', icon: 'award' },
-    { key: 'best', href: '/best', label: 'Best AI Tools', desc: 'Ranked roundups by use case', icon: 'award' },
-    { key: 'compare', href: '/compare', label: 'Comparisons', desc: 'Head-to-head breakdowns', icon: 'compare' },
-    { key: 'guides', href: '/guides', label: 'Workflow Guides', desc: 'Pick tools for developer tasks', icon: 'fileCode' },
-    { key: 'stacks-explore', href: '/stacks/explore', label: 'Explore Stacks', desc: 'Curated AI stacks & CLI bootstrap', icon: 'layers' },
-    { key: 'switch', href: '/switch', label: 'Switch Guides', desc: 'Step-by-step tool migrations', icon: 'switch' },
-    { key: 'blog', href: '/blog', label: 'Blog', desc: 'Guides and deep dives', icon: 'blog' },
-];
-
-const utilities: NavItem[] = [
-    { key: 'stack-matcher', href: '/tools/stack-matcher', label: 'Stack Matcher', desc: '4-step quiz to build your AI stack', icon: 'layers' },
-    { key: 'cost-calculator', href: '/tools/cost-calculator', label: 'Cost Calculator', desc: 'Seat + live LLM token spend', icon: 'calculator' },
-    { key: 'rules-converter', href: '/tools/rules-converter', label: 'Rules Converter', desc: 'Convert CLAUDE.md, Cursor .mdc & rules', icon: 'fileCode' },
-    { key: 'token-counter', href: '/tools/token-counter', label: 'Token Counter', desc: 'Count tokens across popular models', icon: 'hash' },
-    { key: 'model-comparator', href: '/tools/model-comparator', label: 'Model Comparator', desc: 'Compare LLM specs & API pricing', icon: 'compare' },
-    { key: 'context-visualizer', href: '/tools/context-visualizer', label: 'Context Visualizer', desc: 'Visualize prompt context fill bars', icon: 'layers' },
-    { key: 'pii-scanner', href: '/tools/pii-scanner', label: 'PII & Secret Scanner', desc: 'Catch & redact keys before pasting', icon: 'gauge' },
-    { key: 'hallucination-scorer', href: '/tools/hallucination-scorer', label: 'Hallucination Scorer', desc: 'Score answers for made-up claims', icon: 'gauge' },
-];
-
-const more: NavItem[] = [
-    { key: 'developers', href: '/developers', label: 'API & Developers', icon: 'fileCode' },
-    { key: 'help', href: '/help', label: 'Help & Support', icon: 'help' },
-    { key: 'badge', href: '/badge', label: 'Featured Badge', icon: 'badge' },
-    { key: 'advertise', href: '/advertise', label: 'Advertise', icon: 'megaphone' },
-    { key: 'submit', href: 'https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml', label: 'Submit a Tool', icon: 'plus', external: true },
-    { key: 'support', href: 'https://buymeacoffee.com/qainsights', label: 'Support the Project', icon: 'coffee', external: true },
-    { key: 'github', href: 'https://github.com/QAInsights/awesome-ai-tools', label: 'GitHub', icon: 'github', external: true },
+const groups: { id: string; label: string; items: NavItem[] }[] = [
+    { id: 'discover', label: t(lang, 'nav.group.discover', 'Discover'), items: [
+        { key: 'directory', href: '/tools', label: 'Directory', desc: 'Every curated AI coding tool' },
+        { key: 'news', href: '/news', label: 'Today in AI', desc: 'Daily model and tooling briefs' },
+        { key: 'new', href: '/new', label: 'Fresh Drops', desc: 'Tools added to the catalog by day' },
+        { key: 'trending', href: '/trending', label: 'Trending this week', desc: 'Most-zapped tools right now' },
+        { key: 'ship-100', href: '/ship-100/10', label: 'Ship 100', desc: 'Top AI coding tools, ranked' },
+        { key: 'calendar', href: `/calendar/${calendarConfig.year}`, label: `Agentic Calendar ${calendarConfig.year}`, desc: 'AI conferences, API deadlines and anniversaries' },
+        { key: 'blog', href: '/blog', label: 'Blog', desc: 'Guides and deep dives' },
+    ] },
+    { id: 'choose', label: t(lang, 'nav.group.choose', 'Choose'), items: [
+        { key: 'best', href: '/best', label: 'Best AI Tools', desc: 'Ranked roundups by use case' },
+        { key: 'compare', href: '/compare', label: 'Comparisons', desc: 'Head-to-head breakdowns' },
+        { key: 'switch', href: '/switch', label: 'Switch Guides', desc: 'Step-by-step tool migrations' },
+        { key: 'guides', href: '/guides', label: 'Workflow Guides', desc: 'Pick tools for developer tasks' },
+        { key: 'stacks-explore', href: '/stacks/explore', label: 'Explore Stacks', desc: 'Curated AI stacks & CLI bootstrap' },
+        { key: 'stack-matcher', href: '/tools/stack-matcher', label: 'Stack Matcher', desc: '4-step quiz to build your AI stack' },
+        { key: 'model-comparator', href: '/tools/model-comparator', label: 'Model Comparator', desc: 'Compare LLM specs & API pricing' },
+    ] },
+    { id: 'utilities', label: t(lang, 'nav.group.utilities', 'Utilities'), items: [
+        { key: 'cost-calculator', href: '/tools/cost-calculator', label: 'Cost Calculator', desc: 'Seat + live LLM token spend' },
+        { key: 'token-counter', href: '/tools/token-counter', label: 'Token Counter', desc: 'Count tokens across popular models' },
+        { key: 'rules-converter', href: '/tools/rules-converter', label: 'Rules Converter', desc: 'Convert CLAUDE.md, Cursor .mdc & rules' },
+        { key: 'context-visualizer', href: '/tools/context-visualizer', label: 'Context Visualizer', desc: 'Visualize prompt context fill bars' },
+        { key: 'pii-scanner', href: '/tools/pii-scanner', label: 'PII & Secret Scanner', desc: 'Catch & redact keys before pasting' },
+        { key: 'hallucination-scorer', href: '/tools/hallucination-scorer', label: 'Hallucination Scorer', desc: 'Score answers for made-up claims' },
+    ] },
+    { id: 'you', label: t(lang, 'nav.group.you', 'You and the site'), items: [
+        { key: 'favorites', href: '/favorites', label: 'Favorites', desc: 'Your bookmarked tools' },
+        { key: 'submit', href: 'https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml', label: 'Submit a Tool', external: true },
+        { key: 'badge', href: '/badge', label: 'Featured Badge' },
+        { key: 'advertise', href: '/advertise', label: 'Advertise' },
+        { key: 'developers', href: '/developers', label: 'API & Developers' },
+        { key: 'help', href: '/help', label: 'Help & Support' },
+        { key: 'support', href: 'https://buymeacoffee.com/qainsights', label: 'Support the Project', external: true },
+        { key: 'github', href: 'https://github.com/QAInsights/awesome-ai-tools', label: 'GitHub', external: true },
+    ] },
 ];
 
 const SECTION_PREFIXES: [string, string][] = [
@@ -110,533 +87,102 @@ const SECTION_PREFIXES: [string, string][] = [
     ['/help', 'help'],
     ['/badge', 'badge'],
     ['/advertise', 'advertise'],
-    ['/tools/', 'directory'],
+    ['/tools', 'directory'],
     ['/category/', 'directory'],
 ];
 
-const allItems = [...browse, ...utilities, ...more];
+const allItems = groups.flatMap(group => group.items);
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 // zh routes are locale-prefixed en routes - match sections on the bare path.
 const barePath = path.replace(/^\/zh(?=\/|$)/, '') || '/';
-const derived = barePath === '/' ? 'directory' : SECTION_PREFIXES.find(([prefix]) => barePath.startsWith(prefix))?.[1];
-const active = allItems.find(item => item.key === (activeNavKey(Astro.props.activeNav) ?? derived));
-const search = Astro.props.search ?? 'link';
-const lang = Astro.props.lang ?? 'en';
-const lp = localePrefix(lang);
+const derived = SECTION_PREFIXES.find(([prefix]) => barePath.startsWith(prefix))?.[1];
+const activeKey = allItems.some(item => item.key === Astro.props.activeNav) ? Astro.props.activeNav : derived;
 const navLabel = (item: NavItem) => t(lang, `nav.${item.key}`, item.label);
 const navDesc = (item: NavItem) => t(lang, `nav.${item.key}.desc`, item.desc ?? '');
-const pillLabel = active ? navLabel(active) : t(lang, 'nav.menu', 'Menu');
-const pillIcon = ICONS[active?.icon ?? 'menu'];
-
-function activeNavKey(key?: string) {
-    return key && allItems.some(item => item.key === key) ? key : undefined;
-}
-
-const newsPosts = await getCollection('blog', ({ data }) =>
-    data.draft !== true && data.tags?.includes('news')
-);
-const latestNews = newsPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())[0];
+const categories = getCategoriesDetailed();
 
 const linkAttrs = (item: NavItem) => ({
-    // Only the directory root has a zh mirror today; everything else keeps
-    // its English href until phase 2 pages land.
-    href: !item.external && lang === 'zh' && item.key === 'directory' ? localizedHref(lang, '/') : item.href,
+    // Only the directory has a zh mirror in this menu; other sections are English.
+    href: item.key === 'directory' ? localizedHref(lang, '/tools') : item.href,
     ...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
-    'aria-current': item.key === active?.key ? ('page' as const) : undefined,
+    'aria-current': item.key === activeKey ? ('page' as const) : undefined,
 });
 ---
 
-<div class="ni-scrim" data-ni-scrim aria-hidden="true"></div>
+<button type="button" class="ss-open" data-site-search-open aria-haspopup="dialog" aria-label={t(lang, 'nav.openSearch', 'Search tools and pages')}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m21 21-5.5-5.5"></path></svg>
+    <span>{t(lang, 'nav.openSearch', 'Search tools and pages')}</span>
+    <kbd aria-hidden="true" data-site-search-kbd>Ctrl K</kbd>
+</button>
 
-<div class="ni" id="navIsland" data-nav-island data-open="false" data-view="nav" data-search={search}>
-    <button type="button" class="ni-pill" data-ni-toggle aria-expanded="false" aria-controls="navIslandPanel" aria-label={t(lang, 'nav.openMenu', `Open site menu. Current section: ${pillLabel}`, { label: pillLabel })}>
-        <span class="ni-sec">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={pillIcon}></svg>
-            <span>{pillLabel}</span>
-        </span>
-        <span class="ni-div" aria-hidden="true"></span>
-        <span class="ni-tick" aria-hidden="true" data-ni-ticker>
-            {latestNews && <span class="ni-tick-item is-on"><b class="text-danger">{t(lang, 'nav.news', 'Today in AI')}</b>{latestNews.data.title}</span>}
-            {houseAds.map(ad => <span class="ni-tick-item" data-ni-tick-ad={ad.id}><b class="text-[#a8e86f]">Ad</b>{ad.name}: {ad.tagline}</span>)}
-            <span class={`ni-tick-item${latestNews ? '' : ' is-on'}`}><b class="text-gold-soft">{t(lang, 'nav.featured', 'Featured')}</b>{t(lang, 'nav.featuredCta', 'Promote your AI tool to developers')}</span>
-        </span>
-        <span class="ni-status" data-ni-status hidden></span>
-        <kbd class="ni-kbd" aria-hidden="true" data-ni-kbd>Ctrl K</kbd>
-        <span class="ni-chev" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </span>
-    </button>
+<dialog class="ss" id="siteSearch" closedby="any" aria-label={t(lang, 'nav.dialogLabel', 'Search and menu')}>
+    <form class="ss-field" action={localizedHref(lang, '/tools')} method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m21 21-5.5-5.5"></path></svg>
+        <input
+            type="search"
+            name="q"
+            id="siteSearchInput"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="siteSearchResults"
+            aria-autocomplete="list"
+            aria-label={t(lang, 'nav.openSearch', 'Search tools and pages')}
+            placeholder={t(lang, 'nav.searchHint', 'Search, or type Devin vs')}
+            autocomplete="off"
+            autofocus
+        />
+        <button type="button" data-site-search-close>{t(lang, 'nav.close', 'Close')}</button>
+    </form>
 
-    <div class="ni-panel" id="navIslandPanel">
-        <div class="ni-panel-inner">
-            {search === 'live' ? (
-                <div class="ni-search-row">
-                    <div class="search-shell relative w-full group">
-                        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-[#6f6a63] group-focus-within:text-[#d6c7a8] w-4.5 h-4.5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" id="searchInput" aria-label={t(lang, 'nav.searchLabel', 'Search tools')} placeholder={t(lang, 'nav.searchPlaceholder', 'Search tools, agents, and workflows')} autocomplete="off" class="search-input w-full rounded-2xl text-[15px] outline-none transition-all duration-300">
-                        <div class="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                            <button class="bg-transparent border-none text-ink-muted text-sm cursor-pointer p-1 hidden hover:text-white" id="searchClear" aria-label={t(lang, 'nav.clearSearch', 'Clear search')} title={t(lang, 'nav.clearSearch', 'Clear search')}>&#x2715;</button>
-                            <span class="search-shortcut hidden md:inline-flex" aria-hidden="true">/</span>
-                            <span id="resultCount" class="search-result-count font-mono text-[10px] hidden md:block"></span>
-                        </div>
-                    </div>
-                    <slot name="search-actions" />
-                </div>
-            ) : (
-                <form action={`${lp}/`} method="get" role="search" class="search-shell relative max-w-[560px] w-full group ni-search">
-                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-[#6f6a63] group-focus-within:text-[#d6c7a8] w-4.5 h-4.5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="search" name="q" id="globalSearchInput" aria-label={t(lang, 'nav.searchLabel', 'Search tools')} placeholder={t(lang, 'nav.searchPlaceholder', 'Search tools, agents, and workflows')} autocomplete="off" class="search-input w-full rounded-2xl text-[15px] outline-none transition-all duration-300">
-                    <span class="search-shortcut hidden md:inline-flex absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true">/</span>
-                </form>
-            )}
-            <slot name="scope" />
-            <nav class="ni-grid" aria-label="Site">
-                <div>
-                    <div class="ni-h">{t(lang, 'nav.browse', 'Browse')}</div>
-                    <ul class="ni-list">
-                        {browse.map(item => (
-                            <li><a class="ni-link" {...linkAttrs(item)}>
-                                <span class="ni-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[item.icon]}></svg></span>
-                                <span class="min-w-0"><span class="ni-link-t">{navLabel(item)}</span><span class="ni-link-d">{navDesc(item)}</span></span>
-                            </a></li>
-                        ))}
-                    </ul>
-                </div>
+    <div id="siteSearchResults" class="ss-results" role="listbox" aria-label={t(lang, 'nav.results', 'Search results')} hidden></div>
+    <p class="sr-only" role="status" data-site-search-status></p>
 
-                <div>
-                    <div class="ni-h">{t(lang, 'nav.utilities', 'AI Utilities')}</div>
-                    <ul class="ni-list">
-                        {utilities.map(item => (
-                            <li><a class="ni-card" {...linkAttrs(item)}>
-                                <span class="ni-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[item.icon]}></svg></span>
-                                <span class="min-w-0"><span class="ni-link-t">{navLabel(item)}</span><span class="ni-link-d">{navDesc(item)}</span></span>
-                            </a></li>
-                        ))}
-                    </ul>
-                    <div class="ni-h ni-h-gap">{t(lang, 'nav.more', 'More')}</div>
-                    <ul class="ni-chips">
-                        {more.map(item => (
-                            <li><a class="ni-chip" {...linkAttrs(item)}>
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[item.icon]}></svg>
-                                {navLabel(item)}
-                            </a></li>
-                        ))}
-                    </ul>
-                </div>
+    <nav class="ss-links" aria-label={t(lang, 'nav.siteLinks', 'Site')} data-site-search-links>
+        {groups.map(group => (
+            <div>
+                <h2>{group.label}</h2>
+                <ul>
+                    {group.items.map(item => (
+                        <li><a {...linkAttrs(item)} data-page data-keywords={navDesc(item) || undefined}>
+                            <svg aria-hidden="true"><use href={`/images/nav-icons.svg#${item.key}`}></use></svg>
+                            <span>{navLabel(item)}</span>
+                        </a></li>
+                    ))}
+                </ul>
+            </div>
+        ))}
+    </nav>
 
-                <TodayPromos layout="stack" />
-            </nav>
+    <div hidden>
+        {categories.map(category => (
+            <a href={localizedHref(lang, `/category/${category.slug}`)} data-page data-keywords={category.name}>
+                <svg aria-hidden="true"><use href={`/images/nav-icons.svg#cat-${category.slug}`}></use></svg>
+                <span>{lang === 'zh' ? zhCategoryName(category.name) : `${category.short} tools`}</span>
+            </a>
+        ))}
+    </div>
 
-            <footer class="ni-foot">
-                <div class="flex flex-wrap gap-x-3 gap-y-1">
-                    <a href="https://dosa.dev" target="_blank" rel="noopener noreferrer">dosa.dev</a>
-                    <a href="https://qainsights.com" target="_blank" rel="noopener noreferrer">qainsights.com</a>
-                    <a href="https://jmeter.ai" target="_blank" rel="noopener noreferrer">jmeter.ai</a>
-                </div>
-                <div class="font-mono text-[12px] text-ink-muted"><span class="footer-copy">&copy; dosa.dev</span> · <span class="app-version"></span></div>
-            </footer>
+    <div class="ss-ads">
+        <HouseAdLine />
+        <div class="ad-line">
+            <div class="ad-line-item">
+                <p><b>{t(lang, 'nav.featured', 'Featured')}</b><span>{t(lang, 'nav.featuredCta', 'Promote your AI tool directly to developers.')}</span></p>
+                <a href="/advertise">{t(lang, 'nav.bookSpace', 'Book this space')}</a>
+            </div>
         </div>
     </div>
-</div>
 
-<style>
-    @property --ni-angle {
-        syntax: '<angle>';
-        initial-value: 0deg;
-        inherits: false;
-    }
-
-    .ni {
-        --ni-w: min(520px, calc(100vw - 480px));
-        --ni-open-w: min(1080px, calc(100vw - 32px));
-        --ni-ease: cubic-bezier(0.22, 1, 0.36, 1);
-        position: fixed;
-        top: calc(var(--ad-banner-h, 0px) + 10px);
-        left: 50%;
-        z-index: 45;
-        width: var(--ni-w);
-        translate: -50% 0;
-        display: flex;
-        flex-direction: column;
-        border-radius: 22px;
-        background: #0b0b0b;
-        border: 1px solid #2a2a2a;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 20px 50px -20px rgba(226, 196, 138, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-        will-change: width;
-        transition: top 0.2s var(--ni-ease), width 0.16s var(--ni-ease), border-radius 0.16s var(--ni-ease), box-shadow 0.14s ease;
-    }
-    @media (min-width: 1280px) {
-        .ni { --ni-w: min(520px, calc(100vw - 960px)); }
-    }
-    .ni::before {
-        content: '';
-        position: absolute;
-        inset: -1px;
-        border-radius: inherit;
-        padding: 1px;
-        background: conic-gradient(from var(--ni-angle), transparent 0 70%, rgba(226, 196, 138, 0.7) 80%, transparent 90%);
-        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        animation: ni-orbit 6s linear infinite;
-        pointer-events: none;
-        transition: opacity 0.12s ease 0.16s;
-    }
-    .ni[data-open='true'], .ni:not([data-enhanced]):is(:hover, :focus-within) {
-        width: var(--ni-open-w);
-        border-radius: 24px;
-        box-shadow: 0 60px 120px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px #2a2a2a, 0 30px 80px -30px rgba(226, 196, 138, 0.25);
-        transition: width 0.24s var(--ni-ease), border-radius 0.24s var(--ni-ease), box-shadow 0.2s ease;
-    }
-    .ni[data-open='true']::before,
-    .ni:not([data-enhanced]):is(:hover, :focus-within)::before {
-        opacity: 0;
-        animation: none;
-        transition: none;
-    }
-
-    .ni-pill {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        height: 42px;
-        width: 100%;
-        padding: 0 7px 0 16px;
-        background: transparent;
-        border: 0;
-        border-radius: 22px;
-        color: #fff;
-        cursor: pointer;
-        text-align: left;
-    }
-    .ni-pill:focus-visible { outline: 2px solid var(--color-gold-soft); outline-offset: 2px; }
-    .ni-sec { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
-    .ni-sec svg { color: var(--color-gold-soft); flex-shrink: 0; }
-    .ni-div { width: 1px; height: 18px; background: #2a2a2a; flex-shrink: 0; }
-    .ni-tick { position: relative; flex: 1; min-width: 0; height: 20px; overflow: hidden; font-size: 13px; color: #d4d4d4; }
-    .ni-status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--color-gold-soft); }
-    .ni-tick-item { position: absolute; inset: 0; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; translate: 0 8px; transition: opacity 0.4s ease, translate 0.4s var(--ni-ease); }
-    .ni-tick-item b { font: 600 11px var(--font-sans, Inter, sans-serif); flex-shrink: 0; }
-    .ni-tick-item.is-on { opacity: 1; translate: 0 0; }
-    .ni-kbd { font: 11px var(--font-mono, ui-monospace, monospace); color: var(--color-ink-muted); border: 1px solid #2a2a2a; border-radius: 6px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0; }
-    .ni-chev { width: 30px; height: 30px; border-radius: 50%; background: #1a1a1a; display: grid; place-items: center; color: var(--color-ink-secondary); flex-shrink: 0; transition: rotate 0.16s var(--ni-ease); }
-    .ni[data-open='true'] .ni-chev { rotate: 180deg; transition: rotate 0.24s var(--ni-ease); }
-    .ni[data-open='true'] .ni-tick, .ni[data-open='true'] .ni-div, .ni[data-open='true'] .ni-kbd { opacity: 0; }
-    .ni[data-filtered] .ni-tick { display: none; }
-
-    .ni-panel { display: grid; grid-template-rows: 0fr; overflow: hidden; contain: layout paint; transition: grid-template-rows 0.16s var(--ni-ease); }
-    .ni[data-open='true'] .ni-panel, .ni:not([data-enhanced]):is(:hover, :focus-within) .ni-panel { grid-template-rows: 1fr; transition: grid-template-rows 0.24s var(--ni-ease); }
-    .ni-panel-inner { width: calc(var(--ni-open-w) - 2px); min-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.08s ease; }
-    .ni[data-open='true'] .ni-panel-inner, .ni:not([data-enhanced]):is(:hover, :focus-within) .ni-panel-inner { opacity: 1; overflow-y: auto; max-height: calc(100dvh - 72px); transition: opacity 0.16s ease 0.03s; scrollbar-width: thin; }
-    .ni[data-open='false'] .ni-panel :global(.gradient-link) { animation-play-state: paused; }
-
-    .ni-search-row { display: flex; align-items: center; gap: 10px; margin: 16px 18px 0; }
-    .ni-search-row .search-shell { flex: 1; width: auto; max-width: none; min-width: 0; }
-    .ni-search { margin: 16px 18px 0; width: auto; max-width: none; }
-    .ni :global(#filterAccordion) {
-        position: static;
-        top: auto;
-        left: auto;
-        right: auto;
-        z-index: auto;
-        margin: 0;
-        max-height: 0;
-        overflow: hidden;
-        opacity: 0;
-        background: transparent;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        backdrop-filter: none;
-    }
-    .ni :global(#filterAccordion:not(.hidden)) {
-        max-height: 85vh;
-        opacity: 1;
-        overflow-y: auto;
-    }
-    .ni[data-view='scope'] .ni-grid,
-    .ni[data-view='scope'] .ni-foot,
-    .ni[data-view='results'] .ni-grid,
-    .ni[data-view='results'] .ni-foot { display: none; }
-    .ni[data-view='results'] { width: min(560px, calc(100vw - 32px)); border-radius: 16px; }
-    .ni[data-view='results']::before { opacity: 0; }
-    .ni[data-view='results'] .ni-pill { display: none; }
-    .ni[data-view='results'] .ni-panel { grid-template-rows: 1fr; }
-    .ni[data-view='results'] .ni-panel-inner { width: 100%; opacity: 1; overflow: visible; max-height: none; transition-delay: 0s; }
-    .ni[data-view='results'] .ni-search-row { margin: 8px; }
-    .ni[data-view='results'] .ni-search-row :global(#filterAccordionBtn) { display: none; }
-    .ni-grid { display: grid; gap: 22px; padding: 10px 20px 18px; grid-template-columns: 1.25fr 1fr 1.15fr; }
-    .ni-h { font: 600 12px var(--font-sans, Inter, sans-serif); color: var(--color-ink-muted); margin: 0 0 8px 2px; }
-    .ni-h-gap { margin-top: 20px; }
-    .ni-list { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
-    .ni-link, .ni-card { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; color: #fff; text-decoration: none; transition: background-color 0.2s, border-color 0.2s; }
-    .ni-card { padding: 12px; border: 1px solid #232323; background: linear-gradient(160deg, #141414, #0c0c0c); border-radius: 14px; }
-    .ni-link:hover, .ni-link[aria-current='page'] { background: rgba(255, 255, 255, 0.05); }
-    .ni-card:hover, .ni-card[aria-current='page'] { border-color: var(--color-border-strong); }
-    .ni-link:focus-visible, .ni-card:focus-visible, .ni-chip:focus-visible, .ni-foot a:focus-visible { outline: 2px solid var(--color-gold-soft); outline-offset: 1px; }
-    .ni-ib { width: 32px; height: 32px; border-radius: 9px; background: #151515; border: 1px solid #262626; display: grid; place-items: center; color: var(--color-gold-soft); flex-shrink: 0; }
-    .ni-link-t { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
-    .ni-link-d { display: block; font-size: 12px; color: var(--color-ink-muted); line-height: 1.4; }
-    .ni-link[aria-current='page'] .ni-link-t, .ni-card[aria-current='page'] .ni-link-t { color: var(--color-gold-soft); }
-    .ni-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
-    .ni-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--color-ink-secondary); border: 1px solid #262626; border-radius: 999px; padding: 6px 11px; text-decoration: none; transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
-    .ni-chip:hover, .ni-chip[aria-current='page'] { color: #fff; border-color: var(--color-border-strong); background: rgba(255, 255, 255, 0.04); }
-    .ni-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px 20px 14px; border-top: 1px solid var(--color-border); font-size: 13px; }
-    .ni-foot a { color: var(--color-ink-secondary); text-decoration: none; }
-    .ni-foot a:hover { color: #fff; }
-
-    .ni-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(0, 0, 0, 0.62); opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
-    .ni-scrim.is-on { opacity: 1; pointer-events: auto; transition: opacity 0.2s ease; }
-
-    @media (max-width: 1023px) {
-        .ni-grid { grid-template-columns: 1fr 1fr; }
-        .ni :global(.ni-promos) { grid-column: 1 / -1; }
-    }
-
-    @media (max-width: 767px) {
-        .ni {
-            --ni-w: min(420px, calc(100vw - 24px));
-            --ni-open-w: calc(100vw - 16px);
-            top: auto;
-            bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--ea-float-h, 0px) + var(--ni-lift, 0px));
-            flex-direction: column-reverse;
-        }
-        .ni[data-open='true'] { bottom: calc(8px + env(safe-area-inset-bottom, 0px) + var(--ea-float-h, 0px)); z-index: 56; }
-        .ni[data-view='results'] { bottom: calc(8px + env(safe-area-inset-bottom, 0px) + var(--ea-float-h, 0px) + var(--ni-lift, 0px)); }
-        .ni-scrim.is-on { z-index: 55; }
-        .ni-pill { height: 48px; }
-        .ni-kbd { display: none; }
-        .ni[data-open='true'] .ni-chev { rotate: 0deg; }
-        .ni-chev { rotate: 180deg; }
-        .ni-search { margin: 14px 14px 0; }
-        .ni-search-row { margin: 14px 14px 0; }
-        .ni[data-view='results'] .ni-search-row { margin: 8px; }
-        .ni[data-open='true'] .ni-panel-inner, .ni:not([data-enhanced]):is(:hover, :focus-within) .ni-panel-inner { max-height: calc(100dvh - 96px - var(--ea-float-h, 0px)); }
-        .ni-grid { grid-template-columns: 1fr; gap: 18px; padding: 16px 14px 12px; }
-        .ni[data-view='results'] { width: var(--ni-open-w); }
-        .ni-foot { padding: 10px 14px 12px; }
-        :global(main.overflow-y-auto)::after, :global(#toolGrid)::after {
-            content: '';
-            display: block;
-            flex-shrink: 0;
-            height: calc(76px + var(--ea-float-h, 0px));
-        }
-    }
-
-    @keyframes ni-orbit { to { --ni-angle: 360deg; } }
-    @media (prefers-reduced-motion: reduce) {
-        .ni, .ni *, .ni-scrim { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
-        .ni::before { animation: none; }
-    }
-</style>
+    <template data-site-search-labels
+        data-tools={t(lang, 'nav.toolsHeading', 'Tools')}
+        data-pages={t(lang, 'nav.pagesHeading', 'Pages and categories')}
+        data-compare={t(lang, 'home.compare', 'Compare')}
+        data-all={t(lang, 'nav.searchDirectory', 'Search the full directory')}
+        data-count={t(lang, 'nav.resultCount', '{n} results')}
+        data-error={t(lang, 'nav.searchError', 'Tool search did not load. You can still open any page.')}
+    ></template>
+</dialog>
 
 <script>
-    const island = document.querySelector<HTMLElement>('[data-nav-island]');
-    const toggle = island?.querySelector<HTMLButtonElement>('[data-ni-toggle]');
-    const panel = island?.querySelector<HTMLElement>('#navIslandPanel');
-    const scrim = document.querySelector<HTMLElement>('[data-ni-scrim]');
-    const searchInput = island?.querySelector<HTMLInputElement>('#searchInput');
-    const scopePanel = island?.querySelector<HTMLElement>('#filterAccordion');
-    const scopeButton = island?.querySelector<HTMLButtonElement>('#filterAccordionBtn');
-    const status = island?.querySelector<HTMLElement>('[data-ni-status]');
-    const authHeader = document.getElementById('authHeader');
-    const brand = document.querySelector<HTMLElement>('[data-brand]');
-    const liveSearch = island?.dataset.search === 'live';
-
-    if (island && toggle && panel && scrim) {
-        const canHover = window.matchMedia('(hover: hover) and (min-width: 768px)');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const isMobile = window.matchMedia('(max-width: 767px)');
-        const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-        const kbd = island.querySelector<HTMLElement>('[data-ni-kbd]');
-        if (kbd && isMac) kbd.textContent = '⌘K';
-
-        let open = false;
-        let pinned = false;
-        let hoverTimer: number | undefined;
-        let scrollLocked = false;
-        let prevBodyOverflow = '';
-
-        panel.inert = true;
-        island.dataset.enhanced = '';
-
-        const syncScrollLock = () => {
-            const lock = open && isMobile.matches && island.dataset.view !== 'results';
-            if (lock === scrollLocked) return;
-            scrollLocked = lock;
-            if (lock) {
-                prevBodyOverflow = document.body.style.overflow;
-                document.body.style.overflow = 'hidden';
-            } else {
-                document.body.style.overflow = prevBodyOverflow;
-            }
-        };
-        isMobile.addEventListener('change', syncScrollLock);
-
-        const updateView = () => {
-            const inScope = open && liveSearch && Boolean(scopePanel && !scopePanel.classList.contains('hidden'));
-            const showResults = open
-                && liveSearch
-                && !inScope
-                && searchInput === document.activeElement
-                && Boolean(searchInput?.value.trim());
-            const view = inScope ? 'scope' : showResults ? 'results' : 'nav';
-            if (island.dataset.view !== view) island.dataset.view = view;
-            scrim.classList.toggle('is-on', open && view !== 'results');
-            syncScrollLock();
-        };
-
-        const compareBar = document.getElementById('compareFloatingBar');
-        if (compareBar) {
-            const syncLift = () => {
-                const visible = !compareBar.style.translate.includes('100%');
-                island.style.setProperty('--ni-lift', visible ? `${compareBar.offsetHeight}px` : '0px');
-            };
-            new MutationObserver(syncLift).observe(compareBar, { attributes: true, attributeFilter: ['style'] });
-            new ResizeObserver(syncLift).observe(compareBar);
-            syncLift();
-        }
-
-        const setOpen = (next: boolean, { pin = false, focusFirst = false } = {}) => {
-            window.clearTimeout(hoverTimer);
-            pinned = next && (pin || pinned);
-            if (!next && scopePanel && !scopePanel.classList.contains('hidden')) {
-                scopePanel.classList.add('hidden');
-                scopeButton?.classList.remove('active');
-            }
-            if (next === open) {
-                updateView();
-                return;
-            }
-            open = next;
-            island.dataset.open = String(next);
-            toggle.setAttribute('aria-expanded', String(next));
-            toggle.setAttribute('aria-label', next ? 'Close site menu' : toggle.dataset.closedLabel ?? 'Open site menu');
-            panel.inert = !next;
-            updateView();
-            if (next && focusFirst) panel.querySelector<HTMLElement>('input, a')?.focus({ preventScroll: true });
-        };
-        toggle.dataset.closedLabel = toggle.getAttribute('aria-label') ?? '';
-
-        toggle.addEventListener('click', () => {
-            if (open && !pinned && canHover.matches) setOpen(true, { pin: true });
-            else setOpen(!open, { pin: true });
-        });
-        island.addEventListener('pointerenter', () => {
-            if (!canHover.matches || open) return;
-            window.clearTimeout(hoverTimer);
-            hoverTimer = window.setTimeout(() => setOpen(true), 35);
-        });
-        island.addEventListener('pointerleave', () => {
-            if (!canHover.matches) return;
-            window.clearTimeout(hoverTimer);
-            if (open && !pinned && !island.contains(document.activeElement)) hoverTimer = window.setTimeout(() => setOpen(false), 40);
-        });
-        island.addEventListener('focusin', () => {
-            if (open) pinned = true;
-        });
-        island.addEventListener('focusout', (event) => {
-            const next = (event as FocusEvent).relatedTarget as Node | null;
-            if (open && next && !island.contains(next)) setOpen(false);
-        });
-        scrim.addEventListener('click', () => setOpen(false));
-        document.addEventListener('pointerdown', (event) => {
-            if (open && !island.contains(event.target as Node)) setOpen(false);
-        });
-
-        document.addEventListener('nav-island:open', () => setOpen(true, { pin: true }));
-        document.addEventListener('nav-island:close', () => setOpen(false));
-
-        searchInput?.addEventListener('input', updateView);
-        searchInput?.addEventListener('focus', updateView);
-        searchInput?.addEventListener('blur', updateView);
-        if (scopePanel) new MutationObserver(updateView).observe(scopePanel, { attributes: true, attributeFilter: ['class'] });
-
-        document.addEventListener('directory:filtered', (event) => {
-            const { query, category, label } = (event as CustomEvent<{
-                query: string;
-                category: string | null;
-                shown: number;
-                total: number;
-                label: string;
-            }>).detail;
-            if (query || category) {
-                island.dataset.filtered = '';
-                if (status) {
-                    status.textContent = label;
-                    status.hidden = false;
-                }
-            } else {
-                delete island.dataset.filtered;
-                if (status) {
-                    status.textContent = '';
-                    status.hidden = true;
-                }
-            }
-        });
-
-        document.addEventListener('keydown', (event) => {
-            if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
-                event.preventDefault();
-                if (open) {
-                    setOpen(false);
-                    toggle.focus();
-                } else {
-                    setOpen(true, { pin: true, focusFirst: true });
-                }
-                return;
-            }
-            if (event.key === 'Escape' && open) {
-                const hadFocus = island.contains(document.activeElement);
-                setOpen(false);
-                if (hadFocus) toggle.focus();
-            }
-        });
-
-        const sizePill = () => {
-            if (isMobile.matches) {
-                island.style.removeProperty('--ni-w');
-                return;
-            }
-            const brandRight = brand?.getBoundingClientRect().right ?? 0;
-            const authFirst = authHeader && Array.from(authHeader.children).find(child => {
-                const style = window.getComputedStyle(child);
-                return style.display !== 'none'
-                    && style.visibility !== 'hidden'
-                    && child.getBoundingClientRect().width > 0;
-            });
-            const authLeft = authFirst?.getBoundingClientRect().left
-                ?? authHeader?.getBoundingClientRect().left
-                ?? window.innerWidth;
-            const half = Math.min(window.innerWidth / 2 - brandRight, authLeft - window.innerWidth / 2) - 16;
-            island.style.setProperty('--ni-w', `${Math.max(240, Math.min(520, 2 * half))}px`);
-        };
-        sizePill();
-        if (authHeader) new ResizeObserver(sizePill).observe(authHeader);
-        window.addEventListener('resize', sizePill);
-        window.addEventListener('load', sizePill, { once: true });
-        updateView();
-
-        const ticker = island.querySelector<HTMLElement>('[data-ni-ticker]');
-        const shownAd = island.querySelector<HTMLElement>('[data-house-ad]:not([hidden])')?.dataset.houseAd;
-        ticker?.querySelectorAll<HTMLElement>('[data-ni-tick-ad]').forEach(item => {
-            if (item.dataset.niTickAd !== shownAd) item.remove();
-        });
-        const items = ticker ? Array.from(ticker.querySelectorAll<HTMLElement>('.ni-tick-item')) : [];
-        let index = Math.max(0, items.findIndex(item => item.classList.contains('is-on')));
-        if (items.length > 1) {
-            window.setInterval(() => {
-                if (open || document.hidden || reducedMotion.matches) return;
-                items[index]?.classList.remove('is-on');
-                index = (index + 1) % items.length;
-                items[index]?.classList.add('is-on');
-            }, 4500);
-        }
-    }
+    import { initSiteSearch } from '../../js/site-search.js';
+    initSiteSearch();
 </script>
