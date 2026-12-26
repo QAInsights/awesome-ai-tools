@@ -29,6 +29,19 @@ describe('site search index', () => {
         expect(slugs(matchupsFor(index, 'code-rabbit'))).toEqual(['devin', 'grok-build', 'claude-code']);
     });
 
+    test('never offers a second listing of the same product as an opponent', () => {
+        const listings = createSearchIndex({
+            tools: [
+                ['qodo', 'Qodo', 'Code Review', 'code-review', 'Qodo'],
+                ['qodo-qodo', 'Qodo', 'QA & Testing', 'qa-testing', 'Qodo'],
+                ['zed', 'Zed', 'AI IDEs', 'ai-ides', 'Zed Industries'],
+            ],
+            top: ['qodo-qodo', 'zed'],
+        });
+        expect(searchTools(listings, 'qodo', 6, 'qodo')).toEqual([]);
+        expect(slugs(matchupsFor(listings, 'qodo'))).toEqual(['zed']);
+    });
+
     test('parses "X vs Y" queries', () => {
         expect(parseVersus(index, 'Devin vs')).toMatchObject({ tool: { slug: 'devin' }, rest: '' });
         expect(parseVersus(index, 'grok versus zed')).toMatchObject({ tool: { slug: 'grok-build' }, rest: 'zed' });

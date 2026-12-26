@@ -29,6 +29,9 @@ export function loadSearchIndex(fetchIndex = () => fetch('/data/nav-search.json'
     return pending;
 }
 
+/** A product listed in two categories has two slugs but one name and company. */
+const isSameProduct = (a, b) => Boolean(a && b) && a.name === b.name && a.company === b.company;
+
 /** 0 exact, 1 prefix, 2 word start, 3 anywhere, -1 no match. */
 export function matchRank(text, query) {
     const value = text.toLowerCase();
@@ -41,8 +44,9 @@ export function matchRank(text, query) {
 export function searchTools(index, query, limit = 6, exclude = '') {
     const q = query.trim().toLowerCase();
     if (!q) return [];
+    const excluded = index.bySlug.get(exclude);
     return index.tools
-        .filter(tool => tool.slug !== exclude)
+        .filter(tool => !isSameProduct(tool, excluded))
         .map(tool => {
             const name = matchRank(tool.name, q);
             return { tool, rank: name >= 0 ? name : matchRank(tool.company, q) >= 0 ? 4 : -1 };
@@ -61,9 +65,8 @@ export function matchupsFor(index, slug, limit = 6) {
     };
     const curated = [...(index.matchups.get(slug) ?? [])].sort((a, b) => rank(a) - rank(b));
     return [...new Set([...curated, ...index.top])]
-        .filter(value => value !== slug)
         .map(value => index.bySlug.get(value))
-        .filter(Boolean)
+        .filter(tool => tool && !isSameProduct(tool, index.bySlug.get(slug)))
         .slice(0, limit);
 }
 
