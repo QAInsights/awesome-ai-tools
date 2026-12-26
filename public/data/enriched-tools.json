@@ -17602,5 +17602,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-25"
+  },
+  {
+    "slug": "facade-code",
+    "name": "Facade Code",
+    "company": "Aaron Z (y5ez3g)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install the Facade Extension from the VS Code Marketplace (`facade.facadecode`) or Open VSX (`facade/facadecode`), which bundles the ~10 MB Rust Facade Framework.",
+    "description": "Facade Code is an open-source, high-performance Rust agent collaboration framework paired with a minimalist IDE agent panel for VS Code and Open VSX editors. It runs Claude Code, Codex, Antigravity and other agent CLIs in isolated PTYs and exposes agent and terminal controls over MCP so agents can launch, message and operate each other across local or SSH-linked machines.",
+    "keyFeatures": [
+      "Rust-built Facade Framework (~10 MB binary) keeping everyday 10-agent workflows around 44 MB peak RAM and stress-tested past 100 agents on one laptop",
+      "Agent Use exposes PTY terminal and agent controls over MCP so coding agents can start, message, read screens and type into other agents",
+      "Agent Mesh connects multiple machines into a distributed agent cluster over multi-hop SSH with no central controller",
+      "Minimalist Facade Extension for VS Code and Open VSX editors puts an Agent Panel beside your files and installs the framework automatically",
+      "Works with existing CLI agents including Claude Code, Codex and Antigravity and integrates with any MCP-capable desktop, mobile or cloud client"
+    ],
+    "bestFor": "Developers running multi-agent teams inside VS Code or across multiple machines who want low memory overhead and MCP-based agent-to-agent orchestration.",
+    "notIdealFor": "Teams looking for a hosted cloud IDE or a single-vendor managed agent subscription rather than orchestrating local CLI agents.",
+    "recentUpdates": "Released framework v0.1.1 on December 13, 2026 and extension v0.0.3 on VS Code Marketplace and Open VSX, with active commits through December 26, 2026.",
+    "verdict": "A fast, lightweight Rust orchestration layer and IDE panel that lets multiple CLI coding agents collaborate locally or over SSH without heavy Electron overhead.",
+    "tags": [
+      "IDE Extension",
+      "Multi-Agent",
+      "MCP",
+      "VS Code",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-26"
+  },
+  {
+    "slug": "wmux",
+    "name": "wmux",
+    "company": "Amir Lehmam",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install on Windows x64 via the GitHub Releases installer (`setup.exe`), portable ZIP or Scoop (`scoop bucket add wmux https://github.com/amirlehmam/wmux && scoop install wmux/wmux`), using your existing CLI agents and accounts.",
+    "description": "wmux is an open-source Windows x64 terminal multiplexer built for running and supervising multiple AI coding agents side by side. It combines flexible split panes across PowerShell, Command Prompt, Git Bash and WSL with a live sidebar that highlights which agents are working and which one is waiting for your input.",
+    "keyFeatures": [
+      "Live status sidebar and one-shortcut navigation (Ctrl+Shift+A agent navigator, Ctrl+Shift+B jump to next waiting agent) across concurrent CLI agents",
+      "Flexible split panes, draggable tabs, zoomable panes and saved per-project workspace layouts supporting PowerShell, Command Prompt, Git Bash and WSL",
+      "Run Claude Code, Codex, test runners and a dev server in an adjacent in-app browser within one window without adding a new account or proprietary agent",
+      "Built-in dark and light themes plus settings importers for Windows Terminal and Ghostty, with explicit opt-in before installing any agent hooks",
+      "Distributed as a Windows x64 installer, portable ZIP and Scoop bucket with configurable update controls (`WMUX_DISABLE_UPDATER`, `WMUX_MIN_RELEASE_AGE_DAYS`)"
+    ],
+    "bestFor": "Windows developers running several terminal coding agents concurrently who want a dedicated visibility layer similar to cmux on macOS.",
+    "notIdealFor": "macOS or Linux users (Windows x64 only) or enterprise environments that strictly block unsigned installers without code-signing certificates.",
+    "recentUpdates": "Released v2.76.0 on December 24, 2026 with active maintenance and a JOSS pre-review submission.",
+    "verdict": "A focused, zero-lock-in Windows terminal multiplexer that solves the multi-agent attention problem for Claude Code, Codex and WSL workflows.",
+    "tags": [
+      "AI Terminal",
+      "Multiplexer",
+      "Windows",
+      "Multi-Agent",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-26"
+  },
+  {
+    "slug": "assert",
+    "name": "Assert",
+    "company": "Assert Labs",
+    "pricing": "paid",
+    "pricingDetail": "Commercial web and desktop app by Assert Labs Inc. with a free trial offered to early users on sign-in with GitHub; contact Assert for team access and demos.",
+    "description": "Assert is a web and desktop environment for delegating engineering tasks to coding agents and reviewing pull requests with bidirectional GitHub sync. It builds zero-config interactive UI previews and before/after videos of every page and component a PR touches so teams can verify product behavior before digging into the underlying code diff.",
+    "keyFeatures": [
+      "Zero-config interactive previews of every page and UI component touched by a pull request, plus before/after videos for behavioral diffs",
+      "Groups related code changes into logical clusters and tracks which parts of a pull request you have already reviewed across updates",
+      "Candidate-relative diffing with anchored hunks so newly added agent work stays distinct from routine branch merges",
+      "Asynchronous agent delegation treating pull requests rather than ephemeral chat sessions as the source of truth",
+      "Available on web and desktop with quick GitHub sign-in and bidirectional PR comment and review synchronization"
+    ],
+    "bestFor": "Product-minded engineering teams reviewing high-volume agent-authored pull requests who want live UI verification alongside structured code review.",
+    "notIdealFor": "Teams needing an open-source, self-hosted code review tool or workflows centered purely on backend libraries with no visual UI surface.",
+    "recentUpdates": "Launched on Show HN on December 18, 2026 (66 points) with web and desktop apps, interactive PR previews and candidate-relative diffing.",
+    "verdict": "A thoughtful PR-first review environment that puts live behavioral previews ahead of raw diffs when reviewing agent-written software.",
+    "tags": [
+      "Code Review",
+      "PR Previews",
+      "GitHub",
+      "Agent Workflow",
+      "Desktop"
+    ],
+    "lastUpdated": "2026-12-26"
+  },
+  {
+    "slug": "rexdiff",
+    "name": "rexdiff",
+    "company": "Redowan Delowar (rednafi)",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install on macOS (arm64 and amd64) via Homebrew (`brew tap rednafi/rexdiff https://github.com/rednafi/rexdiff && brew install --cask rexdiff && rexdiff install`).",
+    "description": "rexdiff is an open-source diff review pane for AI coding agents inside the Rex terminal on macOS, inspired by herdr-reviewr. It opens beside your running agent without switching apps, isolates what the agent changed in its latest turn, and sends line-anchored review comments straight back into the agent's input.",
+    "keyFeatures": [
+      "Opens in a split Rex pane next to your coding agent via Shift+Cmd+R so you review changes without leaving the terminal",
+      "Dedicated last-turn scope isolates only the edits made during the coding agent's most recent turn",
+      "Single-key comment dispatch (`s`) pastes your review notes with file paths and line numbers directly into the agent's input",
+      "Ships as a native macOS app (`arm64` and `amd64`) distributed through a Homebrew tap with one-command Rex integration (`rexdiff install`)",
+      "Lightweight MIT-licensed companion tailored specifically to Rex terminal agent workflows"
+    ],
+    "bestFor": "macOS developers using the Rex terminal with coding agents who want fast, in-pane turn-by-turn diff review and comment handback.",
+    "notIdealFor": "Linux or Windows developers, or users who do not run their coding agents inside the Rex terminal.",
+    "recentUpdates": "Released v0.8.0 on December 26, 2026 with rapid iterative releases across macOS arm64 and amd64.",
+    "verdict": "A crisp, single-purpose review companion that closes the edit-review-fix loop for coding agents right inside Rex.",
+    "tags": [
+      "Code Review",
+      "Diff Viewer",
+      "Rex",
+      "macOS",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-26"
+  },
+  {
+    "slug": "inferrax",
+    "name": "Inferrax",
+    "company": "Erfan Zare Chavoshi",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; build from source in Rust (`cargo build --release --locked`) on Apple Silicon macOS with no Python, MLX runtime or llama.cpp dependency.",
+    "description": "Inferrax is an open-source native Rust and Metal 4.1 LLM inference engine and OpenAI/Anthropic-compatible local server for Apple Silicon Macs. It reads MLX SafeTensors, pre-packed `.rax` checkpoints and Hugging Face repos directly, runs 95B-A7B MoE models in ~23 GiB of unified memory without macOS swap, and includes built-in launchers for local coding agents.",
+    "keyFeatures": [
+      "Pure Rust + Metal inference engine with zero Python, MLX runtime or llama.cpp dependencies, reading MLX SafeTensors, `.rax` files and Hugging Face repos directly",
+      "Runs 95B-A7B MoE checkpoints (~46.5 GiB on disk) in ~23 GiB unified memory with zero macOS swap via MXFP4 quantization and `--expert-cap` streaming",
+      "Supports DFlash2 speculative decoding, native 8-token MTP drafting and INT8 KV caching for high-throughput long-context serving up to 131K tokens",
+      "Built-in OpenAI- and Anthropic-compatible local server plus Ollama-style agent launchers (`inferrax launch claude`, `codex`, `hermes`, `opencode`)",
+      "Includes `pack`, `inspect --verify` and `push` commands for zero-requant `.rax` checkpoints on Hugging Face Hub"
+    ],
+    "bestFor": "Apple Silicon developers who want to run large open-weight MoE models locally and wire them directly into Claude Code, Codex, Hermes or OpenCode.",
+    "notIdealFor": "Linux, Windows or NVIDIA GPU users, or older M1-M4 Macs needing mature production stability (Metal 4.1 NAX is primary, with M1-M4 fallback paths still being hardened).",
+    "recentUpdates": "Released v0.1.1 on December 26, 2026 following a 336-point Show HN launch on December 23, 2026.",
+    "verdict": "A breakthrough Rust-and-Metal local inference runtime that brings 95B-class MoE models and one-command coding-agent serving to 32-36 GiB Apple Silicon Macs.",
+    "tags": [
+      "Local Inference",
+      "Apple Silicon",
+      "Rust",
+      "MoE",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-26"
   }
 ]
