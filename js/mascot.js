@@ -8,6 +8,7 @@ export function initMascots(doc = document) {
     const mascots = [...doc.querySelectorAll('[data-mascot]')];
     if (!mascots.length) return;
 
+    const bubbleLinks = mascots.filter(mascot => mascot.classList.contains('mascot-link'));
     const restTimers = new Map();
     const trackTimers = new Map();
     const input = doc.getElementById('siteSearchInput');
@@ -77,6 +78,19 @@ export function initMascots(doc = document) {
             opener.addEventListener('focusin', () => wake(mascot));
         }
     }
+
+    for (const link of bubbleLinks) {
+        const clearDismissal = () => link.removeAttribute('data-bubble-dismissed');
+        link.addEventListener('pointerleave', clearDismissal);
+        link.addEventListener('focusout', clearDismissal);
+    }
+
+    doc.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        for (const link of bubbleLinks) {
+            if (link.matches(':hover, :focus-visible')) link.setAttribute('data-bubble-dismissed', '');
+        }
+    });
 
     if (input && fieldMascot) {
         input.addEventListener('focus', () => {

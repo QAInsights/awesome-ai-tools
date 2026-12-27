@@ -99,11 +99,12 @@
     .mascot { position: relative; display: block; flex: none; }
     .mascot-svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .mascot-link { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    .mascot-link:hover::before { content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: 16px; }
     .mascot-bubble { position: absolute; z-index: 2; top: 50%; right: calc(100% + 14px); translate: 0 -50%; width: max-content; max-width: 260px; padding: 10px 14px; border: 1px solid #2c2c2c; border-radius: 14px; background: #141414; box-shadow: 0 12px 30px rgb(0 0 0 / .5); color: var(--color-ink-secondary); font-size: 13px; opacity: 0; visibility: hidden; pointer-events: none; }
     .mascot-bubble b { display: block; color: #fff; font-size: 14px; font-weight: 600; }
     .mascot-cta { display: block; color: var(--color-gold); font-weight: 600; }
     .mascot-bubble::before { content: ''; position: absolute; top: 50%; right: -6px; width: 10px; height: 10px; border: 1px solid #2c2c2c; border-width: 1px 1px 0 0; background: #141414; rotate: 45deg; translate: 0 -50%; }
-    .mascot-link:hover .mascot-bubble, .mascot-link:focus-visible .mascot-bubble { opacity: 1; visibility: visible; pointer-events: auto; }
+    .mascot-link:is(:hover, :focus-visible):not([data-bubble-dismissed]) .mascot-bubble { opacity: 1; visibility: visible; pointer-events: auto; }
     .hm h2, .hm-picker h2 { font-size: 30px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; }
     .hm-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 60px; border-bottom: 1px solid #2b2b2b; color: var(--color-ink-secondary); }
     .hm-tabs { display: flex; gap: 30px; height: 100%; }
@@ -194,7 +195,7 @@
     @media (prefers-reduced-motion: no-preference) {
         [data-mascot][data-tracking] .rb-look { animation: none !important; translate: var(--eye-x, 0) var(--eye-y, 0); transition: translate .15s ease-out; }
         .mascot-bubble { transition: opacity .16s, translate .16s; }
-        .mascot-link:hover .mascot-bubble, .mascot-link:focus-visible .mascot-bubble { translate: 0 calc(-50% + 2px); }
+        .mascot-link:is(:hover, :focus-visible):not([data-bubble-dismissed]) .mascot-bubble { translate: 0 calc(-50% + 2px); }
         .hm-hero-mascot:not([data-resting])::after { animation: mascot-shadow 2.4s ease-in-out infinite; }
         .mascot-hop { animation: mascot-hop .6s cubic-bezier(.3, 1.6, .5, 1); }
         .hm-hero-mascot .mascot-drop-in { animation: mascot-drop-in .9s cubic-bezier(.3, 1.5, .5, 1) both; }
@@ -268,8 +269,9 @@
         .ss-links svg { width: 20px; height: 20px; }
         .ss-option small { display: none; }
         .mascot-bubble { top: calc(100% + 16px); right: 0; left: auto; translate: 0 0; max-width: min(260px, calc(100vw - 32px)); }
+        .mascot-link:hover::before { top: 100%; bottom: auto; left: auto; right: 0; width: 100%; height: 18px; }
         .mascot-bubble::before { top: -6px; right: 14px; border-width: 1px 0 0 1px; translate: 0; }
-        .mascot-link:hover .mascot-bubble, .mascot-link:focus-visible .mascot-bubble { translate: 0 2px; }
+        .mascot-link:is(:hover, :focus-visible):not([data-bubble-dismissed]) .mascot-bubble { translate: 0 2px; }
     }
     @media (prefers-reduced-motion: reduce) {
         .ss[open] { animation: none; }
