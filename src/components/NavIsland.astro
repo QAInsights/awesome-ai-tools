@@ -1,5 +1,6 @@
 ---
 import HouseAdLine from './HouseAdLine.astro';
+import BlockMascot from './BlockMascot.astro';
 import { getCategoriesDetailed } from '../lib/tools';
 import { t, zhCategoryName } from '../i18n/zh';
 import { localizedHref } from '../lib/i18n-urls';
@@ -110,14 +111,14 @@ const linkAttrs = (item: NavItem) => ({
 ---
 
 <button type="button" class="ss-open" data-site-search-open aria-haspopup="dialog" aria-label={t(lang, 'nav.openSearch', 'Search tools and pages')}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m21 21-5.5-5.5"></path></svg>
+    <BlockMascot instance="open" />
     <span>{t(lang, 'nav.openSearch', 'Search tools and pages')}</span>
     <kbd aria-hidden="true" data-site-search-kbd>Ctrl K</kbd>
 </button>
 
 <dialog class="ss" id="siteSearch" closedby="any" aria-label={t(lang, 'nav.dialogLabel', 'Search and menu')}>
     <form class="ss-field" action={localizedHref(lang, '/tools')} method="get" role="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m21 21-5.5-5.5"></path></svg>
+        <BlockMascot instance="field" />
         <input
             type="search"
             name="q"
@@ -184,6 +185,8 @@ const linkAttrs = (item: NavItem) => ({
 </dialog>
 
 <script>
+    import { initMascots } from '../../js/mascot.js';
     import { initSiteSearch } from '../../js/site-search.js';
     initSiteSearch();
+    initMascots();
 </script>

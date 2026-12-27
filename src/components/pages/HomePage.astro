@@ -6,6 +6,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../SiteHeader.astro';
+import BlockMascot from '../BlockMascot.astro';
 import HomeToolRow from '../HomeToolRow.astro';
 import HouseAdLine from '../HouseAdLine.astro';
 import ToolLogo from '../ToolLogo.astro';
@@ -29,9 +30,9 @@ const updatedLabel = latestUpdate ? formatDate(latestUpdate) : '';
 const directoryHref = localizedHref(lang, '/tools');
 
 const tabs = [
-    { id: 'zapped', label: t(lang, 'home.tabZapped', 'Most zapped'), entries: getMostZapped() },
-    { id: 'trending', label: t(lang, 'home.tabTrending', 'Trending'), entries: getTrendingNow() },
-    { id: 'new', label: t(lang, 'home.tabNew', 'New'), entries: getNewest() },
+    { id: 'zapped', icon: 'zap', label: t(lang, 'home.tabZapped', 'Most zapped'), entries: getMostZapped() },
+    { id: 'trending', icon: 'trending', label: t(lang, 'home.tabTrending', 'Trending'), entries: getTrendingNow() },
+    { id: 'new', icon: 'new', label: t(lang, 'home.tabNew', 'New'), entries: getNewest() },
 ].filter(tab => tab.entries.length > 0);
 
 const versus = tabs[0]!.entries.slice(0, 2).map(entry => entry.tool);
@@ -118,12 +119,28 @@ const jsonLd = JSON.stringify({
         <SiteHeader lang={lang} i18nPath="/" />
 
         <section class="hm-wrap" aria-labelledby="homeTitle">
-            <h1 id="homeTitle">{t(lang, 'home.heroTitle1', 'Find your ')}<em>{t(lang, 'home.heroTitleGold', 'AI coding stack')}</em></h1>
+            <div class="hm-hero">
+                <h1 id="homeTitle">{t(lang, 'home.heroTitle1', 'Find your ')}<em>{t(lang, 'home.heroTitleGold', 'AI coding stack')}</em></h1>
+                <BlockMascot
+                    instance="hero"
+                    class="hm-hero-mascot"
+                    href="https://robots.dosa.dev/"
+                    label={t(lang, 'home.mascotLabel', 'Block, the robots.dosa.dev mascot. Make your own robot free')}
+                >
+                    <Fragment slot="bubble">
+                        <b>{t(lang, 'home.mascotHi', "Hi, I'm Block.")}</b>
+                        <span class="mascot-cta">{t(lang, 'home.mascotCta', 'Make your own robot free at robots.dosa.dev →')}</span>
+                    </Fragment>
+                </BlockMascot>
+            </div>
             <div class="hm-bar">
                 <p>{t(lang, 'home.handPicked', `${tools.length} hand-picked tools.`, { n: tools.length })}{updatedLabel && ` ${t(lang, 'home.heroUpdated', `Updated ${updatedLabel}`, { date: updatedLabel })}`}</p>
                 <div class="hm-tabs" role="tablist" aria-label={t(lang, 'home.tabsLabel', 'Featured tools')} data-home-tabs>
                     {tabs.map((tab, i) => (
-                        <button type="button" role="tab" id={`home-tab-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`home-panel-${tab.id}`} tabindex={i === 0 ? 0 : -1}>{tab.label}</button>
+                        <button type="button" role="tab" id={`home-tab-${tab.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`home-panel-${tab.id}`} tabindex={i === 0 ? 0 : -1}>
+                            <svg aria-hidden="true"><use href={`/images/nav-icons.svg#${tab.icon}`}></use></svg>
+                            <span>{tab.label}</span>
+                        </button>
                     ))}
                 </div>
             </div>
