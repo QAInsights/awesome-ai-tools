@@ -5,7 +5,9 @@ function initBubbleDismissal(doc) {
     const bubbleLinks = [...doc.querySelectorAll('[data-mascot].mascot-link')];
 
     for (const link of bubbleLinks) {
-        const clearDismissal = () => link.removeAttribute('data-bubble-dismissed');
+        const clearDismissal = () => doc.defaultView.requestAnimationFrame(() => {
+            if (!link.matches(':hover') && doc.activeElement !== link) link.removeAttribute('data-bubble-dismissed');
+        });
         link.addEventListener('pointerleave', clearDismissal);
         link.addEventListener('focusout', clearDismissal);
     }
