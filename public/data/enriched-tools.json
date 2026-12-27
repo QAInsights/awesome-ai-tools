@@ -17737,5 +17737,86 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-26"
+  },
+  {
+    "slug": "agentrove",
+    "name": "Agentrove",
+    "company": "Mng-dev-ai",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; self-host locally via Docker Compose or the macOS Tauri desktop app and native iOS app using your existing coding-agent subscriptions or API keys.",
+    "description": "Agentrove is a self-hosted AI coding workspace for running and orchestrating Antigravity, Claude Code, Codex, Copilot, Grok and OpenCode agents through ACP adapters. Each workspace gets its own Docker or host sandbox combining chat, code editor, terminal, file tree, diffs, secrets and GitHub PR review, plus multi-agent sub-thread orchestration over MCP and group Channels.",
+    "keyFeatures": [
+      "Runs Antigravity, Claude Code, Codex, Copilot, Grok and OpenCode through ACP adapters inside per-workspace Docker or host sandboxes",
+      "Bundled MCP server turns any lead chat into an orchestrator that spawns worker sub-threads on chosen agents, models and personas in isolated Git worktrees",
+      "Channels provide shared group chats where you and multiple agents with distinct models and personas collaborate in one workspace",
+      "Combines streaming chat, code editor, terminal, file tree, diffs, secrets, and GitHub PR review and creation in one interface",
+      "Ships as a Docker web app, a Tauri macOS desktop app and a native iOS companion app"
+    ],
+    "bestFor": "Developers and small teams who want a self-hosted, multi-agent coding workspace with Docker sandboxing, ACP adapters, Git worktrees and MCP-based sub-thread orchestration.",
+    "notIdealFor": "Developers looking for a managed cloud SaaS workspace without running Docker Compose or a local desktop backend.",
+    "recentUpdates": "Released Agentrove Desktop v0.1.105 on December 24, 2026, with active commits through December 27, 2026.",
+    "verdict": "A capable self-hosted multi-agent workspace that pairs ACP adapters and Docker sandboxes with practical MCP sub-thread orchestration and multi-agent Channels.",
+    "tags": [
+      "Multi-Agent",
+      "ACP",
+      "Self-Hosted",
+      "Git Worktrees",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "rpi",
+    "name": "rpi",
+    "company": "bigfish1913",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via `cargo install rpi-cli` or prebuilt binaries and bring your own LLM provider API keys.",
+    "description": "rpi (pi-rust) is a Rust-native, library-first coding-agent runtime and terminal CLI spanning eleven composable crates for provider adapters, a durable crash-resumable agent loop, terminal TUI, optional web UI, GPUI desktop preview and a stable `cdylib` plugin ABI. Originating as a Rust reimplementation of the Pi TypeScript SDK, it adds a shared Unix/macOS Host mode designed for low-memory multi-agent operation.",
+    "keyFeatures": [
+      "Eleven composable Rust crates (`rpi-cli`, `rpi-agent`, `rpi-ai`, `rpi-tools`, `rpi-plugin-sdk`) usable as a standalone terminal agent or embedded SDK",
+      "Shared local Host mode (`rpi --host` on Unix, `--native-host` on macOS) benchmarked at ~60 MiB total memory for 1,000 idle agents on macOS arm64",
+      "Durable, crash-resumable agent loop with composable LLM provider adapters and session management",
+      "Stable `cdylib` plugin ABI (`rpi-plugin-sdk`) plus an extension catalog including `rpi-web` and the RPI Work GPUI desktop preview",
+      "Installs via `cargo install rpi-cli` (MSRV 1.88) or prebuilt release binaries with no Node.js runtime required"
+    ],
+    "bestFor": "Rust developers and teams who want a fast, low-memory terminal coding agent or an embeddable Rust agent runtime with a stable native plugin ABI.",
+    "notIdealFor": "Users who prefer a turnkey SaaS IDE with bundled model subscriptions rather than a BYOK Rust CLI and SDK.",
+    "recentUpdates": "Released v1.5.0 on December 24, 2026, with active commits through December 27, 2026.",
+    "verdict": "A well-engineered Rust reimagining of the Pi coding-agent architecture that excels at memory efficiency and embeddable extensibility.",
+    "tags": [
+      "Terminal Agent",
+      "Rust",
+      "Agent Runtime",
+      "Plugin ABI",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "sleepytoken",
+    "name": "sleepytoken",
+    "company": "erKam Yaman",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via Homebrew (`brew install sleepytoken`), npm (`npm install -g sleepytoken`), Cargo (`cargo install sleepytoken`) or release binaries, using your existing AI coding subscriptions at no extra cost (with paid overage off).",
+    "description": "sleepytoken is a native Rust CLI for macOS, Linux and Windows that spends your unused AI coding subscription quota overnight across Claude Code, Codex, Gemini, Grok, Cursor, Copilot and up to 13 agents. It mines ideas from your notes, agent sessions, TODOs and issues, grills them into specs, runs parallel agents with automatic rate-limit handoff on isolated Git branches, and produces a morning report.",
+    "keyFeatures": [
+      "Mines past Claude, Codex and Gemini sessions, Markdown notes, TODO comments and GitHub issues to rank and pick overnight work",
+      "Grills selected ideas into a `SPEC.md` before running up to 13 coding agents in parallel on isolated Git branches with per-run checkpoints",
+      "Automatic rate-limit handoff saves progress to `NOTES.md` when an agent hits its quota and resumes it when the usage window resets",
+      "Never pushes to remotes or incurs extra paid overage, keeping the machine awake cleanly until the scheduled stop time",
+      "Generates a morning `REPORT.md`, an interactive 20-second `sleepytoken replay` and a localhost-only web view (`sleepytoken serve`)"
+    ],
+    "bestFor": "Developers with flat-rate AI coding subscriptions (Claude Pro/Max, ChatGPT Plus/Pro, Gemini, Cursor, Copilot) who want unused nightly quota turned into reviewed morning branches and research.",
+    "notIdealFor": "Teams on pay-per-token API billing without flat-rate subscription windows, or workflows that require interactive human approval at every step.",
+    "recentUpdates": "Released v1.1.0 on December 14, 2026, with active commits through December 27, 2026, passing 2,800 GitHub stars.",
+    "verdict": "A clever, safety-conscious Rust orchestrator that turns expiring AI subscription windows into overnight specs, branches and morning reports.",
+    "tags": [
+      "Autonomous Agents",
+      "Overnight Coding",
+      "Rust",
+      "Multi-Agent",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-27"
   }
 ]
