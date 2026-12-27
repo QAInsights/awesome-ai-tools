@@ -1,12 +1,39 @@
 const REST_DELAY = 4800;
 const TRACK_DELAY = 2000;
+const BUBBLE_HIDE_DELAY = 4000;
 
 function initBubbleDismissal(doc) {
     const bubbleLinks = [...doc.querySelectorAll('[data-mascot].mascot-link')];
+    const hideTimers = new Map();
+
+    function clearHideTimer(link) {
+        const timer = hideTimers.get(link);
+        if (timer !== undefined) {
+            doc.defaultView.clearTimeout(timer);
+            hideTimers.delete(link);
+        }
+    }
+
+    function startHideTimer(link, bubble) {
+        if (link.hasAttribute('data-bubble-dismissed') || hideTimers.has(link) || bubble?.matches(':hover')) return;
+        hideTimers.set(link, doc.defaultView.setTimeout(() => {
+            hideTimers.delete(link);
+            link.setAttribute('data-bubble-dismissed', '');
+        }, BUBBLE_HIDE_DELAY));
+    }
 
     for (const link of bubbleLinks) {
+        const bubble = link.querySelector('.mascot-bubble');
+        const startTimer = () => startHideTimer(link, bubble);
+        link.addEventListener('pointerenter', startTimer);
+        link.addEventListener('focusin', startTimer);
+        bubble?.addEventListener('pointerenter', () => clearHideTimer(link));
+        bubble?.addEventListener('pointerleave', startTimer);
         const clearDismissal = () => doc.defaultView.requestAnimationFrame(() => {
-            if (!link.matches(':hover') && doc.activeElement !== link) link.removeAttribute('data-bubble-dismissed');
+            if (!link.matches(':hover') && doc.activeElement !== link) {
+                clearHideTimer(link);
+                link.removeAttribute('data-bubble-dismissed');
+            }
         });
         link.addEventListener('pointerleave', clearDismissal);
         link.addEventListener('focusout', clearDismissal);
@@ -15,7 +42,10 @@ function initBubbleDismissal(doc) {
     doc.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
         for (const link of bubbleLinks) {
-            if (link.matches(':hover, :focus-visible')) link.setAttribute('data-bubble-dismissed', '');
+            if (link.matches(':hover, :focus-visible')) {
+                clearHideTimer(link);
+                link.setAttribute('data-bubble-dismissed', '');
+            }
         }
     });
 }
