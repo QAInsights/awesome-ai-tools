@@ -14,6 +14,7 @@ import { getMostZapped, getNewest, getTrendingNow } from '../../lib/home-lists';
 import { getComparisonsForTool } from '../../lib/compare';
 import { ORGANIZATION } from '../../lib/site';
 import { localizedCanonical, localizedHref } from '../../lib/i18n-urls';
+import { BROWSE_GATE_ROW_LIMIT } from '../../../js/browse-gate.js';
 import { t, zhCategoryName } from '../../i18n/zh';
 
 interface Props {
@@ -106,6 +107,10 @@ const jsonLd = JSON.stringify({
             // Search moved to the directory page; keep old /?q= links working.
             const query = new URLSearchParams(location.search).get('q');
             if (query) location.replace(`${directoryHref}?q=${encodeURIComponent(query)}`);
+            // Same member hint as the browse gate, so members never see the sign-up button flash.
+            try {
+                if (localStorage.getItem('aat_ad_free') === '1') document.documentElement.dataset.member = '';
+            } catch {}
         </script>
     </Fragment>
 
@@ -130,6 +135,10 @@ const jsonLd = JSON.stringify({
                         </ul>
                     </div>
                 ))}
+            </div>
+            <div class="hm-join" data-signed-out-only>
+                <button type="button" class="hm-btn hm-btn-gold" data-auth-trigger="browse_gate">{t(lang, 'home.signUpAll', `Sign up free to see all ${tools.length} tools`, { n: tools.length })}</button>
+                <a href={directoryHref}>{t(lang, 'home.browseFirst', `Browse the first ${BROWSE_GATE_ROW_LIMIT}`, { n: BROWSE_GATE_ROW_LIMIT })}</a>
             </div>
             <a class="hm-all" href={directoryHref}>
                 <span>{t(lang, 'home.seeAll', `See all ${tools.length} tools`, { n: tools.length })}</span>
