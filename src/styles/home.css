@@ -72,7 +72,9 @@
     .promo-line { min-width: 0; }
     .promo-line-item { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.35; }
     .promo-line-item[hidden] { display: none; }
-    .promo-line-item img { width: 40px; height: 40px; border-radius: 10px; flex: none; object-fit: cover; }
+    .promo-line-item img { width: 40px; height: 40px; border-radius: 10px; flex: none; object-fit: cover; outline: 1px solid rgb(255 255 255 / .1); outline-offset: -1px; }
+    .promo-line-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: #1c1c1c; outline: 1px solid rgb(255 255 255 / .1); outline-offset: -1px; }
+    .promo-line-icon svg { width: 22px; height: 22px; color: #ededed; --icon-accent: var(--color-gold); }
     .promo-line-item p { min-width: 0; flex: 1; }
     .promo-line-item b { font-weight: 600; color: #fff; }
     .promo-line-item p span { display: block; font-size: 13px; color: var(--color-ink-secondary); }
