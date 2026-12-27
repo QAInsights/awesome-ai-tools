@@ -1,14 +1,32 @@
 const REST_DELAY = 4800;
 const TRACK_DELAY = 2000;
 
+function initBubbleDismissal(doc) {
+    const bubbleLinks = [...doc.querySelectorAll('[data-mascot].mascot-link')];
+
+    for (const link of bubbleLinks) {
+        const clearDismissal = () => link.removeAttribute('data-bubble-dismissed');
+        link.addEventListener('pointerleave', clearDismissal);
+        link.addEventListener('focusout', clearDismissal);
+    }
+
+    doc.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        for (const link of bubbleLinks) {
+            if (link.matches(':hover, :focus-visible')) link.setAttribute('data-bubble-dismissed', '');
+        }
+    });
+}
+
 export function initMascots(doc = document) {
+    initBubbleDismissal(doc);
+
     const view = doc.defaultView;
     if (!view || view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     const mascots = [...doc.querySelectorAll('[data-mascot]')];
     if (!mascots.length) return;
 
-    const bubbleLinks = mascots.filter(mascot => mascot.classList.contains('mascot-link'));
     const restTimers = new Map();
     const trackTimers = new Map();
     const input = doc.getElementById('siteSearchInput');
@@ -78,19 +96,6 @@ export function initMascots(doc = document) {
             opener.addEventListener('focusin', () => wake(mascot));
         }
     }
-
-    for (const link of bubbleLinks) {
-        const clearDismissal = () => link.removeAttribute('data-bubble-dismissed');
-        link.addEventListener('pointerleave', clearDismissal);
-        link.addEventListener('focusout', clearDismissal);
-    }
-
-    doc.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
-        for (const link of bubbleLinks) {
-            if (link.matches(':hover, :focus-visible')) link.setAttribute('data-bubble-dismissed', '');
-        }
-    });
 
     if (input && fieldMascot) {
         input.addEventListener('focus', () => {

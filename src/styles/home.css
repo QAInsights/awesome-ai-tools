@@ -273,6 +273,9 @@
         .mascot-bubble::before { top: -6px; right: 14px; border-width: 1px 0 0 1px; translate: 0; }
         .mascot-link:is(:hover, :focus-visible):not([data-bubble-dismissed]) .mascot-bubble { translate: 0 2px; }
     }
+    @media (max-width: 359px) {
+        .hm-tabs button svg { display: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
         .ss[open] { animation: none; }
     }
