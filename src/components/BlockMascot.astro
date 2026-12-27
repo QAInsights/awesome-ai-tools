@@ -1,0 +1,23 @@
+---
+import { blockMascotSvg } from '../lib/mascot/block';
+
+interface Props {
+    instance: string;
+    class?: string;
+    href?: string;
+    label?: string;
+    bubble?: string;
+}
+
+const { instance, class: className, href, label, bubble } = Astro.props;
+const svg = blockMascotSvg(instance);
+---
+
+{href ? (
+    <a class:list={['mascot', 'mascot-link', className]} data-mascot data-mascot-instance={instance} href={href} target="_blank" rel="noopener" aria-label={label}>
+        <Fragment set:html={svg} />
+        <span class="mascot-bubble"><slot name="bubble">{bubble}</slot></span>
+    </a>
+) : (
+    <span class:list={['mascot', className]} data-mascot data-mascot-instance={instance} set:html={svg} />
+)}
