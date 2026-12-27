@@ -19,7 +19,7 @@ interface Props {
     lang?: string;
 }
 
-type NavItem = { key: string; href: string; label: string; desc?: string; external?: boolean };
+type NavItem = { key: string; href: string; label: string; desc?: string; icon?: string; external?: boolean };
 
 const { lang = 'en' } = Astro.props;
 
@@ -54,7 +54,7 @@ const groups: { id: string; label: string; items: NavItem[] }[] = [
         { key: 'favorites', href: '/favorites', label: 'Favorites', desc: 'Your bookmarked tools' },
         { key: 'submit', href: 'https://github.com/QAInsights/awesome-ai-tools/issues/new?template=submit-tool.yml', label: 'Submit a Tool', external: true },
         { key: 'badge', href: '/badge', label: 'Featured Badge' },
-        { key: 'advertise', href: '/advertise', label: 'Advertise' },
+        { key: 'advertise', href: '/advertise', label: 'Advertise', icon: 'megaphone' },
         { key: 'developers', href: '/developers', label: 'API & Developers' },
         { key: 'help', href: '/help', label: 'Help & Support' },
         { key: 'support', href: 'https://buymeacoffee.com/qainsights', label: 'Support the Project', external: true },
@@ -144,7 +144,7 @@ const linkAttrs = (item: NavItem) => ({
                 <ul>
                     {group.items.map(item => (
                         <li><a {...linkAttrs(item)} data-page data-keywords={navDesc(item) || undefined}>
-                            <svg aria-hidden="true"><use href={`/images/nav-icons.svg#${item.key}`}></use></svg>
+                            <svg aria-hidden="true"><use href={`/images/nav-icons.svg#${item.icon ?? item.key}`}></use></svg>
                             <span>{navLabel(item)}</span>
                         </a></li>
                     ))}
@@ -166,6 +166,7 @@ const linkAttrs = (item: NavItem) => ({
         <HouseAdLine />
         <div class="promo-line">
             <div class="promo-line-item">
+                <span class="promo-line-icon" aria-hidden="true"><svg><use href="/images/nav-icons.svg#megaphone"></use></svg></span>
                 <p><b>{t(lang, 'nav.featured', 'Featured')}</b><span>{t(lang, 'nav.featuredCta', 'Promote your AI tool directly to developers.')}</span></p>
                 <a href="/advertise">{t(lang, 'nav.bookSpace', 'Book this space')}</a>
             </div>
