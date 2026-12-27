@@ -3,13 +3,15 @@
  * One rotating ad for our own products (src/data/house-ads.json), as a single
  * line. The inline script picks one at random per page load; the site menu
  * swaps in a different one each time it opens (js/site-search.js).
+ * Class names and image paths avoid "ad-line" and "house-ads": EasyList hides
+ * those names on every site.
  */
 import houseAds from '../data/house-ads.json';
 ---
 
-<div class="ad-line" data-house-ads>
+<div class="promo-line" data-house-ads>
     {houseAds.map(ad => (
-        <div class="ad-line-item" data-house-ad={ad.id} hidden>
+        <div class="promo-line-item" data-house-ad={ad.id} hidden>
             <img src={ad.icon} alt="" width="44" height="44" loading="lazy" decoding="async" />
             <p><b>{ad.name}</b><span>{ad.tagline}</span></p>
             <a href={ad.url} target="_blank" rel="noopener noreferrer" aria-label={`${ad.cta}: ${ad.name}`}>{ad.cta}</a>
