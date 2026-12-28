@@ -1,0 +1,78 @@
+---
+title: "Moonshot ships Kimi K3.2 Flash with 1M-token context"
+description: "Moonshot's cheap 1M-token Kimi K3.2 Flash, vLLM's Claude-compatible endpoint, Google's Colab CLI and MCP server, and New York's training data law."
+pubDate: 2026-12-28
+tags: ["news","today-in-ai","moonshot","kimi","vllm","agents","google-colab","regulation"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-28 UTC.
+
+Moonshot's new Flash-tier model lands with a 1M-token window and aggressive pricing, while vLLM and Google both push agents closer to the metal.
+
+## Moonshot launches Kimi K3.2 Flash with 1M-token context
+
+**What happened:** Moonshot AI released Kimi K3.2 Flash, its first Flash-tier Kimi K3 model, with a 1M-token context window and native image and video input. API pricing is $0.30 per million input tokens and $1.20 per million output tokens, and Vercel's AI Gateway lists it as moonshotai/kimi-k3.2-flash.
+
+**Why it matters:** A 1M-token multimodal model at $0.30 per million input tokens undercuts frontier pricing for high-volume document and browser-agent work, though Moonshot warns it can wander outside task scope without sandboxing.
+
+[Source: Aidose](<https://www.aidose.in/news/moonshot-ai-kimi-k3-2-flash-1m-token-context>)
+
+## vLLM 0.36.0 adds an Anthropic-compatible messages endpoint
+
+**What happened:** vLLM 0.36.0, released around Christmas Day, ships an Anthropic-compatible /v1/messages endpoint plus a /v1/messages/render companion, along with Qwen4 MoE support across NVIDIA, AMD and Intel and native FP8 KV-cache attention on Hopper cards.
+
+**Why it matters:** Claude Code and the Agent SDK can now point at your own GPUs and weights with no API vendor in the middle, which makes self-hosted coding agents a realistic option.
+
+[Source: The Agent Stack](<https://the-agent.beehiiv.com/p/agent-stack-2026-12-27>)
+
+## Google gives agents a Colab CLI and MCP server
+
+**What happened:** Google released the Colab CLI, a terminal interface for provisioning and running cloud compute, and the Colab MCP Server, which lets local AI agents interact directly with live Colab sessions. The CLI supports T4, L4, G4, H100 and A100 GPUs and TPU v5e1 and v6e1, and tears runtimes down after a job completes.
+
+**Why it matters:** Agents can now fire off a GPU job, pull the output and shut the runtime down in one command, without a browser or a babysat server.
+
+[Source: Fourthweb](<https://wire.fourthweb.ai/google-gave-ai-agents-direct-access-to-its-compute-infrastructure/>)
+
+## New York sets January 1 deadline for training data summaries
+
+**What happened:** Two New York AI transparency laws signed on 19 December require generative AI developers to post a high-level training data summary on their own website starting 1 January 2027, covering data sources, rough data point counts, collection dates and whether data was copyrighted, personal, bought, licensed or synthetic. A provenance duty for AI-made images, audio and video starts in June.
+
+**Why it matters:** Fine-tuning an open-weight model and selling the result to New York users can make you a developer under the law, so the summary has to be posted before each release or substantial modification.
+
+[Source: DataForge](<https://www.dataforge.co.nz/insights/new-york-orders-ai-developers-to-publish-training-data-summaries/>)
+
+## MiniMax says its M4 model laid out a 55nm AI accelerator
+
+**What happened:** MiniMax says its M4 model took an attention accelerator from spec to finished chip layout using seven Chinese-made design tools, writing RTL and tests and iterating on design tool runs, with engineers setting the architecture and pass/fail marks and giving final signoff. The design has run on FPGAs but not in silicon, and MiniMax claims up to 7.86 times the energy efficiency of Nvidia's RTX PRO 6000 in one workload.
+
+**Why it matters:** The claim is unproven in silicon, but an LLM driving a full RTL and design-tool loop is a concrete data point for anyone weighing agents on hardware engineering work.
+
+[Source: Tom's Hardware](<https://www.tomshardware.com/tech-industry/semiconductors/chinese-minimax-ai-model-designed-a-55nm-ai-accelerator-with-china-made-chip-software-claims-up-to-7-86-times-the-energy-efficiency-of-nvidias-rtx-pro-6000-though-it-has-only-run-on-fpgas>)
+
+## DeepSeek trained V4.1 Flash on Huawei Ascend chips
+
+**What happened:** DeepSeek's Dec. 14 changelog listed Huawei Ascend 950DT chips alongside Nvidia processors for training its updated V4.1 Flash model, and the update adds kernel writing and framework design skills plus an Internal-Ascend-Kernel-Bench for Ascend 950DT kernels. Nikkei Asia highlighted the disclosure on Dec. 28.
+
+**Why it matters:** A model that writes its own Ascend kernels is the piece that makes non-Nvidia training stacks less dependent on CUDA specialists, even while Huawei chip supply stays tight.
+
+[Source: China AI Wire](<https://chinaaiwire.com/news/deepseek-huawei-ascend-training-kernels>)
+
+## micro1 to buy OpenHands for more than $100 million
+
+**What happened:** micro1 agreed to acquire OpenHands, the open-source coding agent platform it previously bought data from, for more than $100 million including retention packages. Cash-stock split and closing date were not disclosed. OpenHands has over 95, 000 GitHub stars and 60 million downloads.
+
+**Why it matters:** OpenHands is widely used as an open coding agent, so its new owner's hosted-service terms, which allow user-connected content including private repos to be used for AI training, are worth reading first.
+
+[Source: Deal Announcements](<https://dealannouncements.com/articles/micro1-bets-100-million-that-agent-platforms-are-the-new-training-data>)
+
+## Sources
+
+- [Aidose](<https://www.aidose.in/news/moonshot-ai-kimi-k3-2-flash-1m-token-context>)
+- [The Agent Stack](<https://the-agent.beehiiv.com/p/agent-stack-2026-12-27>)
+- [Fourthweb](<https://wire.fourthweb.ai/google-gave-ai-agents-direct-access-to-its-compute-infrastructure/>)
+- [DataForge](<https://www.dataforge.co.nz/insights/new-york-orders-ai-developers-to-publish-training-data-summaries/>)
+- [Tom's Hardware](<https://www.tomshardware.com/tech-industry/semiconductors/chinese-minimax-ai-model-designed-a-55nm-ai-accelerator-with-china-made-chip-software-claims-up-to-7-86-times-the-energy-efficiency-of-nvidias-rtx-pro-6000-though-it-has-only-run-on-fpgas>)
+- [China AI Wire](<https://chinaaiwire.com/news/deepseek-huawei-ascend-training-kernels>)
+- [Deal Announcements](<https://dealannouncements.com/articles/micro1-bets-100-million-that-agent-platforms-are-the-new-training-data>)
