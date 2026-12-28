@@ -17818,5 +17818,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "codegraff",
+    "name": "CodeGraff",
+    "company": "Standard Harness",
+    "pricing": "open-source",
+    "pricingDetail": "Source-available under a Modified AGPL-3.0 license; single-binary CLI (`graff`) is free to install on macOS, Linux and Windows with BYOK API keys, existing ChatGPT/Claude/Kimi/Z.AI/xAI sign-ins, or optional metered CodeGraff credits with local `--credit-budget` limits.",
+    "description": "CodeGraff (`graff`) is a fast terminal coding-agent harness written in Zig and shipped as a single zero-dependency binary for macOS, Linux and Windows. It combines an interactive CLI, a bundled fullscreen terminal workspace (`graff tui`), an Agent Client Protocol server (`graff acp`), MCP support, TypeScript/Python SDKs and bundled native Fire shell tools.",
+    "keyFeatures": [
+      "Single zero-dependency Zig binary for macOS, Linux and Windows with SHA256SUMS-verified installation and self-updates (`graff update`)",
+      "Includes a fullscreen terminal workspace (`graff tui`) plus an Agent Client Protocol server (`graff acp`) for editors like Zed",
+      "Bundles native Fire shell tools (`fgrep`, `ffd`, `fdu`, `fjq`, `fawk`) as direct agent tools without modifying host PATH",
+      "Supports multi-provider sign-ins (ChatGPT, Claude, Kimi, Z.AI, xAI), BYOK API keys and optional CodeGraff credits with `--credit-budget` caps",
+      "Exposes MCP server integrations, workflow/SDK hooks for TypeScript and Python, and an optional desktop companion app"
+    ],
+    "bestFor": "Developers who want a fast, single-binary Zig terminal coding harness with built-in native search tools, ACP editor integration and flexible provider auth.",
+    "notIdealFor": "Teams that require a permissive MIT/Apache-2.0 license rather than a modified AGPL-3.0 license.",
+    "recentUpdates": "Released v0.302.74.121 on December 28, 2026, with active commits and over 460 GitHub stars.",
+    "verdict": "A lean, performance-focused Zig coding-agent harness that pairs zero-dependency native speed with practical ACP, MCP and bundled shell tooling.",
+    "tags": [
+      "Terminal Agent",
+      "Zig",
+      "ACP",
+      "MCP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-28"
+  },
+  {
+    "slug": "rust-code",
+    "name": "rust-code",
+    "company": "fortunto2",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via Homebrew (`brew install fortunto2/tap/rust-code`), crates.io (`cargo install rust-code`) or the install script and bring your own model API keys.",
+    "description": "rust-code is a Rust terminal coding agent built with Ratatui and a typed SGR agent loop. It combines 28 built-in tools, parallel child-agent swarms, persistent Markdown kanban tasks, fuzzy file and symbol search, tmux-backed background tasks, MCP servers and an OpenAPI-to-tool registry in one terminal workspace.",
+    "keyFeatures": [
+      "Ratatui-based terminal UI with a typed SGR agent loop and automatic model fallback chains",
+      "28 built-in tools spanning file editing, Git, memory, `.tasks/*.md` kanban boards and parallel role-based agent swarms",
+      "Fast `nucleo` fuzzy file search (`Ctrl+P`), project symbol browser (`F6`) and realtime `tmux` background task previews (`F7`)",
+      "Built-in `skills.sh` skills browser (`F9`) and `.mcp.json` MCP server support",
+      "OpenAPI-to-tool registry preconfigured with popular APIs plus 2,800+ APIs.guru specs, alongside headless `--loop` and `--resume` modes"
+    ],
+    "bestFor": "Terminal-first developers who want a lightweight, MIT-licensed Rust coding agent with built-in tmux background jobs, symbol navigation and OpenAPI tool generation.",
+    "notIdealFor": "Users who prefer a graphical desktop IDE or a managed SaaS subscription with bundled models.",
+    "recentUpdates": "Released v0.6.7 on December 27, 2026, with active development across Homebrew and crates.io.",
+    "verdict": "A feature-dense, MIT-licensed Rust terminal agent that blends fast local navigation and tmux background execution with practical MCP and OpenAPI integrations.",
+    "tags": [
+      "Terminal Agent",
+      "Rust",
+      "MCP",
+      "tmux",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-28"
+  },
+  {
+    "slug": "reviewd",
+    "name": "reviewd",
+    "company": "Simion",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via `pip install reviewd` or `uv` (Python 3.12+) and reuse your existing Claude Code, Gemini CLI or Codex CLI subscription with no separate cloud account.",
+    "description": "reviewd is a local AI pull request reviewer for GitHub, GitLab and BitBucket that runs directly from your terminal against your existing local Git clones. Powered by Claude Code, Gemini CLI or Codex CLI, it uses Git worktrees for fast parallel reviews, runs local linters and tests during analysis, and posts inline findings and summary comments.",
+    "keyFeatures": [
+      "Reviews GitHub, GitLab and BitBucket pull requests locally using your existing Claude Code, Gemini CLI or Codex CLI credentials",
+      "Creates isolated Git worktrees for fast parallel PR reviews backed by thread-safe SQLite state without re-cloning repos",
+      "Executes configured linters, type checkers and test suites during review so real command failures inform the AI feedback",
+      "Supports one-shot PR reviews or continuous multi-repo batch loops with smart re-reviews on new commits and automatic comment cleanup",
+      "Configurable `.reviewd.yaml` rules including diff thresholds, draft handling, spam cooldowns and gated auto-approval"
+    ],
+    "bestFor": "Engineers and teams who want full-codebase AI pull request reviews without shipping private repos to a third-party cloud review SaaS.",
+    "notIdealFor": "Teams that want a hosted GitHub App requiring no local workstation or self-hosted runner.",
+    "recentUpdates": "Active commits through December 24, 2026, with PyPI distribution and multi-provider CLI support.",
+    "verdict": "A pragmatic, privacy-preserving local PR reviewer that turns existing coding-agent CLIs and Git worktrees into a fast multi-repo review loop.",
+    "tags": [
+      "Code Review",
+      "Git Worktrees",
+      "Local-First",
+      "Python",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-28"
+  },
+  {
+    "slug": "memorix",
+    "name": "Memorix",
+    "company": "Le_Ho",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; install via `npm install -g memorix` (Node.js 22.19+) with local SQLite storage and search that work without a model API key.",
+    "description": "Memorix is a local-first temporal memory kernel for AI coding agents that keeps project decisions, failed attempts and commit-linked context in local SQLite and shares them across 21+ coding tools over MCP, hooks and skills. It lets developers switch between Claude Code, Codex CLI, Cursor, Windsurf, OpenCode and other agents without losing repository context.",
+    "keyFeatures": [
+      "Local-first SQLite memory store indexed by Git repository that captures decisions, failed fixes and commit context without requiring a model key",
+      "Integrates with 21+ coding agents via MCP, lifecycle hooks, plugins and skills (Claude Code, Codex CLI, Copilot CLI, Cursor, Windsurf, Gemini CLI, OpenCode, Pi, Kiro and more)",
+      "Includes `memorix setup`, `memorix doctor verify` and `memorix doctor agents` for dry-run installation and per-agent diagnostics",
+      "Supports standalone local work notebooks (`memorix assistant --profile work`) plus a bundled Memcode terminal agent",
+      "Listed in the official MCP Registry, Glama and Context7 with active npm releases"
+    ],
+    "bestFor": "Developers who switch across multiple AI coding agents and want shared, local-first project memory over MCP without cloud lock-in.",
+    "notIdealFor": "Teams looking for a managed cloud team-memory SaaS with centralized web administration.",
+    "recentUpdates": "Released v2.6.2 on December 27, 2026, adding WorkBuddy and Qwen Code support and passing 1,000 GitHub stars.",
+    "verdict": "A well-maintained, local-first MCP memory layer that solves cross-agent context loss across virtually every major coding CLI and IDE.",
+    "tags": [
+      "Agent Memory",
+      "MCP",
+      "Local-First",
+      "SQLite",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-28"
+  },
+  {
+    "slug": "agent-tui",
+    "name": "agent-tui",
+    "company": "Pedro Proença",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via Homebrew (`brew install pproenca/tap/agent-tui`), npm/pnpm/bun (`npm install -g agent-tui`), crates.io (`cargo install agent-tui --locked`) or the Unix install script.",
+    "description": "agent-tui is a Unix CLI tool and background daemon that gives AI agents programmatic control over Terminal User Interface (TUI) applications. It runs terminal apps inside isolated virtual PTY sessions so agents can capture screens, send keystrokes, wait for text or stability conditions, and automate interactive CLI tools.",
+    "keyFeatures": [
+      "Runs TUI applications inside isolated virtual PTY sessions with full terminal emulation on Linux and macOS",
+      "Supports structured keyboard and text input plus wait conditions for specific text or screen stability",
+      "Background daemon manages multiple concurrent TUI sessions over local Unix domain sockets",
+      "Outputs human-readable text or JSON for agent tool calls and automation pipelines, plus JSON-RPC over WebSocket live preview",
+      "Ships across Homebrew, npm, pnpm, bun, crates.io and shell installer with an agent skill for coding harnesses"
+    ],
+    "bestFor": "Developers building or testing interactive TUI applications who want AI coding agents to drive, inspect and verify terminal UIs end to end.",
+    "notIdealFor": "Windows-native workflows without WSL/Unix PTY support.",
+    "recentUpdates": "Active commits through December 25, 2026, with verified multi-channel distribution across Homebrew, npm and crates.io.",
+    "verdict": "A focused, well-packaged PTY automation bridge that brings browser-style agent interaction and testing to interactive terminal applications.",
+    "tags": [
+      "TUI Automation",
+      "Agent Infrastructure",
+      "CLI",
+      "Testing",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-28"
   }
 ]
