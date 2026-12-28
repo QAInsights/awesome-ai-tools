@@ -1,0 +1,35 @@
+---
+import ToolLogo from './ToolLogo.astro';
+import { hasAlternativesPage } from '../lib/compare';
+import type { Tool } from '../lib/tools';
+
+interface Props {
+    tools: Tool[];
+}
+
+const { tools } = Astro.props;
+const alternativesTool = tools.find(tool => hasAlternativesPage(tool.slug));
+---
+
+{tools.length > 0 && (
+    <section aria-labelledby="post-tools-heading" class="post-tools mb-8 rounded-xl border border-[#222] bg-white/[0.02] p-4">
+        <h2 id="post-tools-heading" class="text-[13px] font-medium text-[#a3a3a3] mb-3">Tools in this post</h2>
+        <ul class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {tools.map(tool => (
+                <li class="min-w-0">
+                    <a href={`/tools/${tool.slug}`} data-blog-tool="tool_card" data-blog-subject={tool.slug} class="flex h-full items-center gap-2.5 min-h-12 rounded-lg border border-[#333] bg-white/[0.03] px-2.5 py-2 text-[14px] leading-snug text-[#d4d4d4] hover:text-white hover:border-[#555] transition-colors">
+                        <ToolLogo tool={tool} />
+                        <span class="min-w-0 break-words">{tool.name}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+        {alternativesTool && (
+            <a href={`/tools/${alternativesTool.slug}/alternatives`} data-blog-tool="tool_alternatives" data-blog-subject={alternativesTool.slug} class="inline-block mt-3 text-[13px] text-[#22d3ee] hover:text-[#67e8f9] transition-colors">{alternativesTool.name} alternatives →</a>
+        )}
+    </section>
+)}
+
+<style>
+    .post-tools :global(.tool-logo) { width: 28px; height: 28px; border-radius: 7px; }
+</style>
