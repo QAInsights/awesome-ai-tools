@@ -1,0 +1,126 @@
+---
+title: "Qwen4 Vision: Reading Developer Screenshots at Three Resolutions"
+description: "I tested Qwen4-35B-A3B on terminal, metrics and config screenshots at three resolutions. See which error codes, table cells and config values it read correctly."
+pubDate: 2026-12-28
+featured: true
+tags: ["qwen", "qwen4", "vision", "screenshots", "ocr", "openrouter"]
+---
+
+On 2026-12-28, I sent the same three developer screenshots to `qwen/qwen4-35b-a3b` at three sizes. I pinned OpenRouter to PrimeIntellect FP8 (`primeintellect/fp8`), set `zdr: true`, and turned fallback off. The model read the config diff at every size but got the error code wrong even in the native PNG. These were nine calls on three synthetic images, not an OCR benchmark or a comparison across providers.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What I tested](#what-i-tested)
+3. [Measured results](#measured-results)
+4. [Where it failed](#where-it-failed)
+5. [Try your own screenshot in Python](#try-your-own-screenshot-in-python)
+6. [Frequently asked questions](#frequently-asked-questions)
+7. [Sources](#sources)
+
+## The short answer
+
+Qwen4 read **29 of 36 requested fields exactly**: 11/12 at 1280 px, 10/12 at 640 px, and 8/12 at 320 px. I would use it to orient myself in a screenshot, but I would copy error codes, hashes, and numbers from the original text before using them in a query or a config change. Sending the larger image helped on this set; it did not make transcription exact.
+
+## What I tested
+
+I drew the fixtures from known text with ImageMagick and DejaVu Sans Mono. Each native image was a 1280×420 PNG. I resized each copy with Lanczos to 640×210 and 320×105 without changing the crop, layout, or question. The native terminal and diff text used a 22-point font in the drawing command; the table used 19.
+
+| Fixture | What I asked for | Ground truth |
+| --- | --- | --- |
+| Terminal stack trace | Error code, refused port, line number of the `connectBroker` frame, release hash from the INFO line | `ERR_STREAM_0O7I`, `4137`, `87`, `a8f3d9b17e0c` |
+| Benchmark table | Route, RPS, error percentage, p95 and p99 from one subtly highlighted row in a seven-row table | `/resolve`, `183.5`, `0.078`, `17.08`, `31.30` |
+| Config diff | Old and new `timeout_ms`, plus unchanged `max_attempts` | `3000`, `30000`, `4` |
+
+I sent one image per request with `temperature: 0`, `reasoning: {"effort": "none"}`, and `max_tokens: 192`. I asked for a single line of semicolon-separated `key=value` fields and told the model to write `UNREADABLE` rather than guess. The scorer compared each field as a string after trimming surrounding whitespace. For example, `31.3` would not match `31.30` in this transcription test. There was one call per fixture and size.
+
+## Measured results
+
+| Fixture | PNG size | Exact fields | Prompt tokens | Completion tokens | Seconds | Cost (USD) | Wrong fields |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Terminal | 1280×420 | 3/4 | 631 | 36 | 0.358 | 0.00005082 | Code |
+| Terminal | 640×210 | 2/4 | 251 | 36 | 0.405 | 0.00002802 | Code, release |
+| Terminal | 320×105 | 1/4 | 181 | 31 | 0.407 | 0.00002202 | Code, line, release |
+| Metrics | 1280×420 | 5/5 | 638 | 42 | 0.470 | 0.00005340 | None |
+| Metrics | 640×210 | 5/5 | 258 | 42 | 0.455 | 0.00003060 | None |
+| Metrics | 320×105 | 4/5 | 188 | 42 | 0.323 | 0.00002640 | p99 |
+| Config diff | 1280×420 | 3/3 | 623 | 20 | 0.340 | 0.00004458 | None |
+| Config diff | 640×210 | 3/3 | 243 | 20 | 0.300 | 0.00002178 | None |
+| Config diff | 320×105 | 3/3 | 173 | 20 | 0.283 | 0.00001758 | None |
+
+All nine calls reported zero reasoning tokens. The scored run cost $0.00029520. Token counts and costs came from OpenRouter's response usage; seconds are client wall time for a complete, non-streaming request. In this set the 640 px versions used exactly 380 fewer prompt tokens per fixture than the native versions. The smaller images did not reliably make a request faster.
+
+![Terminal summary of nine Qwen4 vision calls on PrimeIntellect FP8, with image sizes, exact field counts, token usage, elapsed time and missed fields](/images/blog/qwen-vision-screenshot-reading-evidence.webp)
+
+## Where it failed
+
+- **Similar characters broke an exact search.** At 1280 px the model read `ERR_STREAM_0O7I` as `ERR_STREAM_007I`, replacing the letter O with a zero. At 640 px it returned `ERR_STREAM_0071` and copied the hash from the DEBUG line instead of the INFO line.
+- **The instruction to abstain did not hold.** At 320 px it wrote `ERR_STREAM_DESTROYED`, a code that did not appear in the frame, instead of `UNREADABLE`. It still read the refused port correctly.
+- **A correct row label did not guarantee a correct row.** At 320 px the model correctly selected `/resolve` but gave `33.30` for p99. The correct value was `31.30`; `33.30` appears in the `/lookup` row.
+
+If I have the original terminal or table data, I send the text, not a screenshot. If a screenshot is all I have, I keep it at native scale, crop around the relevant lines or row with headers intact, and verify exact fields against the source before acting. Cropping was not tested here. A [JSON schema](/blog/qwen-structured-output-json-schema) can make a response easier to parse; it cannot tell you whether the model read the right cell.
+
+## Try your own screenshot in Python
+
+Save this as `read_screenshot.py` and run `python3 read_screenshot.py terminal.png` with `OPENROUTER_API_KEY` set. This is the terminal question from the test. Use a synthetic PNG for a first check and provide the expected values from the original text when you score the result.
+
+```python
+import base64
+import json
+import os
+import sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+image = base64.b64encode(Path(sys.argv[1]).read_bytes()).decode()
+question = (
+    "Read the ERROR line and report its exact error code and refused port, "
+    "the line number (not column) of the connectBroker frame, and the release hash on the INFO line. "
+    "Return just one line with these exact keys in this order, each as key=value "
+    "and separated by a semicolon: code, port, line, release. "
+    "If a value is unreadable, write UNREADABLE for that value. Do not guess."
+)
+body = {
+    "model": "qwen/qwen4-35b-a3b",
+    "provider": {"order": ["primeintellect/fp8"], "allow_fallbacks": False, "zdr": True},
+    "temperature": 0,
+    "reasoning": {"effort": "none"},
+    "max_tokens": 192,
+    "messages": [{"role": "user", "content": [
+        {"type": "text", "text": question},
+        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image}"}},
+    ]}],
+}
+request = Request(
+    "https://openrouter.ai/api/v1/chat/completions",
+    data=json.dumps(body).encode(),
+    headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
+             "Content-Type": "application/json"},
+)
+with urlopen(request, timeout=60) as response:
+    result = json.load(response)
+print(result["provider"], result["choices"][0]["message"]["content"])
+print(result["usage"])
+```
+
+## Frequently asked questions
+
+### Is 640 px sufficient for developer screenshots?
+
+It was sufficient for the metrics and config fixtures here, but the terminal image missed the code and release hash. Test on the smallest text and most ambiguous fields you actually need.
+
+### Can I rely on Qwen4 to say it cannot read a value?
+
+Not from a prompt alone. This run asked for `UNREADABLE` and still got an invented error code. For identifiers, use a source lookup or flag the field for review rather than treating a plausible string as verified.
+
+### Why PrimeIntellect instead of Alibaba?
+
+My OpenRouter organization account enforced Zero Data Retention (ZDR). It rejected Alibaba for this model before inference. A ZDR discovery request accepted an image and returned PrimeIntellect, then the exact FP8 endpoint pin succeeded for all nine calls. This does not tell me how Alibaba would read the same images. I used a different pinned endpoint for the [Qwen4 long-context test](/blog/qwen-long-context-retrieval-tested).
+
+## Sources
+
+- [Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [OpenRouter Qwen4-35B-A3B model page](https://openrouter.ai/qwen/qwen4-35b-a3b)
+- [OpenRouter image inputs](https://openrouter.ai/docs/guides/overview/multimodal/image-understanding)
+- [OpenRouter provider selection and ZDR](https://openrouter.ai/docs/guides/routing/provider-selection)
+- [OpenRouter Chat Completions](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion)

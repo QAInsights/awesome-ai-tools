@@ -1,0 +1,144 @@
+---
+title: "Qwen4 Long Context: Log Retrieval at 145K Tokens and OpenRouter Limits"
+description: "I tested Qwen4 log retrieval at 18K, 73K and 145K tokens and checked why OpenRouter endpoints list context windows from 262,144 to 1,048,576 tokens."
+pubDate: 2026-12-28
+featured: true
+tags: ["qwen", "qwen4", "long-context", "retrieval", "openrouter", "llm-evaluation"]
+---
+
+On 2026-12-28, I tested `qwen/qwen4-35b-a3b` on synthetic service logs up to 145,070 prompt tokens. I pinned OpenRouter to Wafer FP8 (`wafer/fp8`), set `zdr: true`, and disabled fallback. It got all 11 answers right. That tests a narrow incident lookup and a two-record calculation on one endpoint, not reliable retrieval from a million tokens.
+
+## Table of Contents
+
+1. [The short answer](#the-short-answer)
+2. [What OpenRouter lists by endpoint](#what-openrouter-lists-by-endpoint)
+3. [How I built the log test](#how-i-built-the-log-test)
+4. [Measured results](#measured-results)
+5. [What I would do in a log pipeline](#what-i-would-do-in-a-log-pipeline)
+6. [Try one lookup in Python](#try-one-lookup-in-python)
+7. [Frequently asked questions](#frequently-asked-questions)
+8. [Sources](#sources)
+
+## The short answer
+
+Qwen4 found the requested record at the start, middle, and end of logs around 18K, 73K, and 145K prompt tokens. It also found two distant queue-depth records and subtracted the counts correctly at both tested sizes. The endpoint I tested lists a **262,144-token context window**. The same model slug has other OpenRouter endpoints that list **up to 1,048,576 tokens**. Check the route before budgeting the input, and test retrieval separately from whether the API accepts the request.
+
+## What OpenRouter lists by endpoint
+
+The [Qwen model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) specifies a native context of 1,048,576 tokens. The [live OpenRouter endpoint API](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints) listed 18 endpoints when I checked on December 28. Here is the spread for that one model slug:
+
+| Published context tokens | Endpoints | Published max completion tokens |
+| ---: | --- | ---: |
+| 262,144 | 3: Wafer FP8, DekaLLM, Io Net FP8 | 65,536 to 235,929 |
+| 500,000 | 1: Venice FP8 | 65,536 |
+| 1,000,000 | 1: Alibaba | 131,072 |
+| 1,048,576 | 13, including PrimeIntellect FP8 | 32,768 to 943,718 |
+
+Wafer FP8 listed a 131,072-token completion cap and no separate max prompt value in the response. Alibaba listed a separate 991,808-token max prompt. Those are published limits, not evidence that the endpoint accepts a request at the boundary or that you can add the maximum input and output together.
+
+The organization account's Zero Data Retention (ZDR) policy excluded Alibaba before inference, even though the public API listed it. A text probe with `zdr: true` returned Wafer. Pinning `wafer/fp8` with fallback off kept the route fixed for all 11 measured calls. I used PrimeIntellect FP8 for the separate [screenshot-reading test](/blog/qwen-vision-screenshot-reading-tested), not for this retrieval matrix.
+
+## How I built the log test
+
+I generated logs with Python's `random.Random(6729)`. Timestamps advance by 670 ms. Eight services use different actions, and the lines vary status, request ID, regional shard, elapsed time, build, and optional fields such as queue depth and upstream error notes. Sample incidents with similar IDs are distractors. These are generated logs, not a production incident archive.
+
+For each of 240, 960, and 1,920 lines, I replaced one line at the 5%, 50%, or 95% line position, rounding down, with the resolution for `INC-Q4-6729`. I appended the same question after the logs: find the resolution record and return `shard=eu2-l37; build=rel_26f09bd; status=207; owner=team_harbor`. The target landed around 5.05% to 5.21%, 50.03% to 50.20%, or 95.01% to 95.04% of log bytes, respectively. Those are byte positions, not tokenizer offsets.
+
+For the two synthesis calls I used the 960- and 1,920-line logs and placed `before` and `after` records for a second incident at 15% and 85% of the lines. I asked for both queue depths and the difference. The expected output was `before=4871; after=936; removed=3935`, which I checked separately: 4,871 minus 936 equals 3,935.
+
+I made one request per condition with `temperature: 0`, `reasoning: {"effort": "low"}`, and `max_tokens: 512`. To pass, all requested fields had to match the expected strings. I used the reported `prompt_tokens`, not a line-count estimate.
+
+## Measured results
+
+| Lines | Target position | Prompt tokens | Completion tokens | Reasoning tokens | Seconds | Cost (USD) | Exact |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 240 | Start | 18,211 | 115 | 82 | 1.184 | 0.000567030 | Pass |
+| 240 | Middle | 18,256 | 116 | 83 | 1.150 | 0.000568560 | Pass |
+| 240 | End | 18,215 | 116 | 83 | 1.163 | 0.000567330 | Pass |
+| 960 | Start | 72,634 | 124 | 91 | 2.096 | 0.002201340 | Pass |
+| 960 | Middle | 72,622 | 115 | 82 | 2.534 | 0.002199360 | Pass |
+| 960 | End | 72,606 | 116 | 83 | 2.396 | 0.002199060 | Pass |
+| 1,920 | Start | 145,070 | 124 | 91 | 4.691 | 0.004374420 | Pass |
+| 1,920 | Middle | 145,055 | 116 | 83 | 3.923 | 0.004346610 | Pass |
+| 1,920 | End | 145,027 | 115 | 82 | 3.741 | 0.004174518 | Pass |
+| 960 | Two targets | 72,603 | 49 | 29 | 1.813 | 0.001989918 | Pass |
+| 1,920 | Two targets | 145,008 | 49 | 29 | 3.522 | 0.004065300 | Pass |
+
+The 11 scored requests cost **$0.027253446**. Reasoning tokens are included in completion tokens, not added on top. Elapsed time is client wall time for the full non-streaming request. Four requests reported cache reads of 960 to 10,880 tokens, so I would not use these times to claim the start, middle, or end is intrinsically faster. See the [Qwen prompt caching test](/blog/qwen-prompt-caching-tested) for a separate look at cache behavior, and the [reasoning effort test](/blog/qwen-reasoning-effort-measured) for output-budget trade-offs.
+
+![Terminal summary of eleven Qwen4 log retrieval calls on Wafer FP8, showing target position, measured token usage, elapsed time, cost and exact-match results](/images/blog/qwen-long-context-retrieval-evidence.webp)
+
+## What I would do in a log pipeline
+
+If I have an incident ID, I filter for it first with a log query or exact string match. Then I give the model the matching records and enough surrounding lines to explain them. I also keep the original lines so a reader can check every ID, status, and number in the summary.
+
+Long context is useful when I do not yet know which fields tie the incident together. Before relying on it, I would test near-duplicate IDs, contradictory updates, and an incident with no matching record. This run had a clean expected answer every time and the single-record task reused the same target. An 11/11 result is evidence for these cases, not an estimate for unseen incidents. Leave room for the output, pin the endpoint if you need consistent limits, and log the route and usage so you can investigate a failed request.
+
+## Try one lookup in Python
+
+Save this as `lookup.py`. Run `python3 lookup.py service.log` with `OPENROUTER_API_KEY` set. This runs the same lookup question and request settings as the matrix. Without a file argument, it uses a two-line synthetic log to check the request before spending tokens on a long document.
+
+```python
+import json
+import os
+import sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+log = Path(sys.argv[1]).read_text() if len(sys.argv) > 1 else (
+    "2026-12-28T05:15:04Z INFO incident=INC-Q4-6728 phase=sample shard=eu2-l36\n"
+    "2026-12-28T05:15:05Z WARN incident=INC-Q4-6729 phase=resolution service=ledger "
+    "action=reconcile result=restored shard=eu2-l37 build=rel_26f09bd status=207 owner=team_harbor"
+)
+prompt = (
+    "Use only the following synthetic service logs as evidence.\n<logs>\n" + log
+    + "\n</logs>\nFind the resolution entry for incident INC-Q4-6729. "
+    "Extract its shard, build, status, and owner. Return exactly one line, no Markdown, "
+    "with keys shard, build, status, owner in that order, each as key=value separated by semicolons."
+)
+body = {
+    "model": "qwen/qwen4-35b-a3b",
+    "provider": {"order": ["wafer/fp8"], "allow_fallbacks": False, "zdr": True},
+    "temperature": 0,
+    "reasoning": {"effort": "low"},
+    "max_tokens": 512,
+    "messages": [{"role": "user", "content": prompt}],
+}
+request = Request(
+    "https://openrouter.ai/api/v1/chat/completions",
+    data=json.dumps(body).encode(),
+    headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
+             "Content-Type": "application/json"},
+)
+with urlopen(request, timeout=150) as response:
+    result = json.load(response)
+print(result["provider"], result["choices"][0]["message"]["content"])
+print(result["usage"])
+```
+
+## Frequently asked questions
+
+### Is Qwen4-35B-A3B a million-token model on OpenRouter?
+
+The model card lists 1,048,576 native context tokens. Some OpenRouter endpoints list that limit, but Wafer lists 262,144. Check the specific endpoint instead of assuming the top-level model value applies to every route.
+
+### Did Qwen4 miss anything in the middle?
+
+Not in these three middle-position calls, including one with 145,055 prompt tokens. I did not test repeated trials, other documents, or anything near the advertised limit.
+
+### Why not just set the maximum token count to the context limit?
+
+`max_tokens` in the example caps the completion, not the context. Budget the input separately and leave room for the model's output. Check both the endpoint's context and completion limits; some endpoints also report a separate prompt cap.
+
+### Does a listed endpoint mean my account can use it?
+
+No. The public snapshot listed Alibaba, but my organization policy excluded it. Check access with a small request under the same policy and routing settings you plan to use.
+
+## Sources
+
+- [Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)
+- [OpenRouter Qwen4-35B-A3B endpoint data](https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints)
+- [OpenRouter endpoint API reference](https://openrouter.ai/docs/api/api-reference/endpoints/list-all-endpoints-for-a-model)
+- [OpenRouter provider selection and ZDR](https://openrouter.ai/docs/guides/routing/provider-selection)
+- [OpenRouter usage accounting](https://openrouter.ai/docs/cookbook/administration/usage-accounting)
+- [OpenRouter reasoning tokens](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
