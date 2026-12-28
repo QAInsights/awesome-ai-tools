@@ -449,6 +449,7 @@ Tools focused on reviewing, securing, and validating code, not generating it.
 | **[reviewd](https://github.com/simion/reviewd)** | Simion | Open-source (MIT) local AI pull request reviewer (`pip install reviewd` or `uv`, Python 3.12+) that reviews GitHub, GitLab and BitBucket PRs directly from your terminal using your existing Claude Code, Gemini CLI or Codex CLI subscription and local Git clones: isolates checkouts via Git worktrees for parallel SQLite-backed reviews, runs configured linters, type checkers and test suites during analysis, posts severity-tagged inline comments and summary reviews, supports one-shot or continuous batch loops, smart re-reviews on new commits and configurable auto-approve gates via `.reviewd.yaml`; active commits through Dec 24, 2026 |
 
 ---
+| **[AI Code Detector](https://ai-code-detector.com/for-teachers)** | AI Code Detector | Batch-checks whether code files were AI-generated: upload a ZIP of up to 50 files, get per-file AI-likelihood scores, and export PDF/CSV reports; free single-file screening, Pro $9/mo for batch scans; built for teachers reviewing student code |
 
 ## 🧪 AI Testing & Quality Assurance
 Tools designed to autonomously generate, execute, and fix tests.
