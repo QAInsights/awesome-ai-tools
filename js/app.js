@@ -14,12 +14,9 @@ import { initFilterManager } from './modules/filter-manager.js';
 import { initUiManager } from './modules/ui-manager.js';
 import { initSortManager } from './modules/sort-manager.js';
 import { createCatalogLoader } from './home-catalog.js';
-import { initializeTopPickAlert } from './top-pick-alert.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const topPickAlert = document.querySelector('[data-top-pick-alert]');
-    const topPickFollow = topPickAlert?.querySelector('[data-follow-placement]');
-    if (topPickAlert) initializeTopPickAlert(topPickAlert);
+    const topPickFollow = document.querySelector('[data-top-pick-alert] [data-follow-placement]');
     initializeStackShare();
     initializeNewsSubscribe();
     initGradientSelection();
