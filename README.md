@@ -549,6 +549,7 @@ AI-powered tools for managing context, snippets, and developer documentation.
 
 | Tool | Company | Notes |
 |------|---------|-------|
+| **[NENE Video](https://nene.video/claude-motion)** | NENE Video | Hosted zero-auth Streamable HTTP remote MCP server (`https://mcp.nene.video/mcp`) for coding agents to plan 60fps code-rendered motion graphics storyboards and generate HTML/CSS/JS animation snippets for product launch videos and explainers; MIT companion starter at `tengbot/claude-motion-mcp-starter` |
 | **[Pieces for Developers](https://pieces.app/)** | Pieces | AI-powered context management; "Artificial Memory" for your workflow; snippet management |
 | **[agenttrace](https://github.com/luoyuctl/agenttrace)** | luoyuctl | Open-source observability and audit trail for AI coding agent sessions |
 | **[Vibe Kanban](https://vibekanban.com/)** | Vibe | Project management and productivity platform integrated with AI |
