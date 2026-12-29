@@ -366,9 +366,16 @@ export async function callLLM(
                 signal: controller.signal,
             });
             if (!response.ok) {
-                const body = await response.text();
                 retryable = isRetryableStatus(response.status);
-                throw new Error(`LLM API ${response.status}: ${body}`);
+                let body = '';
+                try {
+                    body = await response.text();
+                } catch {
+                    body = '(response body timed out)';
+                }
+                const err = new Error(`LLM API ${response.status}: ${body}`);
+                err.httpStatus = response.status;
+                throw err;
             }
             const data = await response.json();
             const content = data.choices?.[0]?.message?.content;
@@ -378,7 +385,7 @@ export async function callLLM(
             }
             return parseLLMJson(content);
         } catch (error) {
-            if (error?.name === 'AbortError' || controller.signal.aborted) {
+            if (error?.httpStatus == null && (error?.name === 'AbortError' || controller.signal.aborted)) {
                 retryable = true;
                 lastError = new Error(`LLM request timed out after ${timeoutMs}ms`);
             } else {

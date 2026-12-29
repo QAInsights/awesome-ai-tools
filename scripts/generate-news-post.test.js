@@ -678,4 +678,31 @@ describe('callLLM resilience', () => {
         })).rejects.toThrow('LLM API 401: unauthorized');
         expect(calls).toBe(1);
     });
+
+    test('does not retry or misreport a 401 when its response body stalls past timeout', async () => {
+        let calls = 0;
+        const fetchImpl = async (_url, { signal }) => {
+            calls++;
+            return {
+                ok: false,
+                status: 401,
+                text: () => new Promise((_resolve, reject) => {
+                    signal.addEventListener('abort', () => {
+                        const err = new Error('aborted');
+                        err.name = 'AbortError';
+                        reject(err);
+                    });
+                }),
+            };
+        };
+
+        await expect(callLLM(messages, {
+            fetchImpl,
+            timeoutMs: 25,
+            maxAttempts: 3,
+            retryDelayMs: 10,
+            sleepImpl: async () => {},
+        })).rejects.toThrow('LLM API 401: (response body timed out)');
+        expect(calls).toBe(1);
+    });
 });
