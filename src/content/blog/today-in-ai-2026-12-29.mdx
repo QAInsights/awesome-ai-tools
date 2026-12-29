@@ -1,0 +1,76 @@
+---
+title: "Kimi K3.2 Flash API opens at $0.30 per million input tokens"
+description: "Moonshot opens Kimi K3.2 Flash to API developers, Anthropic pulls a device-checking module from Claude Desktop, and China's AI law draft gets its first reading."
+pubDate: 2026-12-29
+tags: ["news","today-in-ai","moonshot","kimi","anthropic","china-ai-law","gemini","open-weights"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-29 UTC.
+
+Moonshot's cheap 1M-context model is now callable from your code, Anthropic stripped a hidden scanner out of Claude Desktop, and China's legislature started reading a draft AI law.
+
+## Moonshot opens Kimi K3.2 Flash API at $0.30 per million input tokens
+
+**What happened:** Moonshot AI opened Kimi K3.2 Flash to API developers under the model ID kimi-k3.2-flash. It takes a 1M-token context with native image and video input, at $0.30 per million uncached input tokens, $1.20 per million output and $0.006 per million cached input, with no higher tier at longer context.
+
+**Why it matters:** Flat pricing across the full 1M window makes long documents and big codebases cheap to send, and the 98% cache discount rewards workloads that reuse the same prefixes.
+
+[Source: tao.media](<https://www.tao.media/moonshot-opens-kimi-k3-2-flash-api-with-1m-context-and-0-30-input-pricing/>)
+
+## Anthropic pulls Umber Finch device-checking module from Claude Desktop
+
+**What happened:** Anthropic disabled an undocumented component in Claude Desktop for Windows and macOS called Umber Finch after a developer who reverse-engineered the app reported it could produce a report of 136 data fields, including device identifiers and keyboard and mouse activity counts. Anthropic's Addy Osmani said it was a test on some accounts to catch account farms and resellers, and that it did not read chats. Version 20.3155.2 no longer includes the module.
+
+**Why it matters:** Desktop AI clients ship with telemetry you cannot see in the UI, so anyone running them on a work machine should check what the installed version actually collects.
+
+[Source: BleepingComputer](<https://coreaiinnovations.com/>)
+
+## China's draft AI Law gets its first legislative reading
+
+**What happened:** China's National People's Congress began the first review of a draft Artificial Intelligence Law in Beijing. The draft runs six chapters and 81 articles.
+
+**Why it matters:** A national AI statute would replace the current patchwork of service-specific rules that builders shipping into mainland China have to navigate.
+
+[Source: AI Compass](<https://ashutoshai.com/ai-compass/2026/12/28/>)
+
+## Google DeepMind adds cryptanalysis guardrails to Gemini
+
+**What happened:** Google DeepMind said it has started rolling out safeguards on its latest Gemini models, Carbon and Neon, to block requests to break widely used cryptographic schemes or weaken the assumptions they rely on, and will make this explicit in its prohibited use policy.
+
+**Why it matters:** Security teams using Gemini for defensive work should expect refusals on some cryptanalysis prompts and plan around the new policy boundary.
+
+[Source: Google DeepMind](<https://coreaiinnovations.com/>)
+
+## Sand.ai releases weights of 482B MAGI-2 video model
+
+**What happened:** Sand.ai published the weights of MAGI-2, a 482B video model that generates 540p or 720p video with sound from text, a first frame or reference material. The standard setup needs eight GPUs with about 240 GB of memory each. The license is free for non-commercial use only, and companies need a separate license even for internal evaluation.
+
+**Why it matters:** Open weights for a model this size are only useful to teams with serious GPU memory, and the non-commercial license rules out most production use without a deal.
+
+[Source: DEV Community](<https://dev.to/magnus_ferm/dev-news-digest-29-dec-2026-1200-1g8o>)
+
+## FastAPI 0.169.0 adds native MCP server support
+
+**What happened:** FastAPI 0.169.0 adds built-in Model Context Protocol server support powered by FastMCP, so Python APIs can expose tools natively over Streamable HTTP.
+
+**Why it matters:** Python teams can turn existing endpoints into agent-callable tools without bolting on a separate MCP server library.
+
+[Source: AI Compass](<https://ashutoshai.com/ai-compass/2026/12/28/>)
+
+## Wand AI acquires Quantillium for financial data and agents
+
+**What happened:** Wand AI announced the acquisition of Quantillium, a financial technology company that collects, extracts and standardizes global corporate financial data. Quantillium covers more than 50, 000 publicly traded companies across 60 stock exchanges in 58 countries, with historical data back to 2015. Terms were not disclosed.
+
+**Why it matters:** Structured filings data is the raw material for autonomous research agents, and buying it outright is faster than licensing it per seat.
+
+[Source: Wand AI](<https://www.prnewswire.com/news-releases/wand-ai-acquires-quantillium-to-accelerate-autonomous-financial-intelligence-and-expand-its-ai-workforce-capabilities-302975555.html>)
+
+## Sources
+
+- [tao.media](<https://www.tao.media/moonshot-opens-kimi-k3-2-flash-api-with-1m-context-and-0-30-input-pricing/>)
+- [BleepingComputer](<https://coreaiinnovations.com/>)
+- [AI Compass](<https://ashutoshai.com/ai-compass/2026/12/28/>)
+- [DEV Community](<https://dev.to/magnus_ferm/dev-news-digest-29-dec-2026-1200-1g8o>)
+- [Wand AI](<https://www.prnewswire.com/news-releases/wand-ai-acquires-quantillium-to-accelerate-autonomous-financial-intelligence-and-expand-its-ai-workforce-capabilities-302975555.html>)
