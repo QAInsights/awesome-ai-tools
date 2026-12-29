@@ -1,6 +1,9 @@
 import { getBlogTheme } from '../src/lib/blogGradients.ts';
+import { watchLogos } from './tool-logo.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+    watchLogos();
+
     const copyLinkBtns = document.querySelectorAll('.copy-link-btn');
     copyLinkBtns.forEach((copyLinkBtn) => {
         copyLinkBtn.addEventListener('click', async () => {

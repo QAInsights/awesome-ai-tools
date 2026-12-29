@@ -92,6 +92,15 @@ describe('analytics event catalog', () => {
         expect(normalizeClientEvent({ event: EVENTS.NEWS_NEXT_STEP_CLICK })).toMatchObject({ trigger: '', subject: '' });
     });
 
+    test('allowlists blog tool click placements and slug subjects', () => {
+        const event = EVENTS.BLOG_TOOL_CLICK;
+        for (const trigger of ['tool_card', 'tool_alternatives']) {
+            expect(normalizeClientEvent({ event, trigger, subject: 'cline' }))
+                .toMatchObject({ event: 'blog_tool_click', trigger, subject: 'cline' });
+        }
+        expect(normalizeClientEvent({ event, trigger: 'next_brief', subject: 'private@example.com' })).toMatchObject({ trigger: '', subject: '' });
+    });
+
     test('allowlists tool alternatives click placements and slug subjects', () => {
         const event = EVENTS.TOOL_ALTERNATIVES_CLICK;
         for (const trigger of ['top_pick', 'top_compare', 'top_all']) {

@@ -68,6 +68,12 @@ describe('analytics client', () => {
         ]);
     });
 
+    test('mirrors blog tool clicks with the source post path', () => {
+        const calls = [];
+        mirrorClientEvent(EVENTS.BLOG_TOOL_CLICK, { trigger: 'tool_card', subject: 'cline', source_path: '/blog/cline-alternatives', extra: 'drop' }, (...args) => calls.push(args));
+        expect(calls).toEqual([[EVENTS.BLOG_TOOL_CLICK, { trigger: 'tool_card', subject: 'cline', source_path: '/blog/cline-alternatives' }]]);
+    });
+
     test('mirrors alternatives clicks with normalized fields and the source tool path', () => {
         const calls = [];
         const capture = (...args) => calls.push(args);

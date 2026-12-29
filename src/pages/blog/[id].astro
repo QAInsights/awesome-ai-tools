@@ -6,8 +6,10 @@ import NewsToolCards from '../../components/NewsToolCards.astro';
 import NewsBriefNavigation from '../../components/NewsBriefNavigation.astro';
 import ComparisonTable from '../../components/ComparisonTable.astro';
 import PostKeyFacts from '../../components/PostKeyFacts.astro';
+import PostTools from '../../components/PostTools.astro';
 import { getAllTools } from '../../lib/tools';
 import { matchNewsTools } from '../../lib/news-tools';
+import { getPostTools } from '../../lib/blog-tools';
 import { getBriefNavigation } from '../../lib/news-navigation';
 import { safeJsonForScript } from '../../lib/serialize';
 import { postMarkdown } from '../../lib/post-markdown';
@@ -32,6 +34,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 const postUrl = `https://ai.dosa.dev/blog/${entry.id}`;
 const isNewsPost = entry.data.tags?.includes('news');
 const mentionedTools = isNewsPost ? matchNewsTools(entry.body ?? '', getAllTools(), entry.data.tools) : [];
+const postTools = isNewsPost ? [] : getPostTools(entry.body ?? '', getAllTools(), entry.data.tools);
 const { previous, next } = isNewsPost ? getBriefNavigation(await getCollection('blog'), entry.id) : {};
 
 const ogImage = `https://ai.dosa.dev/images/og/blog/${entry.id}.png`;
@@ -205,6 +208,8 @@ const articleMarkdownJson = safeJsonForScript({ markdown: postMarkdown(entry) })
         </header>
 
         {entry.data.keyFacts && <PostKeyFacts facts={entry.data.keyFacts} />}
+
+        <PostTools tools={postTools} />
 
         {/* Compact, collapsible table of contents at the top of the content */}
         {showToc && (

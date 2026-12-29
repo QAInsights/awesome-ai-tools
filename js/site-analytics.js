@@ -1,4 +1,5 @@
 import {
+    BLOG_TOOL_TRIGGERS,
     CALENDAR_DOWNLOAD_TRIGGERS,
     CALENDAR_SEARCH_TRIGGERS,
     CALENDAR_VIEW_TRIGGERS,
@@ -119,6 +120,18 @@ function trackNewsNextStep(event) {
     }
 }
 
+function trackBlogToolClick(event) {
+    const link = event.target.closest?.('a[data-blog-tool]');
+    const trigger = link?.dataset.blogTool;
+    if (BLOG_TOOL_TRIGGERS.includes(trigger)) {
+        analytics.track(EVENTS.BLOG_TOOL_CLICK, {
+            trigger,
+            subject: link.dataset.blogSubject,
+            source_path: window.location.pathname,
+        });
+    }
+}
+
 function trackToolAlternativesClick(event) {
     const link = event.target.closest?.('a[data-tool-alternatives-click]');
     const trigger = link?.dataset.toolAlternativesClick;
@@ -157,6 +170,7 @@ export function trackAdvertiseBooking(event, captureEvent = capture) {
 document.addEventListener('auxclick', event => {
     if (event.button === 1) {
         trackNewsNextStep(event);
+        trackBlogToolClick(event);
         trackToolAlternativesClick(event);
         trackCalendarInteraction(event);
         trackAdvertiseBooking(event);
@@ -166,6 +180,7 @@ document.addEventListener('auxclick', event => {
 document.addEventListener('click', event => {
     if ((event.button ?? 0) === 0) {
         trackNewsNextStep(event);
+        trackBlogToolClick(event);
         trackToolAlternativesClick(event);
         trackCalendarInteraction(event);
         trackAdvertiseBooking(event);

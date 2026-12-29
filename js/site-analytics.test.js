@@ -129,6 +129,25 @@ test('counts middle-click next steps once and ignores right clicks and unrelated
     }
 });
 
+test('tracks blog tool box links for primary and middle clicks without blocking navigation', () => {
+    const track = analytics.track;
+    const calls = [];
+    analytics.track = (...args) => calls.push(args);
+    const preventDefault = mock(() => {});
+    const link = { dataset: { blogTool: 'tool_card', blogSubject: 'cline' } };
+    const target = { closest: selector => selector === 'a[data-blog-tool]' ? link : null };
+    try {
+        handleClick({ target, button: 0, preventDefault });
+        handleAuxClick({ target, button: 1, preventDefault });
+        handleAuxClick({ target, button: 2, preventDefault });
+        const call = ['blog_tool_click', { trigger: 'tool_card', subject: 'cline', source_path: '/' }];
+        expect(calls).toEqual([call, call]);
+        expect(preventDefault).not.toHaveBeenCalled();
+    } finally {
+        analytics.track = track;
+    }
+});
+
 test('delegates calendar downloads and views for left and middle clicks', () => {
     const track = analytics.track;
     const calls = [];
