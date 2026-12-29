@@ -17953,5 +17953,113 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-28"
+  },
+  {
+    "slug": "codealta",
+    "name": "CodeAlta",
+    "company": "CodeAlta",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the BSD-2-Clause license with zero developer telemetry; bring your own Claude, ChatGPT or GitHub Copilot subscription, provider API keys, or self-hosted llama.cpp models.",
+    "description": "CodeAlta is an open-source, local and distributed agentic development environment written in .NET/C# for Windows, macOS and Linux. It brings AI coding agents, code, terminals and Git into one workspace across a desktop app (alta), terminal UI (altatui), headless CLI/ACP server (altacli), and an optional end-to-end encrypted multi-machine Fleet (CodeAlta Node and CodeAlta Server).",
+    "keyFeatures": [
+      "Cross-platform .NET/C# suite with shared profiles and sessions across CodeAlta Desktop (alta), CodeAlta TUI (altatui) and headless CLI/ACP server (altacli)",
+      "Distributed Fleet mode (CodeAlta Node over SSH and CodeAlta Server) with end-to-end encrypted sessions that can move mid-task between machines with their commits and changes",
+      "Built-in llama.cpp model server provisioning for local GGUF models across CUDA, ROCm, Vulkan and Metal GPUs",
+      "Supports Claude, ChatGPT and GitHub Copilot subscriptions or provider API keys with zero usage telemetry sent to developers",
+      "One-command install scripts for macOS, Linux and Windows plus NuGet packages (CodeAlta, CodeAlta.Tui, CodeAlta.Cli)"
+    ],
+    "bestFor": "Developers and engineering teams who want a single open-source workspace and encrypted multi-machine fleet to run coding agents across laptops, build boxes and GPU servers.",
+    "notIdealFor": "Developers who prefer a lightweight single-binary CLI with no .NET runtime or multi-machine fleet features.",
+    "recentUpdates": "Released v5.4.1 on December 21, 2026 with active commits through December 29, 2026.",
+    "verdict": "A capable, privacy-minded .NET agentic development environment that stands out for letting developers move live coding sessions across machines in a self-hosted fleet.",
+    "tags": [
+      "AI-Native IDE",
+      "Agent Workspace",
+      "TUI",
+      "ACP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-29"
+  },
+  {
+    "slug": "dsh-tui",
+    "name": "dsh-TUI",
+    "company": "Chimney",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via npm (`npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui`) or the offline Windows x64 installer, bringing your own DeepSeek, Claude, Codex or ACP agent credentials.",
+    "description": "dsh-TUI is an open-source terminal UI plugin for DeepSeek Harness (DSH) and multi-kernel coding sessions. It renders streaming thinking, split diff cards, a resizable Ctrl+B side panel with Agent Teams, a clickable timeline rail and live TPS gauges directly in the terminal while switching between DSH, Claude, Codex and ACP agents.",
+    "keyFeatures": [
+      "Native terminal split workspace with streaming thinking, split diff cards, a resizable Ctrl+B side panel (9 built-in panels), clickable timeline rail, segmented context bar and live TPS gauge",
+      "Multi-kernel switching via /kernel across DeepSeek Harness (DSH), Claude and Codex with read-only history import (`dsh-tui migrate`), plus ACP support for acp-agy, acp-opencode, acp-gemini, acp-qwen and acp-pi",
+      "Built-in slash commands for presets (`/preset chat`, `/preset minimal`), context compaction (`/compact`), provider auth (`/auth`, `/provider`) and guarded upgrades (`/update`)",
+      "Cross-platform npm package (`dsh-tui` / `dst`) alongside a bundled, fully offline Windows x64 installer (`dsh-tui-setup-win-x64.exe`)",
+      "Actively maintained alongside DSH 0.4 with explicit migration guards for workspace and schedule storage formats"
+    ],
+    "bestFor": "Terminal-first developers using DeepSeek Harness who also switch between Claude, Codex and ACP coding agents and want rich split-diff and side-panel visibility in one TUI.",
+    "notIdealFor": "Developers looking for a graphical desktop IDE or a standalone coding agent that does not rely on DeepSeek Harness or external kernels.",
+    "recentUpdates": "Released v0.22.2 on December 29, 2026 with DSH 0.4 migration prompts and active daily commits.",
+    "verdict": "A high-craft, fast-moving terminal UI that turns DeepSeek Harness into a multi-kernel workspace capable of driving DSH, Claude, Codex and ACP agents side by side.",
+    "tags": [
+      "CLI Agent",
+      "TUI",
+      "DeepSeek Harness",
+      "ACP",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-29"
+  },
+  {
+    "slug": "jiva",
+    "name": "Jiva",
+    "company": "Karmaloop AI",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; install via npm (`npm install -g jiva-core`, Node.js 22+) and bring your own API keys for Krutrim, Groq, Sarvam, OpenRouter, OpenAI or any OpenAI-compatible endpoint.",
+    "description": "Jiva is a CLI-first, open-source autonomous AI agent written in TypeScript for terminal and cloud workflows. It pairs a general-purpose Manager + Worker two-agent architecture with a code-optimized single-loop engine featuring LSP integration, built-in benchmarking, MCP servers, Skills and Claude-compatible Personas.",
+    "keyFeatures": [
+      "Dual execution modes: a Manager + Worker two-agent system for complex tasks and a code-optimized single-loop engine (`jiva chat --code`, `--plan`) with LSP integration",
+      "Built-in `jiva benchmark` baseline (taskstore) suite to verify model and provider configurations before coding",
+      "Supports MCP servers, a built-in Skills system and Jiva Personas compatible with Claude Plugins",
+      "Resumable saved conversations (`--continue`, `--resume`), multi-directory access (`--add-dir`) and scriptable `jiva run --output-format json` stdout output",
+      "Guided `jiva setup` wizard with built-in presets for Krutrim, Groq, Sarvam, OpenRouter (ranked upstream routing), OpenAI and any OpenAI-compatible endpoint"
+    ],
+    "bestFor": "Developers who want a model-agnostic TypeScript terminal agent with LSP-backed code mode, self-testing benchmarks and first-class support for OpenAI-compatible and regional providers like Sarvam and Krutrim.",
+    "notIdealFor": "Teams looking for a mature graphical IDE, built-in cloud sandboxes or enterprise SSO management.",
+    "recentUpdates": "Released v0.4.1 on December 25, 2026 with active commits through December 29, 2026.",
+    "verdict": "A thoughtful, emerging open-source terminal agent whose built-in benchmark command, LSP code mode and Claude-compatible plugin model make it easy to evaluate across diverse OpenAI-compatible providers.",
+    "tags": [
+      "CLI Agent",
+      "LSP",
+      "MCP",
+      "Autonomous Agent",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-29"
+  },
+  {
+    "slug": "kalino",
+    "name": "Kalino",
+    "company": "AnyCUA",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; install via PyPI (`pip install kalino`) or prebuilt binaries from GitHub Releases and bring your own ChatGPT plan, Claude or DeepSeek API keys, or a self-hosted Qwen4 server.",
+    "description": "Kalino is a 10 MB native Rust full-duplex voice desktop-control agent pitched as an open-source alternative to OpenAI Skydive. It bundles speech recognition beside a cross-platform desktop agent so spoken commands click, type and open applications across macOS, Linux and Windows using cloud or self-hosted models.",
+    "keyFeatures": [
+      "Single ~10 MB compiled Rust binary with local speech recognition and full-duplex voice control",
+      "Cross-platform desktop automation on macOS 15+ (Apple Silicon), Linux (X11, x86_64/arm64) and Windows (x64)",
+      "Model-agnostic backend supporting a ChatGPT plan, Claude API, DeepSeek API or self-hosted Qwen4",
+      "Distributed via PyPI (`kalino`) and GitHub Releases with an app window on macOS and Linux as of v0.2.2",
+      "Ranked #1 among open-source Skydive alternatives on macOS and Linux in SkyBench (December 2026)"
+    ],
+    "bestFor": "Developers and power users who want a lightweight, open-source, voice-driven computer-use agent that works with their choice of cloud or local models across desktop OSes.",
+    "notIdealFor": "Linux Wayland-only setups (currently targets X11) or teams needing enterprise policy controls and headless server automation.",
+    "recentUpdates": "Rebuilt in Rust in v0.2.0 (Dec 23, 2026), shipped v0.2.3 on December 28, 2026, and launched on Show HN on December 28, 2026.",
+    "verdict": "A remarkably compact, fast-iterating Rust voice desktop agent that brings open-source, any-model computer use to macOS, Linux and Windows.",
+    "tags": [
+      "Desktop Agent",
+      "Computer Use",
+      "Voice Agent",
+      "Rust",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-29"
   }
 ]
