@@ -20,6 +20,9 @@ const LLM_API_KEY = process.env.OPENAI_API_KEY || process.env.DEEPSEEK_API_KEY;
 const LLM_BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/+$/, '');
 const LLM_MODEL = process.env.LLM_MODEL || 'deepseek-v4-flash';
 const EXA_NUM_RESULTS = parseInt(process.env.EXA_NUM_RESULTS || '6', 10);
+const LLM_TIMEOUT_MS = parseInt(process.env.LLM_TIMEOUT_MS || '180000', 10);
+const LLM_MAX_ATTEMPTS = Math.max(1, parseInt(process.env.LLM_MAX_ATTEMPTS || '3', 10));
+const LLM_RETRY_DELAY_MS = parseInt(process.env.LLM_RETRY_DELAY_MS || '3000', 10);
 const MAX_RESULT_TEXT = 2200;
 const RECENT_BRIEF_LOOKBACK_DAYS = 3;
 
@@ -306,27 +309,99 @@ async function exaSearch(query, { fetchImpl = fetch, now = new Date() } = {}) {
     return data.results || [];
 }
 
-async function callLLM(messages, { fetchImpl = fetch } = {}) {
-    const response = await fetchImpl(`${LLM_BASE_URL}/chat/completions`, {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${LLM_API_KEY}`,
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            model: LLM_MODEL,
-            messages,
-            response_format: { type: 'json_object' },
-            temperature: 0.3,
-        }),
-    });
-    if (!response.ok) {
-        throw new Error(`LLM API ${response.status}: ${await response.text()}`);
+function defaultSleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableStatus(status) {
+    return status === 408 || status === 429 || status >= 500;
+}
+
+function summarizeEmptyResponse(data) {
+    const choice = data?.choices?.[0];
+    const message = choice?.message;
+    const parts = [
+        `finish_reason=${choice?.finish_reason ?? 'unknown'}`,
+    ];
+    if (typeof message?.reasoning_content === 'string' && message.reasoning_content.length > 0) {
+        parts.push(`reasoning_chars=${message.reasoning_content.length}`);
     }
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-    if (!content) throw new Error('LLM returned empty response');
-    return parseLLMJson(content);
+    if (data?.usage?.completion_tokens != null) {
+        parts.push(`completion_tokens=${data.usage.completion_tokens}`);
+    }
+    if (data?.usage?.prompt_tokens != null) {
+        parts.push(`prompt_tokens=${data.usage.prompt_tokens}`);
+    }
+    return parts.join(', ');
+}
+
+export async function callLLM(
+    messages,
+    {
+        fetchImpl = fetch,
+        timeoutMs = LLM_TIMEOUT_MS,
+        maxAttempts = LLM_MAX_ATTEMPTS,
+        retryDelayMs = LLM_RETRY_DELAY_MS,
+        sleepImpl = defaultSleep,
+    } = {},
+) {
+    let lastError;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        let retryable = false;
+        try {
+            const response = await fetchImpl(`${LLM_BASE_URL}/chat/completions`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${LLM_API_KEY}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    model: LLM_MODEL,
+                    messages,
+                    response_format: { type: 'json_object' },
+                    temperature: 0.3,
+                }),
+                signal: controller.signal,
+            });
+            if (!response.ok) {
+                retryable = isRetryableStatus(response.status);
+                let body = '';
+                try {
+                    body = await response.text();
+                } catch {
+                    body = '(response body timed out)';
+                }
+                const err = new Error(`LLM API ${response.status}: ${body}`);
+                err.httpStatus = response.status;
+                throw err;
+            }
+            const data = await response.json();
+            const content = data.choices?.[0]?.message?.content;
+            if (typeof content !== 'string' || !content.trim()) {
+                retryable = true;
+                throw new Error(`LLM returned empty response (${summarizeEmptyResponse(data)})`);
+            }
+            return parseLLMJson(content);
+        } catch (error) {
+            if (error?.httpStatus == null && (error?.name === 'AbortError' || controller.signal.aborted)) {
+                retryable = true;
+                lastError = new Error(`LLM request timed out after ${timeoutMs}ms`);
+            } else {
+                if (!retryable && error instanceof TypeError) retryable = true;
+                lastError = error;
+            }
+            if (!retryable || attempt === maxAttempts) {
+                throw lastError;
+            }
+            console.warn(`[news] LLM attempt ${attempt}/${maxAttempts} failed: ${lastError.message}; retrying in ${retryDelayMs * attempt}ms`);
+            await sleepImpl(retryDelayMs * attempt);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    throw lastError;
 }
 
 function requiredString(value, field, errors) {
