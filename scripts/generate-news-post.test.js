@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { extractNewsCitations } from '../src/lib/news-citations.js';
 import {
+    callLLM,
     createFrontmatter,
     dedupeResults,
     escapeMdxText,
@@ -582,4 +583,99 @@ test('generates and parses the dated slug/frontmatter', () => {
     expect(slugForDate('2026-08-21')).toBe('today-in-ai-2026-08-21');
     const frontmatter = createFrontmatter(validOutput, '2026-08-21');
     expect(parseFrontmatter(`${frontmatter}\n\nBody\n`).tags).toContain('news');
+});
+
+describe('callLLM resilience', () => {
+    const messages = [{ role: 'user', content: 'test' }];
+
+    test('retries empty LLM responses and succeeds on a later attempt', async () => {
+        let calls = 0;
+        const delays = [];
+        const fetchImpl = async () => {
+            calls++;
+            if (calls === 1) {
+                return new Response(JSON.stringify({
+                    choices: [{ finish_reason: 'length', message: { content: '', reasoning_content: 'thinking...' } }],
+                    usage: { prompt_tokens: 100, completion_tokens: 4096 },
+                }), { status: 200 });
+            }
+            return new Response(JSON.stringify({
+                choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ items: [] }) } }],
+            }), { status: 200 });
+        };
+
+        const out = await callLLM(messages, {
+            fetchImpl,
+            maxAttempts: 3,
+            retryDelayMs: 50,
+            sleepImpl: async (ms) => { delays.push(ms); },
+        });
+        expect(out).toEqual({ items: [] });
+        expect(calls).toBe(2);
+        expect(delays).toEqual([50]);
+    });
+
+    test('includes finish_reason, reasoning_chars and token counts when all attempts return empty content', async () => {
+        let calls = 0;
+        const fetchImpl = async () => {
+            calls++;
+            return new Response(JSON.stringify({
+                choices: [{ finish_reason: 'length', message: { content: null, reasoning_content: 'abcdef' } }],
+                usage: { prompt_tokens: 250, completion_tokens: 8192 },
+            }), { status: 200 });
+        };
+
+        await expect(callLLM(messages, {
+            fetchImpl,
+            maxAttempts: 2,
+            retryDelayMs: 10,
+            sleepImpl: async () => {},
+        })).rejects.toThrow('LLM returned empty response (finish_reason=length, reasoning_chars=6, completion_tokens=8192, prompt_tokens=250)');
+        expect(calls).toBe(2);
+    });
+
+    test('aborts stalled requests on timeout and retries', async () => {
+        let calls = 0;
+        const fetchImpl = async (_url, { signal }) => {
+            calls++;
+            if (calls === 1) {
+                return new Promise((_resolve, reject) => {
+                    signal.addEventListener('abort', () => {
+                        const err = new Error('aborted');
+                        err.name = 'AbortError';
+                        reject(err);
+                    });
+                });
+            }
+            return new Response(JSON.stringify({
+                choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ ok: true }) } }],
+            }), { status: 200 });
+        };
+
+        const out = await callLLM(messages, {
+            fetchImpl,
+            timeoutMs: 25,
+            maxAttempts: 2,
+            retryDelayMs: 10,
+            sleepImpl: async () => {},
+        });
+        expect(out).toEqual({ ok: true });
+        expect(calls).toBe(2);
+    });
+
+    test('does not retry non-retryable 4xx errors', async () => {
+        let calls = 0;
+        const fetchImpl = async () => {
+            calls++;
+            return new Response('unauthorized', { status: 401 });
+        };
+
+        await expect(callLLM(messages, {
+            fetchImpl,
+            maxAttempts: 3,
+            retryDelayMs: 10,
+            sleepImpl: async () => {},
+        })).rejects.toThrow('LLM API 401: unauthorized');
+        expect(calls).toBe(1);
+    });
 });
