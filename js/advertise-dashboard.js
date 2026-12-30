@@ -63,6 +63,23 @@ export function summarizeRange(daily, days, metric, coverage) {
     };
 }
 
+export function summarizeEngagement(daily, days, endDate = daily.at(-1)?.date) {
+    if (!endDate) return null;
+    const startDate = addDays(endDate, 1 - days);
+    const points = daily.filter(point => point.date >= startDate && point.date <= endDate);
+    if (!points.length) return null;
+    const average = key => points.reduce((total, point) => total + point[key], 0) / points.length;
+    return {
+        days: points.length,
+        from: points[0].date,
+        to: points.at(-1).date,
+        humanVisitors: average('humanVisitors'),
+        googleAlternativesVisits: average('googleAlternativesVisits'),
+        switchVotes: average('switchVotes') * 7,
+        automatedSweeps: average('automatedSweeps'),
+    };
+}
+
 /**
  * SVG path data for a line and its filled area, scaled into a width x height box.
  * `zeroBaseline: false` fits the y-axis to the data, so slow-moving counts stay readable.
@@ -173,6 +190,8 @@ function setPressed(buttons, attribute, value) {
 export function initReachDashboard(root, data) {
     const state = { range: '30', metric: 'visits', breakdown: 'pages' };
     const daily = Array.isArray(data?.daily) ? data.daily : [];
+    const engagement = Array.isArray(data?.engagement) ? data.engagement : [];
+    const engagementEnd = data?.generatedAt ? addDays(data.generatedAt.slice(0, 10), -1) : undefined;
     const history = Array.isArray(data?.history) ? data.history : [];
     const breakdowns = data?.breakdowns ?? {};
     const coverage = data?.coverage ?? undefined;
@@ -190,6 +209,15 @@ export function initReachDashboard(root, data) {
         setPressed(rangeButtons, 'range', state.range);
         setPressed(metricButtons, 'metric', state.metric);
         setPressed(breakdownButtons, 'breakdown', state.breakdown);
+
+        const audience = summarizeEngagement(engagement, days, engagementEnd);
+        text('[data-engaged-visitors]', formatCompact(audience?.humanVisitors));
+        text('[data-google-alternatives-visits]', formatCompact(audience?.googleAlternativesVisits));
+        text('[data-switch-votes]', formatCompact(audience?.switchVotes));
+        text('[data-automated-sweeps]', formatCompact(audience?.automatedSweeps));
+        text('[data-engagement-coverage]', audience
+            ? `Averages across ${audience.days} of ${days} days with PostHog data (${formatDate(audience.from)} – ${formatDate(audience.to)}, UTC).`
+            : engagement.length ? 'No PostHog data in this range.' : 'PostHog data not yet available.');
 
         if (daily.length || coverage) {
             const summary = summarizeRange(daily, days, state.metric, coverage);

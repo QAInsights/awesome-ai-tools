@@ -1,8 +1,33 @@
 import { describe, expect, test } from 'bun:test';
 
-import { historyWindow, linePaths, percentChange, rankRows, seriesWindow, summarizeRange } from './advertise-dashboard.js';
+import { historyWindow, linePaths, percentChange, rankRows, seriesWindow, summarizeEngagement, summarizeRange } from './advertise-dashboard.js';
 
 const day = (date, visits, pageViews = visits * 2) => ({ date, visits, pageViews });
+
+describe('summarizeEngagement', () => {
+    const daily = [
+        { date: '2026-10-01', humanVisitors: 25, googleAlternativesVisits: 15, switchVotes: 1, automatedSweeps: 40 },
+        { date: '2026-10-20', humanVisitors: 30, googleAlternativesVisits: 20, switchVotes: 3, automatedSweeps: 50 },
+        { date: '2026-10-25', humanVisitors: 10, googleAlternativesVisits: 0, switchVotes: 0, automatedSweeps: 0 },
+        { date: '2026-11-01', humanVisitors: 50, googleAlternativesVisits: 20, switchVotes: 2, automatedSweeps: 30 },
+    ];
+
+    test('averages observed days within the selected range and normalizes votes to seven days', () => {
+        expect(summarizeEngagement(daily, 7, '2026-10-31')).toEqual({
+            days: 1, from: '2026-10-25', to: '2026-10-25',
+            humanVisitors: 10, googleAlternativesVisits: 0, switchVotes: 0, automatedSweeps: 0,
+        });
+        expect(summarizeEngagement(daily, 30, '2026-10-31')).toMatchObject({
+            days: 2, humanVisitors: 20, googleAlternativesVisits: 10, switchVotes: 10.5, automatedSweeps: 25,
+        });
+        expect(summarizeEngagement(daily, 90, '2026-10-31')).toMatchObject({ days: 3, from: '2026-10-01' });
+    });
+
+    test('does not turn missing or stale coverage into zero traffic', () => {
+        expect(summarizeEngagement([], 7)).toBeNull();
+        expect(summarizeEngagement(daily, 7, '2026-11-10')).toBeNull();
+    });
+});
 
 describe('seriesWindow', () => {
     test('zero-fills missing days inside the covered range', () => {

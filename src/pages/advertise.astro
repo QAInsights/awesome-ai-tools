@@ -69,10 +69,15 @@ const dashboardData = {
     daily: siteStats.detail?.daily ?? [],
     breakdowns: siteStats.detail?.breakdowns ?? {},
     history: siteStats.history ?? [],
+    engagement: siteStats.engagement ?? [],
+    generatedAt: siteStats.generatedAt,
 };
 const hasTrafficDetail = dashboardData.coverage !== null || dashboardData.daily.length > 0;
 const hasStarHistory = dashboardData.history.length > 1;
 const dashboardJson = JSON.stringify(dashboardData).replace(/</g, '\\u003c');
+const statsRefresh = new Intl.DateTimeFormat('en', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
+}).format(new Date(siteStats.generatedAt));
 const rangeOptions = [
     { value: '7', label: '7d' },
     { value: '30', label: '30d' },
@@ -178,41 +183,8 @@ const faqs = [
                     Reach developers choosing AI tools with a site-wide Featured slot and a mention in the daily Today in AI newsletter. Founding sponsorship starts at $149/mo.
                 </p>
                 <p class="mt-2 text-[12px] text-ink-muted">
-                    PostHog and site engagement overview, separate from the filtered human snapshot and the daily Cloudflare Web Analytics Reach figures below.
+                    PostHog and site engagement overview. See the Reach dashboard for current filtered engagement and Cloudflare Web Analytics figures.
                 </p>
-            </section>
-
-            <section class="mb-8 rounded-md border border-border bg-white/[0.02] p-4 sm:p-5" aria-labelledby="crawler-reach-title">
-                <h2 id="crawler-reach-title" class="mb-3 text-sm font-semibold text-ink">Human vs AI Crawler Reach</h2>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="min-w-0">
-                        <h3 class="text-[13px] font-medium text-ink">Verified human developers</h3>
-                        <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">
-                            PostHog, automated single-page sweeps excluded · Dec 2026 snapshot
-                        </p>
-                        <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
-                            <strong class="font-mono text-ink">~250</strong> daily engaged visitors<br />
-                            <strong class="font-mono text-ink">~130</strong> daily Google alternatives visits<br />
-                            Active weekly switch votes
-                        </p>
-                        <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
-                            We filter out automated single-page sweeps so they don't inflate developer engagement.
-                        </p>
-                    </div>
-                    <div class="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                        <h3 class="text-[13px] font-medium text-ink">AI &amp; search crawler reach (GEO)</h3>
-                        <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">
-                            Cloudflare Web Analytics + indexed surfaces · Dec 2026 snapshot
-                        </p>
-                        <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
-                            <strong class="font-mono text-ink">200–900+</strong> daily automated page sweeps, including headless browsers and search bots.
-                            Crawlers reach <code>/llms.txt</code> and index tool pages, 600+ alternatives pages, and head-to-head comparisons.
-                        </p>
-                        <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
-                            This shows verified crawl and index reach, not guaranteed LLM citations. This dated snapshot is separate from the daily Cloudflare Reach chart below.
-                        </p>
-                    </div>
-                </div>
             </section>
 
             <!-- Stats -->
@@ -246,7 +218,6 @@ const faqs = [
                 </p>
             </div>
 
-            {(hasTrafficDetail || hasStarHistory) && (
                 <section id="reach-dashboard" class="mb-10" aria-labelledby="reach-dashboard-title">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <h2 id="reach-dashboard-title" class="text-[13px] font-medium text-ink-muted">Reach dashboard</h2>
@@ -265,6 +236,41 @@ const faqs = [
                             )}
                         </div>
                     </div>
+
+                    <section class="mb-3 rounded-md border border-border bg-white/[0.02] p-4 sm:p-5" aria-labelledby="crawler-reach-title">
+                        <h3 id="crawler-reach-title" class="text-sm font-semibold text-ink">Human vs AI Crawler Reach</h3>
+                        <p class="mt-1 text-[12px] text-ink-muted">
+                            Site stats generated <time datetime={siteStats.generatedAt}>{statsRefresh} UTC</time>
+                        </p>
+                        <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="min-w-0">
+                                <h4 class="text-[13px] font-medium text-ink">Verified human developers</h4>
+                                <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">PostHog, automated single-page sweeps excluded</p>
+                                <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
+                                    <strong class="font-mono text-ink" data-engaged-visitors>n/a</strong> daily engaged visitors<br />
+                                    <strong class="font-mono text-ink" data-google-alternatives-visits>n/a</strong> daily Google alternatives visits<br />
+                                    <strong class="font-mono text-ink" data-switch-votes>n/a</strong> weekly switch votes
+                                </p>
+                                <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                                    Engagement means multiple page views, a click, a form submission, or a vote. Votes count new or changed picks, not undos.
+                                </p>
+                            </div>
+                            <div class="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                                <h4 class="text-[13px] font-medium text-ink">AI &amp; search crawler reach (GEO)</h4>
+                                <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">PostHog automated sweeps + indexed surfaces</p>
+                                <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
+                                    <strong class="font-mono text-ink" data-automated-sweeps>n/a</strong> daily automated single-page sweeps
+                                </p>
+                                <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                                    Sweeps are sessions with one page view, an automation signal, and no recorded interaction. The count covers only events PostHog receives; its client-side analytics filter known bots and exclude non-JavaScript HTTP crawlers.
+                                </p>
+                                <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                                    Verified crawl and index reach spans <code>/llms.txt</code>, tool pages, 600+ alternatives pages, and head-to-head comparisons. Index reach does not guarantee LLM citations.
+                                </p>
+                            </div>
+                        </div>
+                        <p class="mt-3 text-[12px] text-ink-muted" aria-live="polite" data-engagement-coverage>PostHog data not yet available.</p>
+                    </section>
 
                     {hasTrafficDetail && (
                         <>
@@ -329,7 +335,6 @@ const faqs = [
                     <script id="reach-dashboard-data" type="application/json" set:html={dashboardJson}></script>
                     <script src="/dist/advertise-dashboard.js" type="module" defer></script>
                 </section>
-            )}
 
             <!-- Placement preview -->
             <div class="mb-10">

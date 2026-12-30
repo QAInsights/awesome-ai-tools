@@ -50,12 +50,27 @@ export interface GitHubHistoryPoint extends GitHubStats {
     date: string;
 }
 
+export interface DailyEngagement {
+    date: string;
+    humanVisitors: number;
+    googleAlternativesVisits: number;
+    switchVotes: number;
+    automatedSweeps: number;
+}
+
 export interface SiteStats {
     generatedAt: string;
     traffic: TrafficStats | null;
     github: GitHubStats | null;
     detail?: TrafficDetail | null;
     history?: GitHubHistoryPoint[];
+    engagement?: DailyEngagement[];
+}
+
+interface PostHogCredentials {
+    apiKey?: string;
+    projectId?: string;
+    host?: string;
 }
 
 interface RumGroup {
@@ -460,15 +475,86 @@ export async function fetchGitHubStats(fetchImpl: Fetcher = fetch, token = ''): 
     return stats;
 }
 
+function engagementQuery(from: string, to: string): string {
+    return `SELECT day,
+       uniqExactIf(visitor, NOT automated AND (pageviews > 1 OR interactions > 0 OR votes > 0)),
+       countIf(NOT automated AND google_alternatives > 0),
+       sumIf(votes, NOT automated),
+       countIf(automated AND pageviews = 1 AND interactions = 0 AND votes = 0)
+FROM (
+    SELECT toDate(timestamp, 'UTC') AS day,
+           any(distinct_id) AS visitor,
+           countIf(event IN ('$pageview', '$bot_pageview')) AS pageviews,
+           countIf(event = '$autocapture' AND properties.$event_type IN ('click', 'submit')) AS interactions,
+           countIf(event = 'switch_vote' AND properties.action IN ('set', 'change')) AS votes,
+           countIf(event = '$pageview'
+               AND match(toString(properties.$pathname), '^/(zh/)?tools/[^/]+/alternatives/?$')
+               AND match(lower(toString(properties.$referring_domain)), '(^|[.])google[.](com|[a-z]{2}|(co|com)[.][a-z]{2})$')) AS google_alternatives,
+           countIf(event = '$bot_pageview' OR properties.$browser_type = 'bot'
+               OR match(lower(toString(properties.$raw_user_agent)), 'headless|phantomjs|crawler|spider|bot')) > 0 AS automated
+    FROM events
+    WHERE timestamp >= toDateTime('${from} 00:00:00', 'UTC')
+      AND timestamp < toDateTime('${to} 00:00:00', 'UTC')
+      AND properties.$host IN ('ai.dosa.dev', 'www.ai.dosa.dev')
+      AND event IN ('$pageview', '$bot_pageview', '$autocapture', 'switch_vote')
+      AND notEmpty(toString($session_id))
+    GROUP BY day, $session_id
+)
+GROUP BY day
+ORDER BY day`;
+}
+
+export async function fetchPostHogEngagement(
+    credentials: PostHogCredentials,
+    fetchImpl: Fetcher = fetch,
+    now = new Date(),
+): Promise<DailyEngagement[]> {
+    const apiKey = credentials.apiKey?.trim();
+    const projectId = credentials.projectId?.trim();
+    if (!apiKey || !projectId) return [];
+    const today = startOfUtcDay(now);
+    const to = isoDate(today);
+    const from = isoDate(new Date(today.getTime() - DETAIL_RANGES.at(-1)! * DAY));
+    const host = credentials.host?.trim() || 'https://us.posthog.com';
+    const url = new URL(`/api/projects/${encodeURIComponent(projectId)}/query/`, host);
+    const response = await fetchImpl(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: { kind: 'HogQLQuery', query: engagementQuery(from, to) } }),
+        signal: AbortSignal.timeout(90_000),
+    });
+    if (!response.ok) throw new Error(`PostHog query failed (HTTP ${response.status})`);
+    const { results } = await response.json() as { results?: unknown };
+    if (!Array.isArray(results)) throw new Error('Invalid PostHog engagement results');
+    const seen = new Set<string>();
+    return results.map(row => {
+        if (!Array.isArray(row) || row.length !== 5) throw new Error('Invalid PostHog engagement row');
+        const [date, ...values] = row;
+        if (typeof date !== 'string' || !validIsoDate(date) || date < from || date >= to || seen.has(date)) {
+            throw new Error('Invalid PostHog engagement date');
+        }
+        seen.add(date);
+        const [humanVisitors, googleAlternativesVisits, switchVotes, automatedSweeps] = values.map(value => {
+            const count = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+            if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+                throw new Error('Invalid PostHog engagement count');
+            }
+            return count;
+        });
+        return { date, humanVisitors: humanVisitors!, googleAlternativesVisits: googleAlternativesVisits!, switchVotes: switchVotes!, automatedSweeps: automatedSweeps! };
+    }).sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export async function loadSiteStats(
-    options: { accountId: string; token: string; githubToken?: string },
+    options: { accountId: string; token: string; githubToken?: string; posthog?: PostHogCredentials },
     fetchImpl: Fetcher = fetch,
 ): Promise<SiteStats> {
     const credentials = { accountId: options.accountId, token: options.token };
-    const [trafficResult, githubResult, detailResult] = await Promise.allSettled([
+    const [trafficResult, githubResult, detailResult, engagementResult] = await Promise.allSettled([
         fetchTrafficStats(credentials, fetchImpl),
         fetchGitHubStats(fetchImpl, options.githubToken ?? ''),
         fetchTrafficDetail(credentials, fetchImpl),
+        fetchPostHogEngagement(options.posthog ?? {}, fetchImpl),
     ]);
     if (trafficResult.status === 'rejected') {
         console.error('[Site Stats] Traffic unavailable:', trafficResult.reason instanceof Error ? trafficResult.reason.message : String(trafficResult.reason));
@@ -479,10 +565,16 @@ export async function loadSiteStats(
     if (detailResult.status === 'rejected') {
         console.error('[Site Stats] Traffic detail unavailable:', detailResult.reason instanceof Error ? detailResult.reason.message : String(detailResult.reason));
     }
+    if (engagementResult.status === 'rejected') {
+        console.error('[Site Stats] PostHog engagement unavailable:', engagementResult.reason instanceof Error ? engagementResult.reason.message : String(engagementResult.reason));
+    }
     return {
         generatedAt: new Date().toISOString(),
         traffic: trafficResult.status === 'fulfilled' ? trafficResult.value : null,
         github: githubResult.status === 'fulfilled' ? githubResult.value : null,
         detail: detailResult.status === 'fulfilled' ? detailResult.value : null,
+        ...(engagementResult.status === 'fulfilled' && engagementResult.value.length
+            ? { engagement: engagementResult.value }
+            : {}),
     };
 }

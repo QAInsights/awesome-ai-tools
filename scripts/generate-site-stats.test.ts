@@ -13,6 +13,27 @@ const previous: SiteStats = {
 };
 
 describe('mergeSiteStats', () => {
+    const engagementRow = (date: string, humanVisitors: number) =>
+        ({ date, humanVisitors, googleAlternativesVisits: 1, switchVotes: 0, automatedSweeps: 2 });
+
+    test('merges PostHog days chronologically and replaces overlapping days with fresh values', () => {
+        const older = engagementRow('2026-09-24', 4);
+        const updated = engagementRow('2026-09-25', 7);
+        const newer = engagementRow('2026-09-26', 6);
+        const merged = mergeSiteStats(
+            { ...previous, engagement: [older, engagementRow('2026-09-25', 5)] },
+            { ...previous, engagement: [newer, updated] },
+        );
+        expect(merged.engagement).toEqual([older, updated, newer]);
+    });
+
+    test('retains PostHog history on an empty or unavailable fetch', () => {
+        const engagement = [engagementRow('2026-09-25', 5)];
+        expect(mergeSiteStats({ ...previous, engagement }, previous).engagement).toEqual(engagement);
+        expect(mergeSiteStats({ ...previous, engagement }, { ...previous, engagement: [] }).engagement).toEqual(engagement);
+        expect(mergeSiteStats(null, { ...previous, engagement: [] }).engagement).toBeUndefined();
+    });
+
     test('uses fresh values when both are present', () => {
         const fresh: SiteStats = {
             generatedAt: '2026-09-27T00:00:00.000Z',
