@@ -31,7 +31,10 @@ describe('PostHog engagement', () => {
             expect(query.kind).toBe('HogQLQuery');
             expect(query.query).toContain("timestamp >= toDateTime('2026-06-28 00:00:00', 'UTC')");
             expect(query.query).toContain("timestamp < toDateTime('2026-09-26 00:00:00', 'UTC')");
-            expect(query.query).toContain('GROUP BY day, $session_id');
+            expect(query.query).toContain('toDate(min(timestamp)) AS day');
+            expect(query.query).toContain('GROUP BY $session_id');
+            expect(query.query).toContain('any(person_id) AS visitor');
+            expect(query.query).toContain('uniqExactIf(visitor, NOT automated');
             expect(query.query).toContain('properties.$raw_user_agent');
             expect(query.query).toContain('countIf(automated AND pageviews = 1 AND interactions = 0 AND votes = 0)');
             expect(query.query).toContain('sumIf(votes, NOT automated)');

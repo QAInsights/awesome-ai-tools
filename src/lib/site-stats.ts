@@ -482,8 +482,8 @@ function engagementQuery(from: string, to: string): string {
        sumIf(votes, NOT automated),
        countIf(automated AND pageviews = 1 AND interactions = 0 AND votes = 0)
 FROM (
-    SELECT toDate(timestamp, 'UTC') AS day,
-           any(distinct_id) AS visitor,
+    SELECT toDate(min(timestamp)) AS day,
+           any(person_id) AS visitor,
            countIf(event IN ('$pageview', '$bot_pageview')) AS pageviews,
            countIf(event = '$autocapture' AND properties.$event_type IN ('click', 'submit')) AS interactions,
            countIf(event = 'switch_vote' AND properties.action IN ('set', 'change')) AS votes,
@@ -498,7 +498,7 @@ FROM (
       AND properties.$host IN ('ai.dosa.dev', 'www.ai.dosa.dev')
       AND event IN ('$pageview', '$bot_pageview', '$autocapture', 'switch_vote')
       AND notEmpty(toString($session_id))
-    GROUP BY day, $session_id
+    GROUP BY $session_id
 )
 GROUP BY day
 ORDER BY day`;
