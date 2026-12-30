@@ -157,8 +157,8 @@ const faqs = [
                 Put your AI tool in front of developers choosing their stack.
             </h1>
             <p class="text-[15px] text-ink-secondary leading-relaxed mb-5">
-                ai.dosa.dev is a hand-curated directory of AI coding tools. Every visitor is comparing
-                options right now - the exact moment your tool should be on the page.
+                ai.dosa.dev is a hand-curated directory of AI coding tools. Reach developers while
+                they're comparing options and choosing what to use.
             </p>
             <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class:list={[bookingClass, 'mb-8']} data-advertise-book="hero">
                 Book a slot
@@ -178,8 +178,41 @@ const faqs = [
                     Reach developers choosing AI tools with a site-wide Featured slot and a mention in the daily Today in AI newsletter. Founding sponsorship starts at $149/mo.
                 </p>
                 <p class="mt-2 text-[12px] text-ink-muted">
-                    PostHog and site engagement snapshots, separate from the daily Cloudflare Web Analytics Reach figures below.
+                    PostHog and site engagement overview, separate from the filtered human snapshot and the daily Cloudflare Web Analytics Reach figures below.
                 </p>
+            </section>
+
+            <section class="mb-8 rounded-md border border-border bg-white/[0.02] p-4 sm:p-5" aria-labelledby="crawler-reach-title">
+                <h2 id="crawler-reach-title" class="mb-3 text-sm font-semibold text-ink">Human vs AI Crawler Reach</h2>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="min-w-0">
+                        <h3 class="text-[13px] font-medium text-ink">Verified human developers</h3>
+                        <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">
+                            PostHog, automated single-page sweeps excluded · Dec 2026 snapshot
+                        </p>
+                        <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
+                            <strong class="font-mono text-ink">~250</strong> daily engaged visitors<br />
+                            <strong class="font-mono text-ink">~130</strong> daily Google alternatives visits<br />
+                            Active weekly switch votes
+                        </p>
+                        <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                            We filter out automated single-page sweeps so they don't inflate developer engagement.
+                        </p>
+                    </div>
+                    <div class="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                        <h3 class="text-[13px] font-medium text-ink">AI &amp; search crawler reach (GEO)</h3>
+                        <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">
+                            Cloudflare Web Analytics + indexed surfaces · Dec 2026 snapshot
+                        </p>
+                        <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
+                            <strong class="font-mono text-ink">200–900+</strong> daily automated page sweeps, including headless browsers and search bots.
+                            Crawlers reach <code>/llms.txt</code> and index tool pages, 600+ alternatives pages, and head-to-head comparisons.
+                        </p>
+                        <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                            This shows verified crawl and index reach, not guaranteed LLM citations. This dated snapshot is separate from the daily Cloudflare Reach chart below.
+                        </p>
+                    </div>
+                </div>
             </section>
 
             <!-- Stats -->
