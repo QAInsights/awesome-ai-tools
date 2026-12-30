@@ -34,6 +34,9 @@ jobs:
           CF_ACCOUNT_ID: 79a56f7656f972b064b9d4ec3662b8d0
           CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ vars.POSTHOG_PROJECT_ID }}
+          POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
         run: bun scripts/generate-site-stats.ts
 
       - name: Snapshot zap counts

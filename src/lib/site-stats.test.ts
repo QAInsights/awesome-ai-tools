@@ -5,6 +5,7 @@ import {
     buildRetentionChunks,
     buildRumQuery,
     fetchGitHubStats,
+    fetchPostHogEngagement,
     fetchTrafficDetail,
     fetchTrafficStats,
     loadSiteStats,
@@ -17,6 +18,52 @@ import {
 
 const credentials = { accountId: 'account-123', token: 'token-456' };
 const now = new Date('2026-09-26T10:00:00Z');
+
+describe('PostHog engagement', () => {
+    const posthog = { apiKey: ' test-key ', projectId: 'project/123' };
+
+    test('requests complete UTC days and parses the daily aggregates', async () => {
+        const rows = await fetchPostHogEngagement(posthog, async (url, init) => {
+            expect(String(url)).toBe('https://us.posthog.com/api/projects/project%2F123/query/');
+            expect(init?.method).toBe('POST');
+            expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer test-key');
+            const { query } = JSON.parse(String(init?.body));
+            expect(query.kind).toBe('HogQLQuery');
+            expect(query.query).toContain("timestamp >= toDateTime('2026-06-28 00:00:00', 'UTC')");
+            expect(query.query).toContain("timestamp < toDateTime('2026-09-26 00:00:00', 'UTC')");
+            expect(query.query).toContain('toDate(min(timestamp)) AS day');
+            expect(query.query).toContain('GROUP BY $session_id');
+            expect(query.query).toContain('any(person_id) AS visitor');
+            expect(query.query).toContain('uniqExactIf(visitor, NOT automated');
+            expect(query.query).toContain('properties.$raw_user_agent');
+            expect(query.query).toContain('countIf(automated AND pageviews = 1 AND interactions = 0 AND votes = 0)');
+            expect(query.query).toContain('sumIf(votes, NOT automated)');
+            return Response.json({ results: [['2026-09-25', 20, '10', 2, 8], ['2026-09-24', 0, 0, 0, 0]] });
+        }, now);
+        expect(rows).toEqual([
+            { date: '2026-09-24', humanVisitors: 0, googleAlternativesVisits: 0, switchVotes: 0, automatedSweeps: 0 },
+            { date: '2026-09-25', humanVisitors: 20, googleAlternativesVisits: 10, switchVotes: 2, automatedSweeps: 8 },
+        ]);
+    });
+
+    test('does not fetch without credentials; empty results are unavailable', async () => {
+        await expect(fetchPostHogEngagement({}, async () => { throw new Error('unexpected fetch'); }, now)).resolves.toEqual([]);
+        await expect(fetchPostHogEngagement(posthog, async () => Response.json({ results: [] }), now)).resolves.toEqual([]);
+    });
+
+    test('rejects failed requests and malformed or partial-day aggregate rows', async () => {
+        await expect(fetchPostHogEngagement(posthog, async () => new Response(null, { status: 403 }), now)).rejects.toThrow('HTTP 403');
+        for (const [results, message] of [
+            [null, 'results'],
+            [[['2026-09-25', 1]], 'row'],
+            [[['2026-09-25', 1, 1, -1, 1]], 'count'],
+            [[['2026-09-26', 1, 1, 1, 1]], 'date'],
+            [[['2026-09-25', 1, 1, 1, 1], ['2026-09-25', 2, 2, 2, 2]], 'date'],
+        ] as const) {
+            await expect(fetchPostHogEngagement(posthog, async () => Response.json({ results }), now)).rejects.toThrow(`Invalid PostHog engagement ${message}`);
+        }
+    });
+});
 
 function durationSeconds(chunk: { from: string; to: string }): number {
     return (new Date(chunk.to).getTime() - new Date(chunk.from).getTime()) / 1_000;

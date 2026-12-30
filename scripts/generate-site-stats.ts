@@ -30,6 +30,13 @@ export function mergeSiteStats(previous: SiteStats | null, fresh: SiteStats): Si
     if (detail) merged.detail = detail;
     const history = fresh.history ?? previous?.history;
     if (history) merged.history = history;
+    const engagement = new Map((previous?.engagement ?? []).map(row => [row.date, row]));
+    for (const row of fresh.engagement ?? []) engagement.set(row.date, row);
+    if (engagement.size) {
+        merged.engagement = [...engagement.values()]
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .slice(-HISTORY_DAYS);
+    }
     return merged;
 }
 
@@ -61,10 +68,15 @@ async function main() {
         accountId: process.env.CF_ACCOUNT_ID ?? '',
         token: process.env.CF_ANALYTICS_TOKEN ?? '',
         githubToken: process.env.GITHUB_TOKEN ?? '',
+        posthog: {
+            apiKey: process.env.POSTHOG_PERSONAL_API_KEY,
+            projectId: process.env.POSTHOG_PROJECT_ID,
+            host: process.env.POSTHOG_HOST,
+        },
     });
 
-    if (fresh.traffic === null && fresh.github === null) {
-        console.error('[Site Stats] Both Cloudflare and GitHub fetches failed; keeping existing file');
+    if (fresh.traffic === null && fresh.github === null && !fresh.detail && !fresh.engagement?.length) {
+        console.error('[Site Stats] No source refreshed; keeping existing file');
         process.exit(1);
     }
 
