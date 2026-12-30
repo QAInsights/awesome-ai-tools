@@ -18061,5 +18061,140 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-29"
+  },
+  {
+    "slug": "shifu",
+    "name": "Shifu",
+    "company": "Nalu-Lab",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license with no account and no telemetry; runs your existing CLI coding-agent subscriptions and API keys on Apple Silicon macOS.",
+    "description": "Shifu is an open-source macOS workbench built with Rust and Tauri 2 for running multiple CLI coding agents in real dedicated tmux terminals inside one window. It monitors agent status hooks and floats sessions waiting on approvals or replies to the top so developers can supervise parallel agents without losing terminal fidelity.",
+    "keyFeatures": [
+      "Runs Claude Code, Codex, Kimi, CodeBuddy, Antigravity, opencode, Pi, StepFun, Qwen Code and custom CLIs (via agents.json) in untouched real terminals",
+      "Waiting-for-you sidebar and amber notification bell prioritize pending command approvals and questions with Cmd+J jumping across turns",
+      "Dedicated tmux server keeps agent sessions and split layouts alive even after closing the desktop window",
+      "Signed and notarized Apple Silicon macOS preview builds with no account and zero telemetry",
+      "Native Rust + Tauri 2 desktop UI supporting English and Chinese interfaces"
+    ],
+    "bestFor": "macOS developers running several terminal coding agents concurrently who want approval-first triage without giving up native CLI behavior or tmux persistence.",
+    "notIdealFor": "Linux or Windows users, or teams looking for cloud-hosted sandboxes and cross-machine fleet orchestration.",
+    "recentUpdates": "Published signed Apple Silicon preview remote-v0.4.42-preview.1 on December 29, 2026 with active commits through December 30, 2026, following a Show HN launch and an independent review on oflight.co.jp.",
+    "verdict": "A focused, zero-telemetry macOS tmux workbench that solves the practical problem of spotting which parallel coding agent is blocked on you.",
+    "tags": [
+      "AI-Native IDE",
+      "Agent Workspace",
+      "tmux",
+      "macOS",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-30"
+  },
+  {
+    "slug": "unreal-agent",
+    "name": "Unreal Agent",
+    "company": "Unreal Labs",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; bring your own LLM provider credentials via the Go harness library, TUI or cloud runner.",
+    "description": "Unreal Agent is an open-source, async-first coding-agent harness written in Go by Unreal Labs. It ships a composable harness library alongside a terminal UI (`unreal-agent-tui`), a cloud runner (`unreal-agent-runner`) and benchmark runners built around session-scoped input deduplication, forkable append-only session stores and durable async tool operations.",
+    "keyFeatures": [
+      "Async-first Go architecture separating synchronous tool-call validation/translation from a swappable actor-based durable operation runtime",
+      "Session-scoped Inbox deduplicates external, control and crash inputs by caller-supplied stable IDs",
+      "Versioned, append-only session store supporting crash recovery and session forking with atomic tool-call and operation recording",
+      "Stateless in-memory Context Builder with explicit records of omitted, truncated or compacted content",
+      "Ships both `unreal-agent-tui` for local interactive use and `unreal-agent-runner` for cloud execution, benchmarked on Terminal-Bench 4.0"
+    ],
+    "bestFor": "Go engineers and agent platform teams who want a clean, durable, async-first coding-agent harness they can run interactively or embed in cloud runners.",
+    "notIdealFor": "Developers seeking a turnkey GUI IDE with preconfigured subscriptions and dozens of out-of-the-box IDE integrations.",
+    "recentUpdates": "Released v0.3.1 on October 6, 2026 with active commits through December 21, 2026 and over 2,200 GitHub stars.",
+    "verdict": "A thoughtfully engineered Go agent harness whose clean separation of synchronous translation and durable async operations makes it strong for both local TUI and cloud runner workloads.",
+    "tags": [
+      "CLI Agent",
+      "Agent Harness",
+      "TUI",
+      "Go",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-30"
+  },
+  {
+    "slug": "software-factory",
+    "name": "Software Factory",
+    "company": "AgentRail",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license; runs locally with SQLite, across a team over Tailscale/Headscale, or self-hosted with Postgres RLS using your own coding agents.",
+    "description": "Software Factory by AgentRail is an open-source, local-first control plane for verifying AI-generated pull requests offline and governing coding agents across a team. It re-checks every PR in a fresh network-isolated (`--network=none`) container against gate policies read from the trusted base commit, then layers sandboxed zero-write-credential agent runs and exact-commit human approvals.",
+    "keyFeatures": [
+      "Offline deterministic PR verification in fresh `--network=none` containers using gate policies loaded from the trusted base commit",
+      "Rule-of-Two security model keeps upstream model keys and forge write tokens out of agent sandboxes",
+      "Works with Claude Code, Codex, Copilot, Cursor, Gemini CLI, OpenCode, Pi and ACP agents",
+      "Exact-commit human approval view pairing test, diff-limit, protected-path and secret-scan gate evidence beside the agent summary",
+      "Single TypeScript codebase (Bun 1.4.5+ / Node 24) spanning `factory` CLI, macOS app, iOS app, web app and self-hosted server (SQLite, Tailscale/Headscale or Postgres RLS)"
+    ],
+    "bestFor": "Engineering teams adopting multiple AI coding agents who want tamper-resistant offline PR gates, zero-credential sandboxes and exact-commit human sign-off.",
+    "notIdealFor": "Solo developers who only want a lightweight local chat CLI without container-based verification gates or team governance.",
+    "recentUpdates": "Shipped v0.5.0 on December 25, 2026 alongside macOS app v0.2.1 with active commits through December 30, 2026.",
+    "verdict": "A security-first open-source software factory that tackles the hard governance problem of verifying AI-authored PRs offline before humans approve a commit.",
+    "tags": [
+      "Autonomous Agent",
+      "Agent Governance",
+      "Offline Verification",
+      "Control Plane",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-30"
+  },
+  {
+    "slug": "wrenly",
+    "name": "Wrenly",
+    "company": "Wrenly",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the Apache-2.0 license (public beta); self-host on your own Linux server via `bunx @wrenly/cli` and bring Ollama, OpenAI-compatible APIs or local CLI providers.",
+    "description": "Wrenly is an open-source, self-hosted, multistack AI app builder and team workspace. Teams describe an application or attach a design reference, iterate conversationally with full source inspection, preview builds inside isolated Docker sandboxes with Dev/Prod PostgreSQL 17 migration gating, and deploy directly to their own servers via Coolify.",
+    "keyFeatures": [
+      "End-to-end multistack generation for Next.js 16 (Drizzle) and Laravel 13 (FrankenPHP + PHP 8.4 + Inertia React), extensible via MCP",
+      "Isolated Docker preview sandboxes with Dev/Prod PostgreSQL 17 migration review before deploy",
+      "Bring local Ollama models, OpenAI-compatible APIs or server-side CLI providers (`codex`, `claude`, `gemini`) with zero telemetry",
+      "One-command Linux self-hosting setup (`bunx @wrenly/cli`) integrating Gitea, private registry, GitHub sync and Coolify deploys",
+      "Team workspace supporting reference screenshot attachments and voice dictation"
+    ],
+    "bestFor": "Full-stack Next.js and Laravel teams that want a Bolt/Lovable-style AI app builder running entirely on their own Docker and Coolify infrastructure.",
+    "notIdealFor": "Users who want a zero-setup hosted browser builder with no server to manage, or teams needing Vue/Django support today (still on the roadmap).",
+    "recentUpdates": "Released public beta v0.1.0-beta.9 on December 22, 2026 with active commits through December 28, 2026, and featured in Laravel News Top Community Posts of December 2026.",
+    "verdict": "A rare self-hosted, Apache-2.0 AI app builder that treats Laravel 13 alongside Next.js 16 as a first-class stack with real Docker previews and migration gates.",
+    "tags": [
+      "App Builder",
+      "Self-Hosted",
+      "Laravel",
+      "Next.js",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-30"
+  },
+  {
+    "slug": "chorus-review",
+    "name": "Chorus Review",
+    "company": "Chorus",
+    "pricing": "freemium",
+    "pricingDetail": "$0 Free for every reviewer; $49 per seat per month for unlimited change requests and unlimited scheduled agents, with self-hosted AWS and Azure deployment options via Terraform and Helm.",
+    "description": "Chorus Review is the multimodal code-review surface inside the Chorus multiplayer agentic engineering environment. Built to relieve the PR bottleneck created by AI coding tools, it bundles a live running preview, specs, architecture context, verification proof and code diffs into a single change request alongside approvals for agent tool actions.",
+    "keyFeatures": [
+      "Multimodal change requests combining live running previews, specs, architecture, verification evidence and code diffs in one view",
+      "On-demand live previews built and started directly from agent-submitted source so reviewers test behavior before reading diffs",
+      "Human approval gates for what coding agents do across connected team tools through the Chorus connector gateway",
+      "Free ($0) reviewer access with $49/seat/month paid plans adding unlimited change requests and scheduled agents",
+      "Supports customer-managed deployments on AWS and Azure via Terraform and Helm"
+    ],
+    "bestFor": "AI-native product engineering teams struggling to review large agent-generated PRs who want live previews, specs and verification proof alongside the diff.",
+    "notIdealFor": "Individual developers looking for a free, local, open-source terminal diff viewer or GitHub-only inline bot.",
+    "recentUpdates": "Launched Chorus Review on Show HN on December 29, 2026 (76 points).",
+    "verdict": "A compelling multimodal answer to the AI code-review bottleneck that puts running previews and proof of correctness ahead of raw diff scrolling.",
+    "tags": [
+      "Code Review",
+      "Live Previews",
+      "Multiplayer",
+      "Agent Workspace",
+      "Freemium"
+    ],
+    "lastUpdated": "2026-12-30"
   }
 ]
