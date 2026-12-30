@@ -33,14 +33,14 @@ describe('isSearchShortcutEvent', () => {
 
     test('ignores "/" typed into an editable shadow DOM target', () => {
         const input = { tagName: 'TEXTAREA' };
-        const host = { tagName: 'CHAT-BUBBLE-SNIPPET' };
+        const host = { tagName: 'CUSTOM-ELEMENT' };
         expect(isSearchShortcutEvent(evt({
             target: host,
             composedPath: () => [input, host, { tagName: 'BODY' }],
         }))).toBe(false);
         expect(isSearchShortcutEvent(evt({
             target: {
-                tagName: 'CHAT-BUBBLE-SNIPPET',
+                tagName: 'CUSTOM-ELEMENT',
                 shadowRoot: { activeElement: { tagName: 'INPUT' } },
             },
         }))).toBe(false);
