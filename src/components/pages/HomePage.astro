@@ -15,6 +15,8 @@ import { getMostZapped, getNewest, getTrendingNow } from '../../lib/home-lists';
 import { getComparisonsForTool } from '../../lib/compare';
 import { ORGANIZATION } from '../../lib/site';
 import { localizedCanonical, localizedHref } from '../../lib/i18n-urls';
+import { EVENTS as CALENDAR_EVENTS, TITLE as CALENDAR_TITLE, YEAR as CALENDAR_YEAR } from '../../lib/calendar/data';
+import { localIso } from '../../lib/calendar/live';
 import { BROWSE_GATE_ROW_LIMIT } from '../../../js/browse-gate.js';
 import { t, zhCategoryName } from '../../i18n/zh';
 
@@ -28,6 +30,20 @@ const categories = getCategoriesDetailed();
 const latestUpdate = getLatestUpdate(tools);
 const updatedLabel = latestUpdate ? formatDate(latestUpdate) : '';
 const directoryHref = localizedHref(lang, '/tools');
+const calendarHref = `/calendar/${CALENDAR_YEAR}`;
+const todayIso = localIso(new Date());
+const calendarDated = CALENDAR_EVENTS
+    .filter(event => event.confidence !== 'historical' && event.date?.startsWith(`${CALENDAR_YEAR}-`))
+    .sort((a, b) => a.date!.localeCompare(b.date!) || (a.end_date ?? a.date!).localeCompare(b.end_date ?? b.date!));
+const calendarUpcoming = calendarDated.filter(event => (event.end_date ?? event.date!) >= todayIso).slice(0, 3);
+const calendarPreview = calendarUpcoming.length > 0 ? calendarUpcoming : calendarDated.slice(0, 3);
+const shortCalendarDate = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString(
+        lang === 'zh' ? 'zh-CN' : 'en-US',
+        { month: 'short', day: 'numeric', timeZone: 'UTC' },
+    );
+};
 
 const tabs = [
     { id: 'zapped', icon: 'zap', label: t(lang, 'home.tabZapped', 'Most zapped'), entries: getMostZapped() },
@@ -133,6 +149,43 @@ const jsonLd = JSON.stringify({
                     </Fragment>
                 </BlockMascot>
             </div>
+            <article class="hm-calendar" aria-labelledby="calendarSpotlightTitle">
+                <div class="hm-calendar-inner">
+                    <div class="hm-calendar-main">
+                        <div class="hm-calendar-eyebrow">
+                            <span class="hm-calendar-badge">{t(lang, 'home.calendarBadge', `New · ${CALENDAR_YEAR}`, { year: CALENDAR_YEAR })}</span>
+                            <span class="hm-calendar-meta">{t(lang, 'home.calendarMeta', `12 months · ${CALENDAR_EVENTS.length} AI events · .ics subscribe`, { n: CALENDAR_EVENTS.length })}</span>
+                        </div>
+                        <h2 id="calendarSpotlightTitle" class="hm-calendar-title">
+                            <a class="hm-calendar-link" href={calendarHref}>
+                                {t(lang, 'home.calendarTitle', `${CALENDAR_TITLE} ${CALENDAR_YEAR}`, { year: CALENDAR_YEAR })}
+                            </a>
+                        </h2>
+                        <p class="hm-calendar-desc">{t(lang, 'home.calendarDesc', 'AI conferences, API deprecation deadlines and milestones in one interactive calendar.')}</p>
+                        {calendarPreview.length > 0 && (
+                            <ul class="hm-calendar-events" aria-label={t(lang, 'home.calendarNextUp', 'Next up')}>
+                                <li class="hm-calendar-next" aria-hidden="true">{t(lang, 'home.calendarNextUp', 'Next up')}</li>
+                                {calendarPreview.map(event => (
+                                    <li class="hm-calendar-chip">
+                                        <time datetime={event.date!}>{shortCalendarDate(event.date!)}</time>
+                                        <span>{event.title}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                    <div class="hm-calendar-cta" aria-hidden="true">
+                        <span class="hm-calendar-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                <path d="M16 2v4M8 2v4M3 10h18"></path>
+                            </svg>
+                            <span>{t(lang, 'home.calendarCta', `Explore ${CALENDAR_YEAR} Calendar`, { year: CALENDAR_YEAR })}</span>
+                            <span class="hm-calendar-arrow">&rarr;</span>
+                        </span>
+                    </div>
+                </div>
+            </article>
             <div class="hm-bar">
                 <p>{t(lang, 'home.handPicked', `${tools.length} hand-picked tools.`, { n: tools.length })}{updatedLabel && ` ${t(lang, 'home.heroUpdated', `Updated ${updatedLabel}`, { date: updatedLabel })}`}</p>
                 <div class="hm-tabs" role="tablist" aria-label={t(lang, 'home.tabsLabel', 'Featured tools')} data-home-tabs>
