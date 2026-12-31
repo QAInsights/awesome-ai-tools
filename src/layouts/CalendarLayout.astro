@@ -1,5 +1,6 @@
 ---
 import { SEO } from 'astro-seo';
+import SignInModal from '../components/SignInModal.astro';
 import '../styles/calendar.css';
 import { MONTHS } from '../lib/calendar/tokens';
 import { TITLE, YEAR } from '../lib/calendar/data';
@@ -15,6 +16,7 @@ interface Props {
     ogImageAlt?: string;
     monthWash?: string;
     ignoreStoredTheme?: boolean;
+    eventRsvp?: boolean;
     /** Print sheets skip analytics and other site scripts. */
     print?: boolean;
 }
@@ -30,6 +32,7 @@ const {
     ogImageAlt = title,
     monthWash,
     ignoreStoredTheme = false,
+    eventRsvp = false,
     print = false,
 } = Astro.props;
 const hideFromSearch = noindex || print;
@@ -150,9 +153,15 @@ const structuredData = jsonLd ?? (!hideFromSearch && JSON.stringify({
             });
         </script>
     )}
+    {!print && eventRsvp && <link rel="stylesheet" href="/css/output.css" />}
 </head>
 <body class:list={['cal-body', { 'cal-body-print': print }]} style={monthWash ? `--month-wash:${monthWash}` : undefined}>
     <slot />
+    {!print && eventRsvp && <>
+        <button type="button" id="signInTriggerBtn" hidden>Sign in</button>
+        <SignInModal />
+        <script is:inline type="module" src="/dist/calendar-rsvp.js"></script>
+    </>}
     {!print && <div id="turnstile-container"></div>}
     {!print && <script is:inline src="/dist/site-analytics.js" type="module" defer></script>}
     {!print && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "16936e2eed2a4361adb21441d23573dd"}'></script>}

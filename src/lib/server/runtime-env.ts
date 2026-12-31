@@ -97,6 +97,10 @@ export function getPredictionWriteLimiter(): RateLimit | undefined {
     return runtimeEnv.PREDICTION_WRITE_LIMITER as RateLimit | undefined;
 }
 
+export function getEventRsvpWriteLimiter(): RateLimit | undefined {
+    return runtimeEnv.EVENT_RSVP_WRITE_LIMITER as RateLimit | undefined;
+}
+
 export function getEmailOtpLimiter(): RateLimit | undefined {
     return runtimeEnv.EMAIL_OTP_LIMITER as RateLimit | undefined;
 }

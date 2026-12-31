@@ -125,7 +125,7 @@
 }
 .cal-body *, .cal-body *::before, .cal-body *::after { box-sizing: border-box; }
 .cal-body [hidden]:not([hidden="until-found"]) { display: none !important; }
-.cal-body :where(h1, h2, h3, h4, p, ol, ul, figure) { margin: 0; }
+.cal-body :where(h1, h2, h3, h4, p, ol, ul, figure):not(:where(#signInModal *)) { margin: 0; }
 .cal-body :where(ol, ul) { padding: 0; list-style: none; }
 .cal-body a { color: inherit; }
 .cal-body :focus-visible { outline: 3px solid var(--cal-ink); outline-offset: 3px; }
@@ -627,6 +627,9 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-event-copy .cal-note { margin-block-start: 10px; }
 .cal-event-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 20px 30px; }
 .cal-event-actions .cal-pill, .cal-event-calendar-menu > summary { min-block-size: 44px; }
+.cal-event-rsvp:is(:disabled, [aria-disabled="true"]) { cursor: wait; }
+.cal-event-rsvp-info { margin-block: -20px 30px; font-size: 0.85rem; }
+#signInModal :focus-visible { outline-color: white; }
 .cal-event-calendar-menu { position: relative; }
 .cal-event-calendar-menu > summary { cursor: pointer; }
 .cal-event-calendar-menu[open] > summary { border-color: var(--month); box-shadow: 0 3px 0 var(--month); }

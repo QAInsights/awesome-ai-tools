@@ -36,4 +36,15 @@ describe('auth session configuration', () => {
             expect(resolveAuthReturnPath(path)).toBe('/');
         }
     });
+
+    test('returns to a calendar event without accepting arbitrary redirects', () => {
+        const path = '/calendar/2027/events/nvidia-gtc-2027-in-san-jose';
+        expect(resolveAuthReturnPath(path)).toBe(path);
+        expect(resolveAuthReturnPath(path + '/')).toBe(path);
+        for (const invalid of [
+            '/' + path, path + '?next=//evil.example', path + '/extra', path + '\n',
+            '/calendar/27/events/gtc', '/calendar/2027/events/%2F%2Fevil.example',
+            '/calendar/2027/events/../gtc', '/zh' + path,
+        ]) expect(resolveAuthReturnPath(invalid)).toBe(invalid.startsWith('/zh/') ? '/zh/' : '/');
+    });
 });

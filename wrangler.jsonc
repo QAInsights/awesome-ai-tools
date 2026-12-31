@@ -74,6 +74,11 @@
       "simple": { "limit": 10, "period": 60 }
     },
     {
+      "name": "EVENT_RSVP_WRITE_LIMITER",
+      "namespace_id": "1009",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    {
       "name": "STACK_WRITE_LIMITER",
       "namespace_id": "1001",
       "simple": {
@@ -188,6 +193,11 @@
         {
           "name": "PREDICTION_WRITE_LIMITER",
           "namespace_id": "2008",
+          "simple": { "limit": 10, "period": 60 }
+        },
+        {
+          "name": "EVENT_RSVP_WRITE_LIMITER",
+          "namespace_id": "2009",
           "simple": { "limit": 10, "period": 60 }
         },
         {
