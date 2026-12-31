@@ -159,7 +159,9 @@ const structuredData = jsonLd ?? (!hideFromSearch && JSON.stringify({
     <slot />
     {!print && eventRsvp && <>
         <button type="button" id="signInTriggerBtn" hidden>Sign in</button>
-        <SignInModal />
+        <dialog id="calendarSignInDialog" aria-labelledby="signInHeadline">
+            <SignInModal />
+        </dialog>
         <script is:inline type="module" src="/dist/calendar-rsvp.js"></script>
     </>}
     {!print && <div id="turnstile-container"></div>}

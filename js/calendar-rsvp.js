@@ -67,6 +67,6 @@ if (button && count && info && status) {
         void request(going === undefined ? 'GET' : going ? 'DELETE' : 'PUT');
     });
 
-    const authManager = initAuthManager({ onStateChange: refresh });
+    const authManager = initAuthManager({ onStateChange: refresh, modalLauncher: button });
     void authManager.initializeAuth();
 }

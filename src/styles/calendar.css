@@ -629,6 +629,17 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-event-actions .cal-pill, .cal-event-calendar-menu > summary { min-block-size: 44px; }
 .cal-event-rsvp:is(:disabled, [aria-disabled="true"]) { cursor: wait; }
 .cal-event-rsvp-info { margin-block: -20px 30px; font-size: 0.85rem; }
+#calendarSignInDialog {
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overscroll-behavior: contain;
+}
+#calendarSignInDialog::backdrop { background: transparent; overflow: hidden; overscroll-behavior: contain; }
 #signInModal :focus-visible { outline-color: white; }
 .cal-event-calendar-menu { position: relative; }
 .cal-event-calendar-menu > summary { cursor: pointer; }
