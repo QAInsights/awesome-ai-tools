@@ -56,6 +56,7 @@ const result = await build({
         './js/site-analytics.js',
         './js/switch-votes.js',
         './js/prediction-votes.js',
+        './js/calendar-rsvp.js',
         './js/onboarding.js',
         './js/one-tap.js',
         './js/ad-gate.js',

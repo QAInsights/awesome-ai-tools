@@ -13,9 +13,9 @@ export function getSignInModalOrder(emailFirst) {
 }
 
 export function initAuthManager(callbacks) {
-    const { onStateChange, collapsedSidebar } = callbacks;
+    const { onStateChange, collapsedSidebar, modalLauncher } = callbacks;
     let newsSubscribeGeneration = 0;
-    let resetSignInModalLayout = () => {};
+    let dismissSignInModal = () => {};
 
     async function initializeAuth() {
         try {
@@ -142,7 +142,6 @@ export function initAuthManager(callbacks) {
                     }
                 }
             }
-            resetSignInModalLayout = resetModalLayout;
 
             function configureModalForTrigger(trigger) {
                 resetEmailFlow();
@@ -262,6 +261,7 @@ export function initAuthManager(callbacks) {
             });
 
             if (signInTriggerBtn && signInModal) {
+                const dialog = signInModal.closest('dialog');
                 signInTriggerBtn.addEventListener('click', () => {
                     const trigger = authAttribution.begin();
                     if (trigger !== 'news_cta') {
@@ -270,20 +270,35 @@ export function initAuthManager(callbacks) {
                     analytics.track(EVENTS.SIGNIN_MODAL_SHOWN, { trigger });
                     configureModalForTrigger(trigger);
                     signInModal.classList.remove('hidden');
+                    if (dialog && !dialog.open) {
+                        dialog.showModal();
+                        closeSignInModal?.focus();
+                    }
                     // Render buttons only when modal opens to ensure container is ready
                     renderSignInButtons();
                 });
                 markSignInModalReady();
 
-                const closeModal = () => {
+                const onModalClosed = () => {
                     signInModal.classList.add('hidden');
                     resetModalLayout();
                     if (!auth.isAuthenticated()) {
                         clearPendingNewsSubscribe();
                     }
+                    modalLauncher?.focus({ preventScroll: true });
                 };
-                closeSignInModal?.addEventListener('click', closeModal);
-                signInModalOverlay?.addEventListener('click', closeModal);
+                dismissSignInModal = () => {
+                    if (dialog) {
+                        if (dialog.open) dialog.close();
+                    } else {
+                        onModalClosed();
+                    }
+                };
+                dialog?.addEventListener('close', () => {
+                    if (!dialog.open) onModalClosed();
+                });
+                closeSignInModal?.addEventListener('click', dismissSignInModal);
+                signInModalOverlay?.addEventListener('click', dismissSignInModal);
             }
 
             // Set up sign out button
@@ -344,10 +359,7 @@ export function initAuthManager(callbacks) {
         if (onStateChange) onStateChange(user);
         
         // Close modal if user just signed in
-        if (user) {
-            document.getElementById('signInModal')?.classList.add('hidden');
-            resetSignInModalLayout();
-        }
+        if (user) dismissSignInModal();
     }
 
     function updateAuthUI(user) {

@@ -10,6 +10,10 @@ export function hasEventPage(event: CalendarEvent, year: number): boolean {
     );
 }
 
+export function hasEventRsvp(event: CalendarEvent, year: number, today = new Date().toISOString().slice(0, 10)): boolean {
+    return event.category === 'conference' && event.date !== null && event.date >= today && hasEventPage(event, year);
+}
+
 export function eventPageEvents(events: CalendarEvent[], year: number): CalendarEvent[] {
     return events
         .filter((event) => hasEventPage(event, year))

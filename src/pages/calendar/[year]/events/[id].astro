@@ -17,6 +17,7 @@ import {
     eventPageSchemaItem,
     googleCalendarUrl,
     hasEventPage,
+    hasEventRsvp,
     outlookCalendarUrl,
     shortDate,
 } from '../../../../lib/calendar/event-pages';
@@ -46,6 +47,7 @@ const previous = eventList[eventIndex - 1];
 const next = eventList[eventIndex + 1];
 const canonical = `https://ai.dosa.dev${eventPagePath(event, YEAR)}`;
 const pagePath = eventPagePath(event, YEAR);
+const eventRsvp = hasEventRsvp(event, YEAR);
 const endDate = event.end_date ?? startDate;
 const location = eventLocation(event);
 const seoItem = eventPageSchemaItem(event, YEAR);
@@ -87,6 +89,7 @@ const ogImage = pageOgUrl(`calendar/${YEAR}/events/${event.id}`);
     ogImageAlt={`${calendarCopy(event.title)} — Agentic Calendar ${YEAR}`}
     noindex={config.preview}
     monthWash={theme.wash}
+    eventRsvp={eventRsvp}
 >
     <div class="cal-page cal-event-page" style={style} data-cal>
         <header class="cal-top">
@@ -177,11 +180,18 @@ const ogImage = pageOgUrl(`calendar/${YEAR}/events/${event.id}`);
                         </nav>
                     </div>
                 </details>
+                {eventRsvp && <button class="cal-pill cal-event-rsvp" type="button" data-event-rsvp={`/api${pagePath}/rsvp`} aria-pressed="false" aria-describedby="event-rsvp-note" disabled>
+                    I'm going <span data-event-rsvp-count hidden></span>
+                </button>}
                 <SubscribeMenu subject={event.id} />
                 <EventEmbedDialog event={event} />
                 <p class="cal-event-share-status" role="status" aria-live="polite" data-share-status></p>
                 <input class="cal-event-share-fallback" type="text" data-share-fallback value={canonical} readonly hidden aria-label="Event page link" />
             </div>
+            {eventRsvp && <div data-event-rsvp-info class="cal-event-rsvp-info">
+                <p id="event-rsvp-note">Community signal only. Does not register you with the organizer.</p>
+                <p data-event-rsvp-status role="status"></p>
+            </div>}
 
             <section class="cal-event-more" aria-label={`More about ${calendarCopy(event.title)}`}>
                 <div class="cal-event-also">

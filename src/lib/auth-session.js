@@ -20,6 +20,7 @@ export const AUTH_RETURN_PATHS = Object.freeze([
 const authReturnPaths = new Set(AUTH_RETURN_PATHS);
 const directoryReturnPath = /^\/(?:tools|category)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
 const alternativesReturnPath = /^\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)\/alternatives\/?$/;
+const calendarEventReturnPath = /^\/calendar\/\d{4}\/events\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
 
 export function resolveAuthReturnPath(path) {
     if (typeof path !== 'string') return '/';
@@ -27,6 +28,8 @@ export function resolveAuthReturnPath(path) {
     // stripped path, then put the prefix back so users stay in Chinese.
     const zh = path === '/zh' || path.startsWith('/zh/');
     const bare = zh ? (path.slice(3) || '/') : path;
+    const event = !zh && bare.match(calendarEventReturnPath);
+    if (event && event[0] === bare && event[1].length <= 128) return bare.replace(/\/$/, '');
     if (authReturnPaths.has(bare)) {
         if (!zh) return bare;
         return bare === '/' ? '/zh/' : `/zh${bare}`;
