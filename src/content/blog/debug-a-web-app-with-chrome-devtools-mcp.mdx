@@ -1,0 +1,392 @@
+---
+title: "How to Debug a Web App with Chrome DevTools MCP and CLI (v1.17.0)"
+description: "Learn how to debug a web app with Chrome DevTools MCP: reproduce a failed fetch, read console and network evidence, and verify the fix in headless Chrome."
+pubDate: 2026-12-31
+tags: ["chrome-devtools-mcp", "mcp", "coding-agents", "browser-debugging", "cli"]
+tools: ["chrome-devtools-mcp"]
+---
+
+In this blog post, we will see how to debug a web app with Chrome DevTools MCP (v1.17.0) using both its standalone `chrome-devtools` CLI and its MCP stdio server.
+
+## The short answer
+
+Open your app in an isolated Chrome session, take an accessibility snapshot, and click the control that reproduces the bug. Compare what the page says with what the console and network log report. After the fix, reload, take a fresh snapshot, and repeat the same action to verify the response.
+
+## Table of Contents
+
+1. [What Chrome DevTools MCP v1.17.0 Does](#what-chrome-devtools-mcp-v1170-does)
+2. [Standalone CLI vs MCP Stdio Server](#standalone-cli-vs-mcp-stdio-server)
+3. [Install and Verify v1.17.0 in Your Terminal](#install-and-verify-v1170-in-your-terminal)
+4. [Hands-On Example: Reproduce, Diagnose, and Fix a 404 Fetch](#hands-on-example-reproduce-diagnose-and-fix-a-404-fetch)
+5. [Verifying the MCP Stdio Server and Real-World Gotchas](#verifying-the-mcp-stdio-server-and-real-world-gotchas)
+6. [Security, Privacy, and Operational Risks](#security-privacy-and-operational-risks)
+7. [FAQ](#faq)
+8. [Suggested Images](#suggested-images)
+9. [How This Ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+
+## What Chrome DevTools MCP v1.17.0 Does
+
+[Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) lets a local client drive and inspect a real Chrome browser. It's useful when a developer or coding agent needs to reproduce a frontend bug and distinguish what the page shows from what actually happened on the network.
+
+The free, open-source package shipped [v1.17.0](https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.17.0) on December 17, 2026. That release switched the published license to BSD-3-Clause. On December 31, the [GitHub API](https://api.github.com/repos/ChromeDevTools/chrome-devtools-mcp) reported 65,051 stars, 4,629 forks, and a December 30 push. The repo was not archived. GitHub showed zero open issues, but the project directs bug reports to the [Chromium issue tracker](https://issues.chromium.org/issues?q=componentid:2369434).
+
+I tested the [npm package](https://www.npmjs.com/package/chrome-devtools-mcp/v/1.17.0) on Linux with Node.js 22.24.0, npm 10.9.9, and Chrome for Testing 156.0.8078.47. This test covered a local app and two browser runs, not performance measurements or a comparison with other browsers.
+
+## Standalone CLI vs MCP Stdio Server
+
+| Interface | Use it when | How it runs |
+| --- | --- | --- |
+| `chrome-devtools` CLI | You want to reproduce a bug from a terminal or turn the steps into a script. | Commands share a background daemon and keep the browser open between calls. |
+| `chrome-devtools-mcp` stdio server | You want an MCP client to call browser tools directly. | The client starts the server, exchanges JSON-RPC over stdin and stdout, and calls tools by name. |
+
+Both can navigate a page, inspect its accessibility tree, and capture network evidence. The [CLI guide](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/chrome-devtools-mcp-v1.17.0/docs/cli.md) documents the command syntax. [The Chrome team’s README](https://github.com/ChromeDevTools/chrome-devtools-mcp#readme) documents client configuration for stdio.
+
+## Install and Verify v1.17.0 in Your Terminal
+
+1. Head to https://github.com/ChromeDevTools/chrome-devtools-mcp#readme to check the Node.js and Chrome requirements. In an empty scratch directory outside your app, install the pinned version. This does not install a global command.
+
+   ```sh
+   npm install --no-save --no-package-lock chrome-devtools-mcp@1.17.0
+   ```
+
+   npm added one package in my run, as shown below:
+
+   ```text
+   added 1 package in 811ms
+   ```
+
+2. Verify the two binaries as shown below. Each version command printed `1.17.0`; each help command exited successfully with no stderr.
+
+   ```sh
+   ./node_modules/.bin/chrome-devtools-mcp --version
+   ./node_modules/.bin/chrome-devtools-mcp --help
+   ./node_modules/.bin/chrome-devtools --version
+   ./node_modules/.bin/chrome-devtools --help
+   ./node_modules/.bin/chrome-devtools start --help
+   ```
+
+   ```text
+   1.17.0
+   ```
+
+## Hands-On Example: Reproduce, Diagnose, and Fix a 404 Fetch
+
+The checkout page opens normally. Only the **Refresh status** button fails, because it asks for a JSON file that does not exist yet. A screenshot of the error would show the symptom, but the network request tells you which path broke.
+
+### Start a local page and an isolated Chrome session
+
+1. Save this as `fixture/index.html` in the scratch directory. Leave `fixture/api/status.json` absent for now.
+
+   ```html
+   <!doctype html>
+   <html lang="en">
+   <meta charset="utf-8">
+   <title>Checkout status demo</title>
+   <link rel="icon" href="data:,">
+   <main>
+     <h1>Checkout status</h1>
+     <button type="button" id="refresh">Refresh status</button>
+     <p role="status" id="status">Not checked yet.</p>
+   </main>
+   <script>
+     document.querySelector('#refresh').addEventListener('click', async () => {
+       const status = document.querySelector('#status');
+       const response = await fetch('/api/status.json');
+       if (!response.ok) {
+         status.textContent = 'Status unavailable.';
+         console.error('Checkout status request failed:', response.status);
+         return;
+       }
+       status.textContent = (await response.json()).status;
+     });
+   </script>
+   </html>
+   ```
+
+2. Start the static server in one terminal and leave it running. Binding to loopback keeps the fixture off the local network.
+
+   ```sh
+   python3 -m http.server 8767 --bind 127.0.0.1 --directory fixture
+   ```
+
+3. From the same scratch directory in another terminal, start the CLI daemon. The executable lookup in this VM used `google-chrome`; point `--executablePath` at your Chrome or Chrome for Testing installation if it uses a different name.
+
+   ```sh
+   export CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS=1
+   export CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1
+   export CHROME_DEVTOOLS_SESSION_ID=cd17
+   cli=./node_modules/.bin/chrome-devtools
+
+   "$cli" start --headless --isolated --workspace="$PWD/fixture" \
+     --executablePath="$(command -v google-chrome)" --no-performance-crux
+   "$cli" status
+   ```
+
+   The daemon reported its status as shown below:
+
+   ```text
+   chrome-devtools-mcp daemon is running.
+   ```
+
+### Reproduce the failure and find the request
+
+1. Navigate to the fixture, then take an accessibility snapshot. Use the button UID in your own snapshot; it was `1_3` in my run.
+
+   ```sh
+   "$cli" navigate_page 1 --url http://127.0.0.1:8767/
+   "$cli" take_snapshot 1
+   ```
+
+   Chrome found the button and the live status region, as shown below:
+
+   ```text
+   ## Latest page snapshot
+   uid=1_0 RootWebArea "Checkout status demo" url="http://127.0.0.1:8767/"
+     uid=1_1 main
+       uid=1_2 heading "Checkout status" level="1"
+       uid=1_3 button "Refresh status"
+       uid=1_4 status atomic live="polite" relevant="additions text"
+         uid=1_5 "Not checked yet."
+   ```
+
+2. Click the button, read the text displayed by the app, and inspect the fetch and console errors.
+
+   ```sh
+   "$cli" click 1 1_3
+   "$cli" evaluate_script '() => document.querySelector("#status").textContent' --pageId 1
+   "$cli" take_snapshot 1
+   "$cli" list_network_requests 1 --resourceTypes fetch
+   "$cli" list_console_messages 1 --types error
+   ```
+
+   The DOM read returned `"Status unavailable."`. The network filter showed which request failed, and the console showed the app's own error message, as shown below:
+
+   ```text
+   ## Network requests
+   Showing 1-1 of 1 (Page 1 of 1).
+   reqid=2 GET http://127.0.0.1:8767/api/status.json [404]
+   ```
+
+   ```text
+   ## Console messages
+   Showing 1-2 of 2 (Page 1 of 1).
+   msgid=1 [error] Failed to load resource: the server responded with a status of 404 (File not found) (0 args)
+   msgid=2 [error] Checkout status request failed: 404 (2 args)
+   ```
+
+   A successful click says Chrome reached the button, not that the app did its job. The useful clue was the exact URL and HTTP status, not the click result.
+
+### Add the missing response and verify the fix
+
+1. If you want to repeat the failure over MCP stdio, run the probe in the next section before fixing the file. Otherwise create `fixture/api/status.json` with the following content. The static server does not need a restart.
+
+   ```json
+   {"status":"All systems operational."}
+   ```
+
+2. Reload and take a new snapshot before clicking. The button UID changed from `1_3` to `3_3` in this run, even though the HTML button did not change.
+
+   ```sh
+   "$cli" navigate_page 1 --type reload
+   "$cli" take_snapshot 1
+   ```
+
+   ```text
+       uid=3_3 button "Refresh status"
+   ```
+
+3. Click the new UID, check the status text and network response, and make sure the console error is gone.
+
+   ```sh
+   "$cli" click 1 3_3
+   "$cli" take_snapshot 1
+   "$cli" list_network_requests 1 --resourceTypes fetch
+   "$cli" list_console_messages 1 --types error
+   ```
+
+   These excerpts show the new text, the `200`, and an empty error list:
+
+   ```text
+         uid=4_0 "All systems operational."
+   ```
+
+   ```text
+   ## Network requests
+   Showing 1-1 of 1 (Page 1 of 1).
+   reqid=4 GET http://127.0.0.1:8767/api/status.json [200]
+   ```
+
+   ```text
+   ## Console messages
+   <no console messages found>
+   ```
+
+4. Stop the daemon and verify that it is no longer running, as shown below. Then stop the static server with Ctrl+C.
+
+   ```sh
+   "$cli" stop
+   "$cli" status
+   ```
+
+   ```text
+   chrome-devtools-mcp daemon is not running.
+   ```
+
+## Verifying the MCP Stdio Server and Real-World Gotchas
+
+### What the stdio probe verified
+
+I ran a local Python probe named `probe_mcp.py` while the fixture still returned a 404. It started the command below with `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` in the server environment. An MCP client has to send JSON-RPC to this process; launching it by itself does not run a browser test.
+
+```sh
+npx --yes chrome-devtools-mcp@1.17.0 --headless --isolated \
+  --no-usage-statistics --no-performance-crux \
+  --executablePath="$(command -v google-chrome)"
+```
+
+To repeat the test, keep the static server running with `fixture/api/status.json` still absent. Save this as `probe_mcp.py` in the scratch directory:
+
+<details>
+<summary>Show the stdio probe</summary>
+
+```python
+import json
+import os
+import shutil
+import subprocess
+
+
+def send(message):
+    server.stdin.write(json.dumps({"jsonrpc": "2.0", **message}) + "\n")
+    server.stdin.flush()
+
+
+def call(method, params):
+    global request_id
+    request_id += 1
+    send({"id": request_id, "method": method, "params": params})
+    for raw in server.stdout:
+        response = json.loads(raw)
+        if response.get("id") == request_id:
+            if "error" in response:
+                raise RuntimeError(response["error"])
+            return response["result"]
+    raise RuntimeError("Server exited without a response")
+
+
+def tool(name, arguments):
+    result = call("tools/call", {"name": name, "arguments": arguments})
+    if result.get("isError"):
+        raise RuntimeError(result)
+    output = "\n".join(block["text"] for block in result["content"])
+    print(f"\n{name}:\n{output}", flush=True)
+    return output
+
+
+request_id = 0
+with open("mcp-server.stderr", "w") as errors:
+    with subprocess.Popen(
+        [
+            "npx", "--yes", "chrome-devtools-mcp@1.17.0", "--headless",
+            "--isolated", "--no-usage-statistics", "--no-performance-crux",
+            "--executablePath=" + shutil.which("google-chrome"),
+        ],
+        env={**os.environ, "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1"},
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True,
+    ) as server:
+        try:
+            initialized = call("initialize", {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {},
+                "clientInfo": {"name": "checkout-fixture", "version": "1.0.0"},
+            })
+            send({"method": "notifications/initialized"})
+            print("serverInfo:", json.dumps(initialized["serverInfo"]), flush=True)
+            listed = call("tools/list", {})
+            names = {entry["name"] for entry in listed["tools"]}
+            assert {"navigate_page", "take_snapshot", "click", "list_network_requests"} <= names
+            pages = tool("list_pages", {})
+            selected = next(line for line in pages.splitlines() if line.endswith("[selected]"))
+            page = {"pageId": int(selected.split(":", 1)[0])}
+            tool("navigate_page", {**page, "url": "http://127.0.0.1:8767/"})
+            snapshot = tool("take_snapshot", page)
+            button = next(line.strip().split()[0].removeprefix("uid=")
+                          for line in snapshot.splitlines() if 'button "Refresh status"' in line)
+            tool("click", {**page, "uid": button})
+            assert "Status unavailable." in tool("take_snapshot", page)
+            requests = tool("list_network_requests", {**page, "resourceTypes": ["fetch"]})
+            assert "/api/status.json [404]" in requests
+        finally:
+            server.stdin.close()
+            server.wait(timeout=10)
+```
+
+</details>
+
+Run the probe from the scratch directory:
+
+```sh
+timeout 35s python3 probe_mcp.py
+```
+
+The probe sent `initialize`, `notifications/initialized`, and `tools/list`, then called `list_pages`, `navigate_page`, `take_snapshot`, `click`, `take_snapshot` again, and `list_network_requests`. It used the page ID and button UID returned by Chrome. The initialized server and the failed request are shown below:
+
+```text
+serverInfo: {"name": "chrome_devtools", "title": "Chrome DevTools MCP server", "version": "1.17.0"}
+```
+
+```text
+list_network_requests:
+## Network requests
+Showing 1-1 of 1 (Page 1 of 1).
+reqid=2 GET http://127.0.0.1:8767/api/status.json [404]
+```
+
+### Three gotchas from the test
+
+- **Page ID matters.** My first stdio `navigate_page` call omitted `pageId` and got an input validation error. Getting the selected page from `list_pages` and passing `pageId: 1` worked.
+- **Element UIDs are not stable selectors.** Always take a fresh snapshot after navigation or reload. Copy the UID you see, not the one in this article.
+- **File access differs between the two interfaces.** The stdio probe did not negotiate MCP roots, so the server reported that file tools were limited to the OS temp directory. The standalone CLI allows unrestricted filesystem access by default; the test scoped it to the fixture with `--workspace`.
+
+**What I did not test:** IDE integration, performance tracing, signed-in profiles, or a headed browser. The CLI verified the fix; the stdio probe reproduced the original 404.
+
+## Security, Privacy, and Operational Risks
+
+- **Use a separate profile.** `--isolated` creates a temporary profile for Chrome launched by the tool. The server warns that clients can inspect, debug, and modify browser data. Do not attach an agent to a browser with personal logins or live customer data.
+- **Set the opt-outs you need.** I set `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS=1` and `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1` for the CLI run. `--no-performance-crux` disables the CrUX field-data integration; it is not a network sandbox and does not change Chrome's own telemetry settings.
+- **Limit filesystem tools.** Start the CLI with `--workspace` set to the directories it needs. This narrows the paths available to file tools; it does not prevent the browser from visiting other URLs.
+
+## FAQ
+
+### How do I debug a failed fetch with Chrome DevTools MCP?
+
+Navigate to your app, take a snapshot, and click the control that triggers the request. Use `list_network_requests` to see the exact URL and HTTP status, then check `list_console_messages` for the app's error and repeat the action after the fix.
+
+### Can I use Chrome DevTools MCP without an AI coding agent?
+
+Yes. The npm package ships the standalone `chrome-devtools` CLI, which can navigate pages, click elements, and inspect network requests without an AI account or an IDE.
+
+### Can Chrome DevTools MCP run headlessly against localhost?
+
+Yes. Start the tool with `--headless --isolated` and navigate to the address of your local server. The example ran against a loopback-only server and did not need a public URL.
+
+### Why does a Chrome DevTools MCP click stop working after I reload?
+
+The element UID comes from the current snapshot, not from the page's HTML ID. Take a new snapshot after reloading and use the UID from that output.
+
+## Suggested Images
+
+These are image suggestions, not captured assets. The two terminal screenshots are placeholders and have not been captured.
+
+| Filename | Alt text | Caption |
+| --- | --- | --- |
+| `debug-web-app-chrome-devtools-mcp.webp` | Debug a web app with Chrome DevTools MCP using an accessibility snapshot and network log | Featured image suggestion: show a checkout status button beside the network result that explains it. |
+| `chrome-devtools-mcp-checkout-workflow.svg` | Chrome DevTools MCP workflow from a headless browser click to a fetch request and status update | Diagram suggestion: connect the terminal or MCP client to Chrome, then to the loopback fixture. |
+| `chrome-devtools-mcp-checkout-404.webp` | Chrome DevTools MCP terminal output showing the checkout fetch returning 404 | Screenshot placeholder: capture the failed request and the app's console error in the same frame. |
+| `chrome-devtools-mcp-checkout-200.webp` | Chrome DevTools MCP terminal output showing the checkout fetch returning 200 after the fix | Screenshot placeholder: capture the updated status, successful request, and empty console error list. |
+
+## How This Ties to ai.dosa.dev
+
+The directory lists [Chrome DevTools MCP](/tools/chrome-devtools-mcp) and [agent-browser](/tools/agent-browser). Use the [headless browser roundup](/blog/headless-browsers-for-ai-agents) if you're choosing an engine or driver, and the [computer-use tools guide](/blog/computer-use-tools-for-ai-agents) if the workflow reaches outside Chrome. The [REA alternatives guide](/blog/rea-alternatives) shows MCP startup and tool discovery; this article picks up at the point where the browser actually makes the request.
+
+Happy Testing! Which failing request would you capture before asking an agent to change your code?
