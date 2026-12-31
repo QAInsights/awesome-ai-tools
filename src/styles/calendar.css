@@ -640,6 +640,12 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
     overscroll-behavior: contain;
 }
 #calendarSignInDialog::backdrop { background: transparent; overflow: hidden; overscroll-behavior: contain; }
+#calendarSignInDialog #signInModal > .relative {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 #signInModal :focus-visible { outline-color: white; }
 .cal-event-calendar-menu { position: relative; }
 .cal-event-calendar-menu > summary { cursor: pointer; }
