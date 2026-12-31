@@ -75,19 +75,16 @@ describe('calendar visual logic', () => {
     });
 
     for (const year of [2027, 2028]) {
-        test(`centers the seven-row SHIP AI ${year} mask across the month tracks`, () => {
-            const density = dayDensity([], year);
-            const message = heatmapPixelMessage(density, year)!;
-            const columns = new Set(density.map((day) => day.column));
-            expect(message.label).toBe(`SHIP AI ${year}`);
-            expect(message.rows).toHaveLength(7);
-            for (const row of message.rows) {
-                expect(row).toHaveLength(heatmapColumnCount(density));
-                expect(row.filter((pixel) => pixel === null)).toHaveLength(11);
-                expect(row.every((pixel, col) => (pixel !== null) === columns.has(col + 1))).toBe(true);
+        test(`centers the seven-row SHIP AI ${year} mask across uniform columns`, () => {
+            const width = heatmapColumnCount(dayDensity([], year));
+            const { label, rows: artwork } = heatmapPixelMessage(width, year)!;
+            expect(label).toBe(`SHIP AI ${year}`);
+            expect(artwork).toHaveLength(7);
+            for (const row of artwork) {
+                expect(row).toHaveLength(width);
+                expect(row.every((pixel) => typeof pixel === 'boolean')).toBe(true);
             }
 
-            const artwork = message.rows.map((row) => row.filter((pixel) => pixel !== null));
             const litColumns = artwork[0]!.map((_, col) => artwork.some((row) => row[col]));
             const start = litColumns.indexOf(true);
             const end = litColumns.lastIndexOf(true) + 1;
@@ -106,9 +103,10 @@ describe('calendar visual logic', () => {
         });
     }
 
-    test('returns no pixel message for empty tracks or unsupported glyphs', () => {
-        expect(heatmapPixelMessage([], 2027)).toBeNull();
-        expect(heatmapPixelMessage(dayDensity([], 2027), -2027)).toBeNull();
+    test('returns no pixel message when it does not fit or uses unsupported glyphs', () => {
+        expect(heatmapPixelMessage(0, 2027)).toBeNull();
+        expect(heatmapPixelMessage(58, 2027)).toBeNull();
+        expect(heatmapPixelMessage(74, -2027)).toBeNull();
     });
 
     test('maps a historical leap-day event to February 28 in a common year', () => {

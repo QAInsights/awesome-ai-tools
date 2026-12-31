@@ -101,10 +101,8 @@ const PIXEL_FONT: Readonly<Record<string, readonly string[]>> = {
     9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
 };
 
-export function heatmapPixelMessage(days: DayDensity[], year: number) {
+export function heatmapPixelMessage(totalCols: number, year: number) {
     const label = `SHIP AI ${year}`;
-    const totalCols = heatmapColumnCount(days);
-    const columns = new Set(days.map((day) => day.column));
     const words = label.split(' ').map((word) => Array.from(word, (letter) => PIXEL_FONT[letter]));
     if (words.some((word) => word.some((glyph) => !glyph))) return null;
 
@@ -112,17 +110,12 @@ export function heatmapPixelMessage(days: DayDensity[], year: number) {
         .map((word) => word.map((glyph) => glyph![row]).join('.'))
         .join('...'));
     const width = rows[0]!.length;
-    if (width > columns.size) return null;
-    const offset = Math.floor((columns.size - width) / 2);
+    if (width > totalCols) return null;
+    const offset = Math.floor((totalCols - width) / 2);
 
     return {
         label,
-        rows: rows.map((row) => {
-            let pixel = -offset;
-            return Array.from({ length: totalCols }, (_, col) => (
-                columns.has(col + 1) ? row[pixel++] === '#' : null
-            ));
-        }),
+        rows: rows.map((row) => Array.from({ length: totalCols }, (_, col) => row[col - offset] === '#')),
     };
 }
 

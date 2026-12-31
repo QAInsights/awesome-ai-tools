@@ -7,7 +7,7 @@ import { dayDensity, heatmapColumnCount, heatmapPixelMessage, heatmapTracks } fr
 const days = dayDensity(EVENTS, YEAR);
 const tracks = heatmapTracks(days);
 const count = heatmapColumnCount(days);
-const pixelMessage = heatmapPixelMessage(days, YEAR);
+const pixelMessage = heatmapPixelMessage(count, YEAR);
 const gridStyle = `--heat-tracks:${tracks};--heat-columns:${count}`;
 const today = new Date().getFullYear() === YEAR ? localIso(new Date()) : null;
 const initialDate = today ?? `${YEAR}-01-01`;
@@ -52,14 +52,8 @@ const countLabel = (count: number) => `${count} ${count === 1 ? 'entry' : 'entri
         </div>
         {pixelMessage && (
             <div class="cal-heat-scroll" id="cal-heat-pixels" role="img" aria-label={pixelMessage.label} tabindex="0" hidden>
-                <div class="cal-heat-grid" aria-hidden="true">
-                    {MONTHS.map((month) => {
-                        const first = days.find((day) => day.month === month.index + 1 && day.day === 1)!;
-                        return <span class="cal-heat-month" style={`grid-column:${first.column}`}>{month.short}</span>;
-                    })}
-                    {pixelMessage.rows.map((row, y) => row.map((pixel, x) => pixel === null ? null : (
-                        <span class:list={['cal-heat-pixel', { 'is-lit': pixel }]} style={`grid-area:${y + 2}/${x + 1}`}></span>
-                    )))}
+                <div class="cal-heat-grid is-pixel" aria-hidden="true">
+                    {pixelMessage.rows.flat().map((pixel) => <span class:list={['cal-heat-pixel', { 'is-lit': pixel }]}></span>)}
                 </div>
             </div>
         )}
