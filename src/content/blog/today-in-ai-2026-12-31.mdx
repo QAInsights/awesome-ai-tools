@@ -1,0 +1,78 @@
+---
+title: "Google rolls out Gemini Helium as Alibaba ships Qwen-Image-3.5"
+description: "Gemini Helium cuts output tokens 40%, Alibaba ships Qwen-Image-3.5, Google open-sources SpannerCG, and Tsinghua says AI agents taped out a chip in three days."
+pubDate: 2026-12-31
+tags: ["news","today-in-ai","google","gemini","alibaba","qwen","coding-agents","chips"]
+draft: false
+featured: false
+---
+
+This brief covers AI news from 2026-12-31 UTC.
+
+Two model rollouts, a code graph for coding agents, and a claim that AI agents designed a working chip in three days.
+
+## Google rolls out Gemini Helium with 40% fewer output tokens
+
+**What happened:** Google said Gemini Helium is rolling out through the Gemini API, AI Studio, Antigravity, Gemini for business and the Gemini app, where everyone can reach it via Auto. Google claims Helium generates over 40% fewer output tokens than Hydrogen and that live coding costs fell 20% to 30% in internal tests.
+
+**Why it matters:** Fewer output tokens per answer is a direct cut to per-request spend for anyone piping Gemini through the API or building on Antigravity.
+
+[Source: Tensor Journal](<https://tensorjournal.com/en/briefs/gemini-helium-rollout-ai-model-releases>)
+
+## Alibaba ships Qwen-Image-3.5 with native RGBA output
+
+**What happened:** Alibaba's Qwen team released Qwen-Image-3.5 on December 30, unifying text-to-image, image-to-image and multi-turn editing with up to 10 reference images and native four-channel RGBA transparency. The company claims pixel-level consistency in untouched regions holds across more than 100 consecutive edit rounds.
+
+**Why it matters:** API pricing of $0.008 per input image and $0.012 per 1K output image, with RGBA built in, removes a post-processing step for mockups, posters and game assets.
+
+[Source: AI Timeline](<https://aitimeline.news/en/daily/2026-12-31/>)
+
+## Google Cloud open-sources SpannerCG code graph for agents
+
+**What happened:** Google Cloud released SpannerCG, an open-source code-graph indexer and MCP tool that stores symbols, calls and references in Spanner so every engineer's agent reads one shared graph. Google says agents spend 40% to 60% of their turns finding code and reports up to 50% fewer tokens in its own tests.
+
+**Why it matters:** One team indexes the repo and every agent queries it, which can cut search turns, though outside tests showed token savings swinging from 65% fewer tool calls to 79% more tokens on one Django question.
+
+[Source: MarkTechPost](<https://www.marktechpost.com/2026/12/30/google-cloud-spannercg-code-graph-ai-coding-agents/>)
+
+## Tsinghua team says AI agents taped out a 28nm chip in three days
+
+**What happened:** A Tsinghua and ETH Zürich team says AI coding agents, guided by two human supervisors, designed a single-head INT8 attention accelerator on 28nm CMOS that matched its reference model across all 2, 097, 152 recorded values. The design phase reportedly cost about $50, and the team published the RTL and reference model.
+
+**Why it matters:** The published RTL and data let hardware teams check the claim themselves, and a $50 design pass is a concrete data point for anyone weighing agents on chip design work.
+
+[Source: Crypto Briefing](<https://cryptobriefing.com/tsinghua-ai-agents-design-chip-three-days/>)
+
+## Fireworks AI opens serverless access to Kimi K3.2 Flash
+
+**What happened:** Fireworks AI said developers can now run Moonshot's Kimi K3.2 Flash on its serverless platform with a 1M-token context, text and screenshots, and tool calls. On the Standard tier uncached input costs $0.30 per million tokens, cached input $0.006 and output $1.20.
+
+**Why it matters:** The model ID is accounts/fireworks/models/kimi-k3p2-flash, so teams can swap it in without standing up their own inference stack, though Fireworks flags timeouts and a file-scope warning.
+
+[Source: Unite.AI](<https://www.unite.ai/fireworks-ai-opens-serverless-access-to-kimi-k3-2-flash/>)
+
+## Sharon AI signs $920M GPU contract and $330M financing
+
+**What happened:** Sharon AI announced a 4.75-year GPU compute agreement worth about $920 million with a U.S. AI company, covering roughly 10.6 MW, with the customer prepaying 25% or about $230 million. Separately it announced a $330 million strategic financing anchored by Oaktree-managed funds, expected to close in early January 2027.
+
+**Why it matters:** Another neocloud locking in multiyear capacity at higher rates is a signal on what GPU rental pricing looks like for teams shopping for compute.
+
+[Source: Yahoo Finance](<https://finance.yahoo.com/technology/ai/articles/sharon-ai-signs-920m-gpu-144952737.html>)
+
+## German court asks CJEU when a training opt-out is machine-readable
+
+**What happened:** Germany's Federal Court of Justice stayed a dispute over a photograph in an AI training dataset and referred questions to the CJEU, asking who can declare a text and data mining reservation and whether it must be machine-readable online. The order is dated 17 December 2026, case no. I ZR 281/25.
+
+**Why it matters:** Until the CJEU answers, builders scraping EU content have no clear rule on whether a site's terms or robots file actually blocks training use.
+
+[Source: LHR Law](<https://www.lhr-law.de/en/magazine-en/copyright-design-law/ai-training-photos-opt-out-bgh-cjeu/>)
+
+## Sources
+
+- [Tensor Journal](<https://tensorjournal.com/en/briefs/gemini-helium-rollout-ai-model-releases>)
+- [AI Timeline](<https://aitimeline.news/en/daily/2026-12-31/>)
+- [MarkTechPost](<https://www.marktechpost.com/2026/12/30/google-cloud-spannercg-code-graph-ai-coding-agents/>)
+- [Crypto Briefing](<https://cryptobriefing.com/tsinghua-ai-agents-design-chip-three-days/>)
+- [Unite.AI](<https://www.unite.ai/fireworks-ai-opens-serverless-access-to-kimi-k3-2-flash/>)
+- [Yahoo Finance](<https://finance.yahoo.com/technology/ai/articles/sharon-ai-signs-920m-gpu-144952737.html>)
+- [LHR Law](<https://www.lhr-law.de/en/magazine-en/copyright-design-law/ai-training-photos-opt-out-bgh-cjeu/>)
