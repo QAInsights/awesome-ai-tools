@@ -155,10 +155,31 @@ function initPicker() {
     });
 }
 
+export function localIsoDate(now = new Date()) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${String(now.getFullYear()).padStart(4, '0')}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export function refreshCalendarNextUp(list, now = new Date(), limit = 3) {
+    if (!list) return 0;
+    const today = localIsoDate(now);
+    let shown = 0;
+    for (const item of list.querySelectorAll('li[data-start]')) {
+        const start = item.dataset.start;
+        const end = item.dataset.end || start;
+        const isPast = !start || end < today;
+        item.hidden = isPast || shown >= limit;
+        if (!item.hidden) shown++;
+    }
+    list.hidden = shown === 0;
+    return shown;
+}
+
 if (typeof document !== 'undefined' && document.getElementById('homeTools')) {
     initTabs();
     initPicker();
     watchLogos();
+    refreshCalendarNextUp(document.querySelector('[data-calendar-next-up]'));
     document.addEventListener('votes:loaded', () => {
         syncZapOrder().catch(error => console.warn('[home] zap order not refreshed:', error));
     });

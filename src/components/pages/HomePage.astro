@@ -35,8 +35,12 @@ const todayIso = localIso(new Date());
 const calendarDated = CALENDAR_EVENTS
     .filter(event => event.confidence !== 'historical' && event.date?.startsWith(`${CALENDAR_YEAR}-`))
     .sort((a, b) => a.date!.localeCompare(b.date!) || (a.end_date ?? a.date!).localeCompare(b.end_date ?? b.date!));
-const calendarUpcoming = calendarDated.filter(event => (event.end_date ?? event.date!) >= todayIso).slice(0, 3);
-const calendarPreview = calendarUpcoming.length > 0 ? calendarUpcoming : calendarDated.slice(0, 3);
+const initiallyVisibleCalendar = new Set(
+    calendarDated
+        .filter(event => (event.end_date ?? event.date!) >= todayIso)
+        .slice(0, 3)
+        .map(event => event.id),
+);
 const shortCalendarDate = (iso: string) => {
     const [y, m, d] = iso.split('-').map(Number);
     return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString(
@@ -162,11 +166,21 @@ const jsonLd = JSON.stringify({
                             </a>
                         </h2>
                         <p class="hm-calendar-desc">{t(lang, 'home.calendarDesc', 'AI conferences, API deprecation deadlines and milestones in one interactive calendar.')}</p>
-                        {calendarPreview.length > 0 && (
-                            <ul class="hm-calendar-events" aria-label={t(lang, 'home.calendarNextUp', 'Next up')}>
+                        {calendarDated.length > 0 && (
+                            <ul
+                                class="hm-calendar-events"
+                                data-calendar-next-up
+                                hidden={initiallyVisibleCalendar.size === 0}
+                                aria-label={t(lang, 'home.calendarNextUp', 'Next up')}
+                            >
                                 <li class="hm-calendar-next" aria-hidden="true">{t(lang, 'home.calendarNextUp', 'Next up')}</li>
-                                {calendarPreview.map(event => (
-                                    <li class="hm-calendar-chip">
+                                {calendarDated.map(event => (
+                                    <li
+                                        class="hm-calendar-chip"
+                                        data-start={event.date!}
+                                        data-end={event.end_date ?? event.date!}
+                                        hidden={!initiallyVisibleCalendar.has(event.id)}
+                                    >
                                         <time datetime={event.date!}>{shortCalendarDate(event.date!)}</time>
                                         <span>{event.title}</span>
                                     </li>

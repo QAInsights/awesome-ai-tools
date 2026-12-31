@@ -122,11 +122,12 @@
     .hm-calendar:has(a.hm-calendar-link:hover) .hm-calendar-link { color: var(--color-gold-soft); }
     .hm-calendar-desc { font-size: 14px; color: var(--color-ink-secondary); line-height: 1.45; }
     .hm-calendar-events { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
+    .hm-calendar-events[hidden], .hm-calendar-chip[hidden] { display: none; }
     .hm-calendar-next { font-family: var(--font-mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--color-ink-muted); }
     .hm-calendar-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: 9999px; background: rgb(255 255 255 / .03); border: 1px solid var(--color-border); font-size: 12px; color: var(--color-ink-secondary); line-height: 1.3; }
     .hm-calendar-chip time { flex: none; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--color-gold-soft); }
     .hm-calendar-chip span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .hm-calendar-cta { flex: none; }
+    .hm-calendar-cta { flex: none; pointer-events: none; }
     .hm-calendar-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 9999px; background: linear-gradient(90deg, var(--color-gold-hi), var(--color-gold-lo)); color: var(--color-page); font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .2s, filter .2s; }
     .hm-calendar-btn svg { width: 16px; height: 16px; flex: none; }
     .hm-calendar-arrow { transition: transform .2s; }
