@@ -338,7 +338,7 @@ a.cal-day-in:hover { border-color: var(--cal-ink); }
 :root:has(.cal-body-print) .cal-theme-toggle { display: none; }
 .cal-body:not(.cal-body-print) :is(.cal-pill:not(.is-year), .cal-download-item, .cal-months a, .cal-chips button, .cal-toolbar-arrow, .cal-search-trigger, .cal-view-switcher a, .cal-toolbar-today) { transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out; }
 .cal-body:not(.cal-body-print) :is(
-    .cal-pill:not(.cal-top *, .is-dark, .is-year),
+    .cal-pill:not(.cal-top *, .is-dark, .is-year, :where(.cal-heat-toggle[aria-pressed="true"])),
     .cal-chips button:not([aria-pressed="true"]),
     :where(#tabletop) .cal-view-switcher a:not([aria-current])
 ) {
@@ -907,11 +907,20 @@ a.cal-badge { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-year-visual-card { min-inline-size: 0; padding: 16px; border: 1.5px solid var(--cal-ink); border-block-start: 8px solid var(--month); border-radius: 16px; background: var(--cal-surface); }
 .cal-year-heatmap { position: relative; }
 .cal-heat-card { display: grid; gap: 14px; }
+.cal-heat-header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cal-heat-busiest { font-size: 0.86rem; font-weight: 700; }
+.cal-heat-toggle { margin-inline-start: auto; padding-inline: 12px; font-size: 0.78rem; }
+.cal-heat-toggle[aria-pressed="true"] { background: var(--cal-ink); color: var(--cal-on-ink); }
 .cal-heat-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; padding: 2px 0 6px; }
-.cal-heat-grid { display: grid; grid-template-rows: 16px; grid-auto-rows: auto; gap: 4px; inline-size: 100%; min-inline-size: calc(var(--heat-columns) * 14px); }
+.cal-heat-grid { display: grid; grid-template-columns: var(--heat-tracks); grid-template-rows: 16px; grid-auto-rows: auto; gap: 4px; inline-size: 100%; min-inline-size: calc(var(--heat-columns) * 14px); }
+.cal-heat-grid.is-pixel { grid-template-columns: repeat(var(--heat-columns), minmax(0, 1fr)); grid-template-rows: none; }
 .cal-heat-month { align-self: end; justify-self: start; white-space: nowrap; font-size: 0.64rem; font-weight: 700; }
-.cal-heat-cell { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c) 0%, var(--cal-heat-base)); }
+.cal-heat-cell, .cal-heat-pixel { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--cal-ink-light) 12%, transparent); border-radius: 3px; background: var(--cal-heat-base); }
+.cal-heat-pixel.is-lit { background: var(--cal-ink); }
+@media (forced-colors: active) {
+    .cal-heat-pixel { forced-color-adjust: none; border-color: GrayText; background: Canvas; }
+    .cal-heat-pixel.is-lit { background: CanvasText; }
+}
 .cal-heat-cell[data-level="1"], .cal-heat-legend i[data-level="1"] { background: color-mix(in srgb, var(--c, var(--month)) 35%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="2"], .cal-heat-legend i[data-level="2"] { background: color-mix(in srgb, var(--c, var(--month)) 60%, var(--cal-heat-base)); }
 .cal-heat-cell[data-level="3"], .cal-heat-legend i[data-level="3"] { background: color-mix(in srgb, var(--c, var(--month)) 85%, var(--cal-heat-base)); }

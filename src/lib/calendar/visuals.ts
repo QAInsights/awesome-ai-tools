@@ -83,6 +83,42 @@ export function heatmapColumnCount(days: DayDensity[]): number {
     return days.reduce((max, day) => Math.max(max, day.column), 0);
 }
 
+const PIXEL_FONT: Readonly<Record<string, readonly string[]>> = {
+    S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+    H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    I: ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
+    P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+    A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    0: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    1: ['..#..', '.##..', '#.#..', '..#..', '..#..', '..#..', '#####'],
+    2: ['.###.', '#...#', '....#', '..##.', '.#...', '#....', '#####'],
+    3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+    4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+    5: ['#####', '#....', '#....', '####.', '....#', '....#', '####.'],
+    6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+    7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+    8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+    9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+};
+
+export function heatmapPixelMessage(totalCols: number, year: number) {
+    const label = `SHIP AI ${year}`;
+    const words = label.split(' ').map((word) => Array.from(word, (letter) => PIXEL_FONT[letter]));
+    if (words.some((word) => word.some((glyph) => !glyph))) return null;
+
+    const rows = Array.from({ length: 7 }, (_, row) => words
+        .map((word) => word.map((glyph) => glyph![row]).join('.'))
+        .join('...'));
+    const width = rows[0]!.length;
+    if (width > totalCols) return null;
+    const offset = Math.floor((totalCols - width) / 2);
+
+    return {
+        label,
+        rows: rows.map((row) => Array.from({ length: totalCols }, (_, col) => row[col - offset] === '#')),
+    };
+}
+
 export interface MapEntry {
     id: string;
     title: string;
