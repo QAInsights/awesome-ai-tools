@@ -3,6 +3,26 @@ import { eventsOnDay } from './nav';
 import { localIso } from './live';
 import { MONTHS } from './tokens';
 
+function initHeatmapPixelMode(heatmap: HTMLElement, hideTooltip: () => void): void {
+    const toggle = heatmap.querySelector<HTMLButtonElement>('.cal-heat-toggle');
+    const days = heatmap.querySelector<HTMLElement>('[data-heat-days]');
+    const pixels = heatmap.querySelector<HTMLElement>('#cal-heat-pixels');
+    const legend = heatmap.querySelector<HTMLElement>('.cal-heat-legend');
+    const busiest = heatmap.querySelector<HTMLElement>('.cal-heat-busiest');
+    if (!toggle || !days || !pixels || !legend || !busiest) return;
+
+    toggle.addEventListener('click', () => {
+        const enabled = toggle.getAttribute('aria-pressed') !== 'true';
+        hideTooltip();
+        toggle.setAttribute('aria-pressed', String(enabled));
+        days.hidden = enabled;
+        legend.hidden = enabled;
+        busiest.hidden = enabled;
+        pixels.hidden = !enabled;
+    });
+    toggle.hidden = false;
+}
+
 function initHeatmap(root: HTMLElement, year: number): void {
     const heatmap = root.querySelector<HTMLElement>('[data-year-heatmap]');
     if (!heatmap) return;
@@ -23,6 +43,7 @@ function initHeatmap(root: HTMLElement, year: number): void {
         tooltip.setAttribute('aria-hidden', 'true');
         current = null;
     };
+    initHeatmapPixelMode(heatmap, hide);
     const show = async (cell: HTMLAnchorElement) => {
         current = cell;
         const iso = cell.dataset.date ?? '';

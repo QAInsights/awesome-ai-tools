@@ -5,6 +5,7 @@ import { CATEGORY_COLORS } from './tokens';
 import {
     dayDensity,
     heatmapColumnCount,
+    heatmapPixelMessage,
     heatmapTracks,
     layoutTimeline,
     mapPins,
@@ -71,6 +72,43 @@ describe('calendar visual logic', () => {
         expect(Math.min(...february.map((day) => day.column))).toBe(
             Math.max(...january.map((day) => day.column)) + 2,
         );
+    });
+
+    for (const year of [2027, 2028]) {
+        test(`centers the seven-row SHIP AI ${year} mask across the month tracks`, () => {
+            const density = dayDensity([], year);
+            const message = heatmapPixelMessage(density, year)!;
+            const columns = new Set(density.map((day) => day.column));
+            expect(message.label).toBe(`SHIP AI ${year}`);
+            expect(message.rows).toHaveLength(7);
+            for (const row of message.rows) {
+                expect(row).toHaveLength(heatmapColumnCount(density));
+                expect(row.filter((pixel) => pixel === null)).toHaveLength(11);
+                expect(row.every((pixel, col) => (pixel !== null) === columns.has(col + 1))).toBe(true);
+            }
+
+            const artwork = message.rows.map((row) => row.filter((pixel) => pixel !== null));
+            const litColumns = artwork[0]!.map((_, col) => artwork.some((row) => row[col]));
+            const start = litColumns.indexOf(true);
+            const end = litColumns.lastIndexOf(true) + 1;
+            expect(start).toBeGreaterThanOrEqual(0);
+            expect(artwork[0]!.length - end - start).toBeGreaterThanOrEqual(0);
+            expect(artwork[0]!.length - end - start).toBeLessThanOrEqual(1);
+            expect(artwork.map((row) => row.slice(start, end).map((pixel) => pixel ? '#' : '.').join(''))).toEqual([
+                `.####.#...#.###.####. .###..### .###...###...###..${year === 2027 ? '#####' : '.###.'}`,
+                `#.....#...#..#..#...# #...#..#. #...#.#...#.#...#.${year === 2027 ? '....#' : '#...#'}`,
+                `#.....#...#..#..#...# #...#..#. ....#.#...#.....#.${year === 2027 ? '...#.' : '#...#'}`,
+                `.###..#####..#..####. #####..#. ..##..#...#...##..${year === 2027 ? '..#..' : '.###.'}`,
+                `....#.#...#..#..#.... #...#..#. .#....#...#..#....${year === 2027 ? '.#...' : '#...#'}`,
+                `....#.#...#..#..#.... #...#..#. #.....#...#.#.....${year === 2027 ? '.#...' : '#...#'}`,
+                `####..#...#.###.#.... #...#.### #####..###..#####.${year === 2027 ? '.#...' : '.###.'}`,
+            ].map((row) => row.replaceAll(' ', '...')));
+        });
+    }
+
+    test('returns no pixel message for empty tracks or unsupported glyphs', () => {
+        expect(heatmapPixelMessage([], 2027)).toBeNull();
+        expect(heatmapPixelMessage(dayDensity([], 2027), -2027)).toBeNull();
     });
 
     test('maps a historical leap-day event to February 28 in a common year', () => {

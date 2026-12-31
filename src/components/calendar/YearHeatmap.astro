@@ -2,11 +2,13 @@
 import { EVENTS, YEAR } from '../../lib/calendar/data';
 import { localIso } from '../../lib/calendar/live';
 import { MONTHS } from '../../lib/calendar/tokens';
-import { dayDensity, heatmapColumnCount, heatmapTracks } from '../../lib/calendar/visuals';
+import { dayDensity, heatmapColumnCount, heatmapPixelMessage, heatmapTracks } from '../../lib/calendar/visuals';
 
 const days = dayDensity(EVENTS, YEAR);
 const tracks = heatmapTracks(days);
 const count = heatmapColumnCount(days);
+const pixelMessage = heatmapPixelMessage(days, YEAR);
+const gridStyle = `--heat-tracks:${tracks};--heat-columns:${count}`;
 const today = new Date().getFullYear() === YEAR ? localIso(new Date()) : null;
 const initialDate = today ?? `${YEAR}-01-01`;
 const busiest = days.reduce((max, day) => day.count > max.count ? day : max, days[0]!);
@@ -15,10 +17,13 @@ const countLabel = (count: number) => `${count} ${count === 1 ? 'entry' : 'entri
 
 <div class="cal-explore-visual cal-year-section cal-year-heatmap" data-year-heatmap data-year={YEAR}>
     <h3 id="cal-year-heatmap-h">Every day of {YEAR}</h3>
-    <div class="cal-year-visual-card cal-heat-card">
-        <p class="cal-heat-busiest">Busiest day: {MONTHS[busiest.month - 1]!.name} {busiest.day}, {countLabel(busiest.count)}</p>
-        <div class="cal-heat-scroll" aria-label={`${YEAR} daily event counts`}>
-            <div class="cal-heat-grid" style={`grid-template-columns:${tracks};--heat-columns:${count}`}>
+    <div class="cal-year-visual-card cal-heat-card" style={gridStyle}>
+        <div class="cal-heat-header">
+            <p class="cal-heat-busiest">Busiest day: {MONTHS[busiest.month - 1]!.name} {busiest.day}, {countLabel(busiest.count)}</p>
+            {pixelMessage && <button type="button" class="cal-pill cal-heat-toggle" aria-pressed="false" aria-controls="cal-heat-pixels" hidden>Pixel mode</button>}
+        </div>
+        <div class="cal-heat-scroll" data-heat-days aria-label={`${YEAR} daily event counts`}>
+            <div class="cal-heat-grid">
                 {MONTHS.map((month) => {
                     const first = days.find((day) => day.month === month.index + 1 && day.day === 1)!;
                     return <span class="cal-heat-month" style={`grid-column:${first.column}`} aria-hidden="true">{month.short}</span>;
@@ -45,6 +50,19 @@ const countLabel = (count: number) => `${count} ${count === 1 ? 'entry' : 'entri
                 })}
             </div>
         </div>
+        {pixelMessage && (
+            <div class="cal-heat-scroll" id="cal-heat-pixels" role="img" aria-label={pixelMessage.label} tabindex="0" hidden>
+                <div class="cal-heat-grid" aria-hidden="true">
+                    {MONTHS.map((month) => {
+                        const first = days.find((day) => day.month === month.index + 1 && day.day === 1)!;
+                        return <span class="cal-heat-month" style={`grid-column:${first.column}`}>{month.short}</span>;
+                    })}
+                    {pixelMessage.rows.map((row, y) => row.map((pixel, x) => pixel === null ? null : (
+                        <span class:list={['cal-heat-pixel', { 'is-lit': pixel }]} style={`grid-area:${y + 2}/${x + 1}`}></span>
+                    )))}
+                </div>
+            </div>
+        )}
         <div class="cal-heat-tooltip" id="cal-year-heat-tooltip" role="tooltip" hidden aria-hidden="true"></div>
         <div class="cal-heat-legend" aria-label="Entry count, less to more">
             <span>Less</span>
