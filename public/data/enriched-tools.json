@@ -18196,5 +18196,140 @@
       "Freemium"
     ],
     "lastUpdated": "2026-12-30"
+  },
+  {
+    "slug": "reviu",
+    "name": "Reviu",
+    "company": "Reviu",
+    "pricing": "freemium",
+    "pricingDetail": "Source-available under FSL-1.1-ALv2. Free tier covers local Git workflows and the coding-agent review loop using your existing CLI agents; Reviu Pro adds in-app GitHub integration for pull request diffs, notifications, review threads, checks and merge actions.",
+    "description": "Reviu is a native Rust/GPUI desktop review workspace built around code written by AI coding agents. It launches ACP-compatible agents such as Claude Code, Codex, Gemini CLI and Qwen Code, displays local diffs in a real editor for inline feedback loops, and pairs them with fast hunk-level Git staging, rebasing, conflict resolution and optional GitHub PR workflows.",
+    "keyFeatures": [
+      "Launches Claude Code, Codex, Gemini CLI, Qwen Code and other ACP-compatible agents inside one native Rust/GPUI desktop app",
+      "Inline editor diff review lets you leave line-anchored comments and send precise feedback straight back to the running agent",
+      "Full local Git workflow including hunk staging, commit, amend, branch, merge, rebase, cherry-pick, stash, conflict resolution and command palette",
+      "Reviu Pro adds GitHub notifications, branch pull request diffs, review threads, status checks, reviewers and merge actions in-app",
+      "Source-available under FSL-1.1-ALv2 with prebuilt desktop releases for macOS, Linux and Windows"
+    ],
+    "bestFor": "Developers running terminal coding agents who want a fast, native desktop Git and diff-review app instead of juggling a terminal, Git GUI and browser.",
+    "notIdealFor": "Teams looking for a cloud-hosted automated PR review bot or a strictly OSI-licensed open-source desktop client.",
+    "recentUpdates": "Released v1.8.0 on December 24, 2026 with active commits through December 31, 2026 and Product Hunt coverage.",
+    "verdict": "A fast native Rust desktop review workspace that tightens the agent-diff-Git loop without forcing you into a full Electron IDE.",
+    "tags": [
+      "Code Review",
+      "Git",
+      "Desktop App",
+      "Rust",
+      "Freemium"
+    ],
+    "lastUpdated": "2026-12-31"
+  },
+  {
+    "slug": "srclight",
+    "name": "Srclight",
+    "company": "Srclight",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; runs 100% locally and offline in a single SQLite file with optional local Ollama embeddings and zero cloud dependencies.",
+    "description": "Srclight is an open-source, fully local deep code-indexing MCP server and CLI for AI coding agents. Backed by a single SQLite database combining FTS5, tree-sitter and local embeddings, it replaces repeated grep and glob loops with 42 structured code-intelligence tools across 19 programming languages and 10 document formats.",
+    "keyFeatures": [
+      "42 MCP tools covering symbol search, call graphs, community detection, blast-radius detect_changes, git blame/hotspots and build-system analysis",
+      "Single SQLite file per repo with no Docker, Redis or external vector database; supports air-gapped use with local Ollama embeddings",
+      "Hybrid RRF retrieval fusing FTS5 lexical, trigram source, stemmed doc and vector semantic search across 19 languages via tree-sitter",
+      "Indexes 10 document formats (PDF, DOCX, XLSX, HTML, CSV/TSV, email, images, plain text, RST, Markdown) with optional OCR",
+      "Multi-repo workspaces via SQLite ATTACH+UNION, incremental content-hash re-indexing via git hooks and strict MCP argument validation"
+    ],
+    "bestFor": "Engineers using Claude Code, Cursor or other MCP clients on large or air-gapped codebases who want fast local call graphs, blast-radius checks and hybrid search without running Docker services.",
+    "notIdealFor": "Platform teams looking for a hosted, centrally shared multi-engineer cloud index rather than per-machine local SQLite indexes.",
+    "recentUpdates": "Shipped v0.25.3 with active commits in December 2026, 42 MCP tools across 19 languages, and community discussions on Reddit r/ClaudeAI and HN Showcase.",
+    "verdict": "A remarkably thorough, zero-infrastructure local code-intelligence MCP server that packs call graphs, git hotspots, blast radius and document indexing into a single SQLite file.",
+    "tags": [
+      "Codebase Knowledge",
+      "MCP Server",
+      "Tree-sitter",
+      "SQLite",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-31"
+  },
+  {
+    "slug": "harnessrouter",
+    "name": "HarnessRouter",
+    "company": "HarnessRouter",
+    "pricing": "open-source",
+    "pricingDetail": "Community Edition is free and open source under the Apache-2.0 license for self-hosting via Docker with your own LLM provider API keys and no account required; optional managed Cloud is available separately.",
+    "description": "HarnessRouter is an open-source unified gateway and runtime layer that exposes existing AI coding-agent harnesses behind one OpenAI Responses-compatible API implementing the Unified Harness Protocol (UHP). It lets engineering teams run, stream, cancel and swap across 37 agent harnesses such as Codex, Claude Code, OpenCode, Hermes and Pi without maintaining per-harness integration code.",
+    "keyFeatures": [
+      "Unified Harness Protocol (UHP) and OpenAI Responses-compatible API across 37 harness bases including Codex, Claude Code, OpenCode, Hermes, Pi, DeepSeek Harness, Cline, Goose and Aider",
+      "Handles persistent sessions, streaming progress, workspace files, artifacts, cancellation and structured failure handling uniformly",
+      "Single-command Docker self-hosting (`docker run ... harnessrouter/harnessrouter`) with per-session user isolation and your own provider API keys",
+      "Supports selective harness installation via HR_BACKENDS for smaller images and faster startup",
+      "Enables benchmarking and routing across harness and model combinations to optimize cost and latency"
+    ],
+    "bestFor": "Developer-tool builders and engineering teams integrating multiple coding-agent harnesses into products or internal platforms who want one stable API and self-hosted runtime.",
+    "notIdealFor": "Individual developers who only want a lightweight interactive terminal coding CLI without Docker infrastructure.",
+    "recentUpdates": "Released v0.48.0 on December 31, 2026 with over 4,800 GitHub stars and independent coverage on X, AICoder and AGI Hunt.",
+    "verdict": "An ambitious Apache-2.0 'OpenRouter for agent harnesses' that standardizes sessions, streaming and artifact handling across 37 coding-agent backends.",
+    "tags": [
+      "Agent Harness",
+      "API Gateway",
+      "Self-Hosted",
+      "Docker",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-31"
+  },
+  {
+    "slug": "codemem",
+    "name": "codemem",
+    "company": "Adam Kunicki",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license; memories stay in local SQLite on your machine while optional observer processing uses your configured LLM provider credentials.",
+    "description": "codemem is an open-source, local-first persistent coding-memory companion for OpenCode (1 and 2), Claude Code, Codex and Pi. It captures engineering decisions, dead ends and repository-specific traps in SQLite, automatically injects relevant context into new prompts via hybrid BM25 and vector retrieval, and supports optional peer-to-peer memory sync across machines and teammates.",
+    "keyFeatures": [
+      "Automatic context injection for OpenCode 1 and 2 (`@codemem/opencode-plugin`) plus Claude Code marketplace plugin and shared multi-agent store across Codex and Pi",
+      "Local-first SQLite storage with hybrid FTS5 BM25 lexical search and sqlite-vec semantic search merged and re-ranked",
+      "Optional peer-to-peer sync and selective project memory sharing across personal machines or teammates",
+      "Built-in local web viewer for inspecting captured memories, sessions and observer output",
+      "15 native memory tools for Pi plus an optional OAuth-protected Streamable HTTP remote MCP endpoint for self-hosted remote access"
+    ],
+    "bestFor": "Developers using OpenCode, Claude Code, Codex or Pi across multiple sessions or machines who want automatic, local-first project memory without cloud lock-in.",
+    "notIdealFor": "Teams needing an enterprise-managed SaaS knowledge base with RBAC and zero local Node.js 24 setup.",
+    "recentUpdates": "Released v0.55.3 on December 30, 2026 with active commits on December 31, 2026 and beta OpenCode 2 support validated against @opencode/cli@2.6.4.",
+    "verdict": "A clean, fast-moving MIT persistent-memory layer that bridges OpenCode, Claude Code, Codex and Pi with automatic prompt injection and peer-to-peer sync.",
+    "tags": [
+      "Agent Memory",
+      "MCP Server",
+      "SQLite",
+      "OpenCode",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-31"
+  },
+  {
+    "slug": "opendesign-mcp",
+    "name": "OpenDesign MCP",
+    "company": "mishafyi",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under the MIT license with the component index bundled offline in the npm package; installing 21st.dev items requires a 21st.dev API key (free accounts include limited daily installs).",
+    "description": "OpenDesign MCP is an open-source, offline-searchable MCP server that indexes more than 200,000 UI components and Swift packages so AI coding agents can select and install proven components instead of writing UI from scratch. With one setup command, it exposes search, visual side-by-side comparison and style-matching tools to Claude Code, Codex, Cursor and 25+ other MCP clients.",
+    "keyFeatures": [
+      "Bundles an offline-searchable index of 189,000 shadcn and partner registry components, 9,867 21st.dev items, 4,386 UIverse elements and 12,000 Swift Package Index packages",
+      "Exposes three focused MCP tools: search_components, show_components (side-by-side visual/live demo comparison) and match_parts (coherent multi-section page matching)",
+      "One-command setup via `npx add-mcp @mishafyi/opendesign-mcp -g` supporting Claude Code, Codex, Cursor and 25+ other agents, plus optional agent skill via `npx skills add mishafyi/OpenDesign-MCP`",
+      "Returns exact install instructions per source (`npx shadcn@latest add`, Xcode Swift Package Dependencies, or copyable UIverse code)",
+      "Refreshes shadcn registries and Swift Package Index weekly and supports `DO_NOT_TRACK=1` to disable anonymous tool-usage telemetry"
+    ],
+    "bestFor": "Frontend, full-stack and Apple-platform developers who want their coding agents to reuse vetted shadcn, UIverse, 21st.dev and SwiftUI components instead of generating boilerplate UI.",
+    "notIdealFor": "Backend-only projects or teams restricted to an internal proprietary design system that is not published in public registries.",
+    "recentUpdates": "Launched on Show HN on December 30, 2026 (21 points) with active updates through December 30, 2026.",
+    "verdict": "A practical MIT MCP server that tackles AI UI slop by giving coding agents an offline, 200k-component catalog with exact install commands.",
+    "tags": [
+      "MCP Server",
+      "UI Components",
+      "Design Systems",
+      "shadcn",
+      "Open Source"
+    ],
+    "lastUpdated": "2026-12-31"
   }
 ]
