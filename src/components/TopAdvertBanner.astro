@@ -2,60 +2,85 @@
 /**
  * TopAdvertBanner - dismissable top sponsor strip (Warm Gradient Strip).
  *
- * Reads the active entry from src/data/banner-ads.json and renders it above
- * the header chrome. Persists dismissal per ad ID in localStorage before first
- * paint to avoid flash/layout shift.
+ * Reads active weighted entries from src/data/banner-ads.json and renders them
+ * above the header chrome. An inline script selects one entry per page view
+ * before first paint; the first entry remains as the no-JavaScript fallback.
+ * Dismissal is persisted per ad ID in localStorage.
  */
-import bannerAds from '../data/banner-ads.json';
+import bannerAdsData from '../data/banner-ads.json';
+import { activeBannerAds, isLocalBannerIcon } from '../lib/banner-ads';
 
-const ad = bannerAds.find((entry) => entry.active);
+const ads = activeBannerAds(bannerAdsData);
+const fallbackAd = ads[0];
 ---
 
-{ad && (
+{fallbackAd && (
     <div
         id="topAdvertBanner"
         role="region"
         aria-label="Sponsored"
-        data-ad-id={ad.id}
+        data-ad-id={fallbackAd.id}
         data-dismissed="false"
         class="top-ad-banner relative w-full shrink-0 border-b border-border"
     >
         <div class="flex items-center justify-between gap-2.5 px-4 md:px-6 min-h-[50px] md:min-h-[48px] py-1.5">
             <span class="hidden md:block w-8 shrink-0" aria-hidden="true"></span>
-            <div class="flex items-center md:justify-center gap-2.5 md:gap-4 min-w-0 flex-1">
-                <a
-                    href={ad.url}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    class="flex items-center gap-2.5 min-w-0 flex-1 md:flex-initial no-underline group"
-                >
-                    <span
-                        class="w-6 h-6 md:w-5 md:h-5 rounded-md bg-gradient-to-br from-gold-hi to-gold-lo text-black flex items-center justify-center shrink-0"
-                        aria-hidden="true"
+            <div class="min-w-0 flex-1">
+                {ads.map((ad, index) => (
+                    <div
+                        data-banner-option
+                        data-ad-id={ad.id}
+                        data-weight={ad.weight}
+                        class="min-w-0"
+                        hidden={index !== 0}
                     >
-                        <svg class="w-3.5 h-3.5 md:w-3 md:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                            <path d="M2 17l10 5 10-5"></path>
-                            <path d="M2 12l10 5 10-5"></path>
-                        </svg>
-                    </span>
-                    <div class="min-w-0 leading-tight md:flex md:items-center md:gap-2">
-                        <span class="text-[13px] font-semibold text-ink shrink-0">{ad.name}</span>
-                        <span class="text-[12px] md:text-[13px] text-ink-secondary block truncate group-hover:text-ink transition-colors">
-                            {ad.tagline}
-                        </span>
+                        <div class="flex items-center md:justify-center gap-2.5 md:gap-4 min-w-0">
+                            <a
+                                href={ad.link}
+                                target={ad.link.startsWith('/') ? undefined : '_blank'}
+                                rel={ad.link.startsWith('/') ? undefined : 'noopener noreferrer sponsored'}
+                                class="flex items-center gap-2.5 min-w-0 flex-1 md:flex-initial no-underline group"
+                            >
+                                <span
+                                    class="w-6 h-6 md:w-5 md:h-5 rounded-md bg-gradient-to-br from-gold-hi to-gold-lo text-black flex items-center justify-center shrink-0"
+                                    aria-hidden="true"
+                                >
+                                    {isLocalBannerIcon(ad.icon) ? (
+                                        <img
+                                            src={ad.icon}
+                                            alt=""
+                                            width="20"
+                                            height="20"
+                                            decoding="async"
+                                            loading="lazy"
+                                            class="w-4 h-4 md:w-3.5 md:h-3.5 object-contain"
+                                        />
+                                    ) : (
+                                        <svg class="w-3.5 h-3.5 md:w-3 md:h-3" viewBox="0 0 256 256" fill="currentColor">
+                                            <use href={`/images/nav-icons.svg#${ad.icon}`}></use>
+                                        </svg>
+                                    )}
+                                </span>
+                                <div class="min-w-0 leading-tight md:flex md:items-center md:gap-2">
+                                    <span class="text-[13px] font-semibold text-ink shrink-0">{ad.name}</span>
+                                    <span class="text-[12px] md:text-[13px] text-ink-secondary block truncate group-hover:text-ink transition-colors">
+                                        {ad.text}
+                                    </span>
+                                </div>
+                            </a>
+                            <a
+                                href={ad.link}
+                                target={ad.link.startsWith('/') ? undefined : '_blank'}
+                                rel={ad.link.startsWith('/') ? undefined : 'noopener noreferrer sponsored'}
+                                class="shrink-0 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-hi to-gold-lo text-black font-semibold text-[12px] px-3 md:px-3.5 py-1.5 whitespace-nowrap no-underline hover:brightness-110 active:scale-[0.98] transition-all"
+                            >
+                                <span class="md:hidden">{ad.mobileCta}</span>
+                                <span class="hidden md:inline">{ad.cta}</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
                     </div>
-                </a>
-                <a
-                    href={ad.url}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    class="shrink-0 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-hi to-gold-lo text-black font-semibold text-[12px] px-3 md:px-3.5 py-1.5 whitespace-nowrap no-underline hover:brightness-110 active:scale-[0.98] transition-all"
-                >
-                    <span class="md:hidden">{ad.mobileCta}</span>
-                    <span class="hidden md:inline">{ad.cta}</span>
-                    <span aria-hidden="true">&rarr;</span>
-                </a>
+                ))}
             </div>
             <button
                 type="button"
@@ -69,6 +94,60 @@ const ad = bannerAds.find((entry) => entry.active);
                 </svg>
             </button>
         </div>
+
+        <script is:inline>
+            (() => {
+                const banner = document.currentScript?.closest('.top-ad-banner') ?? document.getElementById('topAdvertBanner');
+                if (!banner) return;
+
+                const options = Array.from(banner.querySelectorAll('[data-banner-option]'));
+                if (!options.length) {
+                    banner.dataset.dismissed = 'true';
+                    return;
+                }
+
+                const storageKey = (adId) => `dosa:ad-banner-dismissed:${adId}`;
+                const isDismissed = (adId) => {
+                    try {
+                        return localStorage.getItem(storageKey(adId)) === '1';
+                    } catch {
+                        return false;
+                    }
+                };
+
+                const available = options.filter((option) => !isDismissed(option.dataset.adId || 'default'));
+                if (!available.length) {
+                    banner.dataset.dismissed = 'true';
+                    return;
+                }
+
+                const weightOf = (option) => Math.max(0, Number(option.dataset.weight) || 0);
+                const totalWeight = available.reduce((sum, option) => sum + weightOf(option), 0);
+                let selected = available[0];
+                let roll = Math.random() * totalWeight;
+                for (const option of available) {
+                    const weight = weightOf(option);
+                    if (roll < weight) {
+                        selected = option;
+                        break;
+                    }
+                    roll -= weight;
+                }
+
+                for (const option of options) option.hidden = option !== selected;
+
+                const adId = selected.dataset.adId || 'default';
+                banner.dataset.adId = adId;
+
+                const dismissBtn = banner.querySelector('[data-dismiss-ad-banner]');
+                dismissBtn?.addEventListener('click', () => {
+                    banner.dataset.dismissed = 'true';
+                    try {
+                        localStorage.setItem(storageKey(adId), '1');
+                    } catch {}
+                });
+            })();
+        </script>
     </div>
 
     <style>
@@ -85,29 +164,8 @@ const ad = bannerAds.find((entry) => entry.active);
         .top-ad-banner[data-dismissed='true'] {
             display: none;
         }
+        .top-ad-banner [data-banner-option][hidden] {
+            display: none;
+        }
     </style>
-
-    <script is:inline>
-        (() => {
-            const banner = document.getElementById('topAdvertBanner');
-            if (!banner) return;
-
-            const adId = banner.dataset.adId || 'default';
-            const storageKey = `dosa:ad-banner-dismissed:${adId}`;
-            try {
-                if (localStorage.getItem(storageKey) === '1') {
-                    banner.dataset.dismissed = 'true';
-                    return;
-                }
-            } catch {}
-
-            const dismissBtn = banner.querySelector('[data-dismiss-ad-banner]');
-            dismissBtn?.addEventListener('click', () => {
-                banner.dataset.dismissed = 'true';
-                try {
-                    localStorage.setItem(storageKey, '1');
-                } catch {}
-            });
-        })();
-    </script>
 )}
