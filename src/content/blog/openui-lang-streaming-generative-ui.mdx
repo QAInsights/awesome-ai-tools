@@ -1,0 +1,289 @@
+---
+title: "OpenUI Lang Streaming Generative UI: Hands-On Guide With lang-core 1.4.3"
+description: "Hands-on guide to OpenUI Lang streaming generative UI with @openuidev/lang-core 1.4.3, Zod schemas, chunked parsing, telemetry controls, and real byte benchmarks."
+pubDate: 2027-01-01
+tags: ["openui", "generative-ui", "streaming", "open-source", "typescript", "zod"]
+---
+
+In this blog post, we will see how to use OpenUI Lang streaming generative UI to build a checkout status board from partial text. I tested the parser with Bun and Zod, then broke one required prop to see what the app would get back.
+
+## The short answer
+
+Define your UI components with Zod, generate a system prompt from the library, then feed text chunks to OpenUI Lang's streaming parser. Before treating the tree as final, check for unresolved references and validation errors. On the checkout fixture below, OpenUI Lang used 202 UTF-8 bytes versus 324 for compact JSON.
+
+## Table of Contents
+
+1. [What OpenUI Lang does](#what-openui-lang-does)
+2. [Install Lang Core with Bun](#install-lang-core-with-bun)
+3. [Build a checkout status board](#build-a-checkout-status-board)
+4. [Read the parser output](#read-the-parser-output)
+5. [Compare bytes, not tokens](#compare-bytes-not-tokens)
+6. [Security, privacy, and operational risks](#security-privacy-and-operational-risks)
+7. [FAQ](#faq)
+8. [Suggested Images](#suggested-images)
+9. [How this ties to ai.dosa.dev](#how-this-ties-to-aidosadev)
+
+## What OpenUI Lang does
+
+OpenUI Lang lets an app accept a description of a UI instead of asking a model to write frontend code. You define the available components and their props. The parser turns calls such as `MetricCard("p95 latency", 412, "ms")` into a node your app can render. This is useful if you build chat or agent interfaces and want generated layouts to use your existing components.
+
+As of January 1, 2027, the [OpenUI repository](https://github.com/thesysdev/openui) was MIT-licensed, had [29,328 GitHub stars](https://api.github.com/repos/thesysdev/openui), and was not archived. Its [latest default-branch commit](https://github.com/thesysdev/openui/commit/bc6ce32001122192aefd327786685fc941cc9ad5) was dated December 28, 2026, with [issue](https://github.com/thesysdev/openui/issues/1954) and [pull request](https://github.com/thesysdev/openui/pull/2072) activity on January 1.
+
+December 28 releases included [`@openuidev/lang-core@1.4.3`](https://github.com/thesysdev/openui/releases/tag/%40openuidev/lang-core%401.4.3), [`@openuidev/react-lang@1.4.3`](https://www.npmjs.com/package/@openuidev/react-lang/v/1.4.3), [`@openuidev/server@0.9.5`](https://www.npmjs.com/package/@openuidev/server/v/0.9.5), and [`@openuidev/intelligent-ui-library@0.0.8`](https://www.npmjs.com/package/@openuidev/intelligent-ui-library/v/0.0.8). This guide only uses the free, open-source Lang Core. [OpenUI Cloud](https://github.com/thesysdev/openui/blob/main/docs/content/docs/gateway/pricing-credits.mdx) is optional and has free and paid plans plus usage charges above free allowances.
+
+## Install Lang Core with Bun
+
+1. Head to [the Lang Core npm package](https://www.npmjs.com/package/@openuidev/lang-core) for its README and package details.
+2. Use an empty scratch directory. These are the setup commands I ran on Linux:
+
+   ```sh
+   mkdir /tmp/openui-test
+   cd /tmp/openui-test
+   bun --version
+   bun init -y
+   bun add --exact @openuidev/lang-core@1.4.3 zod
+   bun pm ls
+   jq .dependencies package.json
+   bun pm untrusted
+   ```
+
+Bun reported version `1.5.0`. It installed Lang Core and Zod, as shown below:
+
+```text
+installed @openuidev/lang-core@1.4.3
+installed zod@4.6.7
+
+2 packages installed [216.00ms]
+
+Blocked 1 postinstall. Run `bun pm untrusted` for details.
+```
+
+The project had these exact dependencies, as shown below:
+
+```text
+{
+  "@openuidev/lang-core": "1.4.3",
+  "zod": "4.6.7"
+}
+```
+
+The blocked hook was Lang Core's `node ./postinstall.cjs`, as shown below. I left it blocked; the parser did not need it.
+
+```text
+./node_modules/@openuidev/lang-core @1.4.3
+ » [postinstall]: node ./postinstall.cjs
+```
+
+## Build a checkout status board
+
+1. Save the code below as `demo.ts` in the scratch directory. `MetricCard` defines a value and unit. `ServiceRow` defines a name and a status. `StatusBoard` uses each child's `.ref` in a Zod array, so the schema describes the allowed children. The `component` callback returns `null` because the test does not mount a UI.
+2. Run the script with telemetry disabled. It generates the prompt, parses the fixture in one shot and in chunks, then checks the final results for equality.
+
+```sh
+OPENUI_TELEMETRY_DISABLED=1 bun run demo.ts
+```
+
+<details>
+<summary>Full tested demo.ts</summary>
+
+```ts
+import { deepStrictEqual, strictEqual } from "node:assert/strict";
+import {
+  createLibrary,
+  createParser,
+  createStreamingParser,
+  defineComponent,
+  isElementNode,
+} from "@openuidev/lang-core";
+import { z } from "zod";
+
+const component = () => null;
+const MetricCard = defineComponent({
+  name: "MetricCard",
+  description: "A metric label, numeric reading, and unit.",
+  props: z.object({ label: z.string(), value: z.number(), unit: z.string() }),
+  component,
+});
+const ServiceRow = defineComponent({
+  name: "ServiceRow",
+  description: "One service and its current status.",
+  props: z.object({ name: z.string(), status: z.enum(["healthy", "degraded"]) }),
+  component,
+});
+const StatusBoard = defineComponent({
+  name: "StatusBoard",
+  description: "A title plus metric cards and service rows.",
+  props: z.object({
+    title: z.string(),
+    metrics: z.array(MetricCard.ref),
+    services: z.array(ServiceRow.ref),
+  }),
+  component,
+});
+const library = createLibrary({
+  components: [StatusBoard, MetricCard, ServiceRow],
+  root: "StatusBoard",
+});
+const prompt = library.prompt();
+console.log("Prompt characters:", prompt.length);
+console.log("Prompt excerpt:", prompt.split("\n").find((line) => line.includes("StatusBoard")));
+
+const chunks = [
+  'root = StatusBoard("Checkout status", [latency], [api, payments])',
+  '\nlatency = MetricCard("p95 latency", 412, "ms")',
+  '\napi = ServiceRow("Checkout API", "healthy")',
+  '\npayments = ServiceRow("Payments", "degr',
+  'aded")',
+];
+const payload = chunks.join("");
+const schema = library.toJSONSchema();
+const parser = createParser(schema, library.root);
+const oneShot = parser.parse(payload);
+console.log("One-shot metadata:", JSON.stringify(oneShot.meta));
+strictEqual(oneShot.root?.typeName, "StatusBoard");
+deepStrictEqual(oneShot.meta.errors, []);
+deepStrictEqual(oneShot.meta.unresolved, []);
+strictEqual(oneShot.meta.incomplete, false);
+
+const stream = createStreamingParser(schema, library.root);
+for (const [index, chunk] of chunks.entries()) {
+  const { root, meta } = stream.push(chunk, index === chunks.length - 1);
+  const services = Array.isArray(root?.props.services) ? root.props.services : [];
+  console.log("Chunk", index + 1, JSON.stringify({
+    root: root?.typeName ?? null,
+    incomplete: meta.incomplete,
+    unresolved: meta.unresolved,
+    services: services.map((row) => isElementNode(row)
+      ? { status: row.props.status, partial: row.partial }
+      : row),
+    errors: meta.errors.map(({ code }) => code),
+  }));
+}
+deepStrictEqual(stream.getResult(true), oneShot);
+console.log("Final parsed tree:", JSON.stringify(oneShot.root));
+
+const broken = parser.parse(
+  payload.replace('MetricCard("p95 latency", 412, "ms")', 'MetricCard("p95 latency", 412)'),
+);
+strictEqual(broken.meta.errors[0]?.code, "missing-required");
+console.log("Missing unit errors:", JSON.stringify(broken.meta.errors));
+console.log("Missing unit metrics:", JSON.stringify(broken.root?.props.metrics));
+
+const equivalentJson = JSON.stringify(oneShot.root, (_key, value) =>
+  isElementNode(value) ? { component: value.typeName, props: value.props } : value,
+);
+const bytes = new TextEncoder();
+console.log("Equivalent JSON:", equivalentJson);
+console.log("UTF-8 bytes:", JSON.stringify({
+  openuiLang: bytes.encode(payload).length,
+  compactJson: bytes.encode(equivalentJson).length,
+}));
+```
+
+</details>
+
+## Read the parser output
+
+### Generate the prompt and parse once
+
+`library.prompt()` generates instructions from the component library. The parser takes `library.toJSONSchema()`; it maps positional arguments into named props using the declared order. The prompt excerpt and one-shot metadata are as shown below:
+
+```text
+Prompt characters: 2711
+Prompt excerpt: 2. `root` is the entry point — every program must define `root = StatusBoard(...)`
+One-shot metadata: {"incomplete":false,"unresolved":[],"orphaned":[],"statementCount":4,"errors":[]}
+```
+
+### Follow five streaming chunks
+
+`createStreamingParser` accepts new text with `push(chunk, complete?)`. The first chunk names child statements before defining them. The fourth stops in the middle of `"degraded"`. These are the streaming states, as shown below:
+
+```text
+Chunk 1 {"root":"StatusBoard","incomplete":false,"unresolved":["latency","api","payments"],"services":[],"errors":[]}
+Chunk 2 {"root":"StatusBoard","incomplete":false,"unresolved":["api","payments"],"services":[],"errors":[]}
+Chunk 3 {"root":"StatusBoard","incomplete":false,"unresolved":["payments"],"services":[{"status":"healthy","partial":false}],"errors":[]}
+Chunk 4 {"root":"StatusBoard","incomplete":true,"unresolved":[],"services":[{"status":"healthy","partial":true},{"status":"degr","partial":true}],"errors":[]}
+Chunk 5 {"root":"StatusBoard","incomplete":false,"unresolved":[],"services":[{"status":"healthy","partial":false},{"status":"degraded","partial":false}],"errors":[]}
+```
+
+I expected `incomplete: false` to mean the board was ready, but chunks 1 through 3 still had unresolved forward references. Chunk 4 exposed the partial string `"degr"` and even flipped the previously complete `"healthy"` row back to `partial: true`. Use partial trees for previews; wait for the stream to finish and inspect both `unresolved` and `errors` before treating the result as final.
+
+The fifth push marks the stream complete. The script checks that the streaming result equals the one-shot result and prints the final tree, as shown below:
+
+```text
+Final parsed tree: {"type":"element","typeName":"StatusBoard","props":{"title":"Checkout status","metrics":[{"type":"element","typeName":"MetricCard","props":{"label":"p95 latency","value":412,"unit":"ms"},"partial":false,"hasDynamicProps":false,"componentId":"latency","statementId":"latency"}],"services":[{"type":"element","typeName":"ServiceRow","props":{"name":"Checkout API","status":"healthy"},"partial":false,"hasDynamicProps":false,"componentId":"api","statementId":"api"},{"type":"element","typeName":"ServiceRow","props":{"name":"Payments","status":"degraded"},"partial":false,"hasDynamicProps":false,"componentId":"payments","statementId":"payments"}]},"partial":false,"hasDynamicProps":false,"componentId":"root","statementId":"root"}
+```
+
+### Remove a required prop
+
+The script removes the `unit` argument from `MetricCard`. The parser reports `missing-required` and drops that card while keeping the `StatusBoard`, as shown below. A tree can exist even when part of it failed validation.
+
+```text
+Missing unit errors: [{"code":"missing-required","component":"MetricCard","path":"/unit","message":"missing required field \"/unit\" — signature: MetricCard(label*: string, value*: number, unit*: string)","statementId":"latency"}]
+Missing unit metrics: []
+```
+
+## Compare bytes, not tokens
+
+The script encodes both representations with `TextEncoder`. The compact JSON keeps the component names and named props but omits parser bookkeeping such as statement IDs and partial flags. The JSON and counts are as shown below:
+
+```text
+Equivalent JSON: {"component":"StatusBoard","props":{"title":"Checkout status","metrics":[{"component":"MetricCard","props":{"label":"p95 latency","value":412,"unit":"ms"}}],"services":[{"component":"ServiceRow","props":{"name":"Checkout API","status":"healthy"}},{"component":"ServiceRow","props":{"name":"Payments","status":"degraded"}}]}}
+UTF-8 bytes: {"openuiLang":202,"compactJson":324}
+```
+
+| Representation | Size on this fixture |
+| --- | ---: |
+| OpenUI Lang | 202 UTF-8 bytes |
+| Compact JSON | 324 UTF-8 bytes |
+
+That's 122 fewer bytes, about 38% on this fixture. Thesys's [self-published benchmark](https://github.com/thesysdev/openui/tree/main/benchmarks) reports up to 67% fewer **tokens**, which is a different measurement. I did not count model tokens, include the system prompt in the payload sizes, or measure latency or cost.
+
+## Security, privacy, and operational risks
+
+- **Installation telemetry:** Lang Core's [package README](https://www.npmjs.com/package/@openuidev/lang-core/v/1.4.3) says `postinstall.cjs` sends pseudonymous installation telemetry. Bun blocked it on this VM.
+- **Runtime telemetry:** The same README says runtime telemetry is opt-in. The command above uses `OPENUI_TELEMETRY_DISABLED=1` to disable it explicitly.
+- **Component allowlisting is not sandboxing:** Register only components you want generated output to select. Render known names through your own registry rather than executing model-supplied JavaScript or injecting raw HTML. A valid prop does not authorize an action; enforce access checks in the owning app.
+
+I tested a local parser with fixed input, not live LLM generation, React/Vue/Svelte browser rendering, or OpenUI Cloud. Live generation would need a model connection, rendering would need a separate framework adapter and browser app, and the hosted path would need a Cloud account and credentials. None was needed to reproduce these parser states.
+
+## FAQ
+
+### Can I try OpenUI Lang without an LLM or API key?
+
+Yes. Lang Core can generate the prompt and parse a hand-written fixture locally. You only need a model connection if you want a model to produce the text.
+
+### Does incomplete false mean the streamed UI is ready?
+
+No. It means the parser did not detect truncated syntax, but forward references can still be unresolved. Wait for the final chunk and check `unresolved`, `errors`, and that the expected root exists.
+
+### What happens when an OpenUI Lang component is missing a required prop?
+
+In this fixture, the parser reported `missing-required` for `/unit` and dropped the metric card. The board still parsed, so checking for a non-null root alone would miss the failure.
+
+### Does Lang Core render the component tree in a browser?
+
+No. Lang Core parses the text into nodes; a framework adapter or your own app handles rendering. This test checked the nodes, not a browser view.
+
+### Does a smaller OpenUI Lang payload mean fewer model tokens?
+
+Not necessarily. UTF-8 bytes count encoded text size, while the token count depends on the tokenizer. Measure both formats with the same tokenizer before estimating model cost.
+
+## Suggested Images
+
+These are suggestions only. The two terminal screenshots have not been captured.
+
+| Filename | Alt text | Caption |
+| --- | --- | --- |
+| `openui-lang-streaming-generative-ui.webp` | OpenUI Lang streaming generative UI checkout status board with a metric and two service rows | Featured image suggestion: illustrate the finished fixture without presenting it as a browser capture. |
+| `openui-lang-streaming-parser.svg` | OpenUI Lang architecture diagram from Zod component schema and text chunks to parsed UI tree | Diagram suggestion: show the library feeding prompt generation and the parser schema, then chunks updating the tree. |
+| `openui-lang-bun-install.webp` | OpenUI Lang Core 1.4.3 and Zod 4.6.7 Bun install output | Uncaptured terminal screenshot placeholder: show the pinned versions and blocked postinstall warning. |
+| `openui-lang-streaming-chunks.webp` | OpenUI Lang streaming chunks resolving checkout services and changing degr to degraded | Uncaptured terminal screenshot placeholder: show all five chunks with unresolved references and partial flags. |
+
+## How this ties to ai.dosa.dev
+
+If you want to build a whole app, see [v0](/tools/v0), [Bolt.new](/tools/boltnew), and [Lovable](/tools/lovable) in the [app builder comparison](/blog/v0-vs-bolt-vs-lovable), or check [Onlook](/tools/onlook) for visual editing. OpenUI Lang solves a narrower problem: describing what to show at runtime using components your app already ships.
+
+For a related check at the model boundary, see [Qwen structured output with JSON Schema](/blog/qwen-structured-output-json-schema). The formats differ, but both are reasons to validate the output before your app uses it.
+
+Happy Testing! Which part of your app would you trust to render before the last chunk arrives?
