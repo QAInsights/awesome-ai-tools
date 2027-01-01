@@ -18331,5 +18331,113 @@
       "Open Source"
     ],
     "lastUpdated": "2026-12-31"
+  },
+  {
+    "slug": "cloudroom",
+    "name": "Cloudroom",
+    "company": "David Ondrej",
+    "pricing": "freemium",
+    "pricingDetail": "The desktop app and core are open source under Apache-2.0, and local agents are free. The Free plan is $0/month and includes 1,000 starter Cloud Credits (about 10 hours of agent work) that do not refill. Pro is $50/month, Super is $150/month and Ultra is $500/month, with lower yearly rates. Model usage stays on your own plans or API keys.",
+    "description": "Cloudroom is an open-source desktop app and Rust service for running coding-agent CLIs such as Claude Code, Codex, Pi and OpenCode. Agents can work locally, in git worktrees or in isolated cloud sandboxes, and a running session can move between your computer and the cloud.",
+    "keyFeatures": [
+      "Runs several coding-agent CLIs through their native harnesses, keeping each one's agent loop, tools and login",
+      "Gives every Cloud thread an isolated sandbox and its own Git branch",
+      "Teleport moves a running session between local and cloud with the same chat, model and effort",
+      "Self-hosted Rust core for Ubuntu 24.04 with an HTTP API and recorded session history",
+      "Desktop builds for Apple Silicon Macs, Linux x64 and Windows 11"
+    ],
+    "bestFor": "Developers who use more than one coding agent and want sessions to continue in the cloud after their computer sleeps.",
+    "notIdealFor": "Intel Mac users, or teams that need an approval prompt before each agent action, since core agents run without approval prompts.",
+    "recentUpdates": "Published desktop release gui-v231 on December 31, 2026.",
+    "verdict": "A strong choice for running several agent CLIs in the cloud with an open-source, self-hostable core. Check the credit cost before running many cloud threads.",
+    "tags": [
+      "Cloud Agents",
+      "Open Source",
+      "Sandbox",
+      "Self-Hosted",
+      "Desktop App"
+    ],
+    "lastUpdated": "2027-01-01"
+  },
+  {
+    "slug": "statefold",
+    "name": "Statefold",
+    "company": "Statefold",
+    "pricing": "paid",
+    "pricingDetail": "Usage-based cloud machines starting at $0.10/hour, billed by the second. The default machine is $0.30/hour and the largest is $0.55/hour. There is no seat fee and no plan is required; optional monthly credit plans include their full price in machine credit. Linking GitHub or GitLab.com gives new accounts a starter credit. Model usage is billed by your provider.",
+    "description": "Statefold runs coding agents in isolated cloud workspaces using the provider plan or API key you already have. It supports Codex, Claude Code, OpenCode, Gemini CLI, Pi and Devin CLI, and keeps the conversation, files, changes, terminal and preview together in the browser.",
+    "keyFeatures": [
+      "Wakes the same agent thread when CI fails or a reviewer comments on its pull request",
+      "Leads look after a project area, start work and bring decisions back to you",
+      "Swarms split work across agents on separate machines",
+      "Sandbox secrets are placeholders that are replaced only for approved HTTPS hosts",
+      "Per-second machine billing pauses while a workspace sleeps, with no seat or agent fee"
+    ],
+    "bestFor": "Developers who already pay for a coding agent and want it to keep working on pull requests while their laptop is closed.",
+    "notIdealFor": "Teams that require a self-hosted or open-source platform, or a hard spending cap on swarms, since the swarm budget is a soft limit.",
+    "recentUpdates": "Launched Leads and the updated cloud workspace on Product Hunt on December 23, 2026.",
+    "verdict": "A practical way to run existing agent subscriptions in the cloud and follow pull requests through CI and review. Costs depend on awake machine hours, including about 10 minutes after an agent goes idle.",
+    "tags": [
+      "Cloud Agents",
+      "Parallel Agents",
+      "CI",
+      "Pull Requests",
+      "Usage-Based"
+    ],
+    "lastUpdated": "2027-01-01"
+  },
+  {
+    "slug": "perch",
+    "name": "Perch",
+    "company": "perch-code",
+    "pricing": "open-source",
+    "pricingDetail": "Free and open source under Apache-2.0. Agent use relies on your own Claude Code, Codex, Antigravity or OpenCode setup, and those providers may charge separately.",
+    "description": "Perch is an open-source native app for reviewing pull requests from GitHub, GitLab and Bitbucket. It places diffs, code navigation and coding agents in one window, and keeps agent findings as drafts until you choose what to post.",
+    "keyFeatures": [
+      "Reviews GitHub, GitLab and Bitbucket changes in one macOS or Linux app",
+      "Lets several agents review the same diff and return editable draft comments",
+      "Jumps from a changed function to its definition and callers without leaving the review",
+      "Starts agent work from an issue in a separate git worktree",
+      "Runs Git, language servers and agents on a remote machine over SSH"
+    ],
+    "bestFor": "Developers who review pull requests across Git hosts and want agent feedback without automatically posting it.",
+    "notIdealFor": "Windows users, or teams that want a hosted bot to review every pull request automatically.",
+    "recentUpdates": "Released v0.17.0 on December 23, 2026 and was covered by AI Weekly on December 29.",
+    "verdict": "A useful native review client for people who want code context and agent opinions together, while keeping control over what gets posted.",
+    "tags": [
+      "Code Review",
+      "Desktop App",
+      "Open Source",
+      "Git",
+      "Pull Requests"
+    ],
+    "lastUpdated": "2027-01-01"
+  },
+  {
+    "slug": "trail-code",
+    "name": "Trail-code",
+    "company": "Trail",
+    "pricing": "open-source",
+    "pricingDetail": "Trail-code is free and open source under MIT and needs no account or API key for the local inbox. Claude Code or Codex usage is billed by the provider. Trail's separate business platform has its own paid plans.",
+    "description": "Trail-code is an open-source plugin that gathers questions, permissions and plans from Claude Code and Codex sessions into one inbox. It also offers shared live sessions for teammates and repo notes that help agents reuse past decisions.",
+    "keyFeatures": [
+      "The /inbox command lists waiting sessions with the question and the context already found",
+      "Teammates can join a live session in the browser with read, suggestion or full access",
+      "Markdown decision notes in the repo can be reviewed in pull requests and reused by agents",
+      "Irreversible actions such as deploys and deletions always require a person's approval",
+      "Optional local code map built with tree-sitter"
+    ],
+    "bestFor": "Developers running several Claude Code or Codex sessions who lose time finding which one needs an answer.",
+    "notIdealFor": "Developers looking mainly for a code map to cut agent costs: an independent October 2026 test on 10 pull requests found no clear benefit from that feature.",
+    "recentUpdates": "Released v0.35.3 on December 31, 2026.",
+    "verdict": "The decision inbox and shared sessions are the main reasons to try it. Anonymous telemetry is on by default, and the code map should be tested on your own repository before you expect savings.",
+    "tags": [
+      "Claude Code",
+      "Codex",
+      "Open Source",
+      "Session Management",
+      "Collaboration"
+    ],
+    "lastUpdated": "2027-01-01"
   }
 ]
