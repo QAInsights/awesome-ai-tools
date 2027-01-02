@@ -34,9 +34,9 @@ describe('PostHog engagement', () => {
             expect(query.query).toContain('toDate(min(timestamp)) AS day');
             expect(query.query).toContain('GROUP BY $session_id');
             expect(query.query).toContain('any(person_id) AS visitor');
-            expect(query.query).toContain('uniqExactIf(visitor, NOT automated');
+            expect(query.query).toContain('uniqExactIf(visitor, NOT automated AND (pageviews > 1 OR interactions > 0 OR votes > 0))');
+            expect(query.query).toContain('countIf(NOT automated AND google_alternatives > 0)');
             expect(query.query).toContain('properties.$raw_user_agent');
-            expect(query.query).toContain('countIf(automated AND pageviews = 1 AND interactions = 0 AND votes = 0)');
             expect(query.query).toContain('sumIf(votes, NOT automated)');
             return Response.json({ results: [['2026-09-25', 20, '10', 2, 8], ['2026-09-24', 0, 0, 0, 0]] });
         }, now);
@@ -44,6 +44,18 @@ describe('PostHog engagement', () => {
             { date: '2026-09-24', humanVisitors: 0, googleAlternativesVisits: 0, switchVotes: 0, automatedSweeps: 0 },
             { date: '2026-09-25', humanVisitors: 20, googleAlternativesVisits: 10, switchVotes: 2, automatedSweeps: 8 },
         ]);
+    });
+
+    test('counts only short single-page sessions with no interaction or vote, using PostHog session duration', async () => {
+        await fetchPostHogEngagement(posthog, async (_url, init) => {
+            const { query } = JSON.parse(String(init?.body));
+            const sql = query.query.replace(/\s+/g, ' ');
+            expect(sql).toContain('countIf(pageviews = 1 AND interactions = 0 AND votes = 0 AND session_id IN ( SELECT session_id FROM sessions');
+            expect(sql).toContain("WHERE $start_timestamp < toDateTime('2026-09-26 00:00:00', 'UTC') AND $end_timestamp >= toDateTime('2026-06-28 00:00:00', 'UTC') AND $session_duration < 10 ))");
+            expect(sql).toContain('$session_id AS session_id');
+            expect(sql).toContain("AND event IN ('$pageview', '$bot_pageview', '$autocapture', 'switch_vote')");
+            return Response.json({ results: [] });
+        }, now);
     });
 
     test('does not fetch without credentials; empty results are unavailable', async () => {

@@ -480,9 +480,16 @@ function engagementQuery(from: string, to: string): string {
        uniqExactIf(visitor, NOT automated AND (pageviews > 1 OR interactions > 0 OR votes > 0)),
        countIf(NOT automated AND google_alternatives > 0),
        sumIf(votes, NOT automated),
-       countIf(automated AND pageviews = 1 AND interactions = 0 AND votes = 0)
+       countIf(pageviews = 1 AND interactions = 0 AND votes = 0 AND session_id IN (
+           SELECT session_id
+           FROM sessions
+           WHERE $start_timestamp < toDateTime('${to} 00:00:00', 'UTC')
+             AND $end_timestamp >= toDateTime('${from} 00:00:00', 'UTC')
+             AND $session_duration < 10
+       ))
 FROM (
     SELECT toDate(min(timestamp)) AS day,
+           $session_id AS session_id,
            any(person_id) AS visitor,
            countIf(event IN ('$pageview', '$bot_pageview')) AS pageviews,
            countIf(event = '$autocapture' AND properties.$event_type IN ('click', 'submit')) AS interactions,

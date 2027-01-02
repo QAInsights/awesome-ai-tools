@@ -245,7 +245,7 @@ const faqs = [
                         <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="min-w-0">
                                 <h4 class="text-[13px] font-medium text-ink">Verified human developers</h4>
-                                <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">PostHog, automated single-page sweeps excluded</p>
+                                <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">PostHog, sessions with known automation signals excluded</p>
                                 <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
                                     <strong class="font-mono text-ink" data-engaged-visitors>n/a</strong> daily engaged visitors<br />
                                     <strong class="font-mono text-ink" data-google-alternatives-visits>n/a</strong> daily Google alternatives visits<br />
@@ -256,13 +256,13 @@ const faqs = [
                                 </p>
                             </div>
                             <div class="min-w-0 border-t border-border pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                                <h4 class="text-[13px] font-medium text-ink">AI &amp; search crawler reach (GEO)</h4>
-                                <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">PostHog automated sweeps + indexed surfaces</p>
+                                <h4 class="text-[13px] font-medium text-ink">Estimated sweeps &amp; indexed surfaces (GEO)</h4>
+                                <p class="mt-1 text-[12px] leading-relaxed text-ink-muted">Short sessions observed in PostHog</p>
                                 <p class="mt-3 text-[13px] leading-relaxed text-ink-secondary">
-                                    <strong class="font-mono text-ink" data-automated-sweeps>n/a</strong> daily automated single-page sweeps
+                                    <strong class="font-mono text-ink" data-automated-sweeps>n/a</strong> estimated single-page sweeps per day
                                 </p>
                                 <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
-                                    Sweeps are sessions with one page view, an automation signal, and no recorded interaction. The count covers only events PostHog receives; its client-side analytics filter known bots and exclude non-JavaScript HTTP crawlers.
+                                    This estimate counts sessions under 10 seconds with one page view and no recorded click, form submission, or switch vote. It can include brief human visits and miss crawlers that PostHog does not observe.
                                 </p>
                                 <p class="mt-2 text-[12px] leading-relaxed text-ink-muted">
                                     Verified crawl and index reach spans <code>/llms.txt</code>, tool pages, 600+ alternatives pages, and head-to-head comparisons. Index reach does not guarantee LLM citations.
